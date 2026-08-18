@@ -628,7 +628,7 @@ def main():
     with open(args.output, "w", encoding="utf-8") as f:
         f.write(html)
 
-    print(f"✅ Report generated: {args.output.resolve()}")
+    print(f"✅ Report generated: {args.output.resolve()}")  # noqa: T201 — CLI 用户输出
 
 
 if __name__ == "__main__":

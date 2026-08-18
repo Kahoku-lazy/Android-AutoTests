@@ -11,7 +11,7 @@
 | 3 | class ↔ style | 模板 class 对照 style | 业务 class 有规则 | 漏 inner class |
 | 4 | 字段显示完整性 | 绑定 ↔ API/赋值 | 有来源与空值占位 | 编辑页空白表单 |
 | 5 | 表格列截断 | 长文本列 | tooltip / title | 无 show-overflow-tooltip |
-| 6 | Dialog/Drawer/Overlay | 长文案 + 矮视口 | 内容可滚；主按钮可达 | 错误卡无 max-height |
+| 6 | Dialog/Drawer/Overlay | 长文案 + 矮视口 | 内容可滚；主按钮可达；静态判 ❌ 须满足 calibration §3.1 全部条件，否则最多 ⚠️ | 错误卡无 max-height；v-for 无上限撑爆弹层 |
 | 7 | 视图模式切换 | 卡片↔表格等 | 切换后仍可用 | 叠层/塌陷 |
 
 > 未浏览器验证：一.1 不得 ✅（最多 ⚠️）。
@@ -73,11 +73,24 @@
 
 ## 常用扫描命令
 
-见 [calibration.md](calibration.md) §7；另可：
+见 [calibration.md](calibration.md) §7（含逻辑/协议类补充；Windows 无 `rg` 时用内置 grep 工具等价执行）；另可：
 
 ```bash
 rg -n "overflow|el-dialog|el-drawer" path/to/
 rg -n "show-overflow-tooltip|ConfirmButton|locked" path/to/
 rg -n "clear-case|refresh-tree" path/to/
 rg -n "_meta|toRaw\(|config_json" path/to/
+rg -n "const \{[^}]*ok," path/to/   # 视图数据流走查：解包字段名 vs 后端信封
 ```
+
+## 数据流走查（六.4 的执行细则，逐视图必做）
+
+按视图逐个走查 `fetch → 解包 → 赋值 → 渲染`（读方向）与 `表单 → payload → 后端语义`（写方向），禁止只查 api 层就下结论：
+
+| 步 | 走查点 | 反例（实测） |
+|----|--------|--------------|
+| 1 | api 函数返回体 = 后端信封原样？ | 声明类型与后端字段不符，靠 `as` 强转掩盖 |
+| 2 | 视图解包的字段名与后端一致？ | `{ok, data}` 解包 `{status, data}` → `ok` 恒 undefined |
+| 3 | 嵌套路径正确？ | 后端 `data:{documents}` 却读顶层 `documents` |
+| 4 | 赋值后模板真能渲染？ | `if(ok)` 恒假 → 状态卡永远「—」 |
+| 5 | **写方向**：save payload 的字段语义 = 后端 update 语义？ | 编辑模式发 `tools:[]`，后端 `_sync_agent_tools` 视为清空 → 保存即删光工具 |

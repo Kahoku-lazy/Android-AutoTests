@@ -1,3 +1,7 @@
+---
+name: doodle-craft
+description: Doodle Craft 主题前端 UI 开发与维护 — 做页面/组件/改样式。极简几何粗线涂鸦彩绘卡通风格，令牌唯一真相源 tokens.css，复制不发明、令牌不硬编码、四层不越界。Trigger: 做页面/做组件/改样式/Doodle Craft 主题迭代时。
+---
 # Doodle Craft 主题 — 前端 UI 开发与维护迭代
 
 > 极简几何 · 粗线涂鸦 · 彩绘卡通 · 手稿纸

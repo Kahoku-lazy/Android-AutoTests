@@ -29,7 +29,7 @@ from apps.ai_assistant.agent_scope.workflow import (
     PlannerOutput,
     VerificationResult,
 )
-from apps.ai_assistant.api import create_task, decrypt_key, get_platform_agent
+from apps.ai_assistant.api import create_task, decrypt_key, finalize_task, get_platform_agent
 
 logger = logging.getLogger("ai_assistant.model_test")
 
@@ -200,8 +200,6 @@ class Command(BaseCommand):
             )
 
         elif stage == "full":
-            from datetime import datetime
-
             logger.info("【full 阶段】serial=%s 输入 user_input=%r", serial, text)
             self.stdout.write("=" * 60)
             self.stdout.write(
@@ -223,11 +221,14 @@ class Command(BaseCommand):
             result = asyncio.run(workflow.run(text))
             logger.info("【full 阶段】最终结果 status=%s", result.get("status"))
 
-            # 更新任务状态 + 结果
-            task.status = "completed" if result.get("status") == "success" else "failed"
-            task.result = json.dumps(result, ensure_ascii=False)
-            task.finished_at = datetime.now()
-            task.save(update_fields=["status", "result", "finished_at"])
+            # 更新任务状态 + 结果 + token 用量（走 api，与任务发布同口径）
+            status = "completed" if result.get("status") == "success" else "failed"
+            finalize_task(
+                task,
+                status=status,
+                result=json.dumps(result, ensure_ascii=False),
+                usage=result.get("usage"),
+            )
 
             self.stdout.write("-" * 60)
             self.stdout.write("完整流程结果：")

@@ -1,0 +1,406 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`[P1] 图表 option 契约 > ModelLineChart：系列色按序取色板 1`] = `
+{
+  "animation": true,
+  "animationDuration": 800,
+  "grid": {
+    "bottom": 36,
+    "containLabel": true,
+    "left": 8,
+    "right": 8,
+    "top": 16,
+  },
+  "legend": {
+    "bottom": 0,
+    "itemHeight": 12,
+    "itemWidth": 12,
+    "textStyle": {
+      "color": "#1e1e24",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+      "fontWeight": 700,
+    },
+    "type": "scroll",
+  },
+  "series": [
+    {
+      "color": "#4ECDC4",
+      "data": [
+        1,
+      ],
+      "lineStyle": {
+        "width": 3,
+      },
+      "name": "A",
+      "smooth": 0.25,
+      "symbol": "circle",
+      "symbolSize": 6,
+      "type": "line",
+    },
+    {
+      "color": "#F7C948",
+      "data": [
+        2,
+      ],
+      "lineStyle": {
+        "width": 3,
+      },
+      "name": "B",
+      "smooth": 0.25,
+      "symbol": "circle",
+      "symbolSize": 6,
+      "type": "line",
+    },
+  ],
+  "textStyle": {
+    "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+    "fontSize": 16,
+  },
+  "tooltip": {
+    "formatter": "[function]",
+    "textStyle": {
+      "color": "#1e1e24",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+    },
+    "trigger": "axis",
+  },
+  "xAxis": {
+    "axisLabel": {
+      "color": "#999",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+      "fontWeight": 600,
+    },
+    "axisLine": {
+      "lineStyle": {
+        "color": "#e8ecf1",
+      },
+    },
+    "axisTick": {
+      "show": false,
+    },
+    "data": [
+      "11-24",
+    ],
+    "type": "category",
+  },
+  "yAxis": {
+    "axisLabel": {
+      "color": "#999",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+      "formatter": "[function]",
+    },
+    "splitLine": {
+      "lineStyle": {
+        "color": "#f0ede8",
+      },
+    },
+    "type": "value",
+  },
+}
+`;
+
+exports[`[P1] 图表 option 契约 > TodayUsageChart：双轴、面积渐变只在 token 系列 1`] = `
+{
+  "animation": true,
+  "animationDuration": 800,
+  "animationDurationUpdate": 450,
+  "animationEasing": "cubicOut",
+  "grid": {
+    "bottom": 36,
+    "containLabel": true,
+    "left": 8,
+    "right": 8,
+    "top": 16,
+  },
+  "legend": {
+    "bottom": 0,
+    "itemGap": 20,
+    "itemHeight": 12,
+    "itemWidth": 12,
+    "textStyle": {
+      "color": "#1e1e24",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+      "fontWeight": 700,
+    },
+  },
+  "series": [
+    {
+      "areaStyle": {
+        "color": {
+          "colorStops": [
+            {
+              "color": "rgba(78,205,196,0.28)",
+              "offset": 0,
+            },
+            {
+              "color": "rgba(78,205,196,0.02)",
+              "offset": 1,
+            },
+          ],
+          "global": false,
+          "type": "linear",
+          "x": 0,
+          "x2": 0,
+          "y": 0,
+          "y2": 1,
+        },
+      },
+      "color": "#4ECDC4",
+      "data": [
+        [
+          1,
+          10,
+        ],
+      ],
+      "emphasis": {
+        "focus": "series",
+      },
+      "itemStyle": {
+        "borderColor": "#fffef5",
+        "borderWidth": 2,
+        "color": "#4ECDC4",
+      },
+      "lineStyle": {
+        "color": "#4ECDC4",
+        "width": 3,
+      },
+      "name": "Token",
+      "showSymbol": true,
+      "smooth": 0.25,
+      "symbol": "circle",
+      "symbolSize": 5,
+      "type": "line",
+      "yAxisIndex": 0,
+    },
+    {
+      "areaStyle": undefined,
+      "color": "#F7C948",
+      "data": [
+        [
+          1,
+          0.5,
+        ],
+      ],
+      "emphasis": {
+        "focus": "series",
+      },
+      "itemStyle": {
+        "borderColor": "#fffef5",
+        "borderWidth": 2,
+        "color": "#F7C948",
+      },
+      "lineStyle": {
+        "color": "#F7C948",
+        "width": 3,
+      },
+      "name": "费用",
+      "showSymbol": true,
+      "smooth": 0.25,
+      "symbol": "circle",
+      "symbolSize": 5,
+      "type": "line",
+      "yAxisIndex": 1,
+    },
+  ],
+  "textStyle": {
+    "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+    "fontSize": 16,
+  },
+  "tooltip": {
+    "axisPointer": {
+      "label": {
+        "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+        "fontSize": 16,
+        "formatter": "[function]",
+      },
+      "lineStyle": {
+        "color": "#e8ecf1",
+      },
+      "type": "line",
+    },
+    "formatter": "[function]",
+    "textStyle": {
+      "color": "#1e1e24",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+    },
+    "trigger": "axis",
+    "triggerOn": "mousemove|click",
+  },
+  "xAxis": {
+    "axisLabel": {
+      "color": "#999",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+      "fontWeight": 600,
+      "formatter": "[function]",
+    },
+    "axisLine": {
+      "lineStyle": {
+        "color": "#e8ecf1",
+      },
+    },
+    "axisTick": {
+      "show": false,
+    },
+    "interval": 4,
+    "max": 24,
+    "min": 0,
+    "splitLine": {
+      "show": false,
+    },
+    "type": "value",
+  },
+  "yAxis": [
+    {
+      "axisLabel": {
+        "color": "#999",
+        "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+        "fontSize": 16,
+        "formatter": "[function]",
+      },
+      "splitLine": {
+        "lineStyle": {
+          "color": "#f0ede8",
+        },
+      },
+      "type": "value",
+    },
+    {
+      "axisLabel": {
+        "color": "#999",
+        "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+        "fontSize": 16,
+        "formatter": "[function]",
+      },
+      "splitLine": {
+        "show": false,
+      },
+      "type": "value",
+    },
+  ],
+}
+`;
+
+exports[`[P1] 图表 option 契约 > TrendBarChart：数据形状与成功/失败配色 1`] = `
+{
+  "animation": true,
+  "animationDelayUpdate": "[function]",
+  "animationDuration": 800,
+  "animationDurationUpdate": 450,
+  "animationEasing": "cubicOut",
+  "grid": {
+    "bottom": 36,
+    "containLabel": true,
+    "left": 8,
+    "right": 8,
+    "top": 16,
+  },
+  "legend": {
+    "bottom": 0,
+    "itemGap": 20,
+    "itemHeight": 12,
+    "itemWidth": 12,
+    "textStyle": {
+      "color": "#1e1e24",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+      "fontWeight": 700,
+    },
+  },
+  "series": [
+    {
+      "animationDelay": "[function]",
+      "barMaxWidth": 16,
+      "color": "#6BCB77",
+      "data": [
+        3,
+        5,
+      ],
+      "itemStyle": {
+        "borderRadius": [
+          4,
+          4,
+          0,
+          0,
+        ],
+      },
+      "name": "任务成功",
+      "type": "bar",
+    },
+    {
+      "animationDelay": "[function]",
+      "barMaxWidth": 16,
+      "color": "#FFB5A7",
+      "data": [
+        1,
+        0,
+      ],
+      "itemStyle": {
+        "borderRadius": [
+          4,
+          4,
+          0,
+          0,
+        ],
+      },
+      "name": "任务失败",
+      "type": "bar",
+    },
+  ],
+  "textStyle": {
+    "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+    "fontSize": 16,
+  },
+  "tooltip": {
+    "axisPointer": {
+      "type": "shadow",
+    },
+    "textStyle": {
+      "color": "#1e1e24",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+    },
+    "trigger": "axis",
+  },
+  "xAxis": {
+    "axisLabel": {
+      "color": "#999",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+      "fontWeight": 600,
+    },
+    "axisLine": {
+      "lineStyle": {
+        "color": "#e8ecf1",
+      },
+    },
+    "axisTick": {
+      "show": false,
+    },
+    "data": [
+      "11-24",
+      "11-25",
+    ],
+    "type": "category",
+  },
+  "yAxis": {
+    "axisLabel": {
+      "color": "#999",
+      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontSize": 16,
+    },
+    "splitLine": {
+      "lineStyle": {
+        "color": "#f0ede8",
+      },
+    },
+    "type": "value",
+  },
+}
+`;

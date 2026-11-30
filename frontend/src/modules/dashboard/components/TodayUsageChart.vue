@@ -3,6 +3,19 @@ import echarts from "@/shared/helpers/echarts-setup"
 import { formatSignificant } from "@/shared/animations"
 import { useECharts } from "@/shared/composables/useECharts"
 import { clockLabel, hourLabel, type HourlyPoint } from "../helpers/hourlyPoints"
+import {
+  CHART_ACCENT_RGB,
+  CHART_AXIS_LINE,
+  CHART_ITEM_BORDER,
+  chartAxisLabel,
+  chartAxisLine,
+  chartBase,
+  chartLegend,
+  chartMotion,
+  chartSplitLine,
+  chartTextStyle,
+  chartTooltip,
+} from "../helpers/chartTheme"
 
 export interface TodayUsageChartSeries {
   name: string
@@ -72,51 +85,41 @@ function buildTooltip(raw: TooltipParam[] | TooltipParam): string {
 
 function buildOption() {
   return {
-    animation: true,
-    animationDuration: 800,
-    animationEasing: "cubicOut",
-    animationDurationUpdate: 450,
-    tooltip: {
-      trigger: "axis",
-
+    ...chartBase(),
+    ...chartMotion(),
+    tooltip: chartTooltip({
       triggerOn: "mousemove|click",
       axisPointer: {
         type: "line",
-        lineStyle: { color: "#e8ecf1" },
-        label: { formatter: (params: { value: number }) => clockLabel(params.value) },
+        lineStyle: { color: CHART_AXIS_LINE },
+        label: {
+          ...chartTextStyle(),
+          formatter: (params: { value: number }) => clockLabel(params.value),
+        },
       },
-      textStyle: { color: "#1e1e24" },
       formatter: buildTooltip,
-    },
-    legend: {
-      bottom: 0,
-      itemWidth: 12,
-      itemHeight: 12,
-      itemGap: 20,
-      textStyle: { color: "#1e1e24", fontWeight: 700 },
-    },
-    grid: { top: 16, right: 8, bottom: 36, left: 8, containLabel: true },
-
+    }),
+    legend: chartLegend({ itemGap: 20 }),
     xAxis: {
       type: "value",
       min: 0,
       max: 24,
       interval: SLOT_HOURS,
-      axisLine: { lineStyle: { color: "#e8ecf1" } },
+      axisLine: chartAxisLine(),
       axisTick: { show: false },
-      axisLabel: { color: "#999", fontWeight: 600, formatter: hourLabel },
+      axisLabel: chartAxisLabel({ fontWeight: 600, formatter: hourLabel }),
       splitLine: { show: false },
     },
     yAxis: [
       {
         type: "value",
-        splitLine: { lineStyle: { color: "#f0ede8" } },
-        axisLabel: { color: "#999", formatter: compactNumber },
+        splitLine: chartSplitLine(),
+        axisLabel: chartAxisLabel({ formatter: compactNumber }),
       },
       {
         type: "value",
         splitLine: { show: false },
-        axisLabel: { color: "#999", formatter: costAxisLabel },
+        axisLabel: chartAxisLabel({ formatter: costAxisLabel }),
       },
     ],
     series: (props.series || []).map((it) => ({
@@ -125,21 +128,19 @@ function buildOption() {
       yAxisIndex: it.axisIndex,
       data: it.data || [],
       color: it.color,
-
       smooth: 0.25,
       symbol: "circle",
       symbolSize: 5,
       showSymbol: true,
       emphasis: { focus: "series" },
       lineStyle: { width: 3, color: it.color },
-      itemStyle: { color: it.color, borderColor: "#fffef5", borderWidth: 2 },
-
+      itemStyle: { color: it.color, borderColor: CHART_ITEM_BORDER, borderWidth: 2 },
       areaStyle:
         it.unit === "token"
           ? {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: "rgba(78,205,196,0.28)" },
-                { offset: 1, color: "rgba(78,205,196,0.02)" },
+                { offset: 0, color: `rgba(${CHART_ACCENT_RGB},0.28)` },
+                { offset: 1, color: `rgba(${CHART_ACCENT_RGB},0.02)` },
               ]),
             }
           : undefined,

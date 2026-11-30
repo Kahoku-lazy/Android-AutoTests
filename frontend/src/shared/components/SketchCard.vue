@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUpdated } from "vue"
+import { sketchTiltAt, sketchToneAt } from "@/shared/helpers/sketchCard"
+
+const DEFAULT_TONE = "var(--c-dashboard)"
+const DEFAULT_TILT = -1.2
 
 const props = withDefaults(
   defineProps<{
@@ -14,13 +18,13 @@ const props = withDefaults(
     tilt?: number
     deletable?: boolean
     deleteLabel?: string
+
+    seed?: number
   }>(),
   {
     description: "",
     meta: "",
     icon: "layers",
-    tone: "var(--c-dashboard)",
-    tilt: -1.2,
     deletable: false,
     deleteLabel: "删除",
   },
@@ -31,9 +35,21 @@ const emit = defineEmits<{
   delete: [e: MouseEvent]
 }>()
 
+const resolvedTone = computed(() => {
+  if (props.tone) return props.tone
+  if (props.seed !== undefined && props.seed !== null) return sketchToneAt(props.seed)
+  return DEFAULT_TONE
+})
+
+const resolvedTilt = computed(() => {
+  if (props.tilt !== undefined && props.tilt !== null) return props.tilt
+  if (props.seed !== undefined && props.seed !== null) return sketchTiltAt(props.seed)
+  return DEFAULT_TILT
+})
+
 const rootStyle = computed(() => ({
-  "--sketch-accent": props.tone,
-  "--sketch-tilt": `${props.tilt}deg`,
+  "--sketch-accent": resolvedTone.value,
+  "--sketch-tilt": `${resolvedTilt.value}deg`,
 }))
 
 function refreshIcons() {

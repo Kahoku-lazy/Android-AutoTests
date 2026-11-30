@@ -1,5 +1,5 @@
-import { describe, expect, it, beforeEach, vi } from "vitest"
-import { fetchDashboardStats, fetchRecentActivities } from "@/modules/dashboard/api"
+﻿import { describe, expect, it, beforeEach, vi } from "vitest"
+import { fetchDashboardStats } from "@/modules/dashboard/api"
 import {
   mapStatsResponse,
   useDashboardStats,
@@ -8,7 +8,6 @@ import type { DashboardRawData } from "@/shared/types/dashboard"
 
 vi.mock("@/modules/dashboard/api", () => ({
   fetchDashboardStats: vi.fn(),
-  fetchRecentActivities: vi.fn(),
 }))
 
 const ZERO_METRIC = { today: 0, total: 0 }
@@ -44,6 +43,7 @@ function makeRaw(): DashboardRawData {
     },
     execution_summary: { passed: 50, failed: 3 },
     recent_tasks: [{ id: "r1", status: "success", title: "冒烟" }],
+    recent_activities: [{ type: "success", action: "执行完成", time: "10:00" }],
     last_updated: "2026-08-13 10:00",
     system_status: "no_device",
   }
@@ -57,12 +57,6 @@ describe("[P0] useDashboardStats", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(fetchDashboardStats).mockResolvedValue(makeStatsRes(true, makeRaw()) as never)
-    vi.mocked(fetchRecentActivities).mockResolvedValue({
-      data: {
-        status: true,
-        data: [{ type: "success", action: "执行完成", time: "10:00" }],
-      },
-    } as never)
   })
 
   it("loadData 成功：映射全部字段，loading 结束，无 error", async () => {
@@ -108,32 +102,26 @@ describe("[P0] useDashboardStats", () => {
     expect(s.error.value).toBe("统计数据加载失败，请检查网络连接")
   })
 
-  it("stats 成功 + activities 抛错：error 为活动加载失败", async () => {
-    vi.mocked(fetchRecentActivities).mockRejectedValue(new Error("boom"))
-
-    const s = useDashboardStats()
-    await s.loadData()
-
-    expect(s.error.value).toBe("活动记录加载失败，请检查网络连接")
-    expect(s.activities.value).toEqual([])
-  })
-
-  it("stats 失败 + activities 抛错：error 保持 stats 的错误，不被覆盖", async () => {
+  it("304：不写任何状态，也不报错", async () => {
     vi.mocked(fetchDashboardStats).mockResolvedValue({
-      data: { status: false, message: "服务端统计暂不可用" },
+      status: 304,
+      headers: { etag: '"abc"' },
+      data: "",
     } as never)
-    vi.mocked(fetchRecentActivities).mockRejectedValue(new Error("boom"))
 
     const s = useDashboardStats()
     await s.loadData()
 
-    expect(s.error.value).toBe("服务端统计暂不可用")
+    expect(s.error.value).toBeNull()
+    expect(s.stats.value.devices.total).toBe(0)
+    expect(s.activities.value).toEqual([])
+    expect(s.loading.value).toBe(false)
   })
 
-  it("activities 业务失败：activities 保持空数组", async () => {
-    vi.mocked(fetchRecentActivities).mockResolvedValue({
-      data: { status: false, message: "无活动" },
-    } as never)
+  it("recent_activities 缺失：activities 保持空数组", async () => {
+    const raw = makeRaw()
+    delete (raw as { recent_activities?: unknown }).recent_activities
+    vi.mocked(fetchDashboardStats).mockResolvedValue(makeStatsRes(true, raw) as never)
 
     const s = useDashboardStats()
     await s.loadData()
@@ -158,9 +146,6 @@ describe("[P0] useDashboardStats", () => {
         resolveStats = r
       }) as never,
     )
-    vi.mocked(fetchRecentActivities).mockResolvedValue({
-      data: { status: true, data: [] },
-    } as never)
 
     const s = useDashboardStats()
     const p = s.refreshData()
@@ -203,7 +188,6 @@ describe("[P0] useDashboardStats", () => {
     expect(s.stats.value.devices.online).toBe(3)
 
     vi.mocked(fetchDashboardStats).mockRejectedValue(new Error("boom"))
-    vi.mocked(fetchRecentActivities).mockRejectedValue(new Error("boom"))
 
     await s.refreshSilently()
 

@@ -117,11 +117,14 @@ def test_publish_keeps_old_prompt_after_role_changes():
     assert published.status_code == 200
     again = _publish(author, assistant_id)
     assert again.status_code == 400
-    assert published.data["has_secret"] is False
+    assert set(published.data) == {"assistant_id", "version"}
     stored = AssistantRelease.objects.get(
         target_kind="assistant", target_id=assistant_id, version=1
     )
     assert stored.payload["system_prompt"] == "发布时的提示词"
+    assert stored.payload["api_key_env"] == "DEEPSEEK_API_KEY"
+    assert "api_key" not in stored.payload
+    assert "secret" not in stored.payload
     assert AIAssistant.objects.get(assistant_id=assistant_id).release_state == "published"
 
 

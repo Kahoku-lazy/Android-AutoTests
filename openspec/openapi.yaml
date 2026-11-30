@@ -3614,6 +3614,9 @@ components:
           items:
             type: object
             additionalProperties: {}
+        revision:
+          type: integer
+          minimum: 0
     Query:
       type: object
       properties:
@@ -3782,6 +3785,9 @@ components:
           items:
             type: object
             additionalProperties: {}
+        revision:
+          type: integer
+          minimum: 0
       required:
       - name
     SopWorkflowOutput:

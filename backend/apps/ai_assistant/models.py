@@ -204,6 +204,8 @@ class AIAssistantThread(models.Model):
     title = models.CharField(max_length=80, default="", blank=True)
     snapshot = models.JSONField(default=dict, blank=True)
     status = models.CharField(max_length=16, default=STATUS_IDLE)
+    owner_instance = models.CharField(max_length=64, default="", blank=True)
+    heartbeat_at = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

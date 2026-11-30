@@ -36,18 +36,32 @@
 
 ## 评测：只评分，不闸门
 
-评测用 DeepEval 的 LLM 裁判（`GEval` + `deepseek-chat`）给两件事打分，各 0–1 分并附理由：
+评测方法目录在 `engines/eval/methods.py`，现有 **3 种**：`prompt_quality` / `handover_quality`
+（DeepEval `GEval` 裁判，各 0–1 分并附理由）与 `case_suite`（真机跑「UI 执行评测题」）。
 
 | 指标 | 评什么 | 输入 |
 | --- | --- | --- |
 | `prompt_quality` | 角色是否清楚、流程是否可执行、工具与约束是否明确、异常与收尾是否交代 | 执行角色的系统提示词正文 |
 | `handover_quality` | 做了什么、停在哪、下一步从哪开始、有无臆造 | 一条历史运行产物的 `summary.final_text` |
+| `case_suite` | 「UI 执行评测题」在真机上按步骤动作 + 断言跑通的比例 | `ai_eval_cases` / `ai_eval_case_steps` 题库 + 调用方传入的 `serial` |
 
-- 落库两张表：`ai_eval_scores`（一次评测一行：目标、提示词指纹、来源运行、判分模型、时刻）与 `ai_eval_score_items`（每指标一行：分数、理由、阈值）。**历史按目标可查，供改提示词前后对比。**
-- 交接文本来自**已归档运行产物**（助手取 `logs/agents/assistants/**`、工作流取 `logs/agents/backend_bridge/**`），评测本身不跑真机。
+- **裁判模型不钉死**：取自 `AIModelConfig`——显式给 `model_config_id` 时用它，否则回落到
+  `api_key_env="DEEPSEEK_API_KEY"` 的那条配置，再把它的 `provider` / `model_name` 传给裁判。
+  不要再写成「固定 `deepseek-chat`」。
+- 落库**五张表**：`ai_eval_cases`（评测题）／`ai_eval_case_steps`（题目步骤：action / assertion / anchor）／
+  `ai_eval_scores`（一次评测一行：目标、提示词指纹、来源运行、判分模型、方法、报告与 `test_run` 路径）／
+  `ai_eval_score_items`（每指标一行：分数、理由、阈值）／`ai_eval_case_results`（真题逐条结果：步骤通过数、尝试次数、耗时、失败步骤）。**历史按目标可查，供改提示词前后对比。**
+- **`prompt_quality` / `handover_quality` 不跑真机**：交接文本来自已归档运行产物
+  （助手取 `logs/agents/assistants/**`、工作流取 `logs/agents/backend_bridge/**`）。
+  **`case_suite` 相反，必须跑真机**：经 `engines.backend_bridge.device_guard.require_online(serial)`
+  校验设备在线后才开跑，序列号由调用方传入，不能自动探测。
 - 判分调用单独入账：`usage_ledger` 的 `source="assistant_eval_judge"`，`event_id` 带评分行 id 与序号做幂等。
-- **发布不看评分**：名片与工作流只校验「草稿 + 编辑权」；评分只作参考。旧的自研自测（固定剧本 + 四把尺子 + 假世界）与三张表已删除。
-- 接口：`POST /api/ai/eval-scores/`（发起评分，同步返回）、`GET /api/ai/eval-scores/`（历史）、`GET /api/ai/eval-candidates/`（可选运行产物）。
+- **发布不看评分**：名片与工作流只校验「草稿 + 编辑权」；评分只作参考。
+  旧的自研自测（固定剧本 + 四把尺子 + 假世界）已删除；`ai_eval_cases` / `ai_eval_case_steps` /
+  `ai_eval_case_results` 是后来新增的**真题库**，不是那套旧机制的复活。
+- 接口（`/api/ai/`，全部带尾斜杠）8 条：`eval-methods/`、`eval-cases/`、`eval-cases/<int:case_id>/`、
+  `eval-reports/<int:run_id>/`、`eval-runs/`、`eval-scores/`（GET 历史 / POST 发起评分）、
+  `eval-candidates/`、`eval-suite-scores/`。
 - 依赖：`deepeval>=4.3.5` 只在评分服务里延迟 import，并设 `DEEPEVAL_TELEMETRY_OPT_OUT=1`；它把 `click` 钉在 `<8.4.0`，与 `huggingface-hub`（cnstd→OCR）的下限冲突，属已知代价。
 
 ## 分层纪律

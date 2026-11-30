@@ -7,8 +7,8 @@
 
 ## 技术规范
 
-1. 编程语言： TypeScript 5.4
-2. 前端框架： Vue 3.4 + Vite 6 + Element Plus
+1. 编程语言： TypeScript 5.4（实装 5.4.5）
+2. 前端框架： Vue 3.5 + Vite 6 + Element Plus（`package.json` 声明 `vue ^3.4.0`，实装 3.5.46；Vite 实装 6.4.6）
 3. 其它技术： Vue Router、ECharts、axios
 
 ## 怎么用

@@ -1,6 +1,6 @@
 """
-调试入口: 
-    python -m temps.runtime
+遗留统计脚本：依赖方向检查的真相源是仓库根 `.linting` + `python -m utils.linting`（见同目录 scan_import.md）。
+本文件只做一次性 import 计数，直接 `python .agents/docs/scan_import/scan_imports.py` 运行。
 """
 import ast, pathlib, collections
 

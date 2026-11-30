@@ -67,7 +67,7 @@
 
 ## 8. 修订说明（相对旧版）
 
-- **2026-11-24 注释方案全仓化**：模块头 4 字段模板正文迁至 [`python-docstring-style.md`](python-docstring-style.md)，适用范围从 `engines/**` 扩到全仓在册 Python 代码（排除 Django 固定脚手架与非产品代码）；本文 §2 变为指针，§6 范围由 `engines/agents/**` 更正为 `engines/ae_harness/tools/**`。变更单：`openspec/changes/repo-wide-python-docstring`。
+- **2026-11-24 注释方案全仓化**：模块头 4 字段模板正文迁至 [`python-docstring-style.md`](python-docstring-style.md)，适用范围从 `engines/**` 扩到全仓在册 Python 代码（排除 Django 固定脚手架与非产品代码）；本文 §2 变为指针，§6 范围由 `engines/agents/**` 更正为 `engines/ae_harness/tools/**`。变更单：`openspec/changes/archive/2026-11-26-repo-wide-python-docstring`。
 - **2026-11-24 注释收敛**：模块头只保留 4 字段（模块功能 / Python 调试 / 时间 / 测试），删除 `文件名`、`路径`、`作者`、`版本`、`修改时间`、`类型`、`简介说明`、`关联模块`；函数 / 类 / 行内注释默认不写，仅工具函数保留「首行摘要 + `Args:`」；`Raises:` 不再强制。存量代码不迁移，检查器只对新写 / 改动的文件生效。
 - 修正工具示例名为 `tool_device.py` / `tool_serial.py`，与当时的 `engines/agents/` 子索引一致（该目录已于 2026-11-17 退役，现行规则见外置模块文档）。  
 - 区分全 `engines` 通用规则与 `agents` 专规。  

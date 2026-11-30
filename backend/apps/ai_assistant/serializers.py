@@ -124,6 +124,7 @@ class SopWorkflowInputSerializer(serializers.Serializer):
     verifier_assistant_id = serializers.CharField(max_length=12, required=False, allow_blank=True)
     leader_assistant_id = serializers.CharField(max_length=12, required=False, allow_blank=True)
     members = serializers.ListField(child=serializers.DictField(), required=False, default=list)
+    revision = serializers.IntegerField(required=False, min_value=0)
 
     def validate_name(self, value: str) -> str:
         name = (value or "").strip()

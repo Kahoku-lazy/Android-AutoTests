@@ -49,12 +49,12 @@ from backend.apps.ai_assistant.services.assistant_threads import (
     list_messages,
     list_thread_logs,
     list_threads,
-    mark_interrupted_running,
     message_rows,
     new_thread_fields,
     rename_thread,
     resolve_thread_report,
     send_message,
+    sweep_stale_running,
 )
 from backend.apps.ai_assistant.services.discover import discover_model_names
 from backend.apps.ai_assistant.services.model_configs import (
@@ -163,8 +163,8 @@ def grant_assistant_author(user_id: int) -> AssistantAuthorGrant:
     return grant
 
 
-def mark_interrupted_threads() -> int:
-    return mark_interrupted_running()
+def sweep_stale_threads(now=None) -> int:
+    return sweep_stale_running(now)
 
 
 def revoke_assistant_author(user_id: int) -> bool:
@@ -284,7 +284,10 @@ def update_sop_workflow(
     *,
     leader_assistant_id: str = "",
     members: list[dict] | None = None,
+    revision: int | None = None,
 ) -> AISopWorkflow:
+    if revision is not None and int(revision) != int(workflow.revision):
+        raise ValueError("内容已变化，请先刷新")
     fields = prepare_workflow(
         name,
         workflow.orchestration,

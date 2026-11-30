@@ -316,6 +316,7 @@ export async function updateSopWorkflow(
     verifier_assistant_id?: string
     leader_assistant_id?: string
     members?: { assistant_id: string; description: string }[]
+    revision?: number
   },
 ): Promise<SopWorkflow> {
   const { data } = await djangoClient.patch<DjangoResponse<SopWorkflow>>(

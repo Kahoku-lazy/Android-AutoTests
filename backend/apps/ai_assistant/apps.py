@@ -14,6 +14,6 @@ class AiAssistantConfig(AppConfig):
         from backend.apps.ai_assistant import api
 
         try:
-            api.mark_interrupted_threads()
+            api.sweep_stale_threads()
         except (OperationalError, ProgrammingError):
             return

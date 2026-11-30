@@ -39,6 +39,7 @@ export interface SopWorkflow {
   leader_assistant_id?: string
   members?: WorkflowMember[]
   release_state?: string
+  revision?: number
 }
 
 export interface SopWorkflowCard {

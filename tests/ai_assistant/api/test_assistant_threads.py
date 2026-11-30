@@ -232,3 +232,85 @@ def test_draft_thread_surfaces_are_hidden_from_plain_user():
     )
     assert allowed.status_code == 200
     assert allowed.data["messages"][0]["content"] == "私密"
+
+
+def test_send_freezes_display_name_and_keeps_role_name():
+    from backend.apps.ai_assistant.models import AIModelConfig, AIRole
+    from backend.apps.ai_assistant.services import assistant_threads
+
+    config = AIModelConfig.objects.create(
+        provider="deepseek", api_key_env="DEEPSEEK_API_KEY", model_name="deepseek-flash"
+    )
+    role = AIRole.objects.create(
+        role_id="20261116ro1",
+        name="执行配置",
+        model_config=config,
+        system_prompt="提示词",
+    )
+    card = AIAssistant.objects.create(
+        assistant_id="20261116_NAM",
+        display_name="小助",
+        marker="teal",
+        role_id=role.role_id,
+        tools=[],
+        release_state="published",
+    )
+    thread = AIAssistantThread.objects.create(
+        thread_id="name-thread", assistant_id=card.assistant_id
+    )
+
+    assistant_threads.send_message(thread, "你好")
+    thread.refresh_from_db()
+
+    assert thread.snapshot["name"] == "小助"
+    assert thread.snapshot["role_name"] == "执行配置"
+    assert thread.owner_instance
+    assert thread.heartbeat_at is not None
+
+
+def test_sweep_marks_only_stale_running():
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from backend.apps.ai_assistant.services import assistant_threads
+
+    card = _card()
+    now = timezone.now()
+    fresh = AIAssistantThread.objects.create(
+        thread_id="sweep-fresh",
+        assistant_id=card.assistant_id,
+        status=AIAssistantThread.STATUS_RUNNING,
+        heartbeat_at=now,
+    )
+    stale = AIAssistantThread.objects.create(
+        thread_id="sweep-stale",
+        assistant_id=card.assistant_id,
+        status=AIAssistantThread.STATUS_RUNNING,
+        heartbeat_at=now - timedelta(seconds=120),
+    )
+    legacy = AIAssistantThread.objects.create(
+        thread_id="sweep-legacy",
+        assistant_id=card.assistant_id,
+        status=AIAssistantThread.STATUS_RUNNING,
+    )
+    AIAssistantThread.objects.filter(pk=legacy.pk).update(updated_at=now - timedelta(seconds=120))
+    done = AIAssistantThread.objects.create(
+        thread_id="sweep-done",
+        assistant_id=card.assistant_id,
+        status=AIAssistantThread.STATUS_DONE,
+        heartbeat_at=now - timedelta(seconds=120),
+    )
+
+    first = assistant_threads.sweep_stale_running(now)
+    second = assistant_threads.sweep_stale_running(now)
+
+    assert (first, second) == (2, 0)
+    fresh.refresh_from_db()
+    stale.refresh_from_db()
+    legacy.refresh_from_db()
+    done.refresh_from_db()
+    assert fresh.status == AIAssistantThread.STATUS_RUNNING
+    assert stale.status == AIAssistantThread.STATUS_INTERRUPTED
+    assert legacy.status == AIAssistantThread.STATUS_INTERRUPTED
+    assert done.status == AIAssistantThread.STATUS_DONE

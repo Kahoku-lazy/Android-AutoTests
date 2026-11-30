@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import os
 import secrets
+import socket
+import threading
 
+from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone
 
 from backend.apps.ai_assistant.models import (
@@ -15,6 +20,7 @@ from backend.apps.ai_assistant.models import (
     AIRole,
 )
 from backend.apps.ai_assistant.services.assistant_cards import AssistantRoleMissingError
+from utils.logs import backend_log
 
 __all__ = [
     "AssistantRoleMissingError",
@@ -25,12 +31,17 @@ __all__ = [
     "is_safe_report_id",
     "list_messages",
     "list_threads",
-    "mark_interrupted_running",
     "message_rows",
     "queue_turn",
     "rename_thread",
     "send_message",
+    "sweep_stale_running",
 ]
+
+HEARTBEAT_SECONDS = 15
+STALE_SECONDS = HEARTBEAT_SECONDS * 3
+_INSTANCE_ID = f"{socket.gethostname()}:{os.getpid()}:{secrets.token_hex(3)}"
+_heartbeat_timers: dict[str, threading.Timer] = {}
 
 
 def _local_iso(value) -> str:
@@ -127,7 +138,8 @@ def _snapshot_for(card: AIAssistant) -> dict:
         raise AssistantRoleMissingError("Agent 配置不存在")
     config = role.model_config
     return {
-        "name": role.name,
+        "name": card.display_name,
+        "role_name": role.name,
         "provider": config.provider,
         "api_key_env": config.api_key_env,
         "model_name": config.model_name,
@@ -137,9 +149,43 @@ def _snapshot_for(card: AIAssistant) -> dict:
     }
 
 
+def _beat(thread_id: str) -> None:
+    from django.db import close_old_connections
+
+    close_old_connections()
+    try:
+        updated = AIAssistantThread.objects.filter(
+            thread_id=thread_id,
+            status=AIAssistantThread.STATUS_RUNNING,
+        ).update(heartbeat_at=timezone.now())
+    except Exception:  # noqa: BLE001 - 心跳失败只记日志，不打断轮次
+        backend_log.exception("assistant heartbeat failed thread=%s", thread_id)
+        updated = 0
+    if not updated:
+        _heartbeat_timers.pop(thread_id, None)
+        return
+    timer = threading.Timer(HEARTBEAT_SECONDS, _beat, args=(thread_id,))
+    timer.daemon = True
+    _heartbeat_timers[thread_id] = timer
+    timer.start()
+
+
+def start_heartbeat(thread_id: str) -> None:
+    stop_heartbeat(thread_id)
+    timer = threading.Timer(HEARTBEAT_SECONDS, _beat, args=(thread_id,))
+    timer.daemon = True
+    _heartbeat_timers[thread_id] = timer
+    timer.start()
+
+
+def stop_heartbeat(thread_id: str) -> None:
+    timer = _heartbeat_timers.pop(thread_id, None)
+    if timer is not None:
+        timer.cancel()
+
+
 def queue_turn(thread: AIAssistantThread) -> None:
     import sys
-    import threading
 
     if getattr(settings, "TESTING", False) or "pytest" in sys.modules:
         return
@@ -161,6 +207,7 @@ def _run_turn(thread_id: str) -> None:
     thread = get_thread(thread_id)
     if thread is None or thread.status != AIAssistantThread.STATUS_RUNNING:
         return
+    start_heartbeat(thread_id)
     user_text = (
         thread.messages.filter(role=AIAssistantMessage.ROLE_USER)
         .order_by("-id")
@@ -194,6 +241,7 @@ def _run_turn(thread_id: str) -> None:
     except Exception as exc:
         finish_message(thread, f"执行异常: {exc}", status=AIAssistantThread.STATUS_INTERRUPTED)
     finally:
+        stop_heartbeat(thread_id)
         close_old_connections()
 
 
@@ -241,6 +289,7 @@ async def _dump_meta(
         "assistant_id": assistant_id,
         "thread_id": thread_id,
         "agent": str(getattr(agent, "name", "") or ""),
+        "role_name": str(snapshot.get("role_name") or ""),
         "model": str(getattr(model, "model", "") or ""),
         "provider": str(snapshot.get("provider") or ""),
         "base_url": str(snapshot.get("base_url") or ""),
@@ -360,7 +409,11 @@ def send_message(thread: AIAssistantThread, content: str) -> AIAssistantMessage:
         thread.snapshot = _snapshot_for(card)
     thread.messages.create(role=AIAssistantMessage.ROLE_USER, content=content)
     thread.status = AIAssistantThread.STATUS_RUNNING
-    thread.save(update_fields=["snapshot", "status", "updated_at"])
+    thread.owner_instance = _INSTANCE_ID
+    thread.heartbeat_at = timezone.now()
+    thread.save(
+        update_fields=["snapshot", "status", "owner_instance", "heartbeat_at", "updated_at"]
+    )
     queue_turn(thread)
     return thread.messages.order_by("-id").first()
 
@@ -401,11 +454,10 @@ def cancel_thread(thread: AIAssistantThread) -> bool:
     return True
 
 
-def mark_interrupted_running() -> int:
-    running = AIAssistantThread.objects.filter(status=AIAssistantThread.STATUS_RUNNING)
-    count = 0
-    for thread in running:
-        thread.status = AIAssistantThread.STATUS_INTERRUPTED
-        thread.save(update_fields=["status"])
-        count += 1
-    return count
+def sweep_stale_running(now=None) -> int:
+    moment = now or timezone.now()
+    cutoff = moment - timedelta(seconds=STALE_SECONDS)
+    stale = AIAssistantThread.objects.filter(status=AIAssistantThread.STATUS_RUNNING).filter(
+        Q(heartbeat_at__lt=cutoff) | Q(heartbeat_at__isnull=True, updated_at__lt=cutoff)
+    )
+    return int(stale.update(status=AIAssistantThread.STATUS_INTERRUPTED, updated_at=moment))

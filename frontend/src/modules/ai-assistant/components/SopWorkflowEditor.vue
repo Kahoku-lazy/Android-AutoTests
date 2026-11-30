@@ -69,7 +69,10 @@ async function save(): Promise<void> {
           : [],
     }
     if (props.workflow) {
-      await updateSopWorkflow(props.workflow.id, payload)
+      await updateSopWorkflow(props.workflow.id, {
+        ...payload,
+        revision: props.workflow.revision,
+      })
       ElMessage.success("工作流已保存")
     } else {
       await createSopWorkflow(payload)

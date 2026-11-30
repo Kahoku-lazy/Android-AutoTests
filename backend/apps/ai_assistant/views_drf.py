@@ -515,10 +515,7 @@ class AssistantPublishView(APIView):
             release = api.publish_assistant(card)
         except ValueError as exc:
             raise ValidationError(str(exc)) from exc
-        secret = "api_key" in release.payload or "secret" in release.payload
-        return Response(
-            {"assistant_id": assistant_id, "version": release.version, "has_secret": secret}
-        )
+        return Response({"assistant_id": assistant_id, "version": release.version})
 
 
 class WorkflowPublishView(APIView):
@@ -710,6 +707,7 @@ class SopWorkflowDetailView(APIView):
                 data.get("verifier_assistant_id") or "",
                 leader_assistant_id=data.get("leader_assistant_id") or "",
                 members=data.get("members") or [],
+                revision=data.get("revision"),
             )
         except (
             api.WorkflowNameError,
@@ -718,6 +716,8 @@ class SopWorkflowDetailView(APIView):
             api.WorkflowBindingError,
         ) as exc:
             raise ValidationError(str(exc)) from exc
+        except ValueError as exc:
+            return Response({"message": str(exc)}, status=status.HTTP_409_CONFLICT)
         return Response(SopWorkflowOutputSerializer(workflow).data)
 
     @extend_schema(responses=OpenApiTypes.OBJECT)

@@ -238,3 +238,42 @@ def test_team_publish_requires_published_members():
     allowed = _publish()
     assert allowed.status_code == 200
     assert allowed.data["version"] == 1
+
+
+def test_workflow_save_rejects_stale_revision():
+    card = _card("20261117_RV1", "并发")
+    workflow = AISopWorkflow.objects.create(
+        name="并发流程",
+        executor_assistant_id=card.assistant_id,
+        verifier_assistant_id=card.assistant_id,
+    )
+    opened_at = workflow.revision
+
+    saved = _call(
+        "patch",
+        workflow.id,
+        {
+            "name": "改一次",
+            "executor_assistant_id": card.assistant_id,
+            "verifier_assistant_id": card.assistant_id,
+            "revision": opened_at,
+        },
+    )
+    assert saved.status_code == 200
+
+    conflict = _call(
+        "patch",
+        workflow.id,
+        {
+            "name": "再改一次",
+            "executor_assistant_id": card.assistant_id,
+            "verifier_assistant_id": card.assistant_id,
+            "revision": opened_at,
+        },
+    )
+
+    assert conflict.status_code == 409
+    assert "内容已变化" in str(conflict.data)
+    workflow.refresh_from_db()
+    assert workflow.name == "改一次"
+    assert workflow.revision == opened_at + 1

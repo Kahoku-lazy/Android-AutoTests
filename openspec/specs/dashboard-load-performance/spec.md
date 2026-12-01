@@ -27,50 +27,6 @@
 - **THEN** 后台期间不轮询
 - **AND** 回到可见时立即补一次
 
-### Requirement: 统计接口只读一次智能体且不取头像
-
-`GET /api/dashboard/stats/` 与 `GET /api/dashboard/activities/` MUST 在一次请求内只加载一次当前用户可见的智能体列表，MUST NOT 读取 `avatar` 大字段；单次统计请求的 SQL 条数 MUST NOT 超过 25 条。响应字段、统计口径与排序 MUST 保持不变。
-
-#### Scenario: 一次请求只查一次智能体
-
-- **WHEN** 客户端请求仪表盘统计
-- **THEN** 该请求对 `ai_agents` 的查询恰好一次
-- **AND** 查询列中不包含 `avatar`
-
-#### Scenario: 查询预算
-
-- **WHEN** 在当前数据规模（约 20 个任务、4 千条用量记录）下请求统计接口
-- **THEN** 单次请求 SQL 条数不超过 25 条
-- **AND** 进程内耗时不超过 1.5 秒
-
-#### Scenario: 响应结构不变
-
-- **WHEN** 对比改动前后的统计响应
-- **THEN** 顶层字段（devices / cases / agents / ai_usage / usage_ledger / charts / execution_summary / recent_tasks / …）完全一致
-- **AND** `usage_ledger` 的 today / total / voice_today / voice_total / recent 结构与数值口径一致
-
-### Requirement: 用量汇总单次聚合
-
-用量汇总 MUST 通过一次按 `category` + `provider` 的分组聚合完成，MUST NOT 为每个分类再单独查询厂商；同一周期与来源 MUST NOT 重复执行相同聚合。今日、累计、语音今日、语音累计与最近明细 SHALL 由一次批量调用产出。
-
-#### Scenario: 分类数量不影响查询数
-
-- **WHEN** 用量记录按分类与厂商分组统计
-- **THEN** 查询数与分类数量无关
-- **AND** 不再出现「每个分类一次厂商聚合」的 N+1
-
-#### Scenario: 输出与旧口径一致
-
-- **WHEN** 用同一批数据比较新旧汇总结果
-- **THEN** total、categories、providers 的 tokens / cost / calls 数值一致
-- **AND** 分类与厂商的排序仍按 token 降序
-
-#### Scenario: 批量产出五个口径
-
-- **WHEN** 仪表盘请求用量汇总
-- **THEN** 一次调用返回 today / total / voice_today / voice_total / recent
-- **AND** 用量相关查询不超过 6 条
-
 ### Requirement: 统计接口的条件请求
 
 `GET /api/dashboard/stats/` SHALL 在响应头返回 `ETag`，其值 MUST 只由响应内容决定（同一内容必得同一 `ETag`）。请求带 `If-None-Match` 且与当前内容一致时，接口 MUST 返回 304 且响应体为空，MUST NOT 重复序列化聚合结果。前端收到 304 时 MUST 跳过响应映射与状态写入。
@@ -107,3 +63,54 @@
 
 - **WHEN** 两个用户在同一窗口内先后请求
 - **THEN** 各自拿到与自己身份一致的 `cases.breakdown` 与 `ops` 字段
+
+### Requirement: 统计响应字段
+
+`GET /api/dashboard/stats/` 的顶层字段 MUST 固定为 `devices`、`cases`、`assistants`、`workflows`、`runs`、`ai_usage`、`charts`、`execution_summary`、`recent_tasks`、`recent_activities`、`last_updated`、`system_status`，运营身份另含 `ops`。`recent_activities` MUST 保留：首屏最近动态由统计接口一并返回，历史翻页仍走 `/api/dashboard/activities/`。响应 MUST NOT 再包含 `usage_ledger`；`ai_usage` MUST NOT 再包含 `by_role`、`agents`、`archived_hourly_cost`；`charts.ai_tokens` MUST NOT 再包含 `voice_by_model`。
+
+#### Scenario: 顶层字段清单固定
+
+- **WHEN** 客户端请求仪表盘统计接口
+- **THEN** 顶层字段恰为上文列出的 12 个（运营身份 13 个）
+- **AND** 不存在 `usage_ledger` 键
+
+#### Scenario: 首屏动态来自统计响应
+
+- **WHEN** 客户端请求统计接口且最近有工作流任务
+- **THEN** 响应含 `recent_activities`，页面的「最近动态」直接渲染它
+- **AND** 历史弹窗仍请求 `/api/dashboard/activities/`
+
+#### Scenario: 死字段不再出现
+
+- **WHEN** 检查响应中的 `ai_usage` 与 `charts.ai_tokens`
+- **THEN** `ai_usage` 不含 `by_role`、`agents` 与 `archived_hourly_cost`
+- **AND** `charts.ai_tokens` 不含 `voice_by_model`
+
+### Requirement: 统计查询预算与一致性
+
+`GET /api/dashboard/stats/` 的单次请求 SHALL 在同一数据库快照内完成全部聚合，MUST NOT 让同一响应里的不同字段来自不同时刻。缓存未命中时单次请求的 SQL 条数 MUST NOT 超过 15 条，进程内耗时 MUST NOT 超过 1.2 秒；命中进程内合并窗口时，聚合相关 SQL 条数 MUST 为 0。对 `ai_usage_records` 的过滤 MUST 使用 `occurred_at` 上的范围比较，MUST NOT 对列套用日期函数；查询计划 MUST 命中 `idx_usage_time`，MUST NOT 退化为对整表的顺序扫描。同一进程内 30 秒窗口（与前端轮询间隔对齐）的重复请求 MUST 复用同一次聚合结果，此时 `last_updated` MUST 为该次聚合的时刻；内容未变时 MUST 由现有 ETag/304 要求短路，MUST NOT 重复序列化响应体。
+
+#### Scenario: 查询预算与耗时
+
+- **WHEN** 在约 20 个任务、4 千条用量记录的数据规模下请求统计接口且缓存未命中
+- **THEN** 单次请求 SQL 条数不超过 15 条
+- **AND** 进程内耗时不超过 1.2 秒
+
+#### Scenario: 账本过滤走索引
+
+- **WHEN** 检查统计请求中针对 `ai_usage_records` 的查询计划
+- **THEN** 过滤条件为 `occurred_at >= ?` 形式的范围比较
+- **AND** 查询计划命中 `idx_usage_time`，不出现 `SCAN ai_usage_records`
+
+#### Scenario: 同一响应来自同一快照
+
+- **WHEN** 在持续写入账本行的同时请求统计接口
+- **THEN** 响应内部自洽：`ai_usage.total_tokens.today` 等于 `charts.today_usage.tokens` 中非空项之和
+- **AND** `ai_usage.total_tokens.today` 等于 `ai_usage.input_tokens.today` 与 `ai_usage.output_tokens.today` 之和
+- **AND** 连续 20 次请求均满足上述两条
+
+#### Scenario: 三十秒窗口内的重复请求被合并
+
+- **WHEN** 同一进程在 30 秒内收到两次统计请求
+- **THEN** 第二次请求不再执行聚合查询
+- **AND** 两次响应的 `last_updated` 相同

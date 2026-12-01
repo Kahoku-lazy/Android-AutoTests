@@ -50,7 +50,7 @@ const DEFAULT_AI_USAGE: AiUsage = {
 
 const DEFAULT_STATS: DashboardStats = {
   devices: { online: 0, total: 0 },
-  cases: { total: 0, enabled: 0, breakdown: [] },
+  cases: { total: 0, breakdown: [] },
   assistants: { total: 0 },
   workflows: { total: 0 },
   runs: { active: 0, pending: 0 },
@@ -93,7 +93,6 @@ export function mapStatsResponse(raw: DashboardRawData): MappedData {
       },
       cases: {
         total: raw.cases?.total ?? 0,
-        enabled: raw.cases?.enabled ?? 0,
         breakdown: raw.cases?.breakdown ?? [],
       },
       assistants: { total: raw.assistants?.total ?? 0 },

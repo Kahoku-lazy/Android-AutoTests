@@ -5,6 +5,7 @@ import { mount } from "@vue/test-utils"
 import DashboardView from "@/modules/dashboard/index.vue"
 
 const operator = ref(false)
+const systemStatus = ref("normal")
 
 vi.mock("@/shared/composables/useAuthUser", () => ({
   useAuthUser: () => ({ isOperator: operator }),
@@ -19,7 +20,7 @@ vi.mock("@/modules/dashboard/DashboardView.logic", () => ({
     PAGE_HEADER: { title: "仪表盘", subtitle: "", icon: "layout-dashboard", iconGradient: "" },
     stats: ref({
       devices: { online: 2, total: 2 },
-      cases: { total: 0, enabled: 0, breakdown: [] },
+      cases: { total: 0, breakdown: [] },
       assistants: { total: 3 },
       workflows: { total: 1 },
       runs: { active: 1, pending: 0 },
@@ -42,7 +43,7 @@ vi.mock("@/modules/dashboard/DashboardView.logic", () => ({
     }),
     recentTasks: ref([]),
     lastUpdated: ref(""),
-    systemStatus: ref("normal"),
+    systemStatus,
     activities: ref([]),
     caseProjectCards: ref([]),
     todayUsageSeries: ref([]),
@@ -84,6 +85,15 @@ function mountDashboard() {
 describe("[P0] 平台概览卡片", () => {
   beforeEach(() => {
     operator.value = false
+    systemStatus.value = "normal"
+  })
+
+  it("页脚按 system_status 显示设备状态文案", () => {
+    expect(mountDashboard().text()).toContain("正常运行")
+
+    systemStatus.value = "no_devices"
+
+    expect(mountDashboard().text()).toContain("无设备连接")
   })
 
   it("按顺序展示五张运行卡", () => {

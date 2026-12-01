@@ -47,10 +47,13 @@ def _seed_ledger() -> None:
     )
 
 
+_ZERO_TASK_COUNTS = {"total": 0, "today": 0, "running": 0, "pending": 0}
+
+
 def test_usage_stats_sums_ledger_rows_without_dead_keys():
     _seed_ledger()
 
-    stats = ai_usage_stats("1")
+    stats = ai_usage_stats(_ZERO_TASK_COUNTS)
 
     for key in _DEAD_AI_USAGE_KEYS:
         assert key not in stats

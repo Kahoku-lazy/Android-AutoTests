@@ -2,8 +2,6 @@ export interface CaseBreakdownItem {
   project_id: number
   name: string
   total: number
-
-  enabled?: number
 }
 
 export interface AiUsageMetric {
@@ -31,7 +29,7 @@ export interface OpsCounts {
 
 export interface DashboardStats {
   devices: { online: number; total: number }
-  cases: { total: number; enabled: number; breakdown: CaseBreakdownItem[] }
+  cases: { total: number; breakdown: CaseBreakdownItem[] }
   assistants: { total: number }
   workflows: { total: number }
   runs: { active: number; pending: number }
@@ -121,7 +119,7 @@ export interface ActivityItem {
 
 export interface DashboardRawData {
   devices: { online: number; total: number }
-  cases: { total: number; enabled: number; breakdown: CaseBreakdownItem[] }
+  cases: { total: number; breakdown: CaseBreakdownItem[] }
   assistants?: { total: number }
   workflows?: { total: number }
   runs: { active: number; pending?: number }

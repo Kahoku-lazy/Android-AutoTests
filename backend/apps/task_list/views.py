@@ -241,7 +241,6 @@ class AgentTaskStatsAPIView(APIView):
         if not getattr(request, "user_id", None):
             return Response({"total": 0, "agents": []})
         data = api.task_stats(Task.objects.filter(task_kind=TaskKind.ASSISTANT_SOP))
-        data["agents"] = []
         return Response(data)
 
 

@@ -1,8 +1,8 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.db import OperationalError, ProgrammingError
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate, TruncHour
 from django.utils import timezone
 
@@ -19,25 +19,6 @@ def _task_qs(user_id):
     return Task.objects.filter(task_kind=TaskKind.ASSISTANT_SOP)
 
 
-def workflow_task_counts(user_id) -> dict:
-    empty = {"total": 0, "today": 0, "running": 0, "pending": 0}
-    if not user_id:
-        return empty
-    today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    try:
-        rows = _task_qs(user_id).values("status").annotate(count=Count("id"))
-        today = _task_qs(user_id).filter(created_at__gte=today_start).count()
-    except (OperationalError, ProgrammingError):
-        return empty
-    counts = {str(row["status"] or ""): int(row["count"]) for row in rows}
-    return {
-        "total": sum(counts.values()),
-        "today": today,
-        "running": counts.get("running", 0),
-        "pending": counts.get("pending", 0),
-    }
-
-
 def _ledger_qs():
     return ModelUsage.objects.all()
 
@@ -46,15 +27,53 @@ def _priced(qs):
     return qs.exclude(pricing_status="unpriced")
 
 
-def _unpriced_tokens(qs) -> int:
+_PRICED = ~Q(pricing_status="unpriced")
+_UNPRICED = Q(pricing_status="unpriced")
+_EMPTY_TOTALS = {
+    "in_t": 0,
+    "out_t": 0,
+    "hit_t": 0,
+    "cost_t": 0.0,
+    "in_d": 0,
+    "out_d": 0,
+    "hit_d": 0,
+    "cost_d": 0.0,
+    "unpriced_t": 0,
+    "unpriced_d": 0,
+}
+
+
+def _usage_totals(today_start) -> dict:
+    today_q = Q(occurred_at__gte=today_start)
     try:
-        row = qs.filter(pricing_status="unpriced").aggregate(
-            inp=Sum("input_tokens"),
-            out=Sum("output_tokens"),
+        row = _ledger_qs().aggregate(
+            in_t=Sum("input_tokens", filter=_PRICED),
+            out_t=Sum("output_tokens", filter=_PRICED),
+            hit_t=Sum("cache_input_tokens", filter=_PRICED),
+            cost_t=Sum("cost_total", filter=_PRICED),
+            in_d=Sum("input_tokens", filter=_PRICED & today_q),
+            out_d=Sum("output_tokens", filter=_PRICED & today_q),
+            hit_d=Sum("cache_input_tokens", filter=_PRICED & today_q),
+            cost_d=Sum("cost_total", filter=_PRICED & today_q),
+            unpriced_in_t=Sum("input_tokens", filter=_UNPRICED),
+            unpriced_out_t=Sum("output_tokens", filter=_UNPRICED),
+            unpriced_in_d=Sum("input_tokens", filter=_UNPRICED & today_q),
+            unpriced_out_d=Sum("output_tokens", filter=_UNPRICED & today_q),
         )
     except (OperationalError, ProgrammingError):
-        return 0
-    return int(row["inp"] or 0) + int(row["out"] or 0)
+        return dict(_EMPTY_TOTALS)
+    return {
+        "in_t": int(row["in_t"] or 0),
+        "out_t": int(row["out_t"] or 0),
+        "hit_t": int(row["hit_t"] or 0),
+        "cost_t": _money(row["cost_t"]),
+        "in_d": int(row["in_d"] or 0),
+        "out_d": int(row["out_d"] or 0),
+        "hit_d": int(row["hit_d"] or 0),
+        "cost_d": _money(row["cost_d"]),
+        "unpriced_t": int(row["unpriced_in_t"] or 0) + int(row["unpriced_out_t"] or 0),
+        "unpriced_d": int(row["unpriced_in_d"] or 0) + int(row["unpriced_out_d"] or 0),
+    }
 
 
 def _money(value) -> float:
@@ -62,35 +81,17 @@ def _money(value) -> float:
     return float(amount)
 
 
-def _sum_usage(qs):
-    try:
-        row = _priced(qs).aggregate(
-            inp=Sum("input_tokens"),
-            out=Sum("output_tokens"),
-            hit=Sum("cache_input_tokens"),
-            cost=Sum("cost_total"),
-        )
-    except (OperationalError, ProgrammingError):
-        return 0, 0, 0, 0.0
-    return (
-        int(row["inp"] or 0),
-        int(row["out"] or 0),
-        int(row["hit"] or 0),
-        _money(row["cost"]),
-    )
-
-
-def ai_usage_stats(user_id):
+def ai_usage_stats(tasks):
     today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    tasks = workflow_task_counts(user_id)
-    ledger = _ledger_qs()
-    today_hourly = ledger.filter(occurred_at__gte=today_start)
+    counts = tasks
+    totals = _usage_totals(today_start)
 
-    task_total = tasks["total"]
-    task_today = tasks["today"]
+    task_total = counts["total"]
+    task_today = counts["today"]
 
-    in_t, out_t, hit_t, cost_t = _sum_usage(ledger)
-    in_d, out_d, hit_d, cost_d = _sum_usage(today_hourly)
+    in_t, out_t = totals["in_t"], totals["out_t"]
+    in_d, out_d = totals["in_d"], totals["out_d"]
+    hit_t, hit_d = totals["hit_t"], totals["hit_d"]
 
     def rate(hit, inp):
         return round(hit / inp * 100, 1) if inp else 0.0
@@ -109,11 +110,8 @@ def ai_usage_stats(user_id):
             "today": avg(in_d, out_d, task_today),
             "total": avg(in_t, out_t, task_total),
         },
-        "deepseek_cost": {"today": cost_d, "total": cost_t},
-        "unpriced_tokens": {
-            "today": _unpriced_tokens(today_hourly),
-            "total": _unpriced_tokens(ledger),
-        },
+        "deepseek_cost": {"today": totals["cost_d"], "total": totals["cost_t"]},
+        "unpriced_tokens": {"today": totals["unpriced_d"], "total": totals["unpriced_t"]},
         "display_fx": {"date": DISPLAY_FX_DATE, "usd_cny": str(DISPLAY_FX_USD_CNY)},
     }
 
@@ -153,7 +151,8 @@ def _bucket_series(rows, days, start_date, key_name):
 
 
 def _daily_rows(start_date):
-    qs = _priced(_ledger_qs()).filter(occurred_at__date__gte=start_date)
+    start_at = datetime.combine(start_date, time.min)
+    qs = _priced(_ledger_qs()).filter(occurred_at__gte=start_at)
     return (
         qs.annotate(stat_date=TruncDate("occurred_at"))
         .values("model", "stat_date")
@@ -179,11 +178,11 @@ def ai_daily_series(user_id, days=7):
     cost = [0.0] * days
     start_date = first_day.date()
     try:
-        rows = (
+        rows = list(
             _priced(_ledger_qs())
-            .filter(occurred_at__date__gte=start_date)
+            .filter(occurred_at__gte=first_day)
             .annotate(stat_date=TruncDate("occurred_at"))
-            .values("stat_date")
+            .values("model", "stat_date")
             .annotate(
                 inp=Sum("input_tokens"),
                 out=Sum("output_tokens"),
@@ -198,10 +197,10 @@ def ai_daily_series(user_id, days=7):
             idx = (stat_date - start_date).days
             if not 0 <= idx < days:
                 continue
-            total_tokens[idx] = int(row["inp"] or 0) + int(row["out"] or 0)
-            cache_tokens[idx] = int(row["hit"] or 0)
-            cost[idx] = _money(row["spent"])
-        by_model = _bucket_series(_daily_rows(start_date), days, start_date, "model")
+            total_tokens[idx] += int(row["inp"] or 0) + int(row["out"] or 0)
+            cache_tokens[idx] += int(row["hit"] or 0)
+            cost[idx] = _money(Decimal(cost[idx]) + Decimal(row["spent"] or 0))
+        by_model = _bucket_series(rows, days, start_date, "model")
     except (OperationalError, ProgrammingError):
         by_model = []
 
@@ -221,12 +220,14 @@ def ai_today_usage_slots(user_id, now=None):
     now = now or timezone.now()
     now_hour = min(24.0, round(now.hour + now.minute / 60 + now.second / 3600, 2))
     today = now.date()
+    today_start = datetime.combine(today, time.min)
+    tomorrow_start = today_start + timedelta(days=1)
     hourly_tokens = [0] * _HOURS_PER_DAY
     hourly_cost = [Decimal(0)] * _HOURS_PER_DAY
     try:
         rows = (
             _priced(_ledger_qs())
-            .filter(occurred_at__date=today)
+            .filter(occurred_at__gte=today_start, occurred_at__lt=tomorrow_start)
             .annotate(stat_hour=TruncHour("occurred_at"))
             .values("stat_hour")
             .annotate(
@@ -298,39 +299,44 @@ def ai_task_daily_execution(user_id, days=7):
     first_day, labels = _day_labels(days)
     success = [0] * days
     failed = [0] * days
+    start_date = first_day.date()
     try:
-        tasks = list(
-            _task_qs(user_id).filter(created_at__gte=first_day).only("created_at", "status")
+        rows = (
+            _task_qs(user_id)
+            .filter(created_at__gte=first_day)
+            .annotate(stat_date=TruncDate("created_at"))
+            .values("stat_date", "status")
+            .annotate(count=Count("id"))
         )
     except (OperationalError, ProgrammingError):
         return {"labels": labels, "success": success, "failed": failed}
 
-    start_date = first_day.date()
-    for t in tasks:
-        idx = (t.created_at.date() - start_date).days
+    for row in rows:
+        stat_date = row["stat_date"]
+        if hasattr(stat_date, "date"):
+            stat_date = stat_date.date()
+        idx = (stat_date - start_date).days
         if not 0 <= idx < days:
             continue
-        key = (t.status or "").lower()
+        key = str(row["status"] or "").lower()
+        count = int(row["count"] or 0)
         if key in _TASK_SUCCESS:
-            success[idx] += 1
+            success[idx] += count
         elif key in _TASK_FAILED:
-            failed[idx] += 1
+            failed[idx] += count
     return {"labels": labels, "success": success, "failed": failed}
 
 
 def ai_task_execution_summary(user_id):
     qs = _task_qs(user_id)
-
-    def safe_count(filtered):
-        try:
-            return filtered.count()
-        except (OperationalError, ProgrammingError):
-            return 0
-
-    return {
-        "passed": safe_count(qs.filter(status__in=_TASK_SUCCESS)),
-        "failed": safe_count(qs.filter(status__in=_TASK_FAILED)),
-    }
+    try:
+        row = qs.aggregate(
+            passed=Count("id", filter=Q(status__in=_TASK_SUCCESS)),
+            failed=Count("id", filter=Q(status__in=_TASK_FAILED)),
+        )
+    except (OperationalError, ProgrammingError):
+        return {"passed": 0, "failed": 0}
+    return {"passed": int(row["passed"] or 0), "failed": int(row["failed"] or 0)}
 
 
 def ai_recent_tasks(user_id, limit=8):

@@ -20,7 +20,6 @@ RESOURCES = {
     "auth": "登录鉴权",
     "bugs": "bug 单",
     "cases/projects": "用例项目",
-    "cases/stats": "用例统计",
     "dashboard/activities": "仪表盘动态",
     "dashboard/stats": "仪表盘统计",
     "devices": "设备",

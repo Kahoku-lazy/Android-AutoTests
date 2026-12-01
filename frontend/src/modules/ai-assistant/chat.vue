@@ -151,10 +151,10 @@ async function send(): Promise<void> {
     ElMessage.error(formatApiError(e as never, "发送失败"))
     return
   }
-  draft.value = ""
-  pending.value = []
+  if (draft.value.trim() === text) draft.value = ""
+  pending.value = pending.value.filter((item) => !ids.includes(item.id))
   status.value = "running"
-  await refresh()
+  await refresh().catch(() => undefined)
 }
 
 async function toggleLogs(): Promise<void> {

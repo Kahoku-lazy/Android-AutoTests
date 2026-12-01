@@ -99,6 +99,7 @@ class AssistantViewSet(viewsets.ModelViewSet):
                 data["agent_kind"],
                 avatar=_avatar_bytes(request),
                 tools=data.get("tools") or [],
+                skills=data.get("skills") or [],
             )
         except api.AssistantRoleMissingError as exc:
             raise ValidationError(str(exc)) from exc
@@ -171,7 +172,7 @@ class AssistantThreadView(APIView):
     )
     def post(self, request, assistant_id: str):
         card = _visible_card(assistant_id, _user_id(request))
-        thread = api.create_thread(card.assistant_id)
+        thread = api.create_thread(card.assistant_id, _user_id(request))
         return Response(
             {"thread_id": thread.thread_id, "status": thread.status}, status=status.HTTP_201_CREATED
         )
@@ -636,6 +637,24 @@ class ToolCatalogView(APIView):
         return Response(list_tool_catalog())
 
 
+class SkillCatalogView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        from engines.backend_bridge.skills.registry import list_skills
+
+        return Response(
+            [
+                {
+                    "name": skill.name,
+                    "description": skill.description,
+                    "category": skill.category,
+                    "tools": list(skill.tools),
+                }
+                for skill in list_skills(include_admin=True)
+            ]
+        )
+
+
 class AssistantAvatarView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request, assistant_id: str):
@@ -653,6 +672,9 @@ def _assistant_payload(request) -> dict:
     raw_tools = data.get("tools")
     if isinstance(raw_tools, str) and raw_tools:
         data["tools"] = __import__("json").loads(raw_tools)
+    raw_skills = data.get("skills")
+    if isinstance(raw_skills, str) and raw_skills:
+        data["skills"] = __import__("json").loads(raw_skills)
     return data
 
 

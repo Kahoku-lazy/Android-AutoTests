@@ -21,6 +21,7 @@ from .views_drf import (
     EvalScoreView,
     EvalSuiteScoreView,
     ModelOptionsView,
+    SkillCatalogView,
     SopWorkflowDetailView,
     SopWorkflowView,
     ToolCatalogView,
@@ -35,6 +36,7 @@ router.register("assistants", AssistantViewSet, basename="ai_assistant_card")
 urlpatterns = [
     path("model-options/", ModelOptionsView.as_view(), name="ai_model_options"),
     path("tool-catalog/", ToolCatalogView.as_view(), name="ai_tool_catalog"),
+    path("skill-catalog/", SkillCatalogView.as_view(), name="ai_skill_catalog"),
     path("eval-methods/", EvalMethodView.as_view(), name="ai_eval_methods"),
     path("eval-cases/", EvalCaseView.as_view(), name="ai_eval_cases"),
     path("eval-cases/<int:case_id>/", EvalCaseDetailView.as_view(), name="ai_eval_case_detail"),

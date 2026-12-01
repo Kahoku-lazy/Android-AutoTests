@@ -75,6 +75,7 @@ def prepare_create(
     is_taken,
     avatar: bytes | None = None,
     tools: list | None = None,
+    skills: list | None = None,
 ) -> dict:
     _require_chat_model(model_config_id)
     try:
@@ -90,6 +91,7 @@ def prepare_create(
         "system_prompt": system_prompt or "",
         "agent_kind": agent_kind or "",
         "tools": list(tools or []),
+        "skills": list(skills or []),
     }
 
 
@@ -105,13 +107,15 @@ def update_assistant(assistant: AIAssistant, data: dict) -> AIAssistant:
         assistant.agent_kind = data["agent_kind"]
     if "tools" in data:
         assistant.tools = list(data["tools"])
+    if "skills" in data:
+        assistant.skills = list(data["skills"])
     if "avatar" in data:
         raw = data["avatar"]
         assistant.avatar = "" if raw in (None, b"", "") else compress_avatar(raw)
     if "revision" in data and int(data["revision"]) != assistant.revision:
         raise AssistantRevisionConflict("内容已变化，请先刷新")
     runtime_changed = any(
-        key in data for key in ("model_config_id", "system_prompt", "agent_kind", "tools")
+        key in data for key in ("model_config_id", "system_prompt", "agent_kind", "tools", "skills")
     )
     if runtime_changed and assistant.release_state == "published":
         assistant.release_state = "draft"

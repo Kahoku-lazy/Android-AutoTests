@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   blankForm,
   formFromCard,
+  toSkillSelection,
   toToolSelection,
 } from "@/modules/ai-assistant/helpers/editor-form"
 import { markerVars } from "@/modules/ai-assistant/helpers/marker"
@@ -21,12 +22,14 @@ const card: AssistantCard = {
   system_prompt: "你是执行者",
   agent_kind: "executor",
   tools: [{ domain: "adb", preset: "readonly", add: [], remove: ["reboot"] }],
+  skills: ["device-management"],
 }
 
 describe("助手配置表单数据", () => {
   it("空白表单不挂工具", () => {
     const form = blankForm()
     expect(toToolSelection(form)).toEqual([])
+    expect(toSkillSelection(form)).toEqual([])
   })
 
   it("由名片回填工具域与预设", () => {
@@ -38,6 +41,13 @@ describe("助手配置表单数据", () => {
     expect(toToolSelection(form)).toEqual([
       { domain: "adb", preset: "readonly", add: [], remove: ["reboot"] },
     ])
+    expect(toSkillSelection(form)).toEqual(["device-management"])
+  })
+
+  it("技能名单去重后保存", () => {
+    const form = blankForm()
+    form.skills = ["device-management", "device-management"]
+    expect(toSkillSelection(form)).toEqual(["device-management"])
   })
 
   it("笔色映射到模块令牌，未知键回落 teal", () => {

@@ -1,25 +1,25 @@
+# device-management-skill Specification
+
 ## Purpose
 
-把设备管理能力做成可勾选给 AI 助手的技能：助手能查看与搜索平台设备、经局域网连接（含首次配对）并把设备登记进设备池，且只能看到该会话发起人有权看到的设备；技能自带操作说明，随工具域一起下发给模型。
+让 AI 助手真正能操作平台设备：以技能包形式提供「查看 / 搜索 / 局域网连接 / 断开 / 激活」四个工具与一份操作说明，助手勾选该技能即同时获得说明与工具，且设备可见性沿用设备管理列表的规则。
 
-## ADDED Requirements
+## Requirements
 
-### Requirement: 设备管理以工具域形式暴露
+### Requirement: 设备管理以技能声明的工具域形式暴露
 
-系统 SHALL 提供 `device_pool` 工具域，显示名为「设备管理」，预设为「全部」与「只读」。该域 MUST 提供 `list_devices`、`connect_lan_device`、`disconnect_lan_device`、`activate_device` 四个函数；只读预设 MUST 只含 `list_devices`。设备类工具 MUST 经设备池既有入口读写，MUST NOT 绕过设备池直接用底层连接命令，把没有登记的设备当成平台设备交给后续动作。设备管理技能 MUST 与该工具域配合使用，其说明 MUST NOT 假设技能本身可以直接执行设备动作。
+系统 SHALL 提供 `device_pool` 工具域，显示名为「设备管理」，预设为「全部」与「只读」。该域 MUST 提供 `list_devices`、`connect_lan_device`、`disconnect_lan_device`、`activate_device` 四个函数；只读预设 MUST 只含 `list_devices`。该域 MUST 由设备管理技能通过 `tools` 声明挂载，MUST NOT 要求用户在「工具域」下拉里单独勾选。设备类工具 MUST 经设备池既有入口读写，MUST NOT 绕过设备池直接用底层连接命令，把没有登记的设备当成平台设备交给后续动作。
 
-#### Scenario: 目录列出设备管理域与只读预设
+#### Scenario: 勾选技能即获得四个工具
 
-- **WHEN** 客户端请求工具目录
-- **THEN** 结果包含 `device_pool` 域，显示名为「设备管理」
-- **AND** 该域含「全部」与「只读」两个预设
-- **AND** 只读预设只含 `list_devices`
+- **WHEN** 助手勾选了设备管理技能
+- **THEN** 运行时工具集含 `list_devices`、`connect_lan_device`、`disconnect_lan_device`、`activate_device`
+- **AND** 助手的工具域勾选清单里不需要出现 `device_pool`
 
-#### Scenario: 连接后设备进入设备池
+#### Scenario: 只读预设
 
-- **WHEN** 助手调用 `connect_lan_device` 连接一台局域网设备并成功
-- **THEN** 该设备出现在设备管理列表，连接类型为局域网，归属该会话的发起人
-- **AND** 返回的 serial 可直接用于后续设备动作
+- **WHEN** 技能声明 `device_pool` 的 `readonly` 预设
+- **THEN** 运行时只挂 `list_devices`
 
 ### Requirement: 查看与搜索平台设备
 
@@ -104,21 +104,21 @@
 - **THEN** 该设备成为当前设备
 - **AND** 设备列表里该设备被标记为当前设备
 
-### Requirement: 设备管理操作规则由技能提供
+### Requirement: 设备管理技能提供操作规则
 
-设备管理操作规则 MUST 以技能形式提供：目录为 `engines/backend_bridge/skills/platform/device-management/`，其中 MUST 有 `SKILL.md`，frontmatter MUST 含非空 `name` 与 `description`。正文 MUST 至少覆盖：先查看设备再连接、连接成功后用返回的 serial 执行后续动作、不要重复连接已经在线且属于本次目标的设备、配对码只用于首次配对、写操作前确认目标设备。该技能 MUST 归入平台技能类，任何助手都可勾选。助手未勾选该技能时 MUST NOT 把这段说明暴露给模型；勾选后模型 MUST 能经技能查看器读到完整正文。
+设备管理技能 MUST 位于 `engines/backend_bridge/skills/platform/device-management/`，其中 `SKILL.md` 的 frontmatter MUST 含非空 `name: device-management`、`description`，以及 `tools` 声明 `device_pool` 的「全部」预设。正文 MUST 至少覆盖：先查看设备再连接、连接成功后用返回的 serial 执行后续动作、不要重复连接已经在线且属于本次目标的设备、配对码只用于首次配对、写操作前确认目标设备、连接不等于占用。正文 MUST NOT 假设技能本身可以直接执行设备动作。
 
-#### Scenario: 勾选后模型可读到设备管理说明
+#### Scenario: 技能声明并随勾选生效
 
-- **WHEN** 助手的技能名单包含 `device-management`
-- **THEN** 该助手运行时的可用技能列表包含它
-- **AND** 模型经技能查看器读到的正文包含「先查看再连接」与「用返回的 serial」两条规则
+- **WHEN** 助手勾选了 `device-management`
+- **THEN** 模型经技能查看器读到的正文含上述六条规则
+- **AND** 运行时同时挂载 `device_pool` 的四个工具
 
-#### Scenario: 未勾选不可见
+#### Scenario: 未勾选技能则两者都没有
 
-- **WHEN** 助手的技能名单不含 `device-management`
-- **THEN** 该助手运行时的可用技能列表不含它
-- **AND** 系统提示词里不出现该技能的说明
+- **WHEN** 助手没有勾选 `device-management`
+- **THEN** 可用技能列表不含它
+- **AND** 工具集不含 `device_pool` 的任何工具
 
 ### Requirement: 设备工具按会话发起人判可见性
 

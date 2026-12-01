@@ -1,8 +1,10 @@
+# assistant-skills Specification
+
 ## Purpose
 
-把平台、管理员专属与通用三类技能收进一个统一目录，按 AgentScope 官方 Skill 机制注册给助手：模型在提示词里看到技能名与描述，需要时经技能查看器读取 `SKILL.md` 正文，再配合已有工具执行。
+把平台、管理员专属与通用三类技能收进一个统一目录，按 AgentScope 官方 Skill 机制注册给助手：模型在提示词里看到技能名与描述，需要时经技能查看器读取 `SKILL.md` 正文。技能可以通过 `tools` 声明自带工具，勾选一个技能即同时获得说明与执行能力。
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: 技能目录与 SKILL.md 契约
 
@@ -40,6 +42,32 @@
 - **WHEN** 查看该助手可调用工具清单
 - **THEN** 清单里没有技能名
 - **AND** 模型要读技能时只能调用名为 `Skill` 的查看器
+
+### Requirement: 技能声明并自动挂载所需工具
+
+`SKILL.md` 的 frontmatter MUST 支持 `tools` 声明，每项 MUST 含 `domain` 与 `preset`。声明的 `domain` MUST 存在于已注册工具域，`preset` MUST 是该域已有的预设；不满足时该技能 MUST 被跳过并记录可读告警，MUST NOT 出现「说明已注册但没有工具」的半成品。助手勾选某技能时，系统 MUST 自动挂载该技能声明的工具，MUST NOT 要求用户再单独勾选对应工具域。多个技能声明同一个工具时 MUST 按工具名去重，只挂载一次。助手未勾选任何技能时 MUST NOT 因技能挂载任何工具。
+
+#### Scenario: 声明工具随技能挂载
+
+- **WHEN** 助手勾选了声明 `device_pool`（预设 `all`）的技能
+- **THEN** 运行时工具集含该域的全部工具
+- **AND** 不需要用户另外勾选工具域
+
+#### Scenario: 未知工具域导致技能被跳过
+
+- **WHEN** 某技能的 `tools` 声明了一个不存在的域
+- **THEN** 该技能不出现在可用技能列表里
+- **AND** 其余技能与对话不受影响
+
+#### Scenario: 重复工具只挂一次
+
+- **WHEN** 两个已勾选技能都声明 `device_pool`
+- **THEN** 运行时该域的工具只出现一次
+
+#### Scenario: 未勾选技能不挂技能工具
+
+- **WHEN** 助手没有勾选任何技能
+- **THEN** 运行时工具集不含任何技能声明的工具
 
 ### Requirement: 技能按助手勾选
 

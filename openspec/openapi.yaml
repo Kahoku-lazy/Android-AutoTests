@@ -816,6 +816,22 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: model-options列表
+  /api/ai/skill-catalog/:
+    get:
+      operationId: ai_skill_catalog_retrieve
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: skill-catalog列表
   /api/ai/sop-workflows/:
     get:
       operationId: ai_sop_workflows_list
@@ -3325,6 +3341,10 @@ components:
           items:
             type: object
             additionalProperties: {}
+        skills:
+          type: array
+          items:
+            type: string
         revision:
           type: integer
     AssistantOutput:
@@ -3362,6 +3382,7 @@ components:
         agent_kind:
           type: string
         tools: {}
+        skills: {}
         release_state:
           type: string
         revision:
@@ -3384,6 +3405,7 @@ components:
       - provider
       - release_state
       - revision
+      - skills
       - system_prompt
       - tools
     CaseBreakdownItem:
@@ -3721,6 +3743,10 @@ components:
           items:
             type: object
             additionalProperties: {}
+        skills:
+          type: array
+          items:
+            type: string
         revision:
           type: integer
     PatchedBugStatusInput:

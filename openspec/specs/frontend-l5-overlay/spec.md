@@ -127,7 +127,7 @@
 - **WHEN** 任一页面弹出 `ElMessage`
 - **THEN** 其计算背景为纸面色、描边 2.5px 墨色、圆角 `4px 8px`
 - **AND** `box-shadow` 为 `3px 3px 0 0` 墨色且模糊半径为 0
-- **AND** 字体为全站等宽字体栈，正文 14px
+- **AND** 字体为全站等宽字体栈，正文 20px
 
 #### Scenario: Action entry is a link, not the whole toast
 

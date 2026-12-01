@@ -63,7 +63,7 @@ Doodle Craft 是本平台前端的**默认设计方案**：极简几何 · 粗�
 
 **违规判定**：`grep -rn "dashed" frontend/src` 的结果里，只有 `AssistantCard.vue`、`AssistantLanePanel.vue`、`ThreadLogPanel.vue`、`AgentRouteCard.vue`、`SectionDivider.vue` 与 `shared/styles/sketched-kit.css` 可以出现 `dashed`（与门禁 `check-dashed-whitelist.mjs` 的 OWNERS 一一对应）；其它文件（含全局 `workbench-theme.css` / `style.css` / `tokens.css`）出现即违规。
 
-**存量待迁移**（规则已生效、代码尚未改完；动到下列文件时顺手改实线，不要新写虚线）：`workbench-theme.css` 的 `.wb-shell .ac-card` 全局虚线（连带 11 个 AppCard 实例）、`style.css` 的 `.el-dialog` / `.el-drawer`、`tokens.css` 的 `--comp-sheet-border` / `--comp-dialog-border`、`SketchCard`、`StepLogCheck`、`StepLogEvidence`、`TaskAttemptCard`、`CaseStepList`、`WorkflowDirTree`、`PageFlowNode`、`DashboardView`、`ActivityTimeline`、`DisconnectDialog`、`VoiceConsole`、`TranscriptPanel`、`CaseFileSheet`、`WifiPortPanel`、`LoginView` 内的本地 `dashed`。
+**存量待迁移**（规则已生效、代码尚未改完；动到下列文件时顺手改实线，不要新写虚线）：`style.css` 的 `.el-dialog` / `.el-drawer`、`tokens.css` 的 `--comp-sheet-border` / `--comp-dialog-border`、`StepLogCheck`、`StepLogEvidence`、`TaskAttemptCard`、`CaseStepList`、`WorkflowDirTree`、`PageFlowNode`、`DashboardView`、`ActivityTimeline`、`DisconnectDialog`、`VoiceConsole`、`TranscriptPanel`、`CaseFileSheet`、`WifiPortPanel`、`LoginView` 内的本地 `dashed`。
 
 ## 先选场景
 
@@ -76,7 +76,7 @@ Doodle Craft 是本平台前端的**默认设计方案**：极简几何 · 粗�
 
 ## 一段话说清风格
 
-暖白纸面（`--paper` `#f3efe2`，不是纯白），墨色粗线勾边（`--ink` `#1e1e24`，2.5px 描边；**实线为主，虚线只留助手颜料片 / 对话栏面板 / 运行日志卡 / 手稿控件皮肤（`.sketch-kit`）四处**，见上节），立体感一律靠**硬偏移阴影**（模糊半径恒为 0），圆角是刻意**两角不同**的二值写法（按钮 `4px 8px`、卡片 `6px 10px`、胶囊 `4px 10px 6px 8px`），八支模块彩笔只做描边 / 图标 / 图表色与硬阴影色源，卡片网格按序号微倾 ±0.4°~1.5° 并在悬停时回正抬起，动效只走 `0.12 / 0.15 / 0.25s` 三档；UI 字体一套（中文与西文统一鸿蒙黑体 `HarmonyOS Sans SC`，本地 `public/fonts/harmonyos-sans/` 分片，代码与编号用 Cascadia Mono 等宽），字号 7 档（12–48px）。
+暖白纸面（`--paper` `#f3efe2`，不是纯白），墨色粗线勾边（`--ink` `#1e1e24`，2.5px 描边；**实线为主，虚线只留助手颜料片 / 对话栏面板 / 运行日志卡 / 手稿控件皮肤（`.sketch-kit`）四处**，见上节），立体感一律靠**硬偏移阴影**（模糊半径恒为 0），圆角是刻意**两角不同**的二值写法（按钮 `4px 8px`、卡片 `6px 10px`、胶囊 `4px 10px 6px 8px`），八支模块彩笔只做描边 / 图标 / 图表色与硬阴影色源，卡片网格按序号微倾 ±0.4°~1.5° 并在悬停时回正抬起，动效只走 `0.12 / 0.15 / 0.25s` 三档；默认字体是**手写体栈**（拉丁 乐米小奶泡体 + 中文 乐米拾光手札体，全局 `font-synthesis: weight` 合成加粗），鸿蒙黑体 `HarmonyOS Sans SC` 退为回退第一位兜底，品牌位单独用 `字酷飞扬 Ziku FeiYang`（侧栏品牌 / 页头 / 登录 Hero / 执行报告），卡片大数字 `Cabin Sketch`，等宽 `Cascadia Mono` 只给代码与编号，场景详见 [references/tokens.md](references/tokens.md) §1.5；字号按三档排版（正文 20 / 标题 24 / 状态与小标签 16，数字 32 与 Hero 48 例外），正文默认 700 加粗。
 
 ## 设计令牌
 
@@ -122,7 +122,7 @@ Doodle Craft 是本平台前端的**默认设计方案**：极简几何 · 粗�
 | AI 助手（专有） | AssistantCard 颜料片、配置弹窗、测试对话页（一卡一色 + 笔色渐变） | [assistant-marker-card.md](references/components/assistant-marker-card.md) |
 | 表单控件 | Form / Input、Select、Cascader、el-switch、el-radio-button 分段控件 | [form-controls.md](references/components/form-controls.md) |
 | 手稿控件（分类） | **Sketched UI Kit**：按钮五态（Primary / Danger / Highlight / Disabled / Teal）+ 输入四态 + label，作用域 `.sketch-kit` | [sketched-ui-kit.md](references/components/sketched-ui-kit.md) |
-| 数据展示 | Table（EP 皮肤）、AppTable 表纸、分页 `usePagination`、**表格字号三档 16 / 14 / 12** | [data-display.md](references/components/data-display.md) §1.1 |
+| 数据展示 | Table（EP 皮肤）、AppTable 表纸、分页 `usePagination`、**表格字号两档：列头 16 / 单元格 20** | [data-display.md](references/components/data-display.md) §1.1 |
 | 浮层 | Dialog / Drawer、ElMessageBox 确认框 | [overlays.md](references/components/overlays.md) |
 | 反馈 | SkeletonCard、ErrorState、EmptyState、el-message / el-alert | [feedback.md](references/components/feedback.md) |
 | 装饰 | PaperDoodles 纸面涂鸦、微旋转机制、图钉 / 胶带 | [decorative.md](references/components/decorative.md) |
@@ -150,7 +150,7 @@ Doodle Craft 是本平台前端的**默认设计方案**：极简几何 · 粗�
 ## 硬规则（违反即 bug）
 
 1. 颜色一律 `var(--xxx)`，不写字面量（ECharts / canvas 绘制色例外）；确需新色先复用最接近的原子，再登记 `tokens.css`。→ 门禁 G1 / G2
-2. 字号只取 7 档刻度（12–48px），最小 12px，不写 `font-size` 字面量。图形 / 展示级例外仅三处：树节点图标 18px、空态 emoji 40px、404 数字 96px。→ 门禁 批 1（字号下限）
+2. 字号只取刻度令牌（16 / 20 / 24 / 32 / 48），最小 16px，不写 `font-size` 字面量。图形 / 展示级例外仅三处：树节点图标 18px、空态 emoji 40px、404 数字 96px。→ 门禁 批 1（字号下限）
 3. 间距只取 6 档刻度（4 / 8 / 16 / 24 / 32 / 48），不写 `padding: 15px`、`gap: 20px` 一类随意值。
 4. 圆角取令牌或登记例外（真实圆形 `50%`、纸角 `2px`）；禁止对称大圆角（`999px` / `50px` / `12px`），禁止与令牌等价的四值展开（`4px 8px 4px 8px`）。→ 门禁 G13
 5. 阴影模糊半径必须为 0，禁止外发光与 `0 0 <blur>` 扩散；强调硬影统一 `4px 4px 0 0 <模块色或墨色>`。→ 门禁 G12

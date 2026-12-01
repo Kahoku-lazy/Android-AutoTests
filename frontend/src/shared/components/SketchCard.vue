@@ -128,6 +128,8 @@ function onDelete(e: MouseEvent) {
   border-radius: 2px;
   box-shadow: 4px 4px 0 0 var(--sketch-accent);
   transform: rotate(var(--sketch-tilt));
+  font-family: var(--app-font-card);
+  font-synthesis: weight;
   transition:
     transform var(--app-duration, 0.2s) var(--app-ease, ease),
     box-shadow var(--app-duration, 0.2s) var(--app-ease, ease);

@@ -97,18 +97,23 @@
   --color-purple-47: #9741b0;
 
   --font-body:
-    "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    "TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "Consolas", "Cascadia Mono", ui-monospace, monospace;
+  --font-card: var(--font-body);
+  --font-card-title: var(--font-body);
+  --font-card-number: "TaskPilotLatin", var(--font-body);
   --font-brand:
     "Ziku FeiYang", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
     sans-serif;
 
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
+  --font-size-xs: 16px;
+  --font-size-sm: 20px;
   --font-size-md: 16px;
   --font-size-lg: 20px;
   --font-size-xl: 24px;
   --font-size-2xl: 32px;
+  --font-size-42: 42px;
   --font-size-3xl: 48px;
   --font-size-4xl: 96px;
 
@@ -162,6 +167,11 @@
 
   --comp-dbtn-disabled-bg: var(--color-lime-94);
   --comp-dbtn-disabled-ink: var(--color-ink-57);
+  --comp-card-bg: var(--app-bg-card);
+  --comp-card-border: 1px solid var(--app-border-subtle);
+  --comp-card-radius: var(--app-radius-md);
+  --comp-card-shadow: none;
+  --comp-card-accent: var(--c-dashboard);
   --comp-kpi-accent: var(--color-yellow-63);
   --comp-kpi-icon-shadow: var(--color-indigo-13-a18);
   --comp-kpi-live-pulse: var(--color-red-69-a30);
@@ -340,6 +350,9 @@
   --app-stat-text: var(--color-ink-34);
 
   --app-font: var(--font-body);
+  --app-font-card: var(--font-card);
+  --app-font-card-title: var(--font-card-title);
+  --app-font-card-number: var(--font-card-number);
   --app-font-display: var(--font-body);
   --app-font-mono: var(--font-mono);
   --app-font-brand: var(--font-brand);
@@ -350,6 +363,7 @@
   --app-size-lg: var(--font-size-lg);
   --app-size-xl: var(--font-size-xl);
   --app-size-2xl: var(--font-size-2xl);
+  --app-size-42: var(--font-size-42);
   --app-size-3xl: var(--font-size-3xl);
   --app-size-4xl: var(--font-size-4xl);
   --app-font-weight-regular: var(--font-weight-regular);
@@ -443,6 +457,13 @@
   --el-box-shadow-dark: var(--shadow-lg);
 
   --el-font-family: var(--app-font);
+
+  --el-font-size-extra-large: var(--app-size-xl);
+  --el-font-size-large: var(--app-size-lg);
+  --el-font-size-medium: var(--app-size-sm);
+  --el-font-size-base: var(--app-size-sm);
+  --el-font-size-small: var(--app-size-xs);
+  --el-font-size-extra-small: var(--app-size-xs);
 
   --layout-pane-left: 280px;
 

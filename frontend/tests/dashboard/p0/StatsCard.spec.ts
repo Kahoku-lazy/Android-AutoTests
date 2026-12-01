@@ -47,15 +47,9 @@ describe("[P0] StatsCard", () => {
     expect(wrapper.find(".stats-card__stat small").text()).toBe("活跃")
   })
 
-  it("desc 缺省时：显示默认描述", () => {
+  it("不再渲染副标题", () => {
     const wrapper = mountCard({})
-    expect(wrapper.find(".kpi-card__desc").text()).toBe("核心指标实时更新")
-  })
-
-  it("显式 desc：渲染该文案，不出现缺省文案", () => {
-    const wrapper = mountCard({ desc: "DeepSeek" })
-    expect(wrapper.find(".kpi-card__desc").text()).toBe("DeepSeek")
-    expect(wrapper.text()).not.toContain("核心指标实时更新")
+    expect(wrapper.find(".kpi-card__desc").exists()).toBe(false)
   })
 
   it("loading=true：显示骨架屏，不显示数值", () => {

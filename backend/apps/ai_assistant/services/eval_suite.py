@@ -91,15 +91,10 @@ def _bindings(target_kind: str, target_id: str):
 
 
 def _verifier_card(card):
-    from backend.apps.ai_assistant.models import AIAssistant, AIRoleKind
+    from backend.apps.ai_assistant.models import AIAssistant
 
-    role_ids = list(
-        AIRoleKind.objects.filter(kind=AIRoleKind.KIND_VERIFIER).values_list("role_id", flat=True)
-    )
-    if not role_ids:
-        return None
     rows = (
-        AIAssistant.objects.filter(role_id__in=role_ids)
+        AIAssistant.objects.filter(agent_kind=AIAssistant.KIND_VERIFIER)
         .exclude(assistant_id=card.assistant_id)
         .order_by("-release_state", "id")
     )

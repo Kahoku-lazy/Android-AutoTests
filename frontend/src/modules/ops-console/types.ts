@@ -36,31 +36,6 @@ export interface OpsPurgeResult {
   deleted: number[]
 }
 
-export type OpsAgentKind = "executor" | "verifier" | "planner"
-
-export interface OpsAgent {
-  role_id: string
-  name: string
-  model_config_id: number
-  provider: string
-  api_key_env: string
-  model_name: string
-  base_url: string
-  api_protocol: string
-  system_prompt: string
-
-  kinds: OpsAgentKind[]
-  created_at?: string
-  updated_at?: string
-}
-
-export interface OpsAgentInput {
-  name: string
-  model_config_id: number | null
-  system_prompt: string
-  kinds: OpsAgentKind[]
-}
-
 export interface OpsModelConfig {
   id: number
   provider: string

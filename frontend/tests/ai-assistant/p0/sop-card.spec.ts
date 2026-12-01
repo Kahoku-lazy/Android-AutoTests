@@ -7,8 +7,14 @@ const card = (assistantId: string, name: string, marker: string): AssistantCard 
   display_name: name,
   has_avatar: false,
   marker,
-  role_id: `role-${assistantId}`,
-  role_name: "配置",
+  model_config_id: 1,
+  provider: "deepseek",
+  api_key_env: "DEEPSEEK_API_KEY",
+  model_name: "deepseek-flash",
+  base_url: "https://api.deepseek.com",
+  api_protocol: "deepseek",
+  system_prompt: "",
+  agent_kind: "executor",
   tools: [],
 })
 

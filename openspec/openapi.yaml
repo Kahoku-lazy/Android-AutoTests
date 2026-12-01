@@ -336,6 +336,64 @@ paths:
         '204':
           description: No response body
       summary: 删除对话栏
+  /api/ai/assistants/threads/{thread_id}/attachments/:
+    post:
+      operationId: ai_assistant_thread_attachment_upload
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: string
+              format: binary
+          application/x-www-form-urlencoded:
+            schema:
+              type: string
+              format: binary
+          multipart/form-data:
+            schema:
+              type: string
+              format: binary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建对话栏
+  /api/ai/assistants/threads/{thread_id}/attachments/{attachment_id}/:
+    delete:
+      operationId: ai_assistants_threads_attachments_destroy
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除对话栏
   /api/ai/assistants/threads/{thread_id}/delete/:
     post:
       operationId: ai_assistants_threads_delete_create
@@ -742,137 +800,11 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 创建套件评分
-  /api/ai/model-configs/:
+  /api/ai/model-options/:
     get:
-      operationId: ai_model_configs_list
+      operationId: ai_model_options_retrieve
       tags:
       - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ModelConfig'
-          description: ''
-      summary: 模型配置列表
-    post:
-      operationId: ai_model_configs_create
-      tags:
-      - ai
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModelConfig'
-          description: ''
-      summary: 创建模型配置
-  /api/ai/model-configs/{id}/:
-    get:
-      operationId: ai_model_configs_retrieve
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        description: 标识此 模型配置 的 唯一整数值。
-        required: true
-      tags:
-      - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModelConfig'
-          description: ''
-      summary: 模型配置详情
-    patch:
-      operationId: ai_model_configs_partial_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        description: 标识此 模型配置 的 唯一整数值。
-        required: true
-      tags:
-      - ai
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedModelConfig'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedModelConfig'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedModelConfig'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModelConfig'
-          description: ''
-      summary: 更新模型配置
-    delete:
-      operationId: ai_model_configs_destroy
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        description: 标识此 模型配置 的 唯一整数值。
-        required: true
-      tags:
-      - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-      summary: 删除模型配置
-  /api/ai/model-configs/discover/:
-    post:
-      operationId: ai_model_configs_discover_create
-      tags:
-      - ai
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -883,117 +815,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 发现可用模型
-  /api/ai/roles/:
-    get:
-      operationId: ai_roles_list
-      tags:
-      - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/RoleOutput'
-          description: ''
-      summary: 角色列表
-    post:
-      operationId: ai_roles_create
-      tags:
-      - ai
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RoleInput'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/RoleInput'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/RoleInput'
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RoleInput'
-          description: ''
-      summary: 创建角色
-  /api/ai/roles/{role_id}/:
-    get:
-      operationId: ai_roles_retrieve
-      parameters:
-      - in: path
-        name: role_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RoleOutput'
-          description: ''
-      summary: 角色详情
-    patch:
-      operationId: ai_roles_partial_update
-      parameters:
-      - in: path
-        name: role_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - ai
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedRoleInput'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedRoleInput'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedRoleInput'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RoleInput'
-          description: ''
-      summary: 更新角色
-    delete:
-      operationId: ai_roles_destroy
-      parameters:
-      - in: path
-        name: role_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-      summary: 删除角色
+      summary: model-options列表
   /api/ai/sop-workflows/:
     get:
       operationId: ai_sop_workflows_list
@@ -2263,6 +2085,145 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 读取或保存检索设置
+  /api/model-configs/:
+    get:
+      operationId: model_configs_list
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: model-configs列表
+    post:
+      operationId: model_configs_create
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: 创建model-configs
+  /api/model-configs/{id}/:
+    get:
+      operationId: model_configs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: model-configs详情
+    patch:
+      operationId: model_configs_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfig'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfig'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfig'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: 更新model-configs
+    delete:
+      operationId: model_configs_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除model-configs
+  /api/model-configs/discover/:
+    post:
+      operationId: model_configs_discover_create
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 发现可用模型
   /api/ops/users/:
     get:
       operationId: ops_users_retrieve
@@ -3241,6 +3202,22 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 上传任务文件
+  /api/tasks/workflow-options/:
+    get:
+      operationId: tasks_workflow_options_retrieve
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 任务列表
   /media/signed/{task_id}/{media_id}/{expires}/{signature}/:
     get:
       operationId: task_media_signed
@@ -3287,9 +3264,22 @@ components:
         display_name:
           type: string
           maxLength: 200
-        role_id:
+        model_config_id:
+          type: integer
+          minimum: 1
+        system_prompt:
           type: string
-          maxLength: 11
+        agent_kind:
+          enum:
+          - executor
+          - verifier
+          - planner
+          type: string
+          description: |-
+            * `executor` - executor
+            * `verifier` - verifier
+            * `planner` - planner
+          x-spec-enum-id: c65c89c330579f9a
         tools:
           type: array
           items:
@@ -3309,11 +3299,28 @@ components:
           readOnly: true
         marker:
           type: string
-        role_id:
-          type: string
-        role_name:
+        model_config_id:
+          type: integer
+          nullable: true
+        provider:
           type: string
           readOnly: true
+        api_key_env:
+          type: string
+          readOnly: true
+        model_name:
+          type: string
+          readOnly: true
+        base_url:
+          type: string
+          readOnly: true
+        api_protocol:
+          type: string
+          readOnly: true
+        system_prompt:
+          type: string
+        agent_kind:
+          type: string
         tools: {}
         release_state:
           type: string
@@ -3323,15 +3330,21 @@ components:
           type: string
           format: date-time
       required:
+      - agent_kind
+      - api_key_env
+      - api_protocol
       - assistant_id
+      - base_url
       - created_at
       - display_name
       - has_avatar
       - marker
+      - model_config_id
+      - model_name
+      - provider
       - release_state
       - revision
-      - role_id
-      - role_name
+      - system_prompt
       - tools
     EvalTrigger:
       type: object
@@ -3458,9 +3471,22 @@ components:
         display_name:
           type: string
           maxLength: 200
-        role_id:
+        model_config_id:
+          type: integer
+          minimum: 1
+        system_prompt:
           type: string
-          maxLength: 11
+        agent_kind:
+          enum:
+          - executor
+          - verifier
+          - planner
+          type: string
+          description: |-
+            * `executor` - executor
+            * `verifier` - verifier
+            * `planner` - planner
+          x-spec-enum-id: c65c89c330579f9a
         tools:
           type: array
           items:
@@ -3562,30 +3588,6 @@ components:
           maxLength: 500
         enabled:
           type: boolean
-    PatchedRoleInput:
-      type: object
-      properties:
-        name:
-          type: string
-          maxLength: 200
-        model_config_id:
-          type: integer
-          minimum: 1
-        system_prompt:
-          type: string
-        kinds:
-          type: array
-          items:
-            enum:
-            - executor
-            - verifier
-            - planner
-            type: string
-            description: |-
-              * `executor` - executor
-              * `verifier` - verifier
-              * `planner` - planner
-            x-spec-enum-id: c65c89c330579f9a
     PatchedSopWorkflowInput:
       type: object
       properties:
@@ -3687,76 +3689,6 @@ components:
       - reindex_required
       - score_threshold
       - top_k
-    RoleInput:
-      type: object
-      properties:
-        name:
-          type: string
-          maxLength: 200
-        model_config_id:
-          type: integer
-          minimum: 1
-        system_prompt:
-          type: string
-        kinds:
-          type: array
-          items:
-            enum:
-            - executor
-            - verifier
-            - planner
-            type: string
-            description: |-
-              * `executor` - executor
-              * `verifier` - verifier
-              * `planner` - planner
-            x-spec-enum-id: c65c89c330579f9a
-    RoleOutput:
-      type: object
-      properties:
-        role_id:
-          type: string
-        name:
-          type: string
-        model_config_id:
-          type: integer
-          nullable: true
-        provider:
-          type: string
-          default: ''
-        api_key_env:
-          type: string
-          default: ''
-        model_name:
-          type: string
-          default: ''
-        base_url:
-          type: string
-          default: ''
-        api_protocol:
-          type: string
-          default: ''
-        system_prompt:
-          type: string
-        kinds:
-          type: array
-          items:
-            type: string
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-      required:
-      - created_at
-      - kinds
-      - model_config_id
-      - name
-      - role_id
-      - system_prompt
-      - updated_at
     SopWorkflowInput:
       type: object
       properties:

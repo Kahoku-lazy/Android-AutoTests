@@ -159,43 +159,6 @@
 - **WHEN** 报告请求因断网或 5xx 失败
 - **THEN** 仍按 3 秒 → 6 秒 → 12 秒 → 30 秒退避重试，超过上限后停止
 
-### Requirement: 任务清单展示任务统计
-
-任务清单页 SHALL 在任务卡之上展示三个统计指标：**总任务数**、**成功率**、**执行中任务数**。统计 MUST 来自服务端的只读统计接口，MUST NOT 由前端对已加载的任务行自行汇总（列表接口只返回最近 100 条，自行汇总会给出错误总数）。统计接口 MUST 只统计当前用户可见的任务，且 MUST 用一次聚合查询得出，MUST NOT 读取任务明细行。总任务数 MUST 覆盖全部状态的任务，执行中 MUST 只统计状态为 `running` 的任务。
-
-成功率 MUST 定义为「成功任务数 ÷ 已结束任务数」，已结束任务 MUST 为总数减去执行中与待执行。成功任务 MUST 包含状态 `completed` 与 `success`。已结束任务数为 0 时，成功率 MUST 显示为「—」，MUST NOT 显示 0%。
-
-统计信息 MUST 与任务列表同源刷新：列表因删除、清空、重跑或运行态轮询而更新时，统计 MUST 一并更新；MUST NOT 为统计单独新增定时器。
-
-#### Scenario: 统计条给出三项指标
-
-- **WHEN** 用户打开任务清单页，库中有 15 条任务且其中 1 条正在执行
-- **THEN** 统计区显示总任务 15、执行中 1
-- **AND** 成功率按已结束任务计算
-
-#### Scenario: 成功率按已结束任务计算
-
-- **WHEN** 库中有 9 条成功、1 条失败、2 条执行中的任务
-- **THEN** 成功率为 90%
-- **AND** 总任务为 12、执行中为 2
-
-#### Scenario: 没有已结束任务时显示「—」
-
-- **WHEN** 库中只有 2 条待执行任务
-- **THEN** 成功率显示为「—」
-- **AND** MUST NOT 显示 0%
-
-#### Scenario: 只统计当前用户可见的任务
-
-- **WHEN** 库中存在属于其他用户智能体范围的任务
-- **THEN** 总数、成功率与执行中都不包含这些任务
-
-#### Scenario: 删除任务后统计同步更新
-
-- **WHEN** 用户在清单页删除一条任务
-- **THEN** 总任务数减 1，成功率随之重算
-- **AND** MUST NOT 需要手动刷新页面
-
 ### Requirement: 任务清单展示任务结果占比
 
 任务清单页 SHALL 展示任务结果占比图，按**成功**、**失败**、**中断**、**取消**四类给出占比。四类 MUST 分别对应状态：成功 `completed`/`success`、失败 `failed`、中断 `interrupted`、取消 `cancelled`；其余状态（待执行、执行中、暂停）MUST NOT 进入占比图的扇区。数量为 0 的类别 MUST NOT 画扇区，但 MUST 仍在图例中列出，以说明该类别当前为空。
@@ -376,3 +339,172 @@
 - **WHEN** 同一页有一条上传里程碑的任务和一条没有用例身份的历史任务
 - **THEN** 前者用例列显示「里程碑」
 - **AND** 后者用例列显示「—」
+
+### Requirement: 任务清单展示五项任务统计
+
+任务清单页 SHALL 在任务卡之上展示五个统计指标：**总任务数**、**执行完成数**、**成功率**、**执行中任务数**、**失效任务数**。统计 MUST 来自服务端的只读统计接口，MUST NOT 由前端对已加载的任务行自行汇总（列表接口只返回最近 100 条，自行汇总会给出错误总数）。统计接口 MUST 只统计当前用户可见的任务，且 MUST 用一次聚合查询得出，MUST NOT 读取任务明细行。
+
+各指标口径：
+
+- **总任务数** MUST 覆盖全部状态的任务。
+- **执行完成数** MUST 为成功任务数 + 失败任务数；成功任务 MUST 包含状态 `completed` 与 `success`。
+- **成功率** MUST 定义为「成功任务数 ÷ 执行完成数」，分母 MUST NOT 包含取消与中断；执行完成数为 0 时 MUST 显示「—」，MUST NOT 显示 0%。
+- **执行中任务数** MUST 为状态 `running` 与 `pending` 之和。
+- **失效任务数** MUST 为状态 `interrupted` 与 `cancelled` 之和。
+
+每张卡片 MUST 带一行子标题给出构成：总任务为「全部任务 · 含运行与失效」、执行完成为「成功 X / 失败 Y」、成功率为「成功 X / 完成 Y」、执行中为「执行中 X / 待执行 Y」、失效任务为「取消 X / 中断 Y」。
+
+统计信息 MUST 与任务列表同源刷新：列表因删除、清空、重跑或运行态轮询而更新时，统计 MUST 一并更新；MUST NOT 为统计单独新增定时器。
+
+#### Scenario: 统计条给出五项指标
+
+- **WHEN** 用户打开任务清单页，库中有 15 条任务且其中 1 条执行中、2 条待执行
+- **THEN** 统计区显示总任务 15、执行中 3
+- **AND** 同时显示执行完成、成功率与失效任务三张卡片
+
+#### Scenario: 成功率只统计成功与失败
+
+- **WHEN** 库中有 9 条成功、1 条失败、2 条执行中、3 条取消、2 条中断
+- **THEN** 成功率为 90%（9 ÷ 10）
+- **AND** 分母不是 16，取消与中断不参与成功率
+- **AND** 执行完成为 10、失效任务为 5、执行中为 2、总任务为 17
+
+#### Scenario: 取消与中断只计入失效任务
+
+- **WHEN** 库中只有 3 条取消与 2 条中断，没有任何成功或失败
+- **THEN** 失效任务显示 5，子标题为「取消 3 / 中断 2」
+- **AND** 成功率显示「—」，MUST NOT 显示 0%
+
+#### Scenario: 执行中合并待执行
+
+- **WHEN** 库中有 1 条 `running` 与 4 条 `pending`
+- **THEN** 执行中卡片显示 5
+- **AND** 子标题为「执行中 1 / 待执行 4」
+
+#### Scenario: 没有已结束任务时显示「—」
+
+- **WHEN** 库中只有 2 条待执行任务
+- **THEN** 成功率显示为「—」
+- **AND** MUST NOT 显示 0%
+
+#### Scenario: 只统计当前用户可见的任务
+
+- **WHEN** 库中存在属于其他用户智能体范围的任务
+- **THEN** 五项指标都不包含这些任务
+
+#### Scenario: 删除任务后统计同步更新
+
+- **WHEN** 用户在清单页删除一条任务
+- **THEN** 总任务数减 1，成功率随之重算
+- **AND** MUST NOT 需要手动刷新页面
+
+### Requirement: Task list page opts into the platform card font via a page-level switch
+
+全局默认字体已改为手写体栈（拉丁 `TaskPilotNaipao` + 中文 `TaskPilotChinese`，见 `frontend-l0-design-tokens`），`/tasks` 页面根节点 MUST 继续带 `task-font-pilot` 作用域类以保留历史标记，但该作用域 MUST 只做两件事：把 `--app-font` 指向 `var(--app-font-card)`、把 `--el-font-family` 指向 `var(--app-font)`。二者与全局默认同值，该作用域 MUST 是 no-op，MUST NOT 再声明 `font-synthesis: none`。
+
+卡片字体族与其字体文件 MUST 由平台共享层提供（`shared/styles/card-fonts.css` + `--font-card*` 令牌：`TaskPilotLatin` / `TaskPilotNaipao` / `TaskPilotChinese`），试点样式 MUST NOT 自带 `@font-face`，MUST NOT 另建第二套字体栈。
+
+字号 MUST 跟随全局三档刻度（正文 20px / 标题 24px / 状态与小标签 16px），试点 MUST NOT 为页面单独放大或缩小任何文本。
+
+字重 MUST 走全局 `font-synthesis: weight`：700 / 800 等无真字形的字重允许由浏览器合成加粗，MUST NOT 在该页局部关闭。KPI 卡片的标签 MUST 为 `--app-size-lg`（20px）、字重 700；KPI 主数值 MUST 保持 `--app-size-2xl`（32px），KPI 备注 MUST 为 `--app-size-md`（16px）。
+
+#### Scenario: Only the task list page changes font
+
+- **WHEN** 依次打开 `/tasks` 与 `/dashboard`，分别读取页面标题与正文的计算 `font-family`
+- **THEN** 两页字体栈均以 `TaskPilotNaipao` / `TaskPilotChinese` 开头（手写体已是全局默认，不再只作用于 `/tasks`）
+- **AND** 两页回退链均含 `HarmonyOS Sans SC`
+
+#### Scenario: Type scale is untouched by the pilot
+
+- **WHEN** 在 `/tasks` 上读取页面标题、表格正文与表格列头的计算字号
+- **THEN** 依次为 24px / 20px / 16px（全局三档刻度，试点未单独覆盖字号）
+- **AND** 页面不存在只为该页生效的字号覆盖
+
+#### Scenario: No synthetic bold on the pilot page
+
+- **WHEN** 在 `/tasks` 上检查 `font-weight: 700` 与 `800` 的文本节点
+- **THEN** 其 `font-synthesis` 计算值为 `weight`，与全站口径一致（不再局部设为 `none`）
+- **AND** 不存在局部关闭合成加粗的作用域
+
+#### Scenario: KPI strip sizes follow the owner's spec
+
+- **WHEN** 打开 `/tasks` 读取顶部统计卡片的计算样式
+- **THEN** 标签为 20px / 700
+- **AND** 主数值为 32px（字号不变）
+- **AND** 备注为 16px
+
+#### Scenario: Pilot fonts come from the shared card font layer
+
+- **WHEN** 检查 `/tasks` 上实际生效的 `@font-face` 来源
+- **THEN** 字体由 `shared/styles/card-fonts.css` 声明的三款家族提供
+- **AND** 试点样式文件内不出现 `@font-face`
+- **AND** 请求命中本站 `/fonts/tasks-pilot/*.woff2`，断网后仍正常渲染
+
+### Requirement: 任务清单是任务创建入口
+
+`/tasks` MUST 提供「新建任务」入口，任务创建弹窗 MUST 先选一条**已发布**工作流，再进入本次执行的输入。平台助手 MUST NOT 再提供直接创建任务的弹窗、提交动作或任务导航入口；工作流卡 MUST NOT 出现任务按钮或任务链接。
+
+工作流选项 MUST 只返回已发布工作流，MUST NOT 返回草稿或未发布工作流；选项至少 MUST 包含工作流编号、名称、种类与编排方式。服务端 MUST 在提交时再次校验工作流已发布，MUST NOT 只依赖前端过滤。
+
+#### Scenario: 任务清单出现新建任务
+
+- **WHEN** 用户打开 `/tasks`
+- **THEN** 页面出现「新建任务」入口
+- **AND** 点击后出现任务创建弹窗
+
+#### Scenario: 工作流卡没有任何任务入口
+
+- **WHEN** 用户打开 `/ai-assistant` 并查看工作流卡
+- **THEN** 卡内没有任务按钮、任务链接或任务弹窗入口
+- **AND** 从卡片上无法发起任务
+
+#### Scenario: 草稿工作流不可选
+
+- **WHEN** 任务创建弹窗加载工作流选项，且平台存在草稿和已发布工作流
+- **THEN** 下拉只出现已发布工作流
+- **AND** 直接向提交接口提交草稿工作流编号时返回可读的 400，且不创建任务
+
+#### Scenario: 没有已发布工作流时的空态
+
+- **WHEN** 平台没有任何已发布工作流
+- **THEN** 弹窗说明“还没有可执行的工作流”，不展示空下拉
+- **AND** 提供去平台助手配置工作流的入口
+
+### Requirement: 任务创建按工作流种类切换输入
+
+任务创建弹窗 MUST 根据所选工作流的 `kind` 切换输入，MUST NOT 用同一套字段硬套所有工作流：
+
+- `ui_automation`：选择平台用例或本地 YAML，并 MUST 选择一台可用设备；
+- `case_authoring` / `requirement_breakdown`：上传文档材料，MUST NOT 要求设备。
+
+提交 MUST 复用 `/api/tasks/submit/`，把工作流编号、用例/YAML 或文档、设备写入 `Task`；提交成功后任务清单 MUST 立即出现该任务。`sop` 任务 MUST 钉住创建时的发布版本；`goal/team` 任务 MUST NOT 钉版本，运行读最新发布版本。
+
+#### Scenario: UI 自动化选用例与设备
+
+- **WHEN** 用户选择一条 `ui_automation` 工作流并选择 2 条平台用例和一台设备
+- **THEN** 提交成功，任务清单出现新任务
+- **AND** 任务记录带工作流编号、用例身份与设备
+
+#### Scenario: 材料类上传文档
+
+- **WHEN** 用户选择一条 `case_authoring` 或 `requirement_breakdown` 工作流
+- **THEN** 弹窗只要求上传文档材料
+- **AND** 不要求选择设备和用例
+
+#### Scenario: UI 自动化缺少设备不能提交
+
+- **WHEN** 用户选择 `ui_automation` 工作流但没有选择设备
+- **THEN** 提交被拒绝并给出可读原因
+- **AND** 不创建任务
+
+#### Scenario: sop 任务钉住发布版本
+
+- **WHEN** 用户用一条已发布 `sop` 工作流创建任务
+- **THEN** 任务记录保存创建时的 `release_version`
+- **AND** 后续再发布该工作流不改变这条任务的运行版本
+
+#### Scenario: goal/team 不钉版本
+
+- **WHEN** 用户用一条已发布 `goal` 或 `team` 工作流创建任务
+- **THEN** 任务记录不保存 `release_version`
+- **AND** 运行时读取该工作流最新发布版本

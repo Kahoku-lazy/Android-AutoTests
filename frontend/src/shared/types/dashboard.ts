@@ -11,26 +11,6 @@ export interface AiUsageMetric {
   total: number
 }
 
-export interface RoleTokenUsage {
-  input_tokens: number
-  output_tokens: number
-  cache_input_tokens: number
-}
-
-export interface ByRoleMetric {
-  today: Record<string, RoleTokenUsage>
-  total: Record<string, RoleTokenUsage>
-}
-
-export interface AgentUsage {
-  id: number
-  name: string
-  input_tokens: number
-  output_tokens: number
-  cache_hit_tokens: number
-  cost_total: string
-}
-
 export interface AiUsage {
   taskCount: AiUsageMetric
   inputTokens: AiUsageMetric
@@ -42,59 +22,10 @@ export interface AiUsage {
   deepseekCost: AiUsageMetric
   unpricedTokens: AiUsageMetric
   displayFx: { date: string; usdCny: string }
-  archivedHourlyCost: number
-  byRole: ByRoleMetric
-  agents: AgentUsage[]
-}
-
-export interface UsageMetric {
-  tokens: number
-  cost: number
-  calls: number
-}
-
-export interface UsageProvider extends UsageMetric {
-  provider: string
-}
-
-export interface UsageCategory extends UsageMetric {
-  category: string
-  providers: UsageProvider[]
-}
-
-export interface UsageRecord {
-  usage_id: string
-  event_id: string
-  execution_id: string
-  occurred_at: string
-  provider: string
-  category: string
-  model: string
-  source: string
-  tokens: number
-  characters: number
-  cost: string
-  pricing_status: string
-}
-
-export interface UsageSummary {
-  period: string
-  total: UsageMetric
-  categories: UsageCategory[]
-  recent: UsageRecord[]
-}
-
-export interface UsageLedger {
-  today: UsageSummary
-  total: UsageSummary
-  voiceToday: UsageSummary
-  voiceTotal: UsageSummary
-  recent: UsageRecord[]
 }
 
 export interface OpsCounts {
   users: number
-  agents: number
   models: number
 }
 
@@ -107,7 +38,6 @@ export interface DashboardStats {
 
   ops: OpsCounts | null
   aiUsage: AiUsage
-  usageLedger: UsageLedger
 }
 
 export interface ExecutionChart {
@@ -127,12 +57,6 @@ export interface AiTokenChart {
   totalTokens: number[]
   cacheTokens: number[]
   byModel: ModelDailySeries[]
-  voiceByModel: ModelDailySeries[]
-}
-
-export interface DeepSeekCostChart {
-  labels: string[]
-  cost: number[]
 }
 
 export interface TodayUsageCurrent {
@@ -164,7 +88,6 @@ export interface AiTokenChartRaw {
   total_tokens: number[]
   cache_tokens: number[]
   by_model?: ModelDailySeriesRaw[]
-  voice_by_model?: ModelDailySeriesRaw[]
 }
 
 export interface DeepSeekCostChartRaw {
@@ -185,11 +108,7 @@ export interface RecentTask {
   title?: string
   case_label?: string
   timestamp?: string
-  passed?: number
-  failed?: number
-  total?: number
   time?: string
-  cases?: { title: string; status: string; passed?: number; failed?: number }[]
 }
 
 export interface ActivityItem {
@@ -207,7 +126,7 @@ export interface DashboardRawData {
   workflows?: { total: number }
   runs: { active: number; pending?: number }
 
-  ops?: { users: number; agents: number; models: number }
+  ops?: { users: number; models: number }
   ai_usage: {
     task_count: AiUsageMetric
     input_tokens: AiUsageMetric
@@ -219,14 +138,11 @@ export interface DashboardRawData {
     deepseek_cost: AiUsageMetric
     unpriced_tokens?: AiUsageMetric
     display_fx?: { date: string; usd_cny: string }
-    archived_hourly_cost?: number
-    by_role: ByRoleMetric
-    agents?: AgentUsage[]
   }
   charts: {
     execution: ExecutionChart
     ai_tokens: AiTokenChartRaw
-    deepseek_cost: DeepSeekCostChartRaw
+    deepseek_cost?: DeepSeekCostChartRaw
 
     today_usage?: TodayUsageChartRaw
   }
@@ -235,16 +151,6 @@ export interface DashboardRawData {
   recent_activities?: ActivityItem[]
   last_updated: string
   system_status: string
-
-  usage_ledger?: DashboardUsageLedgerRaw
-}
-
-export interface DashboardUsageLedgerRaw {
-  today: UsageSummary
-  total: UsageSummary
-  voice_today: UsageSummary
-  voice_total: UsageSummary
-  recent: UsageRecord[]
 }
 
 export interface CaseProjectCardDisplay {

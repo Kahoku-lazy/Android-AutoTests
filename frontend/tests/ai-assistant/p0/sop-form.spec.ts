@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest"
-import {
-  sameCardAllowed,
-  sopCreateError,
-  sopRunError,
-  sopRunFields,
-} from "@/modules/ai-assistant/helpers/sop-form"
+import { sameCardAllowed, sopCreateError } from "@/modules/ai-assistant/helpers/sop-form"
 
 describe("SOP 表单", () => {
   it("两侧都必选", () => {
@@ -41,27 +36,5 @@ describe("SOP 表单", () => {
     }
     expect(sopCreateError(input)).toBe("")
     expect(sameCardAllowed(input.executorId, input.verifierId)).toBe(true)
-  })
-
-  it("设备必选，请求字段不含提示词和工具清单", () => {
-    const missing = {
-      workflowId: 7,
-      source: "yaml" as const,
-      yamlName: "steps.yaml",
-      caseCount: 0,
-      serial: "",
-    }
-    expect(sopRunError(missing)).toBe("先选择设备")
-    const input = {
-      workflowId: 7,
-      source: "yaml" as const,
-      yamlName: "steps.yaml",
-      caseCount: 0,
-      serial: "RF8N21MSW7A",
-    }
-    expect(sopRunError(input)).toBe("")
-    expect(sopRunFields(input)).toEqual(["workflow_id", "config", "device_serial"])
-    expect(sopRunFields(input).join(",")).not.toContain("prompt")
-    expect(sopRunFields(input).join(",")).not.toContain("tools")
   })
 })

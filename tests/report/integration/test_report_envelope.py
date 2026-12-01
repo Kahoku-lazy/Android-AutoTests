@@ -38,7 +38,6 @@ def _seed_one_report_of_each_source():
         assistant_id="20261116_8PD",
         display_name="涂鸦小助手",
         marker="#7C6F83",
-        role_id="R0000000001",
     )
     thread = AIAssistantThread.objects.create(
         thread_id="53c17538d163aeb4",

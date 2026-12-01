@@ -13,13 +13,13 @@
 
 ## 3. 视图收口与一致快照
 
-- [ ] 3.1 `backend/apps/dashboard/views.py` 只调用一次 `workflow_task_counts`，结果传给 `ai_usage_stats`；非运营身份跳过用户计数；验证：SQL 条数较改动前减少 3 条以上（`CaptureQueriesContext` 计数）。
+- [ ] 3.1 `backend/apps/dashboard/views.py` 只调用一次任务统计，结果传给 `ai_usage_stats`；状态桶与今日新增由同一条分组查询的过滤计数产出，不再单独发今日 `count()`；非运营身份跳过用户计数；验证：SQL 条数较改动前减少 5 条以上（`CaptureQueriesContext` 计数）。
 - [ ] 3.2 整个聚合包在 `transaction.atomic()` 内，`last_updated` 取聚合开始时刻；验证：并发写入账本的场景下，`ai_usage.total_tokens.total` 与 `charts.ai_tokens` 累计和相等。
 
-## 4. 请求合并（窗口对齐轮询，实施见 dashboard-transport）
+## 4. 请求合并（30 秒窗口，复核已上线实现）
 
-- [ ] 4.1 在 dashboard 视图中加进程内缓存：`dict[(user_id, is_operator)] = (monotonic, payload)`，`threading.Lock` 保护，TTL 30 秒（与轮询对齐；已由 `dashboard-transport` 落地，本节改为复核）；验证：同一进程两次连续请求，第二次聚合相关 SQL 为 0，`last_updated` 相同。
-- [ ] 4.2 缓存键包含身份：不同 `user_id`、运营与非运营之间互不命中；验证：三组请求的 `cases.breakdown` 与 `ops` 各自正确，不串味。
+- [ ] 4.1 复核 `views.py` 的进程内聚合复用：`dict[(user_id, is_operator)] = (monotonic, payload, etag)` + `threading.Lock`，TTL 30 秒（与轮询对齐，已由 `c0d01f3f` 落地），确认与 ETag/304 的组合不会重复序列化；验证：同一进程两次连续请求，第二次聚合相关 SQL 为 0，内容未变时返回 304，`last_updated` 相同。
+- [ ] 4.2 复核缓存键包含身份：不同 `user_id`、运营与非运营之间互不命中；验证：三组请求的 `cases.breakdown` 与 `ops` 各自正确，不串味。
 
 ## 5. 测试与守护
 

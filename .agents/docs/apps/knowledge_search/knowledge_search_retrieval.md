@@ -11,7 +11,7 @@
 | 表名 | 模型 | 说明 |
 | --- | --- | --- |
 | `ks_modules` | `KnowledgeModule` | 知识模块：名称、描述、数据目录、启用开关 |
-| `ks_retrieval_settings` | `RetrievalSettings` | 检索设置：单例行；embedding 模型引用 `AIModelConfig`（跨 App 只读） |
+| `ks_retrieval_settings` | `RetrievalSettings` | 检索设置：单例行；`embedding_model` 外键指向 `model_config.AIModelConfig`（只读消费，删除时 PROTECT） |
 | `ks_eval_runs` | `KsEvalRun` | 评测批次：状态、进度、阶段、指标 |
 | `ks_eval_queries` | `KsEvalQuery` | 评测查询：单条查询的命中与指标明细 |
 

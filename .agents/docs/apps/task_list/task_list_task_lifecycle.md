@@ -8,7 +8,8 @@
 
 - 拥有任务、附件、事件、媒体、小时用量五张表：
   `task_tasks` / `task_attachments` / `task_events` / `task_media` / `task_usage_hourly`。
-- 提供 `/api/tasks/*`：提交、列表、详情、重跑、关闭、删除、清空、文件上传。
+- 提供 `/api/tasks/*`：提交、列表、详情、重跑、关闭、删除、清空、文件上传，以及只读的工作流选项 `GET /api/tasks/workflow-options/`。
+- **任务创建入口**：任务清单新建任务弹窗先选已发布工作流，再按 `kind` 选择用例/YAML + 设备或上传文档；提交复用 `/api/tasks/submit/`。平台助手工作流卡不提供任务动作或导航。
 - **执行链**：`task_runner` 直接调 `engines.backend_bridge.workflow` 的 `run_bound_sop` /
   `run_bound_goal` / `run_bound_team`（模型、工具、报告目录全部由 `engines.backend_bridge` 装配）。
   `engine_adapter.py` 现在只剩 `resolve_device_serial`（设备序列号解析），**不是**执行链的一环。

@@ -9,8 +9,9 @@ from django.urls import resolve
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from backend.apps.ai_assistant.api import grant_assistant_author
-from backend.apps.ai_assistant.models import AIAssistant, AIModelConfig, AIRole, AISopWorkflow
+from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
 from backend.apps.ai_assistant.views_drf import SopWorkflowDetailView, SopWorkflowView
+from backend.apps.model_config.models import AIModelConfig
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -21,16 +22,13 @@ def _card(assistant_id: str, display_name: str) -> AIAssistant:
         model_name="deepseek-flash",
         defaults={"provider": "deepseek"},
     )
-    role = AIRole.objects.create(
-        role_id=f"20261117{assistant_id[-3:]}",
-        name=f"配置{assistant_id[-3:]}",
-        model_config=config,
-    )
     return AIAssistant.objects.create(
         assistant_id=assistant_id,
         display_name=display_name,
         marker="teal",
-        role_id=role.role_id,
+        model_config=config,
+        system_prompt="",
+        agent_kind="executor",
         tools=[],
     )
 

@@ -17,7 +17,13 @@ from backend.apps.ai_assistant.models import (
     AIAssistant,
     AIAssistantMessage,
     AIAssistantThread,
-    AIRole,
+)
+from backend.apps.ai_assistant.services.assistant_attachments import (
+    attach_to_message,
+    attachment_row,
+    build_turn_input,
+    claim_attachments,
+    remove_thread_files,
 )
 from backend.apps.ai_assistant.services.assistant_cards import AssistantRoleMissingError
 from utils.logs import backend_log
@@ -120,31 +126,39 @@ def list_messages(thread: AIAssistantThread):
 
 
 def message_rows(thread: AIAssistantThread) -> list[dict]:
-    return [
-        {
-            "role": item.role,
-            "content": item.content,
-            "created_at": _local_iso(item.created_at),
-        }
-        for item in list_messages(thread)
-    ]
+    rows = []
+    for item in thread.messages.prefetch_related("attachments").order_by("id"):
+        rows.append(
+            {
+                "role": item.role,
+                "content": item.content,
+                "created_at": _local_iso(item.created_at),
+                "attachments": [attachment_row(one) for one in item.attachments.all()],
+            }
+        )
+    return rows
 
 
 def _snapshot_for(card: AIAssistant) -> dict:
     if card.release_state != "published":
         raise AssistantRoleMissingError("助手尚未发布")
-    role = AIRole.objects.select_related("model_config").filter(role_id=card.role_id).first()
-    if role is None:
-        raise AssistantRoleMissingError("Agent 配置不存在")
-    config = role.model_config
+    if not card.model_config_id:
+        raise AssistantRoleMissingError("助手没有模型配置")
+    from backend.apps.model_config import api as model_config_api
+
+    try:
+        config = model_config_api.get_model_config(card.model_config_id)
+    except LookupError as exc:
+        raise AssistantRoleMissingError("助手模型配置不存在") from exc
     return {
         "name": card.display_name,
-        "role_name": role.name,
+        "role_name": card.agent_kind,
+        "agent_kind": card.agent_kind,
         "provider": config.provider,
         "api_key_env": config.api_key_env,
         "model_name": config.model_name,
         "base_url": config.base_url,
-        "system_prompt": role.system_prompt,
+        "system_prompt": card.system_prompt,
         "tools": list(card.tools or []),
     }
 
@@ -208,13 +222,15 @@ def _run_turn(thread_id: str) -> None:
     if thread is None or thread.status != AIAssistantThread.STATUS_RUNNING:
         return
     start_heartbeat(thread_id)
-    user_text = (
+    user_text = ""
+    last_user = (
         thread.messages.filter(role=AIAssistantMessage.ROLE_USER)
         .order_by("-id")
-        .values_list("content", flat=True)
+        .prefetch_related("attachments")
         .first()
-        or ""
     )
+    if last_user is not None:
+        user_text = build_turn_input(last_user.content, list(last_user.attachments.all()))
     snapshot = thread.snapshot if isinstance(thread.snapshot, dict) else {}
     report_title = (thread.title or "").strip()
     if not report_title:
@@ -401,13 +417,17 @@ async def _reply(
     return record.final_text or "", record.html_path.parent.name, usages, model
 
 
-def send_message(thread: AIAssistantThread, content: str) -> AIAssistantMessage:
+def send_message(
+    thread: AIAssistantThread, content: str, attachment_ids: list[int] | None = None
+) -> AIAssistantMessage:
     if not thread.snapshot:
         card = AIAssistant.objects.filter(assistant_id=thread.assistant_id).first()
         if card is None:
             raise AssistantRoleMissingError("助手不存在")
         thread.snapshot = _snapshot_for(card)
-    thread.messages.create(role=AIAssistantMessage.ROLE_USER, content=content)
+    rows = claim_attachments(thread, attachment_ids or [])
+    message = thread.messages.create(role=AIAssistantMessage.ROLE_USER, content=content)
+    attach_to_message(rows, message)
     thread.status = AIAssistantThread.STATUS_RUNNING
     thread.owner_instance = _INSTANCE_ID
     thread.heartbeat_at = timezone.now()
@@ -415,7 +435,7 @@ def send_message(thread: AIAssistantThread, content: str) -> AIAssistantMessage:
         update_fields=["snapshot", "status", "owner_instance", "heartbeat_at", "updated_at"]
     )
     queue_turn(thread)
-    return thread.messages.order_by("-id").first()
+    return message
 
 
 def finish_message(
@@ -443,7 +463,9 @@ def rename_thread(thread: AIAssistantThread, title: str) -> AIAssistantThread:
 
 
 def delete_thread(thread: AIAssistantThread) -> None:
+    thread_id = thread.thread_id
     thread.delete()
+    remove_thread_files(thread_id)
 
 
 def cancel_thread(thread: AIAssistantThread) -> bool:

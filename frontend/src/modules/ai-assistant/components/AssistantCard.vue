@@ -26,11 +26,20 @@ const title = computed(() =>
   props.item.kind === "assistant" ? props.item.card.display_name : props.item.card.name,
 )
 
-const detail = computed(() =>
-  props.item.kind === "assistant"
-    ? props.item.card.role_name || "配置已不存在"
-    : `${props.item.card.executor_name} → ${props.item.card.verifier_name}`,
-)
+const AGENT_KIND_LABELS = {
+  executor: "执行者",
+  verifier: "验收者",
+  planner: "规划者",
+} as const
+
+const detail = computed(() => {
+  if (props.item.kind !== "assistant") {
+    return `${props.item.card.executor_name} → ${props.item.card.verifier_name}`
+  }
+  const card = props.item.card
+  const kind = card.agent_kind ? AGENT_KIND_LABELS[card.agent_kind] : ""
+  return [card.model_name || "未选择模型", kind].filter(Boolean).join(" · ")
+})
 
 const executorLine = computed(() => {
   if (props.item.kind !== "workflow") return ""
@@ -44,7 +53,7 @@ const verifierLine = computed(() => {
   return `验收者：${props.item.card.verifier_name}`
 })
 
-const secondaryLabel = computed(() => (props.item.kind === "assistant" ? "对话" : "任务"))
+const secondaryLabel = "对话"
 
 const avatar = computed(() => (props.item.kind === "assistant" ? src.value : ""))
 
@@ -116,13 +125,6 @@ onMounted(async () => {
         配置
       </button>
       <button
-        type="button"
-        class="sop-card__action sop-card__action--task"
-        @click="emit('activate')"
-      >
-        任务
-      </button>
-      <button
         v-if="showPublish"
         type="button"
         class="sop-card__action sop-card__action--publish"
@@ -130,7 +132,6 @@ onMounted(async () => {
       >
         发布
       </button>
-      <span v-else class="sop-card__block" aria-hidden="true" />
     </div>
     <p v-if="error" class="sop-card__error">{{ error }}</p>
   </article>
@@ -356,8 +357,7 @@ onMounted(async () => {
   margin-top: var(--app-space-md);
 }
 
-.sop-card__action,
-.sop-card__block {
+.sop-card__action {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -390,14 +390,6 @@ onMounted(async () => {
   );
 }
 
-.sop-card__action--task {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--c-element) 20%, var(--paper)),
-    color-mix(in srgb, var(--c-element) 5%, var(--paper))
-  );
-}
-
 .sop-card__action:hover {
   transform: translate(-1px, -1px);
   box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--ink) 20%, transparent);
@@ -411,12 +403,6 @@ onMounted(async () => {
 .sop-card__action:focus-visible {
   outline: 2px solid var(--c-dashboard);
   outline-offset: 2px;
-}
-
-.sop-card__block {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--assistant-marker) 30%, var(--paper));
-  pointer-events: none;
 }
 
 .assistant-card__chip,

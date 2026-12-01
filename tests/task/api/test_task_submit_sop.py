@@ -229,3 +229,28 @@ def test_release_version_is_recorded_only_for_sop(admin_user, monkeypatch):
     )
     assert goal.status_code == 200
     assert Task.objects.get(id=goal.data["id"]).release_version is None
+
+
+def test_rejects_draft_workflow(admin_user, monkeypatch):
+    draft = type(
+        "Workflow",
+        (),
+        {
+            "id": 8,
+            "name": "草稿工作流",
+            "release_state": "draft",
+            "kind": "ui_automation",
+            "orchestration": "sop",
+        },
+    )()
+    monkeypatch.setattr("backend.apps.ai_assistant.api.get_sop_workflow", lambda workflow_id: draft)
+
+    response = _submit(
+        admin_user,
+        data={"title": "草稿任务", "workflow_id": 8, "device_serial": "R5CT62RH88F"},
+        files={"config": _yaml_file()},
+    )
+
+    assert response.status_code == 400
+    assert "尚未发布" in str(response.data)
+    assert Task.objects.count() == 0

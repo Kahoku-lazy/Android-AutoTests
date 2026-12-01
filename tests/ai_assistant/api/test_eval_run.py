@@ -10,12 +10,11 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from backend.apps.ai_assistant.api import grant_assistant_author
 from backend.apps.ai_assistant.models import (
     AIAssistant,
-    AIModelConfig,
-    AIRole,
     AssistantEvalScore,
 )
 from backend.apps.ai_assistant.services import eval_scores
 from backend.apps.ai_assistant.views_drf import EvalScoreView
+from backend.apps.model_config.models import AIModelConfig
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -26,17 +25,13 @@ def _card(prompt: str = "你是执行者。") -> AIAssistant:
         api_key_env="DEEPSEEK_API_KEY",
         model_name="deepseek-flash",
     )
-    role = AIRole.objects.create(
-        role_id="20261125sc1",
-        name="评分配置",
-        model_config=config,
-        system_prompt=prompt,
-    )
     return AIAssistant.objects.create(
         assistant_id="20261125_SC1",
         display_name="评分助手",
         marker="teal",
-        role_id=role.role_id,
+        model_config=config,
+        system_prompt=prompt,
+        agent_kind="executor",
         tools=[],
     )
 

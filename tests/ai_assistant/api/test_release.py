@@ -8,8 +8,6 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from backend.apps.ai_assistant.api import grant_assistant_author
 from backend.apps.ai_assistant.models import (
     AIAssistant,
-    AIModelConfig,
-    AIRole,
     AISopWorkflow,
     AssistantEvalScore,
     AssistantEvalScoreItem,
@@ -20,26 +18,33 @@ from backend.apps.ai_assistant.views_drf import (
     AssistantViewSet,
     WorkflowPublishView,
 )
+from backend.apps.model_config.models import AIModelConfig
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
 
-def _role(prompt: str = "第一版提示词") -> AIRole:
-    config = AIModelConfig.objects.create(
+def _config(prompt: str = "第一版提示词") -> AIModelConfig:
+    return AIModelConfig.objects.create(
         provider="deepseek",
         api_key_env="DEEPSEEK_API_KEY",
         model_name=f"model-{prompt}",
     )
-    return AIRole.objects.create(
-        role_id="20261118abc",
-        name="执行配置",
-        model_config=config,
-        system_prompt=prompt,
-    )
+
+
+def _payload(config: AIModelConfig, **overrides):
+    payload = {
+        "display_name": "小助",
+        "model_config_id": config.id,
+        "system_prompt": "第一版提示词",
+        "agent_kind": "executor",
+        "tools": [],
+    }
+    payload.update(overrides)
+    return payload
 
 
 def _user(name: str, *, author: bool = False):
-    user = get_user_model().objects.create_user(username=name, password="pass")
+    user = get_user_model().objects.create_user(username=name, password="pass", is_superuser=author)
     if author:
         grant_assistant_author(user.id)
     return user
@@ -85,12 +90,10 @@ def _score(card: AIAssistant, value: str = "0.200") -> AssistantEvalScore:
 
 
 def test_plain_user_cannot_see_draft_author_can():
-    role = _role()
+    config = _config()
     author = _user("release-author", author=True)
     plain = _user("release-plain")
-    created = _call(
-        author, "post", {"display_name": "草稿助手", "role_id": role.role_id, "tools": []}
-    )
+    created = _call(author, "post", _payload(config, display_name="草稿助手"))
     assert created.status_code == 201
     assistant_id = created.data["assistant_id"]
 
@@ -101,18 +104,19 @@ def test_plain_user_cannot_see_draft_author_can():
     assert any(row["assistant_id"] == assistant_id for row in visible.data)
 
 
-def test_publish_keeps_old_prompt_after_role_changes():
-    role = _role("发布时的提示词")
+def test_publish_keeps_old_prompt_after_assistant_changes():
+    config = _config("发布时的提示词")
     author = _user("release-author-2", author=True)
     created = _call(
-        author, "post", {"display_name": "可发布", "role_id": role.role_id, "tools": []}
+        author, "post", _payload(config, display_name="可发布", system_prompt="发布时的提示词")
     )
     assistant_id = created.data["assistant_id"]
 
     published = _publish(author, assistant_id)
 
-    role.system_prompt = "改过的提示词"
-    role.save(update_fields=["system_prompt"])
+    card = AIAssistant.objects.get(assistant_id=assistant_id)
+    card.system_prompt = "改过的提示词"
+    card.save(update_fields=["system_prompt"])
 
     assert published.status_code == 200
     again = _publish(author, assistant_id)
@@ -129,11 +133,9 @@ def test_publish_keeps_old_prompt_after_role_changes():
 
 
 def test_low_score_does_not_block_publish():
-    role = _role()
+    config = _config()
     author = _user("release-author-low", author=True)
-    created = _call(
-        author, "post", {"display_name": "低分也能发", "role_id": role.role_id, "tools": []}
-    )
+    created = _call(author, "post", _payload(config, display_name="低分也能发"))
     assistant_id = created.data["assistant_id"]
     card = AIAssistant.objects.get(assistant_id=assistant_id)
     _score(card)
@@ -145,11 +147,9 @@ def test_low_score_does_not_block_publish():
 
 
 def test_never_scored_publish_is_allowed():
-    role = _role()
+    config = _config()
     author = _user("release-author-none", author=True)
-    created = _call(
-        author, "post", {"display_name": "没评过也能发", "role_id": role.role_id, "tools": []}
-    )
+    created = _call(author, "post", _payload(config, display_name="没评过也能发"))
     assistant_id = created.data["assistant_id"]
 
     published = _publish(author, assistant_id)
@@ -159,9 +159,9 @@ def test_never_scored_publish_is_allowed():
 
 
 def test_workflow_publish_does_not_require_scores():
-    role = _role()
+    config = _config()
     author = _user("release-author-flow", author=True)
-    created = _call(author, "post", {"display_name": "流程", "role_id": role.role_id, "tools": []})
+    created = _call(author, "post", _payload(config, display_name="流程"))
     assistant_id = created.data["assistant_id"]
     card = AIAssistant.objects.get(assistant_id=assistant_id)
     card.release_state = "published"
@@ -183,19 +183,19 @@ def test_workflow_publish_does_not_require_scores():
     assert response.data["version"] == 1
 
 
-def test_publish_requires_existing_agent_config():
-    role = _role()
+def test_publish_requires_model_config():
+    config = _config()
     author = _user("release-author-norole", author=True)
-    created = _call(
-        author, "post", {"display_name": "没配置", "role_id": role.role_id, "tools": []}
-    )
+    created = _call(author, "post", _payload(config, display_name="没配置"))
     assistant_id = created.data["assistant_id"]
-    role.delete()
+    card = AIAssistant.objects.get(assistant_id=assistant_id)
+    card.model_config = None
+    card.save(update_fields=["model_config"])
 
     published = _publish(author, assistant_id)
 
     assert published.status_code == 400
-    assert "Agent 配置" in str(published.data)
+    assert "模型配置" in str(published.data)
     assert not AssistantRelease.objects.filter(
         target_kind="assistant", target_id=assistant_id
     ).exists()
@@ -204,12 +204,14 @@ def test_publish_requires_existing_agent_config():
 def test_workflow_run_name_follows_rename_but_version_keeps_history():
     from backend.apps.ai_assistant import api as assistant_api
 
-    role = _role()
+    config = _config()
     executor = AIAssistant.objects.create(
         assistant_id="20261118EX1",
         display_name="旧执行名",
         marker="teal",
-        role_id=role.role_id,
+        model_config=config,
+        system_prompt="执行提示词",
+        agent_kind="executor",
         tools=[],
         release_state="published",
     )
@@ -217,7 +219,9 @@ def test_workflow_run_name_follows_rename_but_version_keeps_history():
         assistant_id="20261118VE1",
         display_name="验收名",
         marker="ink",
-        role_id=role.role_id,
+        model_config=config,
+        system_prompt="验收提示词",
+        agent_kind="verifier",
         tools=[],
         release_state="published",
     )
@@ -242,9 +246,9 @@ def test_workflow_run_name_follows_rename_but_version_keeps_history():
 
 
 def test_runtime_edit_returns_to_draft_display_name_does_not():
-    role = _role()
+    config = _config()
     author = _user("release-author-3", author=True)
-    created = _call(author, "post", {"display_name": "名字", "role_id": role.role_id, "tools": []})
+    created = _call(author, "post", _payload(config, display_name="名字"))
     card = AIAssistant.objects.get(assistant_id=created.data["assistant_id"])
     card.release_state = "published"
     card.save(update_fields=["release_state"])

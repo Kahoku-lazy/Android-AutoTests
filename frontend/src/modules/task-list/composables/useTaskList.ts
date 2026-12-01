@@ -63,7 +63,7 @@ export function useTaskList() {
 
   const emptyCopy = computed(() => {
     if (!tasks.value.length) {
-      return { text: "还没有工作流任务", hint: "从 AI 助手的工作流卡片提交" }
+      return { text: "还没有工作流任务", hint: "点「新建任务」选择工作流、用例与设备" }
     }
     return { text: "该筛选下还没有任务", hint: "切换工作流或执行状态" }
   })

@@ -4,7 +4,8 @@ import type {
   AssistantCard,
   SopWorkflow,
   AssistantThread,
-  RoleOption,
+  ModelOption,
+  ThreadAttachment,
   ThreadLog,
   ThreadMessage,
   ToolCatalogDomain,
@@ -16,9 +17,19 @@ export async function listAssistants(): Promise<AssistantCard[]> {
   return data.data || []
 }
 
-export async function listRoleOptions(): Promise<RoleOption[]> {
-  const { data } = await djangoClient.get<DjangoResponse<RoleOption[]>>("/ai/roles/")
-  return data.data || []
+export async function getAssistant(assistantId: string): Promise<AssistantCard | null> {
+  const { data } = await djangoClient.get<DjangoResponse<AssistantCard>>(
+    `/ai/assistants/${assistantId}/`,
+  )
+  return data.data || null
+}
+
+export async function listModelOptions(): Promise<ModelOption[]> {
+  const { data } = await djangoClient.get<DjangoResponse<{ models: ModelOption[] }>>(
+    "/ai/model-options/",
+    { params: { model_kind: "chat" } },
+  )
+  return data.data?.models || []
 }
 
 export async function listToolCatalog(): Promise<ToolCatalogDomain[]> {
@@ -28,13 +39,17 @@ export async function listToolCatalog(): Promise<ToolCatalogDomain[]> {
 
 export async function createAssistant(payload: {
   display_name: string
-  role_id: string
+  model_config_id: number
+  system_prompt: string
+  agent_kind: string
   tools: ToolSelection[]
   avatar?: File | null
 }): Promise<AssistantCard> {
   const body = new FormData()
   body.set("display_name", payload.display_name)
-  body.set("role_id", payload.role_id)
+  body.set("model_config_id", String(payload.model_config_id))
+  body.set("system_prompt", payload.system_prompt)
+  body.set("agent_kind", payload.agent_kind)
   body.set("tools", JSON.stringify(payload.tools))
   if (payload.avatar) body.set("avatar", payload.avatar)
   const { data } = await djangoClient.post<DjangoResponse<AssistantCard>>("/ai/assistants/", body, {
@@ -52,7 +67,9 @@ export async function updateAssistant(
   assistantId: string,
   payload: {
     display_name: string
-    role_id: string
+    model_config_id: number
+    system_prompt: string
+    agent_kind: string
     tools: ToolSelection[]
     revision?: number
     avatar?: File | null
@@ -61,7 +78,9 @@ export async function updateAssistant(
 ): Promise<AssistantCard> {
   const body = new FormData()
   body.set("display_name", payload.display_name)
-  body.set("role_id", payload.role_id)
+  body.set("model_config_id", String(payload.model_config_id))
+  body.set("system_prompt", payload.system_prompt)
+  body.set("agent_kind", payload.agent_kind)
   body.set("tools", JSON.stringify(payload.tools))
   if (payload.revision !== undefined) body.set("revision", String(payload.revision))
   if (payload.avatar) body.set("avatar", payload.avatar)
@@ -331,40 +350,6 @@ export async function deleteSopWorkflow(workflowId: number): Promise<void> {
   await djangoClient.delete(`/ai/sop-workflows/${workflowId}/`)
 }
 
-export async function listAutomationProjects(): Promise<
-  { id: number; name: string; rows: { id: string; title: string }[] }[]
-> {
-  const { data } = await djangoClient.get<
-    DjangoResponse<{ id: number; name: string; rows: { id: string; title: string }[] }[]>
-  >("/cases/projects/automation/")
-  return data.data || []
-}
-
-export async function runSopWorkflow(payload: {
-  workflowId: number
-  title: string
-  yaml?: File | null
-  caseIds?: string[]
-  serial?: string
-  material?: File | null
-}): Promise<{ id: number; status: string }> {
-  const body = new FormData()
-  body.set("title", payload.title)
-  body.set("workflow_id", String(payload.workflowId))
-  body.set("case_source", payload.caseIds?.length ? "platform" : "yaml")
-  if (payload.yaml) body.set("config", payload.yaml)
-  if (payload.caseIds?.length) body.set("case_ids", JSON.stringify(payload.caseIds))
-  if (payload.serial) body.set("device_serial", payload.serial)
-  if (payload.material) body.set("material", payload.material)
-  const { data } = await djangoClient.post<DjangoResponse<{ id: number; status: string }>>(
-    "/tasks/submit/",
-    body,
-    { headers: { "Content-Type": "multipart/form-data" } },
-  )
-  if (!data.data) throw data
-  return data.data
-}
-
 export async function listThreads(assistantId: string): Promise<AssistantThread[]> {
   const { data } = await djangoClient.get<DjangoResponse<AssistantThread[]>>(
     `/ai/assistants/${assistantId}/threads/`,
@@ -409,8 +394,37 @@ export async function pollThread(
   return data.data || { status: "idle", messages: [] }
 }
 
-export async function sendThread(threadId: string, content: string): Promise<void> {
-  await djangoClient.post(`/ai/assistants/threads/${threadId}/`, { content })
+export async function sendThread(
+  threadId: string,
+  content: string,
+  attachmentIds: number[] = [],
+): Promise<void> {
+  await djangoClient.post(`/ai/assistants/threads/${threadId}/`, {
+    content,
+    attachment_ids: attachmentIds,
+  })
+}
+
+export async function uploadThreadAttachment(
+  threadId: string,
+  file: File,
+): Promise<ThreadAttachment> {
+  const body = new FormData()
+  body.set("file", file)
+  const { data } = await djangoClient.post<DjangoResponse<{ attachment: ThreadAttachment }>>(
+    `/ai/assistants/threads/${threadId}/attachments/`,
+    body,
+    { headers: { "Content-Type": "multipart/form-data" } },
+  )
+  if (!data.data) throw data
+  return data.data.attachment
+}
+
+export async function deleteThreadAttachment(
+  threadId: string,
+  attachmentId: number,
+): Promise<void> {
+  await djangoClient.delete(`/ai/assistants/threads/${threadId}/attachments/${attachmentId}/`)
 }
 
 export async function cancelThread(threadId: string): Promise<void> {

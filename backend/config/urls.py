@@ -22,6 +22,7 @@ urlpatterns = [
     path("api/cases/", include("backend.apps.case_manager.urls")),
     path("api/reports/", include("backend.apps.report_generator.urls")),
     path("api/auth/", include("backend.apps.accounts.urls")),
+    path("api/model-configs/", include("backend.apps.model_config.urls")),
     path("api/ai/", include("backend.apps.ai_assistant.urls")),
     path("api/tasks/", include("backend.apps.task_list.urls")),
     path("api/bugs/", include("backend.apps.bug_manager.urls")),

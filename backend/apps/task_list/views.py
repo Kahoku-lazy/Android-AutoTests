@@ -196,6 +196,14 @@ class TaskSubmitAPIView(APIView):
         return _submit_assistant_sop(request, title, goal, device_serial, device_label, user_id)
 
 
+class WorkflowOptionsAPIView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        if not getattr(request, "user_id", None):
+            return Response({"message": "请先登录"}, status=401)
+        return Response({"workflows": api.list_published_workflow_options()})
+
+
 class AgentTaskListAPIView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request):

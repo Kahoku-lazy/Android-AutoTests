@@ -52,11 +52,13 @@
 .wb-shell .ac-card {
   position: relative;
   overflow: visible !important;
-  background: var(--app-bg-card) !important;
-  border: 1px solid var(--app-border-subtle) !important;
-  border-radius: var(--app-radius-lg) !important;
-  box-shadow: none !important;
-  transform: none;
+  background: var(--card-bg) !important;
+  border: var(--card-border) !important;
+  border-radius: var(--card-radius) !important;
+  box-shadow: var(--card-shadow) !important;
+  transform: rotate(var(--card-tilt));
+  font-family: var(--app-font-card);
+  font-synthesis: weight;
   transition:
     transform var(--app-duration, 0.2s) var(--app-ease, ease),
     box-shadow var(--app-duration, 0.2s) var(--app-ease, ease);

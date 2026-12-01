@@ -5,8 +5,9 @@ import io
 
 from PIL import Image, UnidentifiedImageError
 
-from backend.apps.ai_assistant.models import AIAssistant, AIRole
+from backend.apps.ai_assistant.models import AIAssistant
 from backend.apps.ai_assistant.services.assistant_id import generate_unique_assistant_id
+from backend.apps.model_config import api as model_config_api
 
 MARKERS = ("teal", "ink", "amber", "rose", "moss")
 AVATAR_MAX_EDGE = 128
@@ -53,21 +54,29 @@ def compress_avatar(raw: bytes) -> str:
     raise AvatarRejectedError("头像压缩后仍超过 12KB")
 
 
-def _require_role(role_id: str) -> None:
-    if not AIRole.objects.filter(role_id=role_id).exists():
-        raise AssistantRoleMissingError("Agent 配置不存在")
+def _require_chat_model(model_config_id: int | None) -> None:
+    if not model_config_id:
+        raise AssistantRoleMissingError("请选择模型配置")
+    try:
+        config = model_config_api.get_model_config(int(model_config_id))
+    except LookupError as exc:
+        raise AssistantRoleMissingError("模型配置不存在") from exc
+    if config.model_kind != "chat":
+        raise ValueError("助手只能绑定聊天模型")
 
 
 def prepare_create(
     display_name: str,
-    role_id: str,
+    model_config_id: int | None,
+    system_prompt: str,
+    agent_kind: str,
     *,
     latest_marker: str | None,
     is_taken,
     avatar: bytes | None = None,
     tools: list | None = None,
 ) -> dict:
-    _require_role(role_id)
+    _require_chat_model(model_config_id)
     try:
         assistant_id = generate_unique_assistant_id(is_taken)
     except RuntimeError as exc:
@@ -77,17 +86,23 @@ def prepare_create(
         "display_name": display_name,
         "avatar": compress_avatar(avatar) if avatar else "",
         "marker": next_marker(latest_marker),
-        "role_id": role_id,
+        "model_config_id": model_config_id,
+        "system_prompt": system_prompt or "",
+        "agent_kind": agent_kind or "",
         "tools": list(tools or []),
     }
 
 
 def update_assistant(assistant: AIAssistant, data: dict) -> AIAssistant:
-    if "role_id" in data:
-        _require_role(data["role_id"])
-        assistant.role_id = data["role_id"]
+    if "model_config_id" in data:
+        _require_chat_model(data["model_config_id"])
+        assistant.model_config_id = data["model_config_id"]
     if "display_name" in data:
         assistant.display_name = data["display_name"]
+    if "system_prompt" in data:
+        assistant.system_prompt = data["system_prompt"]
+    if "agent_kind" in data:
+        assistant.agent_kind = data["agent_kind"]
     if "tools" in data:
         assistant.tools = list(data["tools"])
     if "avatar" in data:
@@ -95,7 +110,9 @@ def update_assistant(assistant: AIAssistant, data: dict) -> AIAssistant:
         assistant.avatar = "" if raw in (None, b"", "") else compress_avatar(raw)
     if "revision" in data and int(data["revision"]) != assistant.revision:
         raise AssistantRevisionConflict("内容已变化，请先刷新")
-    runtime_changed = "role_id" in data or "tools" in data
+    runtime_changed = any(
+        key in data for key in ("model_config_id", "system_prompt", "agent_kind", "tools")
+    )
     if runtime_changed and assistant.release_state == "published":
         assistant.release_state = "draft"
     assistant.revision += 1

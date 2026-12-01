@@ -27,7 +27,6 @@ function makeRaw(): DashboardRawData {
     devices: { online: 3, total: 5 },
     cases: {
       total: 20,
-      enabled: 18,
       breakdown: [{ project_id: 1, name: "冒烟项目", total: 8 }],
     },
     assistants: { total: 3 },
@@ -202,7 +201,6 @@ describe("[P0] mapStatsResponse（纯映射）", () => {
     expect(mapped.stats.devices).toEqual({ online: 3, total: 5 })
     expect(mapped.stats.cases).toEqual({
       total: 20,
-      enabled: 18,
       breakdown: [{ project_id: 1, name: "冒烟项目", total: 8 }],
     })
     expect(mapped.executionChart.success).toEqual([10])
@@ -274,7 +272,6 @@ describe("[P0] mapStatsResponse（纯映射）", () => {
     expect(mapped.stats.ops).toBeNull()
     expect(mapped.stats.cases).toEqual({
       total: 0,
-      enabled: 0,
       breakdown: [],
     })
     expect(mapped.executionChart.labels).toEqual([])

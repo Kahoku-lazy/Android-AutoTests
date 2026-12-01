@@ -10,6 +10,7 @@
 - `system_status` 语义修正：MUST 为 `normal` 当且仅当至少一台设备处于 `ONLINE` 或 `BUSY`；设备表为空时 MUST 为 `no_devices`，不再返回 `normal`。
 - 任务统计收敛为单一实现：仪表盘复用 `task_list.api.task_stats`，`runs.active` / `runs.pending` / `ai_usage.task_count` 由同一份计数产出，删除 `workflow_task_counts`。
 - 前端 `DashboardRawData` 与显示态类型按契约收敛，不再保留「后端已不存在」的可选字段。
+- 范围外（本变更明确不动）：`/api/cases/stats/` 的伪 `enabled`/`disabled`、`/api/tasks/stats/` 的 `agents: []` 残留字段——两者前端均无调用，另立变更处理。
 
 ## 关联文档
 

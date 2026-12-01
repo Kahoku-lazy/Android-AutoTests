@@ -4,7 +4,7 @@ import threading
 import time
 
 from django.contrib.auth import get_user_model
-from django.db import OperationalError, ProgrammingError
+from django.db import OperationalError, ProgrammingError, transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.utils import timezone
@@ -14,8 +14,8 @@ from rest_framework.views import APIView
 
 from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
 from backend.apps.case_manager.api import list_projects
-from backend.apps.case_manager.models import AutomationCase, CaseProject, FunctionalCase
 from backend.apps.dashboard.ai_usage import (
+    _task_qs,
     ai_daily_series,
     ai_recent_tasks,
     ai_task_daily_execution,
@@ -23,10 +23,11 @@ from backend.apps.dashboard.ai_usage import (
     ai_today_usage_slots,
     ai_usage_stats,
     platform_activities,
-    workflow_task_counts,
 )
+from backend.apps.dashboard.serializers import DashboardStatsSerializer
 from backend.apps.device_pool.models import Device
 from backend.apps.model_config import api as model_config_api
+from backend.apps.task_list.api import task_stats
 from backend.shared.users import is_operator
 from utils.logs import backend_log
 
@@ -56,11 +57,6 @@ def _safe_count(queryset_or_model, filter_kwargs=None, q_filter=None):
         return 0
 
 
-def _user_cases_q(user_id):
-    uid = str(user_id) if user_id is not None else ""
-    return Q(project__created_by=uid)
-
-
 _VISIBLE_DEVICE_STATUSES = ("ONLINE", "BUSY")
 _HIDDEN_DEVICE_STATUSES = ("OFFLINE", "DISCONNECTED")
 
@@ -73,13 +69,15 @@ def _device_dashboard_stats():
     return int(row["online"] or 0), int(row["total"] or 0)
 
 
-def _platform_counts():
-    return {
+def _platform_counts(operator):
+    counts = {
         "assistants": _safe_count(AIAssistant),
         "workflows": _safe_count(AISopWorkflow),
-        "users": _safe_count(get_user_model()),
         "models": model_config_api.count_model_configs(),
     }
+    if operator:
+        counts["users"] = _safe_count(get_user_model())
+    return counts
 
 
 def _cases_breakdown(user_id=None):
@@ -120,52 +118,53 @@ def _etag_matches(header, etag):
 
 
 def _build_stats_payload(user_id, operator):
-    device_online, device_total = _device_dashboard_stats()
-    cases_breakdown = _cases_breakdown(user_id)
-    case_total = sum(row["total"] for row in cases_breakdown)
-    case_enabled = case_total
-    tasks = workflow_task_counts(user_id)
-    counts = _platform_counts()
+    started_at = timezone.now()
+    with transaction.atomic():
+        device_online, device_total = _device_dashboard_stats()
+        cases_breakdown = _cases_breakdown(user_id)
+        case_total = sum(row["total"] for row in cases_breakdown)
+        today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        tasks = task_stats(_task_qs(user_id), since=today_start)
+        counts = _platform_counts(operator)
 
-    daily_ai = ai_daily_series(user_id)
+        daily_ai = ai_daily_series(user_id)
 
-    payload = {
-        "devices": {"online": device_online, "total": device_total},
-        "cases": {
-            "total": case_total,
-            "enabled": case_enabled,
-            "breakdown": cases_breakdown,
-        },
-        "assistants": {"total": counts["assistants"]},
-        "workflows": {"total": counts["workflows"]},
-        "runs": {"active": tasks["running"], "pending": tasks["pending"]},
-        "ai_usage": ai_usage_stats(user_id),
-        "charts": {
-            "execution": ai_task_daily_execution(user_id),
-            "ai_tokens": {
-                "labels": daily_ai["labels"],
-                "total_tokens": daily_ai["total_tokens"],
-                "cache_tokens": daily_ai["cache_tokens"],
-                "by_model": daily_ai["by_model"],
+        payload = {
+            "devices": {"online": device_online, "total": device_total},
+            "cases": {
+                "total": case_total,
+                "breakdown": cases_breakdown,
             },
-            "deepseek_cost": {
-                "labels": daily_ai["labels"],
-                "cost": daily_ai["deepseek_cost"],
+            "assistants": {"total": counts["assistants"]},
+            "workflows": {"total": counts["workflows"]},
+            "runs": {"active": tasks["running"], "pending": tasks["pending"]},
+            "ai_usage": ai_usage_stats(tasks),
+            "charts": {
+                "execution": ai_task_daily_execution(user_id),
+                "ai_tokens": {
+                    "labels": daily_ai["labels"],
+                    "total_tokens": daily_ai["total_tokens"],
+                    "cache_tokens": daily_ai["cache_tokens"],
+                    "by_model": daily_ai["by_model"],
+                },
+                "deepseek_cost": {
+                    "labels": daily_ai["labels"],
+                    "cost": daily_ai["deepseek_cost"],
+                },
+                "today_usage": ai_today_usage_slots(user_id),
             },
-            "today_usage": ai_today_usage_slots(user_id),
-        },
-        "execution_summary": ai_task_execution_summary(user_id),
-        "recent_tasks": ai_recent_tasks(user_id),
-        "recent_activities": platform_activities(user_id, limit=10),
-        "last_updated": timezone.now().strftime("%Y-%m-%d %H:%M"),
-        "system_status": "normal" if device_online > 0 or device_total == 0 else "no_devices",
-    }
-    if operator:
-        payload["ops"] = {
-            "users": counts["users"],
-            "models": counts["models"],
+            "execution_summary": ai_task_execution_summary(user_id),
+            "recent_tasks": ai_recent_tasks(user_id),
+            "recent_activities": platform_activities(user_id, limit=10),
+            "last_updated": started_at.strftime("%Y-%m-%d %H:%M"),
+            "system_status": "normal" if device_online > 0 else "no_devices",
         }
-    return payload
+        if operator:
+            payload["ops"] = {
+                "users": counts["users"],
+                "models": counts["models"],
+            }
+        return payload
 
 
 def _cached_stats(key, build):
@@ -186,7 +185,7 @@ def _cached_stats(key, build):
     return payload, etag
 
 
-@extend_schema(responses=OpenApiTypes.OBJECT)
+@extend_schema(responses=DashboardStatsSerializer)
 class DashboardStatsAPIView(APIView):
     def get(self, request):
         user_id = _user_id(request)
@@ -240,35 +239,3 @@ class DashboardActivitiesAPIView(APIView):
 
         user_id = _user_id(request)
         return Response(platform_activities(user_id, limit=limit, offset=offset))
-
-
-@extend_schema(responses=OpenApiTypes.OBJECT)
-class DeviceStatsAPIView(APIView):
-    def get(self, request):
-        online, total = _device_dashboard_stats()
-        return Response(
-            {
-                "online": online,
-                "busy": Device.objects.filter(status="BUSY").count(),
-                "offline": Device.objects.filter(status="OFFLINE").count(),
-                "disconnected": Device.objects.filter(status="DISCONNECTED").count(),
-                "total": total,
-            }
-        )
-
-
-@extend_schema(responses=OpenApiTypes.OBJECT)
-class CaseStatsAPIView(APIView):
-    def get(self, request):
-        user_id = _user_id(request)
-        cq = _user_cases_q(user_id)
-        total = _safe_count(AutomationCase, q_filter=cq) + _safe_count(FunctionalCase, q_filter=cq)
-        project_total = _safe_count(CaseProject, {"created_by": str(user_id) if user_id else ""})
-        return Response(
-            {
-                "total": total,
-                "enabled": total,
-                "disabled": 0,
-                "projects": project_total,
-            }
-        )

@@ -2,7 +2,7 @@
 
 见 proposal.md - Why。方案依赖的现状事实：
 
-1. 缓存未命中时一次统计请求约 30 条 SQL（设备 1、用例 1、任务统计 2×2、`ai_usage` 5、平台计数 5、`usage_ledger` 5、7 日序列 3、执行柱 1、今日逐小时 1、执行汇总 2、最近任务 1、运营判定 1）；其中 `usage_ledger` 的 5 条与 `archived_hourly_cost` 的 1 条由 `retire-dashboard-dead-data` 删除。本变更的预算（≤15／≤14）以 **C1 落地后约 24 条**为基线测量。
+1. 缓存未命中时一次统计请求 23 条 SQL（设备 1、用例 1、任务统计 2×2、`ai_usage` 4、平台计数 4、7 日序列 2、执行柱 1、今日逐小时 1、执行汇总 2、最近任务 1、平台动态 1、运营判定 1）；`usage_ledger` 的 5 条与 `archived_hourly_cost` 的 1 条已由已归档的 `retire-dashboard-dead-data` 删除。本变更的预算（≤15／≤14）以**当前 23 条**为基线测量，预计落地后 15（运营）／14（普通，均含运营判定的 1 条）。
 2. 账本查询的实际 SQL 形状为 `WHERE DATE(occurred_at) >= ? GROUP BY DATE(occurred_at)`，`idx_usage_time` 不可用；`ai_usage_records` 现有索引：`idx_usage_time`（`occurred_at`）、`idx_usage_model_time`、`idx_usage_category`、`idx_usage_source`。
 3. 用例计数在 `CaseProject.objects.annotate(case_count=Count("automation_cases") + Count("functional_cases"))`，实测 SQL 为双 `LEFT OUTER JOIN` + `GROUP BY`，当前只靠「一个项目只落一张用例表」的调用侧约定才正确。
 4. `list_projects()` 同时服务 `/api/cases/projects` 与仪表盘用例卡，改动必须保持两边计数一致。

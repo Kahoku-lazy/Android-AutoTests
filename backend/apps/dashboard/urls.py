@@ -1,11 +1,6 @@
 from django.urls import path
 
-from .views import (
-    CaseStatsAPIView,
-    DashboardActivitiesAPIView,
-    DashboardStatsAPIView,
-    DeviceStatsAPIView,
-)
+from .views import DashboardActivitiesAPIView, DashboardStatsAPIView
 
 app_name = "dashboard"
 
@@ -14,6 +9,4 @@ urlpatterns = [
     path(
         "dashboard/activities/", DashboardActivitiesAPIView.as_view(), name="dashboard_activities"
     ),
-    path("devices/stats/", DeviceStatsAPIView.as_view(), name="device_stats"),
-    path("cases/stats/", CaseStatsAPIView.as_view(), name="case_stats"),
 ]

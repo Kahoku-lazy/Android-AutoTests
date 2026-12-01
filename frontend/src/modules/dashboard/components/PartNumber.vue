@@ -14,7 +14,7 @@ defineProps<{ value: string }>()
       stroke="currentColor"
       stroke-width="1.8"
     />
-    <text x="11" y="15.2" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">
+    <text class="part-no__text" x="11" y="15.2" text-anchor="middle" fill="currentColor">
       {{ value }}
     </text>
   </svg>
@@ -23,9 +23,14 @@ defineProps<{ value: string }>()
 <style scoped>
 .part-no {
   flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   color: var(--part-accent, var(--c-ai));
-  font-family: var(--app-font);
+  font-family: var(--app-font-card-number);
+}
+
+.part-no__text {
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-heavy);
 }
 </style>

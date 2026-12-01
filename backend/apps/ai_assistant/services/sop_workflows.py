@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from backend.apps.ai_assistant.models import AIAssistant, AIRole, AISopWorkflow
+from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
+from backend.apps.model_config import api as model_config_api
 
 WORKFLOW_FIELDS = (
     "name",
@@ -49,7 +50,7 @@ class WorkflowBindingError(Exception):
 class WorkflowRoleMissingError(Exception):
     def __init__(self, side: str):
         self.side = side
-        super().__init__(f"{side}引用的 Agent 配置不存在")
+        super().__init__(f"{side}的模型配置不存在")
 
 
 def _side_label(side: str) -> str:
@@ -148,14 +149,17 @@ def align_run_names(executor: dict, verifier: dict) -> None:
 
 
 def _resolve_side(card: AIAssistant, side: str) -> dict:
-    role = AIRole.objects.select_related("model_config").filter(role_id=card.role_id).first()
-    if role is None:
+    if not card.model_config_id:
         raise WorkflowRoleMissingError(_side_label(side))
-    config = role.model_config
+    try:
+        config = model_config_api.get_model_config(card.model_config_id)
+    except LookupError as exc:
+        raise WorkflowRoleMissingError(_side_label(side)) from exc
     return {
         "assistant_id": card.assistant_id,
         "run_name": card.display_name,
-        "system_prompt": role.system_prompt,
+        "system_prompt": card.system_prompt,
+        "agent_kind": card.agent_kind,
         "provider": config.provider,
         "api_key_env": config.api_key_env,
         "model_name": config.model_name,

@@ -70,7 +70,7 @@ describe("[P0] useTaskList", () => {
 
     expect(result.filteredItems.value).toHaveLength(0)
     expect(result.emptyCopy.value.text).toBe("还没有工作流任务")
-    expect(result.emptyCopy.value.hint).not.toContain("新建任务")
+    expect(result.emptyCopy.value.hint).toContain("新建任务")
 
     wrapper.unmount()
   })

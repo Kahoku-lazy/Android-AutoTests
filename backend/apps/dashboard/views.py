@@ -12,7 +12,7 @@ from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from backend.apps.ai_assistant.models import AIAssistant, AIModelConfig, AIRole, AISopWorkflow
+from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
 from backend.apps.case_manager.api import list_projects
 from backend.apps.case_manager.models import AutomationCase, CaseProject, FunctionalCase
 from backend.apps.dashboard.ai_usage import (
@@ -26,7 +26,7 @@ from backend.apps.dashboard.ai_usage import (
     workflow_task_counts,
 )
 from backend.apps.device_pool.models import Device
-from backend.apps.usage_ledger.api import usage_dashboard
+from backend.apps.model_config import api as model_config_api
 from backend.shared.users import is_operator
 from utils.logs import backend_log
 
@@ -78,8 +78,7 @@ def _platform_counts():
         "assistants": _safe_count(AIAssistant),
         "workflows": _safe_count(AISopWorkflow),
         "users": _safe_count(get_user_model()),
-        "agents": _safe_count(AIRole),
-        "models": _safe_count(AIModelConfig),
+        "models": model_config_api.count_model_configs(),
     }
 
 
@@ -141,7 +140,6 @@ def _build_stats_payload(user_id, operator):
         "workflows": {"total": counts["workflows"]},
         "runs": {"active": tasks["running"], "pending": tasks["pending"]},
         "ai_usage": ai_usage_stats(user_id),
-        "usage_ledger": usage_dashboard(),
         "charts": {
             "execution": ai_task_daily_execution(user_id),
             "ai_tokens": {
@@ -149,7 +147,6 @@ def _build_stats_payload(user_id, operator):
                 "total_tokens": daily_ai["total_tokens"],
                 "cache_tokens": daily_ai["cache_tokens"],
                 "by_model": daily_ai["by_model"],
-                "voice_by_model": daily_ai["voice_by_model"],
             },
             "deepseek_cost": {
                 "labels": daily_ai["labels"],
@@ -166,7 +163,6 @@ def _build_stats_payload(user_id, operator):
     if operator:
         payload["ops"] = {
             "users": counts["users"],
-            "agents": counts["agents"],
             "models": counts["models"],
         }
     return payload

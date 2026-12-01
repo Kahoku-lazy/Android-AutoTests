@@ -7,14 +7,13 @@ from django.db.models.functions import TruncDate, TruncHour
 from django.utils import timezone
 
 from backend.apps.task_list.case_identity import case_identity_label
-from backend.apps.task_list.models import Task, TaskUsageHourly
+from backend.apps.task_list.models import Task
 from backend.apps.usage_ledger.models import ModelUsage
 from backend.apps.usage_ledger.rates import DISPLAY_FX_DATE, DISPLAY_FX_USD_CNY
 from backend.models.constants import TaskKind
 
 
-def _task_qs(user_id, agents=None):
-    del agents
+def _task_qs(user_id):
     if not user_id:
         return Task.objects.none()
     return Task.objects.filter(task_kind=TaskKind.ASSISTANT_SOP)
@@ -58,14 +57,6 @@ def _unpriced_tokens(qs) -> int:
     return int(row["inp"] or 0) + int(row["out"] or 0)
 
 
-def _archived_hourly_cost() -> float:
-    try:
-        row = TaskUsageHourly.objects.aggregate(cost=Sum("cost_total"))
-    except (OperationalError, ProgrammingError):
-        return 0.0
-    return _money(row["cost"])
-
-
 def _money(value) -> float:
     amount = Decimal(value or 0).quantize(Decimal("0.00000001"))
     return float(amount)
@@ -89,28 +80,16 @@ def _sum_usage(qs):
     )
 
 
-def _agg_by_role(qs):
-    del qs
-    return {}
-
-
-def _agent_usage(agents):
-    del agents
-    return []
-
-
-def ai_usage_stats(user_id, agents=None):
+def ai_usage_stats(user_id):
     today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    del agents
     tasks = workflow_task_counts(user_id)
     ledger = _ledger_qs()
     today_hourly = ledger.filter(occurred_at__gte=today_start)
-    hourly = ledger
 
     task_total = tasks["total"]
     task_today = tasks["today"]
 
-    in_t, out_t, hit_t, cost_t = _sum_usage(hourly)
+    in_t, out_t, hit_t, cost_t = _sum_usage(ledger)
     in_d, out_d, hit_d, cost_d = _sum_usage(today_hourly)
 
     def rate(hit, inp):
@@ -118,9 +97,6 @@ def ai_usage_stats(user_id, agents=None):
 
     def avg(inp, out, cnt):
         return int((inp + out) / cnt) if cnt else 0
-
-    by_role_total = _agg_by_role(hourly)
-    by_role_today = _agg_by_role(today_hourly)
 
     return {
         "task_count": {"today": task_today, "total": task_total},
@@ -136,12 +112,9 @@ def ai_usage_stats(user_id, agents=None):
         "deepseek_cost": {"today": cost_d, "total": cost_t},
         "unpriced_tokens": {
             "today": _unpriced_tokens(today_hourly),
-            "total": _unpriced_tokens(hourly),
+            "total": _unpriced_tokens(ledger),
         },
         "display_fx": {"date": DISPLAY_FX_DATE, "usd_cny": str(DISPLAY_FX_USD_CNY)},
-        "archived_hourly_cost": _archived_hourly_cost(),
-        "by_role": {"today": by_role_today, "total": by_role_total},
-        "agents": _agent_usage([]),
     }
 
 
@@ -179,10 +152,8 @@ def _bucket_series(rows, days, start_date, key_name):
     ]
 
 
-def _daily_rows(start_date, source=""):
+def _daily_rows(start_date):
     qs = _priced(_ledger_qs()).filter(occurred_at__date__gte=start_date)
-    if source:
-        qs = qs.filter(source=source)
     return (
         qs.annotate(stat_date=TruncDate("occurred_at"))
         .values("model", "stat_date")
@@ -231,10 +202,8 @@ def ai_daily_series(user_id, days=7):
             cache_tokens[idx] = int(row["hit"] or 0)
             cost[idx] = _money(row["spent"])
         by_model = _bucket_series(_daily_rows(start_date), days, start_date, "model")
-        voice_by_model = _bucket_series(_daily_rows(start_date, "voice"), days, start_date, "model")
     except (OperationalError, ProgrammingError):
         by_model = []
-        voice_by_model = []
 
     return {
         "labels": labels,
@@ -242,7 +211,6 @@ def ai_daily_series(user_id, days=7):
         "cache_tokens": cache_tokens,
         "deepseek_cost": cost,
         "by_model": by_model,
-        "voice_by_model": voice_by_model,
     }
 
 
@@ -326,13 +294,13 @@ def _day_labels(days: int):
     return first_day, labels
 
 
-def ai_task_daily_execution(user_id, days=7, agents=None):
+def ai_task_daily_execution(user_id, days=7):
     first_day, labels = _day_labels(days)
     success = [0] * days
     failed = [0] * days
     try:
         tasks = list(
-            _task_qs(user_id, agents).filter(created_at__gte=first_day).only("created_at", "status")
+            _task_qs(user_id).filter(created_at__gte=first_day).only("created_at", "status")
         )
     except (OperationalError, ProgrammingError):
         return {"labels": labels, "success": success, "failed": failed}
@@ -350,8 +318,8 @@ def ai_task_daily_execution(user_id, days=7, agents=None):
     return {"labels": labels, "success": success, "failed": failed}
 
 
-def ai_task_execution_summary(user_id, agents=None):
-    qs = _task_qs(user_id, agents)
+def ai_task_execution_summary(user_id):
+    qs = _task_qs(user_id)
 
     def safe_count(filtered):
         try:
@@ -365,10 +333,10 @@ def ai_task_execution_summary(user_id, agents=None):
     }
 
 
-def ai_recent_tasks(user_id, limit=8, agents=None):
+def ai_recent_tasks(user_id, limit=8):
     try:
         rows = list(
-            _task_qs(user_id, agents)
+            _task_qs(user_id)
             .order_by("-created_at")
             .only("id", "title", "goal", "status", "created_at", "case_identity")[:limit]
         )
@@ -393,8 +361,7 @@ def ai_recent_tasks(user_id, limit=8, agents=None):
 _ACTIVITY_WINDOW = 100
 
 
-def platform_activities(user_id, *, limit=10, offset=0, agents=None):
-    del agents
+def platform_activities(user_id, *, limit=10, offset=0):
     items = []
 
     try:

@@ -11,8 +11,8 @@ from PIL import Image
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from backend.apps.ai_assistant.api import grant_assistant_author
-from backend.apps.ai_assistant.models import AIModelConfig, AIRole
 from backend.apps.ai_assistant.views_drf import AssistantAvatarView, AssistantViewSet
+from backend.apps.model_config.models import AIModelConfig
 from backend.shared.users import OPERATOR_GROUP
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
@@ -24,13 +24,24 @@ def _png() -> bytes:
     return buffer.getvalue()
 
 
-def _role() -> AIRole:
-    config = AIModelConfig.objects.create(
+def _config() -> AIModelConfig:
+    return AIModelConfig.objects.create(
         provider="deepseek",
         api_key_env="DEEPSEEK_API_KEY",
         model_name="deepseek-flash",
     )
-    return AIRole.objects.create(role_id="20261116abc", name="执行配置", model_config=config)
+
+
+def _payload(config: AIModelConfig, **overrides):
+    payload = {
+        "display_name": "小助",
+        "model_config_id": config.id,
+        "system_prompt": "你是执行者",
+        "agent_kind": "executor",
+        "tools": [],
+    }
+    payload.update(overrides)
+    return payload
 
 
 def _operator():
@@ -40,7 +51,7 @@ def _operator():
 
 
 def _author(name: str = "author-assistant"):
-    user = get_user_model().objects.create_user(username=name, password="pass")
+    user = get_user_model().objects.create_user(username=name, password="pass", is_superuser=True)
     grant_assistant_author(user.id)
     return user
 
@@ -76,29 +87,27 @@ def test_routes_resolve():
 
 
 def test_author_create_returns_201_without_avatar_body():
-    role = _role()
-    response = call(
-        _author(), "post", {"display_name": "小助", "role_id": role.role_id, "tools": []}
-    )
+    config = _config()
+    response = call(_author(), "post", _payload(config))
     assert response.status_code == 201
     assert response.data["display_name"] == "小助"
-    assert response.data["role_name"] == "执行配置"
+    assert response.data["model_name"] == "deepseek-flash"
+    assert response.data["agent_kind"] == "executor"
+    assert response.data["system_prompt"] == "你是执行者"
     assert "avatar" not in response.data
     assert response.data["has_avatar"] is False
 
 
 def test_operator_create_is_403_and_writes_nothing():
-    role = _role()
-    response = call(
-        _operator(), "post", {"display_name": "小助", "role_id": role.role_id, "tools": []}
-    )
+    config = _config()
+    response = call(_operator(), "post", _payload(config))
     assert response.status_code == 403
     assert response.renderer_context["view"].get_queryset().count() == 0
 
 
 def test_plain_user_create_is_403():
-    role = _role()
-    response = call(_user(), "post", {"display_name": "小助", "role_id": role.role_id})
+    config = _config()
+    response = call(_user(), "post", _payload(config))
     assert response.status_code == 403
 
 
@@ -120,9 +129,9 @@ def test_unknown_assistant_is_404():
 def test_delete_rejects_assistant_bound_by_workflow_and_names_it():
     from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
 
-    role = _role()
+    config = _config()
     author = _author("author-delete-bound")
-    created = call(author, "post", {"display_name": "小助", "role_id": role.role_id, "tools": []})
+    created = call(author, "post", _payload(config))
     assistant_id = created.data["assistant_id"]
     AISopWorkflow.objects.create(
         name="登录回归",
@@ -140,9 +149,9 @@ def test_delete_rejects_assistant_bound_by_workflow_and_names_it():
 def test_delete_removes_unbound_assistant():
     from backend.apps.ai_assistant.models import AIAssistant
 
-    role = _role()
+    config = _config()
     author = _author("author-delete-free")
-    created = call(author, "post", {"display_name": "小助", "role_id": role.role_id, "tools": []})
+    created = call(author, "post", _payload(config))
     assistant_id = created.data["assistant_id"]
 
     response = call(author, "delete", assistant_id=assistant_id)
@@ -160,12 +169,12 @@ def _avatar(user, assistant_id: str):
 
 
 def test_avatar_endpoint_returns_body():
-    role = _role()
+    config = _config()
     author = _author()
     created = call(
         author,
         "post",
-        {"display_name": "小助", "role_id": role.role_id},
+        _payload(config),
         files={"avatar": io.BytesIO(_png())},
     )
     assert created.status_code == 201
@@ -179,11 +188,11 @@ def test_avatar_endpoint_returns_body():
 def test_draft_avatar_is_hidden_from_plain_user():
     from backend.apps.ai_assistant.models import AIAssistant
 
-    role = _role()
+    config = _config()
     created = call(
         _author("author-draft-avatar"),
         "post",
-        {"display_name": "草稿头像", "role_id": role.role_id},
+        _payload(config, display_name="草稿头像"),
         files={"avatar": io.BytesIO(_png())},
     )
     plain = _user()

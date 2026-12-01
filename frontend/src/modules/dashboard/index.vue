@@ -35,7 +35,6 @@ const {
   executionChart,
   executionSummary,
   aiTokenChart,
-  deepseekCostChart,
   recentTasks,
   lastUpdated,
   systemStatus,
@@ -48,7 +47,6 @@ const {
 
 const { isOperator } = useAuthUser()
 const currency = ref<"CNY" | "USD">("CNY")
-const trendScope = ref<"all" | "voice">("all")
 const fx = computed(() => Number(stats.value.aiUsage.displayFx.usdCny) || 6.7132)
 
 function money(cny: number): string {
@@ -61,27 +59,12 @@ function moneyUnit(): string {
 }
 
 const modelSeries = computed(() => {
-  const rows =
-    trendScope.value === "voice" ? aiTokenChart.value.voiceByModel : aiTokenChart.value.byModel
+  const rows = aiTokenChart.value.byModel
   if (currency.value === "CNY") return rows
   return rows.map((row) => ({ ...row, cost: row.cost.map((value) => value / fx.value) }))
 })
 
 useMidnightRefresh(refreshData)
-
-const AGENT_CARD_ACCENTS = ["var(--c-ai)", "var(--c-case)", "var(--c-runner)", "var(--c-workflow)"]
-
-function agentCardAccent(index: number): string {
-  return AGENT_CARD_ACCENTS[index % AGENT_CARD_ACCENTS.length]
-}
-
-function tokenValue(tokens: number): string {
-  return tokens >= 1_000_000 ? (tokens / 1_000_000).toFixed(2) : (tokens / 1_000).toFixed(2)
-}
-
-function tokenUnit(tokens: number): string {
-  return tokens >= 1_000_000 ? "M" : "K"
-}
 </script>
 
 <template>
@@ -145,7 +128,6 @@ function tokenUnit(tokens: number): string {
             path="/tasks"
             :loading="loading"
             :live="stats.runs.active > 0"
-            :desc="`排队 ${stats.runs.pending.toLocaleString()}`"
           >
             <template #icon><IconPlay :size="15" /></template>
           </StatsAppCard>
@@ -155,7 +137,6 @@ function tokenUnit(tokens: number): string {
             color="gray"
             path="/tasks"
             :loading="loading"
-            :desc="`今日 ${stats.aiUsage.taskCount.today.toLocaleString()}`"
           >
             <template #icon><IconBrain :size="15" /></template>
           </StatsAppCard>
@@ -172,15 +153,6 @@ function tokenUnit(tokens: number): string {
               :loading="loading"
             >
               <template #icon><IconMonitor :size="15" /></template>
-            </StatsAppCard>
-            <StatsAppCard
-              label="Agent配置"
-              :value="stats.ops.agents"
-              color="gray"
-              path="/ops/agents"
-              :loading="loading"
-            >
-              <template #icon><IconBrain :size="15" /></template>
             </StatsAppCard>
             <StatsAppCard
               label="模型配置"
@@ -227,7 +199,7 @@ function tokenUnit(tokens: number): string {
             </div>
           </div>
         </header>
-        <div class="ch-ai__body" :class="{ 'ch-ai__body--solo': !stats.aiUsage.agents.length }">
+        <div class="ch-ai__body ch-ai__body--solo">
           <AppCard
             class="part-card ai-bill"
             :pin="false"
@@ -260,7 +232,8 @@ function tokenUnit(tokens: number): string {
                 <div class="part-card__cell">
                   <span>当天费用</span>
                   <b
-                    >{{ money(stats.aiUsage.deepseekCost.today) }}<em>{{ moneyUnit() }}</em></b
+                    >{{ money(stats.aiUsage.deepseekCost.today)
+                    }}<em class="part-card__currency">{{ moneyUnit() }}</em></b
                   >
                 </div>
               </div>
@@ -272,55 +245,13 @@ function tokenUnit(tokens: number): string {
                 <div class="part-card__cell">
                   <span>总费用</span>
                   <b
-                    >{{ money(stats.aiUsage.deepseekCost.total) }}<em>{{ moneyUnit() }}</em></b
+                    >{{ money(stats.aiUsage.deepseekCost.total)
+                    }}<em class="part-card__currency">{{ moneyUnit() }}</em></b
                   >
                 </div>
               </div>
             </template>
           </AppCard>
-          <div v-if="stats.aiUsage.agents.length" class="agent-usage-list">
-            <AppCard
-              v-for="(agent, index) in stats.aiUsage.agents"
-              :key="agent.id"
-              class="part-card agent-usage-card"
-              :pin="false"
-              :style="{ '--part-accent': agentCardAccent(index) }"
-            >
-              <div class="part-card__head">
-                <PartNumber :value="String(index + 1).padStart(2, '0')" />
-                <h4 class="part-card__title">{{ agent.name || "智能体" }}</h4>
-              </div>
-              <div class="part-card__row">
-                <div class="part-card__cell">
-                  <span>缓存命中</span>
-                  <b
-                    >{{ tokenValue(agent.cache_hit_tokens)
-                    }}<em>{{ tokenUnit(agent.cache_hit_tokens) }}</em></b
-                  >
-                </div>
-                <div class="part-card__cell">
-                  <span>输入</span>
-                  <b
-                    >{{ tokenValue(agent.input_tokens)
-                    }}<em>{{ tokenUnit(agent.input_tokens) }}</em></b
-                  >
-                </div>
-              </div>
-              <div class="part-card__row">
-                <div class="part-card__cell">
-                  <span>输出</span>
-                  <b
-                    >{{ tokenValue(agent.output_tokens)
-                    }}<em>{{ tokenUnit(agent.output_tokens) }}</em></b
-                  >
-                </div>
-                <div class="part-card__cell">
-                  <span>总费用</span>
-                  <b>{{ formatSignificant(Number(agent.cost_total), 3) }}<em>元</em></b>
-                </div>
-              </div>
-            </AppCard>
-          </div>
         </div>
 
         <div class="ai-usage-trends">
@@ -328,22 +259,6 @@ function tokenUnit(tokens: number): string {
           <div class="dashboard__trends dashboard__trends--pair">
             <AppCard class="trends-chart-card" :seed="2">
               <div class="trends-tasks-card__title">近 7 日 Token 与费用</div>
-              <div class="trend-scope">
-                <button
-                  type="button"
-                  :class="{ active: trendScope === 'all' }"
-                  @click="trendScope = 'all'"
-                >
-                  全部
-                </button>
-                <button
-                  type="button"
-                  :class="{ active: trendScope === 'voice' }"
-                  @click="trendScope = 'voice'"
-                >
-                  Voice
-                </button>
-              </div>
               <ModelLineChart
                 v-if="modelSeries.length"
                 :labels="aiTokenChart.labels"
@@ -399,29 +314,3 @@ function tokenUnit(tokens: number): string {
 </template>
 
 <style src="./DashboardView.style.css" scoped></style>
-<style scoped>
-.agent-usage-list {
-  display: grid;
-
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--app-space-md);
-  margin-top: 0;
-  align-items: stretch;
-}
-
-@media (max-width: 1400px) {
-  .agent-usage-list {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 1100px) {
-  .agent-usage-list {
-    margin-top: var(--app-space-md);
-  }
-}
-
-.agent-usage-card {
-  height: 100%;
-}
-</style>

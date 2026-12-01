@@ -40,6 +40,7 @@ function mountTimeline(props: { items?: ActivityItem[] } = {}) {
       stubs: {
         "el-dialog": ElDialogStub,
         "DoodleBtn": {
+          emits: ["click"],
           template:
             '<button type="button" class="stub-doodle" @click="$emit(\'click\', $event)"><slot /></button>',
         },
@@ -128,7 +129,7 @@ describe("[P1] ActivityTimeline", () => {
       data: { status: true, data: [] },
     })
     const wrapper = mountTimeline({ items })
-    await (wrapper.vm as { openHistory: () => Promise<void> }).openHistory()
+    await wrapper.findAll(".stub-doodle")[0].trigger("click")
     await flushPromises()
 
     expect(fetchRecentActivities).toHaveBeenCalledWith({ offset: 10, limit: 50 })
@@ -148,7 +149,7 @@ describe("[P1] ActivityTimeline", () => {
       {
         data: {
           status: true,
-          data: [{ type: "agent", action: "更多一条", time: "08:00" }],
+          data: [{ type: "run", action: "更多一条", time: "08:00" }],
         },
       },
     ]
@@ -156,21 +157,17 @@ describe("[P1] ActivityTimeline", () => {
     fetchRecentActivities.mockImplementation(() => Promise.resolve(responses.shift()!))
 
     const wrapper = mountTimeline({ items })
-    const vm = wrapper.vm as {
-      openHistory: () => Promise<void>
-      loadMoreHistory: () => void
-      historyHasMore: boolean
-    }
-    await vm.openHistory()
+    await wrapper.findAll(".stub-doodle")[0].trigger("click")
     await flushPromises()
 
     expect(fetchRecentActivities).toHaveBeenCalledTimes(1)
     expect(fetchRecentActivities).toHaveBeenCalledWith({ offset: 10, limit: 50 })
     expect(wrapper.text()).toContain("hist-0")
-    expect(vm.historyHasMore).toBe(true)
     expect(wrapper.text()).toContain("加载更多")
 
-    vm.loadMoreHistory()
+    const more = wrapper.findAll(".stub-doodle").find((btn) => btn.text().includes("加载更多"))
+    expect(more).toBeTruthy()
+    await more!.trigger("click")
     await flushPromises()
 
     expect(fetchRecentActivities).toHaveBeenCalledTimes(2)

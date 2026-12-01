@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onMounted, ref } from "vue"
-import { useRouter } from "vue-router"
+import { computed, onMounted, ref } from "vue"
 import { ElMessage } from "element-plus"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
@@ -10,14 +9,11 @@ import { formatApiError } from "@/shared/api-client"
 import { useAuthUser } from "@/shared/composables/useAuthUser"
 import { listSopWorkflows, publishWorkflow } from "../api/assistants"
 import { workflowCards } from "../helpers/sop-card"
-import { sopSubmittedMessage } from "../helpers/sop-form"
 import AssistantCardView from "./AssistantCard.vue"
 import SectionBar from "./SectionBar.vue"
-import SopRunForm from "./SopRunForm.vue"
 import SopWorkflowEditor from "./SopWorkflowEditor.vue"
 import type { AssistantCard, SopWorkflow, SopWorkflowCard } from "../types"
 
-const router = useRouter()
 const { isAssistantAuthor } = useAuthUser()
 
 const props = defineProps<{ cards: AssistantCard[] }>()
@@ -29,12 +25,9 @@ const loaded = ref(false)
 const error = ref("")
 const editorOpen = ref(false)
 const editing = ref<SopWorkflow | null>(null)
-const runOpen = ref(false)
-const running = ref<SopWorkflow | null>(null)
 const publishError = ref<Record<string, string>>({})
 
 const tiles = computed<SopWorkflowCard[]>(() => workflowCards(workflows.value, props.cards))
-const runTitle = computed(() => (running.value ? `任务 · ${running.value.name}` : "任务"))
 
 async function load(): Promise<void> {
   loading.value = true
@@ -60,11 +53,6 @@ function openEdit(tile: SopWorkflowCard): void {
   editorOpen.value = true
 }
 
-function openRun(tile: SopWorkflowCard): void {
-  running.value = workflows.value.find((item) => item.id === tile.id) || null
-  runOpen.value = true
-}
-
 function closeEditor(): void {
   editorOpen.value = false
   editing.value = null
@@ -73,29 +61,6 @@ function closeEditor(): void {
 async function onChanged(): Promise<void> {
   closeEditor()
   await load()
-}
-
-function onSubmitted(taskId: number): void {
-  runOpen.value = false
-  running.value = null
-  const { text, action } = sopSubmittedMessage(taskId)
-  ElMessage.success({
-    duration: 6000,
-    message: h("span", { class: "sop-toast" }, [
-      h("span", text),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "el-message__action",
-          onClick: () => {
-            void router.push("/tasks")
-          },
-        },
-        action,
-      ),
-    ]),
-  })
 }
 
 async function publish(tile: SopWorkflowCard): Promise<void> {
@@ -144,7 +109,6 @@ onMounted(load)
           :error="publishError[String(tile.id)] || ''"
           :index="index"
           @edit="openEdit(tile)"
-          @activate="openRun(tile)"
           @publish="publish(tile)"
         />
       </div>
@@ -163,15 +127,6 @@ onMounted(load)
         @close="closeEditor"
         @saved="onChanged"
         @deleted="onChanged"
-      />
-    </el-dialog>
-
-    <el-dialog v-model="runOpen" :title="runTitle" width="min(960px, 92vw)" destroy-on-close>
-      <SopRunForm
-        v-if="running"
-        :workflow="running"
-        @close="runOpen = false"
-        @submitted="onSubmitted"
       />
     </el-dialog>
   </section>

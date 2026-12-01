@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "backend.apps.case_manager",
     "backend.apps.report_generator",
     "backend.apps.accounts",
+    "backend.apps.model_config",
     "backend.apps.ai_assistant",
     "backend.apps.task_list",
     "backend.apps.bug_manager",

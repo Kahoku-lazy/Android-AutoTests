@@ -1,0 +1,25 @@
+@font-face {
+  font-family: "TaskPilotLatin";
+  src: url("/fonts/tasks-pilot/cabin-sketch.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TaskPilotNaipao";
+  src: url("/fonts/tasks-pilot/lemi-naipao-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0100-024F, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF, U+2200-22FF;
+}
+
+@font-face {
+  font-family: "TaskPilotChinese";
+  src: url("/fonts/tasks-pilot/lemi-shiguang.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

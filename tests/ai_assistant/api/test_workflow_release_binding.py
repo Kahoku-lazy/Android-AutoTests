@@ -11,11 +11,10 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from backend.apps.ai_assistant import api as assistant_api
 from backend.apps.ai_assistant.models import (
     AIAssistant,
-    AIModelConfig,
-    AIRole,
     AISopWorkflow,
     AssistantRelease,
 )
+from backend.apps.model_config.models import AIModelConfig
 from backend.apps.task_list import api as task_api
 from backend.apps.task_list import task_runner
 from backend.apps.task_list.models import Task
@@ -41,21 +40,20 @@ def _config() -> AIModelConfig:
     )
 
 
-def _role(config: AIModelConfig, role_id: str, prompt: str) -> AIRole:
-    return AIRole.objects.create(
-        role_id=role_id,
-        name=f"配置-{role_id}",
-        model_config=config,
-        system_prompt=prompt,
-    )
-
-
-def _card(role: AIRole, assistant_id: str, display_name: str) -> AIAssistant:
+def _card(
+    config: AIModelConfig,
+    assistant_id: str,
+    display_name: str,
+    prompt: str = "",
+    kind: str = "executor",
+) -> AIAssistant:
     return AIAssistant.objects.create(
         assistant_id=assistant_id,
         display_name=display_name,
         marker="teal",
-        role_id=role.role_id,
+        model_config=config,
+        system_prompt=prompt,
+        agent_kind=kind,
         tools=[{"domain": "adb", "preset": "all", "add": [], "remove": []}],
         release_state="published",
     )
@@ -105,8 +103,8 @@ def _user():
 def test_published_workflow_task_resolves_run_binding():
     user = _user()
     config = _config()
-    executor = _card(_role(config, "20261118aa1", "执行提示词"), "exec-card", "执行名片")
-    verifier = _card(_role(config, "20261118aa2", "验收提示词"), "verif-card", "验收名片")
+    executor = _card(config, "exec-card", "执行名片", "执行提示词")
+    verifier = _card(config, "verif-card", "验收名片", "验收提示词", "verifier")
     workflow = _workflow(executor, verifier)
 
     release = assistant_api.publish_workflow(workflow)
@@ -140,8 +138,8 @@ def test_published_workflow_task_resolves_run_binding():
 
 def test_same_display_name_keeps_snapshot_and_live_names_aligned():
     config = _config()
-    executor = _card(_role(config, "20261118ab1", "提示词"), "exec-card", "同名名片")
-    verifier = _card(_role(config, "20261118ab2", "提示词"), "verif-card", "同名名片")
+    executor = _card(config, "exec-card", "同名名片", "提示词")
+    verifier = _card(config, "verif-card", "同名名片", "提示词", "verifier")
     workflow = _workflow(executor, verifier)
 
     release = assistant_api.publish_workflow(workflow)
@@ -155,14 +153,13 @@ def test_same_display_name_keeps_snapshot_and_live_names_aligned():
 def test_task_without_version_follows_latest_release():
     user = _user()
     config = _config()
-    executor = _card(_role(config, "20261118ad1", "发布时提示词"), "exec-card", "执行名片")
-    verifier = _card(_role(config, "20261118ad2", "验收提示词"), "verif-card", "验收名片")
+    executor = _card(config, "exec-card", "执行名片", "发布时提示词")
+    verifier = _card(config, "verif-card", "验收名片", "验收提示词", "verifier")
     workflow = _workflow(executor, verifier)
     assistant_api.publish_workflow(workflow)
 
-    role = AIRole.objects.get(role_id=executor.role_id)
-    role.system_prompt = "改过但未发布的提示词"
-    role.save(update_fields=["system_prompt"])
+    executor.system_prompt = "改过但未发布的提示词"
+    executor.save(update_fields=["system_prompt"])
 
     def _unpinned(target) -> Task:
         task = task_api.create_task(
@@ -197,8 +194,8 @@ def test_task_without_version_follows_latest_release():
 
 def test_legacy_release_payload_is_backfilled_for_run():
     config = _config()
-    executor = _card(_role(config, "20261118ac1", "旧执行提示词"), "exec-card", "旧执行名片")
-    verifier = _card(_role(config, "20261118ac2", "旧验收提示词"), "verif-card", "旧验收名片")
+    executor = _card(config, "exec-card", "旧执行名片", "旧执行提示词")
+    verifier = _card(config, "verif-card", "旧验收名片", "旧验收提示词", "verifier")
     workflow = _workflow(executor, verifier)
     legacy = {
         "name": workflow.name,
@@ -207,7 +204,7 @@ def test_legacy_release_payload_is_backfilled_for_run():
         "executor_assistant_id": executor.assistant_id,
         "verifier_assistant_id": verifier.assistant_id,
         "executor": {
-            "role_id": executor.role_id,
+            "role_id": "",
             "system_prompt": "发布当时的执行提示词",
             "tools": [{"domain": "adb", "preset": "all"}],
             "model_config_id": config.id,
@@ -216,7 +213,7 @@ def test_legacy_release_payload_is_backfilled_for_run():
             "api_key_env": config.api_key_env,
         },
         "verifier": {
-            "role_id": verifier.role_id,
+            "role_id": "",
             "system_prompt": "发布当时的验收提示词",
             "tools": [{"domain": "adb", "preset": "readonly"}],
             "model_config_id": config.id,

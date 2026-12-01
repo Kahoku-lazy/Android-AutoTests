@@ -5,6 +5,7 @@ import type {
   TaskListResponse,
   TaskStatsResponse,
   TaskSubmitResponse,
+  WorkflowOption,
 } from "@/shared/types/ai"
 
 export async function fetchTaskReport(run: string, name: string): Promise<string> {
@@ -20,6 +21,49 @@ export async function listTasks(params?: {
 }): Promise<TaskListResponse> {
   const { data } = await djangoClient.get<TaskListResponse>("/tasks/", { params })
   return data
+}
+
+export async function listWorkflowOptions(): Promise<WorkflowOption[]> {
+  const { data } = await djangoClient.get<{
+    status?: boolean
+    data?: { workflows?: WorkflowOption[] }
+  }>("/tasks/workflow-options/")
+  return data.data?.workflows || []
+}
+
+export async function listAutomationProjects(): Promise<
+  { id: number; name: string; rows: { id: string; title: string }[] }[]
+> {
+  const { data } = await djangoClient.get<{
+    status?: boolean
+    data?: { id: number; name: string; rows: { id: string; title: string }[] }[]
+  }>("/cases/projects/automation/")
+  return data.data || []
+}
+
+export async function runSopWorkflow(payload: {
+  workflowId: number
+  title: string
+  yaml?: File | null
+  caseIds?: string[]
+  serial?: string
+  material?: File | null
+}): Promise<{ id: number; status: string }> {
+  const body = new FormData()
+  body.set("title", payload.title)
+  body.set("workflow_id", String(payload.workflowId))
+  body.set("case_source", payload.caseIds?.length ? "platform" : "yaml")
+  if (payload.yaml) body.set("config", payload.yaml)
+  if (payload.caseIds?.length) body.set("case_ids", JSON.stringify(payload.caseIds))
+  if (payload.serial) body.set("device_serial", payload.serial)
+  if (payload.material) body.set("material", payload.material)
+  const { data } = await djangoClient.post<{
+    status?: boolean
+    data?: { id: number; status: string }
+    message?: string
+  }>("/tasks/submit/", body, { headers: { "Content-Type": "multipart/form-data" } })
+  if (!data.data) throw data
+  return data.data
 }
 
 export async function getTaskStats(): Promise<TaskStatsResponse> {

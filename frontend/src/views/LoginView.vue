@@ -194,7 +194,8 @@ const meetingTitle = computed(() => (viewState.value === "register" ? "注册" :
 
     <footer class="login-footer">
       <span
-        >AI Automated Testing Platform · Django + Vue + Animal Island · 字体 HarmonyOS Sans SC</span
+        >AI Automated Testing Platform · Django + Vue + Animal Island · 字体 乐米拾光手札体 /
+        乐米小奶泡体</span
       >
     </footer>
   </div>

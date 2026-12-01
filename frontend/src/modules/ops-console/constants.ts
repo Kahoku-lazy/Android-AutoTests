@@ -1,4 +1,4 @@
-import type { OpsAgentKind, OpsIdentity, OpsModelKind, OpsStatusFilter } from "./types"
+import type { OpsIdentity, OpsModelKind, OpsStatusFilter } from "./types"
 
 export const OPS_PAGE_TITLE = "用户管理"
 export const OPS_PAGE_SUBTITLE = "运营后台：停用 / 启用账号，重置一次性密码；可对本页勾选批量停用"
@@ -87,33 +87,6 @@ export const OPS_BATCH_OUTCOME_LABELS = {
   rejected: "未停用",
 } as const
 export const OPS_RESET_HINT = "新密码由服务端生成，只在本次显示一次，请立即转告对方。"
-export const OPS_AGENT_PAGE_TITLE = "Agent配置"
-export const OPS_AGENT_PAGE_SUBTITLE = "只登记名称、一条模型配置和系统提示词"
-export const OPS_AGENT_EMPTY = "还没有 Agent 配置"
-export const OPS_AGENT_DELETE_HINT = "删除后不可恢复。"
-
-export const OPS_AGENT_PAGE_SIZE = 10
-
-export const OPS_AGENT_KIND_OPTIONS: { value: OpsAgentKind; label: string }[] = [
-  { value: "executor", label: "执行者" },
-  { value: "verifier", label: "验收者" },
-  { value: "planner", label: "规划者" },
-]
-
-export const OPS_AGENT_KIND_LABELS = Object.fromEntries(
-  OPS_AGENT_KIND_OPTIONS.map((item) => [item.value, item.label]),
-) as Record<OpsAgentKind, string>
-
-export const OPS_AGENT_KIND_UNSET = "未分类"
-export const OPS_AGENT_COLUMNS = [
-  { label: "名称", prop: "name", minWidth: 160 },
-  { label: "类型", prop: "kinds", width: 130 },
-  { label: "模型配置", prop: "model_name", minWidth: 200 },
-
-  { label: "系统提示词", prop: "system_prompt", width: 340, showOverflowTooltip: false },
-  { label: "操作", prop: "actions", width: 160, align: "right" },
-]
-
 export const OPS_MODEL_PAGE_SIZE = 10
 export const OPS_MODEL_COLUMNS = [
   {

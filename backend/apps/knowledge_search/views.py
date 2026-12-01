@@ -27,9 +27,12 @@ def _retrieval_snapshot() -> dict:
     row = api.get_retrieval_settings()
     if row is None:
         return {}
-    from backend.apps.ai_assistant.models import AIModelConfig
+    from backend.apps.model_config import api as model_config_api
 
-    model = AIModelConfig.objects.filter(pk=row.embedding_model_id).first()
+    try:
+        model = model_config_api.get_model_config(row.embedding_model_id)
+    except LookupError:
+        model = None
     return {
         "provider": model.provider if model else "",
         "api_key_env": model.api_key_env if model else "",
@@ -193,12 +196,13 @@ class EvalRunListAPIView(APIView):
             raise ValidationError("题量超过上限 100")
         if api.running_eval_run(module.name) is not None:
             raise EvalRunningConflict()
-        from backend.apps.ai_assistant.models import AIModelConfig
+        from backend.apps.model_config import api as model_config_api
 
-        model_config = AIModelConfig.objects.filter(
-            pk=data["model_config_id"], model_kind="chat"
-        ).first()
-        if model_config is None:
+        try:
+            model_config = model_config_api.get_model_config(data["model_config_id"])
+        except LookupError as exc:
+            raise ValidationError("模型配置不存在或不是 chat 类") from exc
+        if model_config.model_kind != "chat":
             raise ValidationError("模型配置不存在或不是 chat 类")
         run = api.create_eval_run(
             module_name=module.name,
@@ -208,7 +212,7 @@ class EvalRunListAPIView(APIView):
                 "data_dir": module.data_dir,
                 "enabled": module.enabled,
             },
-            model_config_id=model_config.pk,
+            model_config_id=model_config.id,
             model_snapshot={
                 "provider": model_config.provider,
                 "api_key_env": model_config.api_key_env,

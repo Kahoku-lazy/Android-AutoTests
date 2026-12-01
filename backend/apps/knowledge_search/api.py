@@ -153,10 +153,13 @@ def save_retrieval_settings(
 
 
 def _require_embedding_model(model_id: int) -> None:
-    from backend.apps.ai_assistant.models import AIModelConfig
+    from backend.apps.model_config import api as model_config_api
 
-    config = AIModelConfig.objects.filter(pk=int(model_id)).first()
-    if config is None or config.model_kind != "embedding":
+    try:
+        config = model_config_api.get_model_config(int(model_id))
+    except LookupError as exc:
+        raise ValueError("检索配置只能引用向量模型") from exc
+    if config.model_kind != "embedding":
         raise ValueError("检索配置只能引用向量模型")
 
 

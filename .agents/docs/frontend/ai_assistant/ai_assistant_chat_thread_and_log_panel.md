@@ -15,3 +15,15 @@
 - 日志面板三态用共享件（`SkeletonCard` variant="list" / `ErrorState` 可重试 / `EmptyState`），进行中的一轮只显示「还在写」且不可点、不显示时间。
 - 日志卡是**一轮一张**：`1.5px` 虚线（该助手笔色 70% + 纸色）+ 顶部居中胶带 + `4px 4px` 硬影 + `--app-radius-md` + 白卡底，**0° 不倾斜**（需求方指定，参考图见 doodle-craft `assistant-marker-card.md` §5.2）；卡内首行时间 + 一句话结果，右侧「查看 / 还在写」。
 - 时间只有一个来源：后端消息的 `created_at`（本地 ISO，带 `+08:00`）。气泡时刻 `HH:mm` 用 `helpers/time-label.ts` 的 `clockLabel` 只取墙上时间、**不换算时区**；日志卡用 `logCardTime`（缺 `created_at` 才回落报告编号）。
+
+## 输入区（多行、附件、失败反馈）
+
+代码真相源：`components/ChatComposer.vue`、`helpers/composer.ts`、`chat.vue` 的 `send()` / `pickFiles()` / `removePending()`。
+
+- 输入是 **`<textarea>` 多行框**：`Enter` 只换行，`Ctrl+Enter`（macOS `⌘+Enter`）发送，点「发送」也发送。键位判定在 `helpers/composer.ts` 的 `shouldSendOnKey`，组件只做事件绑定。高度由 `input` 事件量 `scrollHeight` 自适应，上限 `COMPOSER_MAX_HEIGHT`（200px）后框内滚动。
+- 发送闸门集中在 `canSubmit`：空文本且无待发附件、本轮运行中、助手是草稿、正在上传——四种情况发送钮不可用；占位提示由 `composerHint` 给（草稿 / 运行中 / 默认键位提示）。
+- **失败可见**：`send()` 先发后清——接口失败时 `ElMessage.error(formatApiError(...))` 并把文本与待发附件留在原地；只有成功才清空。**禁止**回到「先清空再发送」的写法。
+- 草稿助手：挂载时 `getAssistant()` 读一次名片，`release_state !== "published"` 时对话区上方常驻提示并禁用发送；`GET /ai/assistants/<id>/` 对非作者本就 404，取不到就不提示（非作者也进不来草稿栏）。
+- 附件：选文件 → 按 `attachmentRejectReason`（类型 / 20MB / 最多 5 个）本地先拦 → `POST .../threads/<id>/attachments/` 上传，待发 chips 由 `chat.vue` 持有；`✕` 走 `DELETE .../attachments/<id>/`；切栏时把上一栏的待发附件一并删掉（`discardPending`）。
+- 已发送的附件在气泡下方渲染：文档显示文件名 + 体积，图片显示 `thumb` 缩略图并附一句「图片内容不会传给模型」——这句话是**能力边界声明**，不要删。
+- 输入框、附件按钮、发送钮都是**实线**；虚线只留在左栏面板与日志卡（见 `ai_assistant_style_and_redlines.md`）。

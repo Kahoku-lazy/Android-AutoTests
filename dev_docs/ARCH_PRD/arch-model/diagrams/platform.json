@@ -1,0 +1,167 @@
+{
+  "id": "platform",
+  "title": "平台分层与依赖方向",
+  "question": "谁依赖谁",
+  "caption": "层按依赖方向人工划分；节点里的数字由 utils/arch_hub.py 从代码实测注入，本文件不写数字。虚线框 = engines/，纪律是零 django / 零 apps.* 依赖。",
+  "view": {
+    "w": 1220,
+    "h": 600
+  },
+  "cols": [
+    180,
+    560,
+    940
+  ],
+  "rows": [
+    {
+      "y": 60,
+      "layer": "present"
+    },
+    {
+      "y": 250,
+      "layer": "channel"
+    },
+    {
+      "y": 440,
+      "layer": "engine"
+    }
+  ],
+  "node_w": 240,
+  "node_h": 88,
+  "nodes": [
+    {
+      "id": "browser",
+      "col": 0,
+      "row": 0,
+      "title": "浏览器",
+      "sub": "运营 · 测试人员",
+      "quant": "JWT 登录态",
+      "tone": "external"
+    },
+    {
+      "id": "spa",
+      "col": 1,
+      "row": 0,
+      "title": "frontend/",
+      "sub": "Vue 3.5 · 单页应用",
+      "quant": "{modules} 模块 · {files} 文件",
+      "total": "frontend",
+      "tone": "present"
+    },
+    {
+      "id": "asgi",
+      "col": 0,
+      "row": 1,
+      "title": "backend/gateway",
+      "sub": "Daphne ASGI · JWT 前置",
+      "quant": "{files} 文件 · {loc} 行",
+      "module": "gateway",
+      "tone": "channel"
+    },
+    {
+      "id": "api",
+      "col": 1,
+      "row": 1,
+      "title": "backend/apps",
+      "sub": "Django + DRF",
+      "quant": "{apps} App · {endpoints} 端点",
+      "total": "backend_apps",
+      "tone": "channel"
+    },
+    {
+      "id": "store",
+      "col": 2,
+      "row": 1,
+      "title": "存储",
+      "sub": "MySQL / SQLite",
+      "quant": "{tables} 表 · {prefixes} 前缀",
+      "total": "storage",
+      "tone": "external"
+    },
+    {
+      "id": "bridge",
+      "col": 0,
+      "row": 2,
+      "title": "backend_bridge",
+      "sub": "角色装配 · SOP · 计费",
+      "quant": "{files} 文件 · {loc} 行",
+      "module": "eng.backend_bridge",
+      "tone": "engine"
+    },
+    {
+      "id": "harness",
+      "col": 1,
+      "row": 2,
+      "title": "ae_harness",
+      "sub": "agents · tools · event",
+      "quant": "{files} 文件 · {loc} 行",
+      "module": "eng.ae_harness",
+      "tone": "engine"
+    },
+    {
+      "id": "hw",
+      "col": 2,
+      "row": 2,
+      "title": "device · uart · vision",
+      "sub": "硬件支撑引擎",
+      "quant": "{files} 文件 · {loc} 行",
+      "total": "engine_hw",
+      "tone": "engine"
+    }
+  ],
+  "boundary": {
+    "label": "engines/",
+    "nodes": [
+      "bridge",
+      "harness",
+      "hw"
+    ],
+    "pad": 22
+  },
+  "edges": [
+    {
+      "from": "browser",
+      "to": "spa",
+      "kind": "http",
+      "label": "HTTPS"
+    },
+    {
+      "from": "spa",
+      "to": "asgi",
+      "kind": "http",
+      "label": "axios · /api",
+      "emphasis": true
+    },
+    {
+      "from": "asgi",
+      "to": "api",
+      "kind": "chain",
+      "label": "鉴权放行"
+    },
+    {
+      "from": "api",
+      "to": "store",
+      "kind": "chain",
+      "label": "ORM 读写"
+    },
+    {
+      "from": "api",
+      "to": "bridge",
+      "kind": "inject",
+      "label": "注入配置",
+      "emphasis": true
+    },
+    {
+      "from": "bridge",
+      "to": "harness",
+      "kind": "call",
+      "label": "create_agent"
+    },
+    {
+      "from": "harness",
+      "to": "hw",
+      "kind": "call",
+      "label": "tool 调用"
+    }
+  ]
+}

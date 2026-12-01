@@ -1,4 +1,3 @@
-from django.db import IntegrityError
 from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -9,13 +8,11 @@ from rest_framework.views import APIView
 from backend.shared.users import is_assistant_author, is_operator
 
 from . import api
-from .models import AIAssistant, AIModelConfig, AIRole
+from .models import AIAssistant
 from .serializers import (
     AssistantInputSerializer,
     AssistantOutputSerializer,
-    ModelConfigSerializer,
-    RoleInputSerializer,
-    RoleOutputSerializer,
+    ModelOptionSerializer,
     SopWorkflowInputSerializer,
     SopWorkflowOutputSerializer,
 )
@@ -48,151 +45,14 @@ def _visible_thread(thread_id: str, user_id: str):
     return thread
 
 
-class ModelConfigDiscoverView(APIView):
-    @extend_schema(request=ModelConfigSerializer, responses=OpenApiTypes.OBJECT)
-    def post(self, request):
-        if not is_operator(_user_id(request)):
+class ModelOptionsView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        user_id = _user_id(request)
+        if not (is_operator(user_id) or is_assistant_author(user_id)):
             raise PermissionDenied("Forbidden")
-        serializer = ModelConfigSerializer(data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        try:
-            found = api.discover_model_names(
-                data["provider"], data["api_key_env"], data.get("base_url") or ""
-            )
-        except ValueError as exc:
-            raise ValidationError(str(exc)) from exc
-        return Response(found)
-
-
-class ModelConfigViewSet(viewsets.ModelViewSet):
-    queryset = AIModelConfig.objects.all()
-    serializer_class = ModelConfigSerializer
-    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
-
-    def get_queryset(self):
-        return api.list_model_configs()
-
-    def list(self, request, *args, **kwargs):
-        if request.query_params.get("selectable") == "1":
-            configs = api.list_selectable_model_configs(_user_id(request))
-        else:
-            configs = self.get_queryset()
-        kind = request.query_params.get("model_kind", "")
-        if kind:
-            configs = configs.filter(model_kind=kind)
-        return Response({"configs": ModelConfigSerializer(configs, many=True).data})
-
-    def create(self, request, *args, **kwargs):
-        self._require_operator(request)
-        serializer = ModelConfigSerializer(data=request.data, context={"require_model_name": True})
-        serializer.is_valid(raise_exception=True)
-        try:
-            config = api.create_model_config(serializer.validated_data)
-        except IntegrityError as exc:
-            raise ValidationError("该密钥下已有同名模型") from exc
-        return Response(ModelConfigSerializer(config).data, status=status.HTTP_201_CREATED)
-
-    def partial_update(self, request, *args, **kwargs):
-        self._require_operator(request)
-        config = self.get_object()
-        serializer = ModelConfigSerializer(
-            data=request.data, partial=True, context={"require_model_name": True}
-        )
-        serializer.is_valid(raise_exception=True)
-        config = api.update_model_config(config, serializer.validated_data)
-        return Response(ModelConfigSerializer(config).data)
-
-    def destroy(self, request, *args, **kwargs):
-        self._require_operator(request)
-        config = self.get_object()
-        try:
-            api.delete_model_config(config)
-        except ValueError as exc:
-            raise ValidationError(str(exc)) from exc
-        return Response({})
-
-    def _require_operator(self, request) -> None:
-        if not is_operator(_user_id(request)):
-            raise PermissionDenied("Forbidden")
-
-
-class RoleViewSet(viewsets.ModelViewSet):
-    queryset = AIRole.objects.all()
-    lookup_field = "role_id"
-    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
-
-    def get_serializer_class(self):
-        if self.action in ("create", "partial_update"):
-            return RoleInputSerializer
-        return RoleOutputSerializer
-
-    def get_queryset(self):
-        return api.list_roles()
-
-    def list(self, request, *args, **kwargs):
-        return Response(RoleOutputSerializer(self.get_queryset(), many=True).data)
-
-    def retrieve(self, request, *args, **kwargs):
-        return Response(RoleOutputSerializer(self.get_object()).data)
-
-    def create(self, request, *args, **kwargs):
-        if not is_operator(_user_id(request)):
-            raise PermissionDenied("Forbidden")
-        serializer = RoleInputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        if "name" not in data or "model_config_id" not in data:
-            raise ValidationError("名称与模型配置不能为空")
-        if not api.can_select_model(_user_id(request), data["model_config_id"]):
-            raise PermissionDenied("不能使用该模型")
-        kinds = data.get("kinds") or []
-        if not kinds:
-            raise ValidationError("请选择类型")
-        try:
-            role = api.create_role(
-                data["name"],
-                data["model_config_id"],
-                data.get("system_prompt", ""),
-                kinds=kinds,
-            )
-        except (api.ModelConfigMissingError, ValueError) as exc:
-            raise ValidationError(str(exc)) from exc
-        except api.RoleConflictError as exc:
-            return Response({"message": str(exc)}, status=status.HTTP_409_CONFLICT)
-        except api.RoleIdExhaustedError as exc:
-            return Response({"message": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        return Response(RoleOutputSerializer(role).data, status=status.HTTP_201_CREATED)
-
-    def partial_update(self, request, *args, **kwargs):
-        if not is_operator(_user_id(request)):
-            raise PermissionDenied("Forbidden")
-        serializer = RoleInputSerializer(data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        data = dict(serializer.validated_data)
-        kinds = data.pop("kinds", None)
-        if "model_config_id" in data and not api.can_select_model(
-            _user_id(request), data["model_config_id"]
-        ):
-            raise PermissionDenied("不能使用该模型")
-        try:
-            role = api.update_role(self.get_object(), data, kinds)
-        except (api.ModelConfigMissingError, ValueError) as exc:
-            raise ValidationError(str(exc)) from exc
-        except api.RoleConflictError as exc:
-            return Response({"message": str(exc)}, status=status.HTTP_409_CONFLICT)
-        return Response(RoleOutputSerializer(role).data)
-
-    def destroy(self, request, *args, **kwargs):
-        if not is_operator(_user_id(request)):
-            raise PermissionDenied("Forbidden")
-        role = self.get_object()
-        role_id = role.role_id
-        try:
-            api.delete_role(role)
-        except api.RoleConflictError as exc:
-            raise ValidationError(str(exc)) from exc
-        return Response({"role_id": role_id})
+        configs = api.list_selectable_model_configs(user_id)
+        return Response({"models": ModelOptionSerializer(configs, many=True).data})
 
 
 class AssistantViewSet(viewsets.ModelViewSet):
@@ -211,14 +71,6 @@ class AssistantViewSet(viewsets.ModelViewSet):
             return rows
         return rows.filter(release_state="published")
 
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        role_ids = list(self.get_queryset().values_list("role_id", flat=True))
-        context["role_names"] = dict(
-            AIRole.objects.filter(role_id__in=role_ids).values_list("role_id", "name")
-        )
-        return context
-
     def list(self, request, *args, **kwargs):
         return Response(self.get_serializer(self.get_queryset(), many=True).data)
 
@@ -231,23 +83,33 @@ class AssistantViewSet(viewsets.ModelViewSet):
         serializer = AssistantInputSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        if "display_name" not in data or "role_id" not in data:
-            raise ValidationError("名称与 Agent 配置不能为空")
+        if (
+            not data.get("display_name")
+            or not data.get("model_config_id")
+            or not data.get("agent_kind")
+        ):
+            raise ValidationError("名称、类型与模型配置不能为空")
+        if not api.can_select_model(_user_id(request), data["model_config_id"]):
+            raise PermissionDenied("不能使用该模型")
         try:
             card = api.create_assistant(
                 data["display_name"],
-                data["role_id"],
+                data["model_config_id"],
+                data.get("system_prompt", ""),
+                data["agent_kind"],
                 avatar=_avatar_bytes(request),
                 tools=data.get("tools") or [],
             )
         except api.AssistantRoleMissingError as exc:
+            raise ValidationError(str(exc)) from exc
+        except ValueError as exc:
             raise ValidationError(str(exc)) from exc
         except api.AvatarRejectedError as exc:
             raise ValidationError(str(exc)) from exc
         except api.AssistantIdExhaustedError as exc:
             return Response({"message": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response(
-            AssistantOutputSerializer(card, context=self._names_for([card])).data,
+            AssistantOutputSerializer(card).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -256,17 +118,23 @@ class AssistantViewSet(viewsets.ModelViewSet):
         serializer = AssistantInputSerializer(data=_assistant_payload(request), partial=True)
         serializer.is_valid(raise_exception=True)
         payload = dict(serializer.validated_data)
+        if "model_config_id" in payload and not api.can_select_model(
+            _user_id(request), payload["model_config_id"]
+        ):
+            raise PermissionDenied("不能使用该模型")
         if "avatar" in request.FILES or request.data.get("clear_avatar"):
             payload["avatar"] = _avatar_bytes(request)
         try:
             card = api.update_assistant(self.get_object(), payload)
         except api.AssistantRoleMissingError as exc:
             raise ValidationError(str(exc)) from exc
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
         except api.AvatarRejectedError as exc:
             raise ValidationError(str(exc)) from exc
         except api.AssistantRevisionConflict as exc:
             return Response({"message": str(exc)}, status=status.HTTP_409_CONFLICT)
-        return Response(AssistantOutputSerializer(card, context=self._names_for([card])).data)
+        return Response(AssistantOutputSerializer(card).data)
 
     def destroy(self, request, *args, **kwargs):
         self._require_author(request)
@@ -277,14 +145,6 @@ class AssistantViewSet(viewsets.ModelViewSet):
         except api.AssistantInUseError as exc:
             raise ValidationError(str(exc)) from exc
         return Response({"assistant_id": assistant_id})
-
-    def _names_for(self, cards) -> dict:
-        role_ids = [card.role_id for card in cards]
-        return {
-            "role_names": dict(
-                AIRole.objects.filter(role_id__in=role_ids).values_list("role_id", "name")
-            )
-        }
 
     def _require_author(self, request) -> None:
         if not is_assistant_author(_user_id(request)):
@@ -411,13 +271,22 @@ class AssistantThreadDetailView(APIView):
         thread = _visible_thread(thread_id, _user_id(request))
         if thread is None:
             return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
+        raw_ids = request.data.get("attachment_ids") or []
+        if not isinstance(raw_ids, list):
+            raise ValidationError("附件参数格式错误")
+        try:
+            attachment_ids = [int(item) for item in raw_ids]
+        except (TypeError, ValueError) as exc:
+            raise ValidationError("附件参数格式错误") from exc
         content = str(request.data.get("content") or "").strip()
-        if not content:
+        if not content and not attachment_ids:
             raise ValidationError("消息不能为空")
         if thread.status == "running":
             return Response({"message": "这一轮还在跑"}, status=status.HTTP_409_CONFLICT)
         try:
-            api.send_message(thread, content)
+            api.send_message(thread, content, attachment_ids)
+        except api.AttachmentRejectedError as exc:
+            return Response({"message": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except api.AssistantRoleMissingError as exc:
             return Response({"message": str(exc)}, status=status.HTTP_409_CONFLICT)
         return Response(
@@ -434,6 +303,37 @@ class AssistantThreadDetailView(APIView):
         request_thread_cancel(thread_id)
         api.cancel_thread(thread)
         return Response({"thread_id": thread_id, "status": thread.status})
+
+
+class AssistantThreadAttachmentView(APIView):
+    @extend_schema(
+        operation_id="ai_assistant_thread_attachment_upload",
+        request=OpenApiTypes.BINARY,
+        responses=OpenApiTypes.OBJECT,
+    )
+    def post(self, request, thread_id: str):
+        thread = _visible_thread(thread_id, _user_id(request))
+        if thread is None:
+            return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
+        upload = request.FILES.get("file")
+        if upload is None:
+            raise ValidationError("请选择文件")
+        try:
+            row = api.save_thread_attachment(thread, upload.name, upload.read())
+        except api.AttachmentRejectedError as exc:
+            return Response({"message": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"attachment": api.attachment_row(row)}, status=status.HTTP_201_CREATED)
+
+
+class AssistantThreadAttachmentDeleteView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def delete(self, request, thread_id: str, attachment_id: int):
+        thread = _visible_thread(thread_id, _user_id(request))
+        if thread is None:
+            return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
+        if not api.delete_thread_attachment(thread, attachment_id):
+            return Response({"message": "附件不存在"}, status=status.HTTP_404_NOT_FOUND)
+        return Response({"attachment_id": attachment_id, "deleted": True})
 
 
 class AssistantThreadDeleteView(APIView):

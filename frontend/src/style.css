@@ -31,6 +31,8 @@ html {
 body {
   font-family: var(--app-font);
   font-size: var(--app-size-sm);
+  font-weight: var(--app-font-weight-bold);
+  font-synthesis: weight;
   line-height: var(--app-line-height-relaxed);
   color: var(--app-text-primary);
 
@@ -168,6 +170,11 @@ body {
 }
 .el-textarea__inner {
   padding: var(--app-space-sm) var(--app-space-md) !important;
+}
+.el-input__inner,
+.el-textarea__inner,
+.el-range-input {
+  font-family: inherit;
 }
 .el-input__wrapper:hover,
 .el-select .el-input__wrapper:hover,

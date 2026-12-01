@@ -10,8 +10,6 @@ const props = withDefaults(
     shape?: "diamond" | "triangle" | "square" | "circle"
     variant?: "kpi" | "entry"
 
-    desc?: string
-
     live?: boolean
 
     deco?: "none" | "pin" | "tape"
@@ -26,7 +24,6 @@ const props = withDefaults(
     color: "var(--c-dashboard)",
     shape: "diamond",
     variant: "kpi",
-    desc: "",
     live: false,
     deco: "none",
     tilt: undefined,
@@ -72,7 +69,7 @@ function onKeydown(e: KeyboardEvent) {
 
 <template>
   <div
-    class="kpi-card"
+    class="kpi-card d-card d-card--accent"
     :class="[`kpi-card--${variant}`, { 'is-clickable': isClickable, 'has-deco': deco !== 'none' }]"
     :style="rootStyle"
     :role="isClickable ? 'button' : undefined"
@@ -113,9 +110,6 @@ function onKeydown(e: KeyboardEvent) {
         <slot name="value">
           <strong class="kpi-card__value">{{ value }}</strong>
         </slot>
-        <div v-if="desc || $slots.desc" class="kpi-card__desc">
-          <slot name="desc">{{ desc }}</slot>
-        </div>
       </div>
 
       <slot />
@@ -136,17 +130,12 @@ function onKeydown(e: KeyboardEvent) {
   --kpi-live-pulse-fade: var(--comp-kpi-live-pulse-fade);
   --kpi-tilt: var(--comp-kpi-tilt);
   --kpi-radius: var(--comp-kpi-radius);
-  position: relative;
-  background: var(--color-white);
 
-  border: 2.5px solid color-mix(in srgb, var(--kpi-accent) 42%, var(--paper));
-  border-radius: var(--kpi-radius);
+  --card-accent: var(--kpi-accent);
+  --card-bg: var(--color-white);
+  --card-radius: var(--kpi-radius);
+  --card-tilt: var(--kpi-tilt);
 
-  box-shadow:
-    4px 4px 0 0 color-mix(in srgb, var(--kpi-accent) 42%, var(--paper)),
-    8px 8px 0 0 color-mix(in srgb, var(--kpi-accent) 20%, var(--paper)),
-    12px 12px 0 0 color-mix(in srgb, var(--kpi-accent) 8%, var(--paper));
-  transform: rotate(var(--kpi-tilt));
   transition:
     transform var(--app-duration, 0.2s) var(--app-ease, ease),
     box-shadow var(--app-duration, 0.2s) var(--app-ease, ease);
@@ -258,16 +247,18 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 .kpi-card--kpi .kpi-card__label {
+  font-family: var(--app-font-card-title);
   font-size: var(--app-size-md, 16px);
   font-weight: var(--app-font-weight-bold);
   letter-spacing: 0.04em;
   margin-bottom: 2px;
 
   color: var(--app-text-primary);
+  font-synthesis: weight;
 }
 
 .kpi-card--kpi .kpi-card__value {
-  font-family: var(--app-font, inherit);
+  font-family: var(--app-font-card-number);
   font-size: var(--app-size-2xl, 28px);
   font-weight: var(--app-font-weight-heavy);
   line-height: 1.1;
@@ -329,8 +320,10 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card__title {
   flex: 1;
   min-width: 0;
-  font-size: var(--app-size-md, 16px);
-  font-weight: var(--app-font-weight-heavy);
+  font-family: var(--app-font-card-title);
+  font-size: var(--app-size-lg, 20px);
+  font-weight: var(--app-font-weight-bold);
+  font-synthesis: weight;
   color: var(--app-text-primary);
   overflow: hidden;
   white-space: nowrap;
@@ -373,9 +366,9 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card--entry .kpi-card__value,
 .kpi-card--entry .kpi-card__stat :deep(strong) {
   display: block;
-  font-family: var(--app-font-display, var(--app-font, inherit));
-  font-size: var(--app-size-2xl, 28px);
-  font-weight: var(--app-font-weight-heavy);
+  font-family: var(--app-font-card-number);
+  font-size: var(--app-size-42, 42px);
+  font-weight: var(--app-font-weight-bold);
   letter-spacing: -0.03em;
   line-height: 1;
 
@@ -394,13 +387,6 @@ function onKeydown(e: KeyboardEvent) {
   font-size: var(--app-size-sm, 14px);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-status-success-text);
-}
-
-.kpi-card__desc {
-  font-size: var(--app-size-sm, 14px);
-  font-weight: var(--app-font-weight-semibold);
-  color: var(--app-text-secondary);
-  line-height: var(--app-line-height-snug);
 }
 
 @media (prefers-reduced-motion: reduce) {

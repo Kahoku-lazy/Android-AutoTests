@@ -10,6 +10,14 @@
 1. 编程语言： TypeScript 5.4（实装 5.4.5）
 2. 前端框架： Vue 3.5 + Vite 6 + Element Plus（`package.json` 声明 `vue ^3.4.0`，实装 3.5.46；Vite 实装 6.4.6）
 3. 其它技术： Vue Router、ECharts、axios
+4. 字体（`@font-face` 在 `src/shared/styles/card-fonts.css` 与 `src/style.css`）：
+   - **默认 = 手写体栈**：`--font-body` 首两族是 `乐米小奶泡体`（英文 / 数字 / 特殊符号，`unicode-range` 限拉丁与符号区，400）+ `乐米拾光手札体`（中文，400）；`--font-card` / `--font-card-title` 即其别名，`--font-card-number` 在其前加 `Cabin Sketch` 供卡片大数字（700）。
+   - **鸿蒙策略保留（退为兜底）**：`HarmonyOS Sans SC` 仍在回退链第一位，官方 TTF ×3 在 `public/fonts/harmonyos-sans/`，仍由 `python -m utils.fetch_fonts` 按需取用、缺失不阻断构建；手写体缺字或文件未就位时由它兜底，再往后是 `PingFang SC → Noto Sans SC → Microsoft YaHei → system-ui`。
+   - **品牌 `字酷飞扬`**（`Ziku FeiYang`，`--font-brand` → `--app-font-brand`，真字重仅 400）：只占品牌位——侧栏品牌「智能化测试平台」、主区页头品牌标题、登录页 Hero 标题（48）与三行副文案（32）、AI 执行报告（`engines/ae_harness/event/render.py` 以 data URI 内联同款字体）的侧栏品牌 / 页头品牌小标签 / 页头主标题；缺字回落鸿蒙。
+   - **字重**：手写体只有 400 真字重，全局 `body { font-synthesis: weight }` 合成加粗（`/tasks`、卡片、侧栏一律同口径）；12px 密集文字笔画偏糊是已知代价，靠字号与颜色补层级。
+
+   文件：品牌字 `public/fonts/ziku-feiyang.ttf|.woff2`；手写体三支 `public/fonts/tasks-pilot/`。等宽 `Cascadia Mono`（`--font-mono`）只给代码与编号。`/tasks` 的 `task-font-pilot` 作用域保留但与全局同值（已是 no-op）；侧栏不再单独重映射 `--app-font`。
+5. 字号：**三档排版**——正文 **20px**（`--app-size-sm`，`body` 同为 20px / 700）、标题 **24px**（`--app-size-xl`；段落标题 `--app-size-lg` 20px）、状态与注释小标签 **16px**（`--app-size-xs`；`--app-size-md` 同为 16px，用于卡片标题 / 表单标签 / 子级导航 / 按钮文字）；数字与展示级保留 `2xl` 32 / `42` / `3xl` 48。最小字号 16px，禁止 `font-size` 字面量，EP 六档映射为 `xl / lg / sm / sm / xs / xs`。
 
 ## 怎么用
 
@@ -29,7 +37,7 @@
 
 | 模块 | 文档 | 讲什么 |
 |------|------|--------|
-| ai-assistant | [ai_assistant_workbench_and_cards.md](../.agents/docs/frontend/ai_assistant/ai_assistant_workbench_and_cards.md) | `/ai-assistant` 助手网格在上、工作流网格在下；两种卡片形态与「配置/任务」两个动作；配置与任务弹窗、新建入口位置 |
+| ai-assistant | [ai_assistant_workbench_and_cards.md](../.agents/docs/frontend/ai_assistant/ai_assistant_workbench_and_cards.md) | `/ai-assistant` 助手网格在上、工作流网格在下；助手卡「配置/对话」、工作流卡「配置」+草稿「发布」；任务创建只在任务清单 |
 | ai-assistant | [ai_assistant_chat_thread_and_log_panel.md](../.agents/docs/frontend/ai_assistant/ai_assistant_chat_thread_and_log_panel.md) | 对话页页头与工具条、对话栏选中信号与改名/删除/取消三分、运行日志卡的位置宽度与三态、时间唯一来源 |
 | ai-assistant | [ai_assistant_style_and_redlines.md](../.agents/docs/frontend/ai_assistant/ai_assistant_style_and_redlines.md) | 虚线只允许的四个落点与 OWNERS、笔色只取 tokens、卡片红线、快速验证命令 |
 | bug-manager | [bug_manager_bug_list_page.md](../.agents/docs/frontend/bug_manager/bug_manager_bug_list_page.md) | `/bugs` 列表职责、`api.ts` → `/api/bugs/*` 单一出口、列表与详情契约 |

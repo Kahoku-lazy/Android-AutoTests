@@ -1,0 +1,173 @@
+from __future__ import annotations
+
+import shutil
+import uuid
+
+from pathlib import Path
+
+import pytest
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.test import APIRequestFactory, force_authenticate
+
+from backend.apps.ai_assistant.models import AIAssistant, AIAssistantAttachment, AIAssistantThread
+from backend.apps.ai_assistant.services.assistant_attachments import (
+    attachment_dir,
+    build_turn_input,
+)
+from backend.apps.ai_assistant.views_drf import (
+    AssistantThreadAttachmentView,
+    AssistantThreadDeleteView,
+    AssistantThreadDetailView,
+)
+from backend.apps.model_config.models import AIModelConfig
+
+pytestmark = [pytest.mark.django_db, pytest.mark.api]
+
+REQUIREMENT = "# 开机需求\n\n开关按键（按压触发）：单击后机器开启，恢复至断电前状态。"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _user(name: str = "attach-user"):
+    return get_user_model().objects.create_user(username=name, password="pass")
+
+
+def _card() -> AIAssistant:
+    config, _ = AIModelConfig.objects.get_or_create(
+        api_key_env="DEEPSEEK_API_KEY",
+        model_name="deepseek-flash",
+        defaults={"provider": "deepseek", "base_url": "https://api.deepseek.com"},
+    )
+    return AIAssistant.objects.create(
+        assistant_id="20261201_ATT",
+        display_name="小助",
+        marker="teal",
+        model_config=config,
+        system_prompt="提示词",
+        agent_kind="executor",
+        tools=[],
+        release_state="published",
+    )
+
+
+def _thread(thread_id: str = "attach-lane") -> AIAssistantThread:
+    card = _card()
+    return AIAssistantThread.objects.create(
+        thread_id=thread_id, assistant_id=card.assistant_id, title="附件栏"
+    )
+
+
+def _request(user, method: str, path: str, data=None, files=None):
+    factory = APIRequestFactory()
+    if files:
+        request = getattr(factory, method)(path, data or {}, format="multipart")
+        for field, uploaded in files.items():
+            request.FILES[field] = uploaded
+    else:
+        request = getattr(factory, method)(path, data or {}, format="json")
+    request.user_id = str(user.id)
+    force_authenticate(request, user=user)
+    return request
+
+
+def _upload(user, thread: AIAssistantThread, name: str, body: bytes):
+    request = _request(
+        user,
+        "post",
+        f"/api/ai/assistants/threads/{thread.thread_id}/attachments/",
+        files={"file": SimpleUploadedFile(name, body)},
+    )
+    return AssistantThreadAttachmentView.as_view()(request, thread_id=thread.thread_id)
+
+
+def _send(user, thread: AIAssistantThread, content: str, attachment_ids: list[int]):
+    request = _request(
+        user,
+        "post",
+        f"/api/ai/assistants/threads/{thread.thread_id}/",
+        {"content": content, "attachment_ids": attachment_ids},
+    )
+    return AssistantThreadDetailView.as_view()(request, thread_id=thread.thread_id)
+
+
+def _detail(user, thread: AIAssistantThread):
+    request = _request(user, "get", f"/api/ai/assistants/threads/{thread.thread_id}/")
+    return AssistantThreadDetailView.as_view()(request, thread_id=thread.thread_id)
+
+
+@pytest.fixture
+def media(settings):
+    root = REPO_ROOT / "temps" / f"attach-test-{uuid.uuid4().hex}"
+    root.mkdir(parents=True, exist_ok=True)
+    settings.MEDIA_ROOT = root
+    try:
+        yield root
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def test_document_attachment_roundtrip(media):
+    thread = _thread()
+    user = _user()
+
+    uploaded = _upload(user, thread, "开机需求.md", REQUIREMENT.encode("utf-8"))
+    assert uploaded.status_code == 201
+    attachment_id = uploaded.data["attachment"]["id"]
+    assert uploaded.data["attachment"]["kind"] == "document"
+
+    sent = _send(user, thread, "按这份需求拆模块", [attachment_id])
+    assert sent.status_code == 202
+
+    detail = _detail(user, thread)
+    assert detail.status_code == 200
+    message = detail.data["messages"][0]
+    assert message["content"] == "按这份需求拆模块"
+    assert [item["name"] for item in message["attachments"]] == ["开机需求.md"]
+
+    row = AIAssistantAttachment.objects.get(pk=attachment_id)
+    assert row.message_id is not None
+    assert row.size == len(REQUIREMENT.encode("utf-8"))
+    assert (attachment_dir(thread.thread_id) / row.stored_name).is_file()
+
+    composed = build_turn_input(message["content"], [row])
+    assert "按这份需求拆模块" in composed
+    assert "开关按键（按压触发）" in composed
+    assert "内容已截断" not in composed
+
+
+def test_attachment_rejects_unsupported_and_foreign_files(media):
+    thread = _thread("attach-a")
+    other = AIAssistantThread.objects.create(
+        thread_id="attach-b", assistant_id=thread.assistant_id, title="另一栏"
+    )
+    user = _user("attach-user-b")
+
+    rejected = _upload(user, thread, "payload.exe", b"MZ")
+    assert rejected.status_code == 400
+    assert AIAssistantAttachment.objects.count() == 0
+
+    uploaded = _upload(user, thread, "需求.md", REQUIREMENT.encode("utf-8"))
+    cross = _send(user, other, "借用附件", [uploaded.data["attachment"]["id"]])
+    assert cross.status_code in (400, 404)
+    assert not other.messages.exists()
+
+    missing = _send(user, thread, "不存在的附件", [9999])
+    assert missing.status_code == 400
+    assert not thread.messages.exists()
+
+
+def test_delete_thread_removes_attachment_files(media):
+    thread = _thread("attach-del")
+    user = _user("attach-user-c")
+    uploaded = _upload(user, thread, "需求.md", REQUIREMENT.encode("utf-8"))
+    row = AIAssistantAttachment.objects.get(pk=uploaded.data["attachment"]["id"])
+    path = attachment_dir(thread.thread_id) / row.stored_name
+    assert path.is_file()
+
+    request = _request(user, "post", f"/api/ai/assistants/threads/{thread.thread_id}/delete/")
+    response = AssistantThreadDeleteView.as_view()(request, thread_id=thread.thread_id)
+
+    assert response.status_code == 200
+    assert not AIAssistantAttachment.objects.filter(pk=row.pk).exists()
+    assert not path.exists()

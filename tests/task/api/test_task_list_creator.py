@@ -31,12 +31,14 @@ def test_task_row_reports_creator_account_name():
         goal="目标",
         task_kind=TaskKind.ASSISTANT_SOP,
         created_by=str(user.id),
+        release_version=3,
     )
 
     rows = _list_tasks(user)
     row = next(item for item in rows if item["id"] == task.id)
     assert row["created_by"] == str(user.id)
     assert row["created_by_name"] == "Kahoku"
+    assert row["release_version"] == 3
     assert Task.objects.get(pk=task.id).created_by == str(user.id)
 
     Task.objects.filter(pk=task.id).update(created_by="")

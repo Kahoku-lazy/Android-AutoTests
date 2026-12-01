@@ -1,7 +1,5 @@
 import client, { type DjangoResponse } from "@/shared/api-client"
 import type {
-  OpsAgent,
-  OpsAgentInput,
   OpsModelConfig,
   OpsModelConfigInput,
   OpsBatchDisableResult,
@@ -31,58 +29,35 @@ export function setOpsUserOperator(
   return client.post(`/ops/users/${userId}/${enabled ? "grant-operator" : "revoke-operator"}/`)
 }
 
-export function listOpsAgents(): Promise<{ data: DjangoResponse<OpsAgent[]> }> {
-  return client.get("/ai/roles/")
-}
-
-export function createOpsAgent(
-  payload: OpsAgentInput,
-): Promise<{ data: DjangoResponse<OpsAgent> }> {
-  return client.post("/ai/roles/", payload)
-}
-
-export function updateOpsAgent(
-  roleId: string,
-  payload: OpsAgentInput,
-): Promise<{ data: DjangoResponse<OpsAgent> }> {
-  return client.patch(`/ai/roles/${roleId}/`, payload)
-}
-
 export function listModelConfigs(): Promise<{
   data: DjangoResponse<{ configs: OpsModelConfig[] }>
 }> {
-  return client.get("/ai/model-configs/")
+  return client.get("/model-configs/")
 }
 
 export function discoverModelNames(payload: OpsModelConfigInput): Promise<{
   data: DjangoResponse<{ models: string[]; source: string; reason: string }>
 }> {
-  return client.post("/ai/model-configs/discover/", payload)
+  return client.post("/model-configs/discover/", payload)
 }
 
 export function createModelConfig(
   payload: OpsModelConfigInput,
 ): Promise<{ data: DjangoResponse<OpsModelConfig> }> {
-  return client.post("/ai/model-configs/", payload)
+  return client.post("/model-configs/", payload)
 }
 
 export function updateModelConfig(
   configId: number,
   payload: Partial<OpsModelConfigInput>,
 ): Promise<{ data: DjangoResponse<OpsModelConfig> }> {
-  return client.patch(`/ai/model-configs/${configId}/`, payload)
+  return client.patch(`/model-configs/${configId}/`, payload)
 }
 
 export function deleteModelConfig(
   configId: number,
 ): Promise<{ data: DjangoResponse<Record<string, never>> }> {
-  return client.delete(`/ai/model-configs/${configId}/`)
-}
-
-export function deleteOpsAgent(
-  roleId: string,
-): Promise<{ data: DjangoResponse<{ role_id: string }> }> {
-  return client.delete(`/ai/roles/${roleId}/`)
+  return client.delete(`/model-configs/${configId}/`)
 }
 
 export function disableOpsUsers(

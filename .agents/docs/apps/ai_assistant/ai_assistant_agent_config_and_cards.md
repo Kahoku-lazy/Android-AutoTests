@@ -6,13 +6,14 @@
 
 ## 职责
 
-用 **Agent 配置** 和 **模型配置** 创建 Agent 角色。模型配置只登记创建模型需要的连接参数，
-不在这里造模型实例；Agent 配置登记名称、一条模型配置和系统提示词。
+本 App 不再维护独立的 Agent 配置表。**助手本身持有 Agent 字段**：系统提示词、Agent 类型（`agent_kind`）
+与一条模型配置外键。模型配置由 `model_config`（平台模型目录）拥有，本 App 只通过 `model_config.api`
+读取连接参数。模型选择面走 `GET /api/ai/model-options/`，按使用名单过滤。
 
 ## 助手名片
 
-名片是另一张表 `ai_assistants`：显示名、压缩头像、笔色、对 `role_id` 的引用、工具勾选。
-**不复制提示词和模型参数。** 编号是 `YYYYMMDD_XXX`（大写），与 `role_id` 分开。
+名片表 `ai_assistants`：显示名、压缩头像、笔色、系统提示词、Agent 类型、模型配置外键、工具勾选。
+编号是 `YYYYMMDD_XXX`（大写）。卡片只展示名称、头像/笔色圆、模型名与类型，不再有 `role_id` / `role_name`。
 
 ## 对话与快照
 
@@ -21,18 +22,30 @@
 - 改名片**不改**已经发送过的栏；只有**新建的对话栏**才跟随新提示词。
 - **SOP 不读这些对话栏。**
 - 草稿可见性覆盖所有按编号访问的接口：头像、对话栏列表/新建、对话栏详情/改名/发送/取消/删除、日志列表，对非作者一律 404。已发布名片对任何登录用户开放。
-- 运行名与工作流同源：对话 Agent 用名片 `display_name`，配置名（`AIRole.name`）只进 `snapshot.role_name` 与报告元数据。
+- 运行名与工作流同源：对话 Agent 用名片 `display_name`，`snapshot.role_name` 存 Agent 类型，`snapshot.agent_kind` 同时保留类型。
 - 发送时写入 `owner_instance` 与 `heartbeat_at`；轮次线程每 15 秒续期心跳。启动扫描只把心跳超时（45 秒）或「无心跳且 `updated_at` 陈旧」的 `running` 标为 `interrupted`，其他实例的正常轮次不动。
+
+## 对话附件
+
+表 `ai_assistant_attachments`（`thread` 外键、`message` 可空外键、`name` / `kind` / `size` / `stored_name` / `text` / `thumb` / `created_at`），实现在 `services/assistant_attachments.py`。
+
+- `message` 为空 = 待发；发送时把本次用到的行挂到用户消息上，已发送的行不能再被引用。跨栏引用按「不存在」处理。
+- 文件落 `MEDIA_ROOT/assistant_threads/<thread_id>/<uuid>_<name>`；删除对话栏时目录一并删除（失败只记日志）。
+- 限制：单条消息最多 5 个、单个 ≤20MB；文档 `.md/.txt/.yaml/.yml/.json/.csv/.docx/.pdf`，图片 `.png/.jpg/.jpeg/.webp/.gif/.bmp`。
+- **文档**在 `backend/shared/doc_text.py` 解析成文本存进 `text`；发送时由 `build_turn_input` 拼进本轮模型输入，单份 12000 字、合计 30000 字预算，超了截断并注明。
+- **图片不喂给模型**：只留档 + 生成 320px 缩略图（≤24KB base64，存 `thumb`）。模型输入里只有文件名，并显式写「当前模型看不到图片内容」，避免臆测。
+- 抽取逻辑放在 `backend/shared/doc_text.py` 而不是 `task_list`：`task_list.attachments.parse_document_bytes` 复用同一份实现（保留自己的扩展名白名单与错误文案），这样 `ai_assistant` 不必跨 App import 内部实现。
+- 接口（都在 `/api/ai/` 下，走对话栏可见性）：`POST assistants/threads/<thread_id>/attachments/`（multipart `file`）、`DELETE assistants/threads/<thread_id>/attachments/<attachment_id>/`；发送接口 `POST assistants/threads/<thread_id>/` 接收 `attachment_ids`，缺省按空数组，老前端行为不变。
 
 ## 发布与版本口径
 
-- 名片发布要求所引用 `AIRole` 存在；缺失时 400「Agent 配置不存在」，不冻结空版本。
-- 工作流发布要求两侧（team 为队长与全部成员）名片已发布，且引用配置存在。
+- 名片发布要求自身 `model_config` 存在且为 chat；缺失时 400「模型配置不存在」，不冻结空版本。
+- 工作流发布要求两侧（team 为队长与全部成员）名片已发布，且助手模型配置存在。
 - 工作流在名称、执行/验收/队长绑定或成员变化时回草稿并 `revision + 1`；名片只改显示名、头像、笔色**不回草稿**。
 - 两类记录的保存都支持 `revision` 乐观锁：回传且与库中不一致 → 409「内容已变化」；不回传按无条件保存（兼容脚本）。
 - 版本里的 `run_name` 是发布当时的留痕；解析任务绑定时按名片**当前**显示名刷新，两侧同名再补助手标识后缀。
 - **只有 `orchestration = sop` 记 `release_version`**；goal / team 记空版本，开跑读该工作流**最新发布版本**（从未发布时回落实时配置），平台不承诺按旧版本复现。
-- 删除仍被名片引用的 Agent 配置 400 并列出占用名片名。
+- 删除仍被名片引用的模型配置由 `model_config` 的 `PROTECT` 外键拒绝；删除助手前先解绑工作流。
 
 ## 评测：只评分，不闸门
 

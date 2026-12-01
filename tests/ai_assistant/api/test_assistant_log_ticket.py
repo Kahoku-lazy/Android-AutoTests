@@ -16,7 +16,6 @@ def _thread() -> AIAssistantThread:
         assistant_id="20261116_K3M",
         display_name="小助",
         marker="teal",
-        role_id="20261116abc",
     )
     return AIAssistantThread.objects.create(
         thread_id="lane-ticket",

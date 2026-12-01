@@ -11,6 +11,7 @@ from .views import (
     AgentTaskStatsAPIView,
     TaskMediaAPIView,
     TaskSubmitAPIView,
+    WorkflowOptionsAPIView,
 )
 from .views_upload import UploadFileAPIView
 
@@ -18,6 +19,7 @@ app_name = "tasks"
 
 urlpatterns = [
     path("submit/", TaskSubmitAPIView.as_view(), name="task_submit"),
+    path("workflow-options/", WorkflowOptionsAPIView.as_view(), name="task_workflow_options"),
     path("upload-file/", UploadFileAPIView.as_view(), name="task_upload_file"),
     path("", AgentTaskListAPIView.as_view(), name="task_list"),
     path("stats/", AgentTaskStatsAPIView.as_view(), name="task_stats"),

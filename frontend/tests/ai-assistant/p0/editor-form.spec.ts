@@ -12,8 +12,14 @@ const card: AssistantCard = {
   display_name: "小助",
   has_avatar: false,
   marker: "moss",
-  role_id: "20261116abc",
-  role_name: "执行配置",
+  model_config_id: 1,
+  provider: "deepseek",
+  api_key_env: "DEEPSEEK_API_KEY",
+  model_name: "deepseek-flash",
+  base_url: "https://api.deepseek.com",
+  api_protocol: "deepseek",
+  system_prompt: "你是执行者",
+  agent_kind: "executor",
   tools: [{ domain: "adb", preset: "readonly", add: [], remove: ["reboot"] }],
 }
 
@@ -26,7 +32,9 @@ describe("助手配置表单数据", () => {
   it("由名片回填工具域与预设", () => {
     const form = formFromCard(card)
     expect(form.displayName).toBe("小助")
-    expect(form.roleId).toBe("20261116abc")
+    expect(form.modelConfigId).toBe(1)
+    expect(form.systemPrompt).toBe("你是执行者")
+    expect(form.agentKind).toBe("executor")
     expect(toToolSelection(form)).toEqual([
       { domain: "adb", preset: "readonly", add: [], remove: ["reboot"] },
     ])

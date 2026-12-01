@@ -23,6 +23,27 @@ export interface RateSource {
   success_rate: number
 }
 
+export interface OutcomeCountable {
+  success: number
+  failed: number
+  interrupted: number
+  cancelled: number
+  running: number
+  pending: number
+}
+
+export function executedCount(stats: OutcomeCountable | null): number {
+  return (stats?.success ?? 0) + (stats?.failed ?? 0)
+}
+
+export function activeCount(stats: OutcomeCountable | null): number {
+  return (stats?.running ?? 0) + (stats?.pending ?? 0)
+}
+
+export function invalidCount(stats: OutcomeCountable | null): number {
+  return (stats?.interrupted ?? 0) + (stats?.cancelled ?? 0)
+}
+
 export interface ResultBarCard {
   key: string
   title: string

@@ -26,6 +26,7 @@ import {
 } from "../helpers/task-card"
 import { fetchTaskReport } from "../api/tasks"
 import { useTaskList } from "../composables/useTaskList"
+import TaskCreateDialog from "./TaskCreateDialog.vue"
 import TaskStatsStrip from "./TaskStatsStrip.vue"
 import type { TaskRecord } from "@/shared/types/ai"
 
@@ -48,6 +49,7 @@ const COLUMNS = [
 
 const workflowId = ref("all")
 const statusFilter = ref("")
+const createOpen = ref(false)
 const {
   tasks,
   workflows,
@@ -91,6 +93,10 @@ function canRerun(task: TaskRecord): boolean {
   return canRerunTask(task.status)
 }
 
+async function onCreated(): Promise<void> {
+  await load()
+}
+
 async function openReport(task: TaskRecord) {
   if (!task.report_run || !task.report_name) return
   try {
@@ -115,6 +121,7 @@ async function openReport(task: TaskRecord) {
 
   <section class="doc-section task-table-section">
     <div class="task-toolbar">
+      <DoodleBtn tone="teal" @click="createOpen = true">新建任务</DoodleBtn>
       <el-select v-model="workflowId" placeholder="工作流" class="task-workflow-filter">
         <el-option v-for="tab in workflowTabs" :key="tab.key" :label="tab.label" :value="tab.key" />
       </el-select>
@@ -179,6 +186,14 @@ async function openReport(task: TaskRecord) {
       <template v-for="col in COLUMNS" :key="col.dataIndex" v-slot:[`header-${col.dataIndex}`]>
         <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.title }}
       </template>
+      <template #cell-workflow_name="{ record }">
+        <span class="workflow-cell">
+          <span>{{ record.workflow_name || "—" }}</span>
+          <span v-if="record.workflow_name" class="workflow-version">
+            {{ record.release_version ? `v${record.release_version}` : "最新" }}
+          </span>
+        </span>
+      </template>
       <template #cell-case_label="{ record }">
         <span class="case-label" :title="caseHover(record.case_rows)">{{
           record.case_label || "—"
@@ -238,6 +253,10 @@ async function openReport(task: TaskRecord) {
       </template>
     </AppTable>
   </section>
+
+  <el-dialog v-model="createOpen" title="新建任务" width="min(960px, 92vw)" destroy-on-close>
+    <TaskCreateDialog v-if="createOpen" @close="createOpen = false" @submitted="onCreated" />
+  </el-dialog>
 </template>
 
 <style scoped>
@@ -264,6 +283,19 @@ async function openReport(task: TaskRecord) {
   margin-top: var(--app-space-sm);
   margin-bottom: var(--app-space-md);
 }
+.workflow-cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--app-space-xs);
+  min-width: 0;
+}
+
+.workflow-version {
+  flex: none;
+  color: var(--app-text-tertiary);
+  font-size: var(--app-size-xs);
+}
+
 .task-workflow-filter {
   width: 200px;
 }
@@ -282,6 +314,8 @@ async function openReport(task: TaskRecord) {
   border-radius: 2px;
   background: var(--c-workflow);
   color: var(--app-text-primary);
+  font-family: var(--app-font);
+  font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
   box-shadow: 2px 2px 0 0 var(--ink);
 }

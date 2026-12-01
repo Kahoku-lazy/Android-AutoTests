@@ -10,10 +10,7 @@ import type {
   AiUsage,
   AiUsageMetric,
   AiTokenChart,
-  DeepSeekCostChart,
   TodayUsageChart,
-  UsageLedger,
-  UsageSummary,
 } from "@/shared/types/dashboard"
 
 export interface UseDashboardStatsReturn {
@@ -24,7 +21,6 @@ export interface UseDashboardStatsReturn {
   executionChart: Ref<ExecutionChart>
   executionSummary: Ref<ExecutionSummary>
   aiTokenChart: Ref<AiTokenChart>
-  deepseekCostChart: Ref<DeepSeekCostChart>
   todayUsageChart: Ref<TodayUsageChart>
   recentTasks: Ref<RecentTask[]>
   lastUpdated: Ref<string>
@@ -50,24 +46,6 @@ const DEFAULT_AI_USAGE: AiUsage = {
   deepseekCost: zeroMetric(),
   unpricedTokens: zeroMetric(),
   displayFx: { date: "2026-11-17", usdCny: "6.7132" },
-  archivedHourlyCost: 0,
-  byRole: { today: {}, total: {} },
-  agents: [],
-}
-
-const emptyUsageSummary = (): UsageSummary => ({
-  period: "today",
-  total: { tokens: 0, cost: 0, calls: 0 },
-  categories: [],
-  recent: [],
-})
-
-const DEFAULT_USAGE_LEDGER: UsageLedger = {
-  today: emptyUsageSummary(),
-  total: { ...emptyUsageSummary(), period: "all" },
-  voiceToday: emptyUsageSummary(),
-  voiceTotal: { ...emptyUsageSummary(), period: "all" },
-  recent: [],
 }
 
 const DEFAULT_STATS: DashboardStats = {
@@ -78,7 +56,6 @@ const DEFAULT_STATS: DashboardStats = {
   runs: { active: 0, pending: 0 },
   ops: null,
   aiUsage: DEFAULT_AI_USAGE,
-  usageLedger: DEFAULT_USAGE_LEDGER,
 }
 
 const DEFAULT_CHART: ExecutionChart = { labels: [], success: [], failed: [] }
@@ -88,9 +65,7 @@ const DEFAULT_AI_TOKEN_CHART: AiTokenChart = {
   totalTokens: [],
   cacheTokens: [],
   byModel: [],
-  voiceByModel: [],
 }
-const DEFAULT_DEEPSEEK_COST_CHART: DeepSeekCostChart = { labels: [], cost: [] }
 const DEFAULT_TODAY_USAGE_CHART: TodayUsageChart = {
   tokens: [],
   cost: [],
@@ -102,7 +77,6 @@ interface MappedData {
   executionChart: ExecutionChart
   executionSummary: ExecutionSummary
   aiTokenChart: AiTokenChart
-  deepseekCostChart: DeepSeekCostChart
   todayUsageChart: TodayUsageChart
   recentTasks: RecentTask[]
   activities: ActivityItem[]
@@ -131,7 +105,6 @@ export function mapStatsResponse(raw: DashboardRawData): MappedData {
       ops: raw.ops
         ? {
             users: raw.ops.users ?? 0,
-            agents: raw.ops.agents ?? 0,
             models: raw.ops.models ?? 0,
           }
         : null,
@@ -149,22 +122,7 @@ export function mapStatsResponse(raw: DashboardRawData): MappedData {
           date: raw.ai_usage?.display_fx?.date ?? "2026-11-17",
           usdCny: raw.ai_usage?.display_fx?.usd_cny ?? "6.7132",
         },
-        archivedHourlyCost: raw.ai_usage?.archived_hourly_cost ?? 0,
-        byRole: raw.ai_usage?.by_role ?? { today: {}, total: {} },
-        agents: raw.ai_usage?.agents ?? [],
       },
-      usageLedger: raw.usage_ledger
-        ? {
-            today: raw.usage_ledger.today,
-            total: raw.usage_ledger.total,
-            voiceToday: raw.usage_ledger.voice_today ?? emptyUsageSummary(),
-            voiceTotal: raw.usage_ledger.voice_total ?? {
-              ...emptyUsageSummary(),
-              period: "all",
-            },
-            recent: raw.usage_ledger.recent,
-          }
-        : DEFAULT_USAGE_LEDGER,
     },
     executionChart: raw.charts?.execution ?? DEFAULT_CHART,
     executionSummary: raw.execution_summary ?? DEFAULT_SUMMARY,
@@ -173,11 +131,6 @@ export function mapStatsResponse(raw: DashboardRawData): MappedData {
       totalTokens: raw.charts?.ai_tokens?.total_tokens ?? [],
       cacheTokens: raw.charts?.ai_tokens?.cache_tokens ?? [],
       byModel: raw.charts?.ai_tokens?.by_model ?? [],
-      voiceByModel: raw.charts?.ai_tokens?.voice_by_model ?? [],
-    },
-    deepseekCostChart: {
-      labels: raw.charts?.deepseek_cost?.labels ?? [],
-      cost: raw.charts?.deepseek_cost?.cost ?? [],
     },
     todayUsageChart: {
       tokens: raw.charts?.today_usage?.tokens ?? [],
@@ -200,7 +153,6 @@ export function useDashboardStats(): UseDashboardStatsReturn {
   const executionChart = ref<ExecutionChart>({ ...DEFAULT_CHART })
   const executionSummary = ref<ExecutionSummary>({ ...DEFAULT_SUMMARY })
   const aiTokenChart = ref<AiTokenChart>({ ...DEFAULT_AI_TOKEN_CHART })
-  const deepseekCostChart = ref<DeepSeekCostChart>({ ...DEFAULT_DEEPSEEK_COST_CHART })
   const todayUsageChart = ref<TodayUsageChart>({ ...DEFAULT_TODAY_USAGE_CHART })
   const recentTasks = ref<RecentTask[]>([])
   const lastUpdated = ref("")
@@ -244,7 +196,6 @@ export function useDashboardStats(): UseDashboardStatsReturn {
         executionChart: mapped.executionChart,
         executionSummary: mapped.executionSummary,
         aiTokenChart: mapped.aiTokenChart,
-        deepseekCostChart: mapped.deepseekCostChart,
         todayUsageChart: mapped.todayUsageChart,
         recentTasks: mapped.recentTasks,
         activities: mapped.activities,
@@ -257,7 +208,6 @@ export function useDashboardStats(): UseDashboardStatsReturn {
       executionChart.value = mapped.executionChart
       executionSummary.value = mapped.executionSummary
       aiTokenChart.value = mapped.aiTokenChart
-      deepseekCostChart.value = mapped.deepseekCostChart
       todayUsageChart.value = mapped.todayUsageChart
       recentTasks.value = mapped.recentTasks
       lastUpdated.value = mapped.lastUpdated
@@ -301,7 +251,6 @@ export function useDashboardStats(): UseDashboardStatsReturn {
     executionChart,
     executionSummary,
     aiTokenChart,
-    deepseekCostChart,
     todayUsageChart,
     recentTasks,
     lastUpdated,

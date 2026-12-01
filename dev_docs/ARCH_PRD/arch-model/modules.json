@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "note": "模块台账。id 是图的唯一连接键；path / entry 由 utils/arch_hub.py 校验存在性，stats 由代码实测注入。",
+  "modules": [
+    {
+      "id": "accounts",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/accounts",
+      "entry": "backend/apps/accounts/api.py",
+      "short": "accounts",
+      "sub": "双令牌 · 吊销表",
+      "responsibility": "签发与吊销登录令牌，落库吊销记录"
+    },
+    {
+      "id": "ai_assistant",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/ai_assistant",
+      "entry": "backend/apps/ai_assistant/api.py",
+      "short": "ai_assistant",
+      "sub": "助手 · 角色 · 线路 · 密钥",
+      "responsibility": "助手名片、角色、模型线路与发布快照"
+    },
+    {
+      "id": "bug_manager",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/bug_manager",
+      "entry": "backend/apps/bug_manager/api.py",
+      "short": "bug_manager",
+      "sub": "BUG 单 · 提取",
+      "responsibility": "BUG 单登记与从任务证据提取"
+    },
+    {
+      "id": "case_manager",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/case_manager",
+      "entry": "backend/apps/case_manager/api.py",
+      "short": "case_manager",
+      "sub": "项目 · 目录 · 文件 · 步骤",
+      "responsibility": "用例项目、目录、文件与步骤表"
+    },
+    {
+      "id": "dashboard",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/dashboard",
+      "entry": "backend/apps/dashboard/views.py",
+      "short": "dashboard",
+      "sub": "KPI · 趋势 · 用量",
+      "responsibility": "看板聚合：KPI、趋势、用量与活动时间线"
+    },
+    {
+      "id": "device_pool",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/device_pool",
+      "entry": "backend/apps/device_pool/api.py",
+      "short": "device_pool",
+      "sub": "扫描 · 占用锁 · 心跳",
+      "responsibility": "设备扫描、连接、占用锁与心跳"
+    },
+    {
+      "id": "knowledge_search",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/knowledge_search",
+      "entry": "backend/apps/knowledge_search/api.py",
+      "short": "knowledge_search",
+      "sub": "只读检索 · 嵌入",
+      "responsibility": "知识库只读检索，不生成答案"
+    },
+    {
+      "id": "ops_console",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/ops_console",
+      "entry": "backend/apps/ops_console/api.py",
+      "short": "ops_console",
+      "sub": "用户启停 · 授权",
+      "responsibility": "运营后台：用户启停、授权与重置，无自有表"
+    },
+    {
+      "id": "report_generator",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/report_generator",
+      "entry": "backend/apps/report_generator/views.py",
+      "short": "report_generator",
+      "sub": "台账 · 统计",
+      "responsibility": "已生成报告台账与数量统计"
+    },
+    {
+      "id": "serial_log",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/serial_log",
+      "entry": "backend/apps/serial_log/api.py",
+      "short": "serial_log",
+      "sub": "端口开关 · 日志 API",
+      "responsibility": "串口端口开关与日志读取"
+    },
+    {
+      "id": "task_list",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/task_list",
+      "entry": "backend/apps/task_list/api.py",
+      "short": "task_list",
+      "sub": "提交 · 事件 · 报告",
+      "responsibility": "任务提交、控制、事件与报告入口"
+    },
+    {
+      "id": "usage_ledger",
+      "layer": "channel",
+      "kind": "django_app",
+      "path": "backend/apps/usage_ledger",
+      "entry": "backend/apps/usage_ledger/api.py",
+      "short": "usage_ledger",
+      "sub": "用量 · 计费",
+      "responsibility": "模型用量与费用记账"
+    },
+    {
+      "id": "gateway",
+      "layer": "channel",
+      "kind": "backend_infra",
+      "path": "backend/gateway",
+      "entry": "backend/gateway/middleware.py",
+      "short": "backend/gateway",
+      "sub": "JWT 前置 · 信封",
+      "responsibility": "ASGI 入口前置：JWT 注入与响应信封"
+    },
+    {
+      "id": "eng.ae_harness",
+      "layer": "engine",
+      "kind": "engine",
+      "path": "engines/ae_harness",
+      "entry": "engines/ae_harness/agents/__init__.py",
+      "short": "ae_harness",
+      "sub": "agents · tools · event · workflow",
+      "responsibility": "Agent 原语：造智能体、挂工具、记事件、SOP 编排抽象"
+    },
+    {
+      "id": "eng.backend_bridge",
+      "layer": "engine",
+      "kind": "engine",
+      "path": "engines/backend_bridge",
+      "entry": "engines/backend_bridge/workflow/bound_sop.py",
+      "short": "backend_bridge",
+      "sub": "角色装配 · SOP · 计费",
+      "responsibility": "装配平台角色与流程，回传事件与计费"
+    },
+    {
+      "id": "eng.device",
+      "layer": "engine",
+      "kind": "engine",
+      "path": "engines/device",
+      "entry": "engines/device/action.py",
+      "short": "device",
+      "sub": "连接 · 动作 · 日志总线",
+      "responsibility": "Android 连接与设备动作，对外入口 action"
+    },
+    {
+      "id": "eng.uart_log",
+      "layer": "engine",
+      "kind": "engine",
+      "path": "engines/uart_log",
+      "entry": "engines/uart_log/__init__.py",
+      "short": "uart_log",
+      "sub": "采集 · 端口开关",
+      "responsibility": "串口 / TCP 日志采集与端口开关"
+    },
+    {
+      "id": "eng.vision",
+      "layer": "engine",
+      "kind": "engine",
+      "path": "engines/vision",
+      "entry": "engines/vision/ocr.py",
+      "short": "vision",
+      "sub": "整图 OCR · 延迟加载",
+      "responsibility": "整图 OCR，延迟导入 cnocr"
+    },
+    {
+      "id": "eng.eval",
+      "layer": "engine",
+      "kind": "engine",
+      "path": "engines/eval",
+      "entry": "engines/eval/runner.py",
+      "short": "eval",
+      "sub": "判分 · 运行 · 方法",
+      "responsibility": "评测原语：判分与批量运行"
+    },
+    {
+      "id": "eng.utils",
+      "layer": "engine",
+      "kind": "engine",
+      "path": "engines/utils",
+      "entry": "engines/utils/io_files.py",
+      "short": "utils",
+      "sub": "YAML / INI 读写",
+      "responsibility": "文件编解码，不做业务校验"
+    },
+    {
+      "id": "fe.ai-assistant",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/ai-assistant",
+      "entry": "frontend/src/modules/ai-assistant/index.vue",
+      "short": "ai-assistant",
+      "sub": "网格 · 配置 · 对话",
+      "responsibility": "助手网格、配置弹窗、对话页与工作流卡片"
+    },
+    {
+      "id": "fe.bug-manager",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/bug-manager",
+      "entry": "frontend/src/modules/bug-manager/index.vue",
+      "short": "bug-manager",
+      "sub": "BUG 看板",
+      "responsibility": "BUG 单看板与详情"
+    },
+    {
+      "id": "fe.case-manager",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/case-manager",
+      "entry": "frontend/src/modules/case-manager/routes.ts",
+      "short": "case-manager",
+      "sub": "表格 · 步骤抽屉",
+      "responsibility": "用例表格、步骤抽屉与项目清单"
+    },
+    {
+      "id": "fe.dashboard",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/dashboard",
+      "entry": "frontend/src/modules/dashboard/index.vue",
+      "short": "dashboard",
+      "sub": "指标 · 趋势 · 时间线",
+      "responsibility": "看板首页：指标卡、趋势与活动时间线"
+    },
+    {
+      "id": "fe.device-pool",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/device-pool",
+      "entry": "frontend/src/modules/device-pool/index.vue",
+      "short": "device-pool",
+      "sub": "设备列表 · 操作",
+      "responsibility": "设备池列表、连接与占用操作"
+    },
+    {
+      "id": "fe.knowledge-search",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/knowledge-search",
+      "entry": "frontend/src/modules/knowledge-search/index.vue",
+      "short": "knowledge-search",
+      "sub": "检索 · 结果",
+      "responsibility": "知识库检索与结果展示"
+    },
+    {
+      "id": "fe.ops-console",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/ops-console",
+      "entry": "frontend/src/modules/ops-console/index.vue",
+      "short": "ops-console",
+      "sub": "运营后台",
+      "responsibility": "运营后台：用户启停与授权界面"
+    },
+    {
+      "id": "fe.report-generator",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/report-generator",
+      "entry": "frontend/src/modules/report-generator/index.vue",
+      "short": "report-generator",
+      "sub": "报告列表 · 详情",
+      "responsibility": "报告台账列表与正文阅读"
+    },
+    {
+      "id": "fe.serial-log",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/serial-log",
+      "entry": "frontend/src/modules/serial-log/index.vue",
+      "short": "serial-log",
+      "sub": "串口日志",
+      "responsibility": "串口端口开关与日志查看"
+    },
+    {
+      "id": "fe.task-list",
+      "layer": "present",
+      "kind": "frontend_module",
+      "path": "frontend/src/modules/task-list",
+      "entry": "frontend/src/modules/task-list/index.vue",
+      "short": "task-list",
+      "sub": "任务列表 · 详情",
+      "responsibility": "任务列表、详情时间线与报告入口"
+    },
+    {
+      "id": "fe.shared",
+      "layer": "present",
+      "kind": "frontend_shared",
+      "path": "frontend/src/shared",
+      "entry": "frontend/src/shared/api-client.ts",
+      "short": "shared/",
+      "sub": "api-client · 令牌 · 组件",
+      "responsibility": "全站唯一 HTTP 出口与共享组件"
+    }
+  ]
+}

@@ -55,9 +55,9 @@ describe("[P0] 侧栏入口配色互不重复", () => {
     expect(new Set(dataColors).size).toBe(3)
   })
 
-  it("运营组三项互相不同色", () => {
-    const ops = ["/ops/users", "/ops/agents", "/ops/model-configs"].map((path) => MOD_COLORS[path])
-    expect(new Set(ops).size).toBe(3)
+  it("运营组两项互相不同色", () => {
+    const ops = ["/ops/users", "/ops/model-configs"].map((path) => MOD_COLORS[path])
+    expect(new Set(ops).size).toBe(2)
   })
 
   it("任务清单与 AI 助手不同色", () => {

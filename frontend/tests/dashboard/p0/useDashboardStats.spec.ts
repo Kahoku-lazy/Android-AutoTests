@@ -1,4 +1,4 @@
-﻿import { describe, expect, it, beforeEach, vi } from "vitest"
+import { describe, expect, it, beforeEach, vi } from "vitest"
 import { fetchDashboardStats } from "@/modules/dashboard/api"
 import {
   mapStatsResponse,
@@ -20,7 +20,6 @@ const ZERO_AI_USAGE: DashboardRawData["ai_usage"] = {
   cache_hit_rate: ZERO_METRIC,
   avg_tokens_per_task: ZERO_METRIC,
   deepseek_cost: ZERO_METRIC,
-  by_role: { today: {}, total: {} },
 }
 
 function makeRaw(): DashboardRawData {
@@ -34,7 +33,7 @@ function makeRaw(): DashboardRawData {
     assistants: { total: 3 },
     workflows: { total: 2 },
     runs: { active: 2, pending: 1 },
-    ops: { users: 4, agents: 2, models: 3 },
+    ops: { users: 4, models: 3 },
     ai_usage: ZERO_AI_USAGE,
     charts: {
       execution: { labels: ["W1"], success: [10], failed: [2] },
@@ -72,7 +71,7 @@ describe("[P0] useDashboardStats", () => {
     expect(s.stats.value.assistants.total).toBe(3)
     expect(s.stats.value.workflows.total).toBe(2)
     expect(s.stats.value.runs).toEqual({ active: 2, pending: 1 })
-    expect(s.stats.value.ops).toEqual({ users: 4, agents: 2, models: 3 })
+    expect(s.stats.value.ops).toEqual({ users: 4, models: 3 })
     expect(s.executionChart.value.labels).toEqual(["W1"])
     expect(s.executionSummary.value).toEqual({ passed: 50, failed: 3 })
     expect(s.recentTasks.value).toHaveLength(1)
@@ -245,20 +244,14 @@ describe("[P0] mapStatsResponse（纯映射）", () => {
       totalTokens: [1000, 2000],
       cacheTokens: [100, 200],
       byModel: [],
-      voiceByModel: [],
-    })
-    expect(mapped.deepseekCostChart).toEqual({
-      labels: ["08/16", "08/17"],
-      cost: [0.01, 0.02],
     })
   })
 
-  it("币种切换只换算显示，不改库存字段", () => {
+  it("币种换算只读 display_fx，不依赖已退役的费用序列", () => {
     const mapped = mapStatsResponse({
       ai_usage: {
         deepseek_cost: { today: 6.7132, total: 6.7132 },
         display_fx: { date: "2026-11-17", usd_cny: "6.7132" },
-        archived_hourly_cost: 109,
       },
     } as DashboardRawData)
     const stored = mapped.stats.aiUsage.deepseekCost.total
@@ -267,7 +260,6 @@ describe("[P0] mapStatsResponse（纯映射）", () => {
     expect(stored).toBe(6.7132)
     expect(usd).toBeCloseTo(1)
     expect(mapped.stats.aiUsage.deepseekCost.total).toBe(stored)
-    expect(mapped.stats.aiUsage.archivedHourlyCost).toBe(109)
   })
 
   it("部分字段缺失：缺失项回退，存在项保留", () => {

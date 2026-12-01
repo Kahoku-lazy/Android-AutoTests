@@ -22,7 +22,12 @@ class KnowledgeModule(models.Model):
 
 
 class RetrievalSettings(models.Model):
-    embedding_model_id = models.PositiveIntegerField()
+    embedding_model = models.ForeignKey(
+        "model_config.AIModelConfig",
+        db_column="embedding_model",
+        on_delete=models.PROTECT,
+        related_name="retrieval_settings",
+    )
     top_k = models.PositiveIntegerField(default=4)
     score_threshold = models.FloatField(default=0.45)
     chunk_size = models.PositiveIntegerField(default=400)

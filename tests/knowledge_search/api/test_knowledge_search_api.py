@@ -60,8 +60,8 @@ class _FakeRetriever:
 
 @pytest.fixture
 def fake_retriever(monkeypatch, tmp_path):
-    from backend.apps.ai_assistant.models import AIModelConfig
     from backend.apps.knowledge_search.models import RetrievalSettings
+    from backend.apps.model_config.models import AIModelConfig
 
     model = AIModelConfig.objects.create(
         provider="dashscope",

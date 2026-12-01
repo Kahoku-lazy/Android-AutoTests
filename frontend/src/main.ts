@@ -6,6 +6,8 @@ import router from "./router"
 
 import "element-plus/dist/index.css"
 import "./shared/styles/tokens.css"
+import "./shared/styles/card-fonts.css"
+import "./shared/styles/cards.css"
 import "./style.css"
 import "./modules/ai-assistant/tokens.css"
 import "./modules/case-manager/tokens.css"

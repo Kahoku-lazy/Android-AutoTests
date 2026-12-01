@@ -6,9 +6,9 @@ from django.contrib.auth import get_user_model
 from django.urls import resolve
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.models import AIModelConfig
 from backend.apps.knowledge_search import api, eval_runner
 from backend.apps.knowledge_search.views import EvalRunDetailAPIView, EvalRunListAPIView
+from backend.apps.model_config.models import AIModelConfig
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 

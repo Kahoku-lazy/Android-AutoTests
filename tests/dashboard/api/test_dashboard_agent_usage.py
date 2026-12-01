@@ -6,13 +6,15 @@ from decimal import Decimal
 import pytest
 
 from backend.apps.dashboard.ai_usage import ai_usage_stats
+from backend.apps.dashboard.views import _build_stats_payload
 from backend.apps.usage_ledger.models import ModelUsage
 
 pytestmark = [pytest.mark.django_db, pytest.mark.unit]
 
+_DEAD_AI_USAGE_KEYS = ("by_role", "agents", "archived_hourly_cost")
 
-def test_agent_usage_sums_roles_into_one_total():
-    agent = type("Agent", (), {"id": 1})()
+
+def _seed_ledger() -> None:
     ModelUsage.objects.create(
         event_id="agent-usage:1",
         occurred_at=datetime(2026, 10, 20, 16, 0, 0),
@@ -20,7 +22,7 @@ def test_agent_usage_sums_roles_into_one_total():
         category="LLM",
         model="deepseek-flash",
         source="task",
-        execution_id=str(agent.id),
+        execution_id="1",
         input_tokens=1000,
         cache_input_tokens=400,
         output_tokens=50,
@@ -35,7 +37,7 @@ def test_agent_usage_sums_roles_into_one_total():
         category="LLM",
         model="deepseek-flash",
         source="task",
-        execution_id=str(agent.id),
+        execution_id="1",
         input_tokens=200,
         cache_input_tokens=100,
         output_tokens=20,
@@ -44,9 +46,26 @@ def test_agent_usage_sums_roles_into_one_total():
         pricing_status="priced",
     )
 
+
+def test_usage_stats_sums_ledger_rows_without_dead_keys():
+    _seed_ledger()
+
     stats = ai_usage_stats("1")
-    assert stats["agents"] == []
+
+    for key in _DEAD_AI_USAGE_KEYS:
+        assert key not in stats
     assert stats["input_tokens"]["total"] == 1200
     assert stats["cache_hit_tokens"]["total"] == 500
     assert stats["output_tokens"]["total"] == 70
     assert stats["deepseek_cost"]["total"] == 0.012
+
+
+def test_stats_payload_drops_dead_top_level_and_chart_fields():
+    _seed_ledger()
+
+    payload = _build_stats_payload("1", False)
+
+    assert "usage_ledger" not in payload
+    assert "recent_activities" in payload
+    assert "voice_by_model" not in payload["charts"]["ai_tokens"]
+    assert "ops" not in payload

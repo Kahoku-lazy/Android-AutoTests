@@ -1,0 +1,35 @@
+.d-card {
+  --card-accent: var(--comp-card-accent);
+  --card-bg: var(--comp-card-bg);
+  --card-border: var(--comp-card-border);
+  --card-radius: var(--comp-card-radius);
+  --card-shadow: var(--comp-card-shadow);
+  --card-pad: 0px;
+  --card-tilt: 0deg;
+
+  position: relative;
+  box-sizing: border-box;
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-pad);
+  transform: rotate(var(--card-tilt));
+  font-family: var(--app-font-card);
+  font-synthesis: weight;
+}
+
+.d-card--flat {
+  --card-bg: var(--comp-card-bg);
+  --card-border: var(--comp-card-border);
+  --card-radius: var(--app-radius-lg);
+  --card-shadow: var(--comp-card-shadow);
+}
+
+.d-card--accent {
+  --card-border: 2.5px solid color-mix(in srgb, var(--card-accent) 42%, var(--paper));
+  --card-shadow:
+    4px 4px 0 0 color-mix(in srgb, var(--card-accent) 42%, var(--paper)),
+    8px 8px 0 0 color-mix(in srgb, var(--card-accent) 20%, var(--paper)),
+    12px 12px 0 0 color-mix(in srgb, var(--card-accent) 8%, var(--paper));
+}

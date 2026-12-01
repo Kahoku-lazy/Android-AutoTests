@@ -116,7 +116,7 @@ onMounted(load)
           v-if="cards.length === 0"
           icon="🖍️"
           text="还没有助手"
-          hint="新建一位，卡片上只放名称、头像与 Agent 配置名"
+          hint="新建一位，卡片上只放名称、头像、模型与类型"
         />
         <div v-if="cards.length > 0" class="ai-assistant-page__grid">
           <AssistantCardView

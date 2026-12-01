@@ -7,22 +7,35 @@ import {
   avatarUrl,
   createAssistant,
   deleteAssistant,
-  listRoleOptions,
+  listModelOptions,
   listToolCatalog,
   updateAssistant,
 } from "../api/assistants"
 import { blankForm, formFromCard, toToolSelection, type EditorForm } from "../helpers/editor-form"
 import { assistantInUseMessage, workflowsUsingAssistant } from "../helpers/assistant-usage"
 import { markerVars } from "../helpers/marker"
-import type { AssistantCard, RoleOption, SopWorkflow, ToolCatalogDomain } from "../types"
+import type {
+  AgentKind,
+  AssistantCard,
+  ModelOption,
+  SopWorkflow,
+  ToolCatalogDomain,
+} from "../types"
+
+const AGENT_KIND_OPTIONS: { value: AgentKind; label: string }[] = [
+  { value: "executor", label: "执行者" },
+  { value: "verifier", label: "验收者" },
+  { value: "planner", label: "规划者" },
+]
 
 const props = defineProps<{ card?: AssistantCard | null; workflows?: SopWorkflow[] }>()
 const emit = defineEmits<{ close: []; saved: []; deleted: [] }>()
 
 const form = ref<EditorForm>(props.card ? formFromCard(props.card) : blankForm())
-const roles = ref<RoleOption[]>([])
+const models = ref<ModelOption[]>([])
 const catalog = ref<ToolCatalogDomain[]>([])
 const avatar = ref<File | null>(null)
+const promptFile = ref<HTMLInputElement>()
 const clearAvatar = ref(false)
 const existingAvatar = ref("")
 const pickedUrl = ref("")
@@ -39,8 +52,8 @@ const avatarHint = computed(() =>
 )
 
 onMounted(async () => {
-  const [roleList, toolCatalog] = await Promise.all([listRoleOptions(), listToolCatalog()])
-  roles.value = roleList
+  const [modelList, toolCatalog] = await Promise.all([listModelOptions(), listToolCatalog()])
+  models.value = modelList
   catalog.value = toolCatalog
   if (props.card?.has_avatar && !clearAvatar.value) {
     existingAvatar.value = await avatarUrl(props.card.assistant_id)
@@ -65,6 +78,26 @@ function removeAvatar(): void {
   avatar.value = null
   clearAvatar.value = true
   existingAvatar.value = ""
+}
+
+function readPromptFile(event: Event): void {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ""
+  if (!file) return
+  if (!file.name.toLowerCase().endsWith(".md")) {
+    ElMessage.warning("请上传 .md 文件")
+    return
+  }
+  const reader = new FileReader()
+  reader.onload = () => {
+    form.value.systemPrompt = String(reader.result || "")
+    ElMessage.success("已读入，可继续修改")
+  }
+  reader.onerror = () => {
+    ElMessage.error("文件读取失败")
+  }
+  reader.readAsText(file)
 }
 
 async function remove(): Promise<void> {
@@ -107,14 +140,20 @@ async function save(): Promise<void> {
     error.value = "给助手起个名字"
     return
   }
-  if (!form.value.roleId) {
-    error.value = "先选一条 Agent 配置"
+  if (form.value.modelConfigId == null) {
+    error.value = "请选择模型配置"
+    return
+  }
+  if (!form.value.agentKind) {
+    error.value = "请选择 Agent 类型"
     return
   }
   saving.value = true
   const base = {
     display_name: displayName,
-    role_id: form.value.roleId,
+    model_config_id: form.value.modelConfigId,
+    system_prompt: form.value.systemPrompt,
+    agent_kind: form.value.agentKind,
     tools: toToolSelection(form.value),
   }
   try {
@@ -172,12 +211,42 @@ async function save(): Promise<void> {
     </label>
 
     <label class="assistant-field">
-      <span class="assistant-field__label">Agent 配置</span>
+      <span class="assistant-field__label">系统提示词</span>
+      <span class="assistant-prompt__tools">
+        <DoodleBtn tone="paper" @click="promptFile?.click()">上传 Markdown</DoodleBtn>
+        <input
+          ref="promptFile"
+          class="assistant-prompt__file"
+          type="file"
+          accept=".md,text/markdown"
+          @change="readPromptFile"
+        />
+      </span>
+      <textarea
+        v-model="form.systemPrompt"
+        class="assistant-input assistant-textarea"
+        rows="8"
+        placeholder="可留空，或上传 .md 后继续修改"
+      />
+    </label>
+
+    <div class="assistant-field">
+      <span class="assistant-field__label">Agent 类型</span>
+      <div class="assistant-kind">
+        <label v-for="item in AGENT_KIND_OPTIONS" :key="item.value" class="assistant-kind__item">
+          <input v-model="form.agentKind" type="radio" :value="item.value" />
+          <span>{{ item.label }}</span>
+        </label>
+      </div>
+    </div>
+
+    <label class="assistant-field">
+      <span class="assistant-field__label">模型配置</span>
       <span class="assistant-select">
-        <select v-model="form.roleId" class="assistant-input">
-          <option value="">请选择</option>
-          <option v-for="role in roles" :key="role.role_id" :value="role.role_id">
-            {{ role.name }}
+        <select v-model.number="form.modelConfigId" class="assistant-input">
+          <option :value="null">请选择</option>
+          <option v-for="item in models" :key="item.id" :value="item.id">
+            {{ item.provider }} / {{ item.model_name }}
           </option>
         </select>
       </span>
@@ -223,6 +292,39 @@ async function save(): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--app-space-md);
+}
+
+.assistant-prompt__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+}
+
+.assistant-prompt__file {
+  display: none;
+}
+
+.assistant-textarea {
+  min-height: 140px;
+  padding: var(--app-space-sm);
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.assistant-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-md);
+}
+
+.assistant-kind__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-xs);
+  color: var(--app-text-primary);
+  font-size: var(--app-size-xs);
+  cursor: pointer;
 }
 
 .assistant-editor__error {

@@ -19,7 +19,8 @@
 | accounts | [accounts_session_and_logout.md](../../.agents/docs/apps/accounts/accounts_session_and_logout.md) | `sid` 会话标识、登出即作废整会话、续期透传、吊销 TTL 与落库、fail-closed |
 | accounts | [accounts_username_uniqueness.md](../../.agents/docs/apps/accounts/accounts_username_uniqueness.md) | 唯一性以 DB 约束为权威、409 映射、savepoint 必要性 |
 | accounts | [accounts_paths_and_errors.md](../../.agents/docs/apps/accounts/accounts_paths_and_errors.md) | 尾斜杠约定（缺斜杠 404）、五个端点错误码表、鉴权姿态 |
-| ai_assistant | [ai_assistant_agent_config_and_cards.md](../../.agents/docs/apps/ai_assistant/ai_assistant_agent_config_and_cards.md) | Agent/模型配置、助手名片表、对话快照、SOP 不读对话栏、写库入口在 `api.py`、实现在 `services/` |
+| ai_assistant | [ai_assistant_agent_config_and_cards.md](../../.agents/docs/apps/ai_assistant/ai_assistant_agent_config_and_cards.md) | 助手自身持有 Agent 字段、名片表、对话快照、SOP 不读对话栏、写库入口在 `api.py`、实现在 `services/` |
+| model_config | [model_config_catalog.md](../../.agents/docs/apps/model_config/model_config_catalog.md) | 平台模型目录、`AIModelConfig` 唯一表、删除保护靠外键、只读消费与密钥边界 |
 | bug_manager | [bug_manager_bug_ticket_ledger.md](../../.agents/docs/apps/bug_manager/bug_manager_bug_ticket_ledger.md) | `bug_tickets` 台账、三类问题提取、红线表、双向依赖口径 |
 | ops_console | [ops_console_user_management.md](../../.agents/docs/apps/ops_console/ops_console_user_management.md) | 11 个运营端点与权限、经 `accounts.api` 写库、不能动自己/超管/运营、注销只删账号 |
 | report_generator | [report_generator_report_inventory.md](../../.agents/docs/apps/report_generator/report_generator_report_inventory.md) | 只读报告台账、列表数据源与限量、正文不在此 App、退役端点禁复活 |

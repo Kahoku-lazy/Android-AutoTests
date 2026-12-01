@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 const FRONTEND = join(dirname(fileURLToPath(import.meta.url)), "..")
 const SRC = join(FRONTEND, "src")
 
-const FONT_FLOOR = 12
+const FONT_FLOOR = 16
 
 const EXTS = [".vue", ".css"]
 

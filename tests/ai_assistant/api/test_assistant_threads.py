@@ -11,6 +11,7 @@ from backend.apps.ai_assistant.views_drf import (
     AssistantThreadDetailView,
     AssistantThreadView,
 )
+from backend.apps.model_config.models import AIModelConfig
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -19,12 +20,23 @@ def _user(name: str = "thread-user"):
     return get_user_model().objects.create_user(username=name, password="pass")
 
 
+def _config() -> AIModelConfig:
+    config, _ = AIModelConfig.objects.get_or_create(
+        api_key_env="DEEPSEEK_API_KEY",
+        model_name="deepseek-flash",
+        defaults={"provider": "deepseek", "base_url": "https://api.deepseek.com"},
+    )
+    return config
+
+
 def _card() -> AIAssistant:
     return AIAssistant.objects.create(
         assistant_id="20261116_K3M",
         display_name="小助",
         marker="teal",
-        role_id="20261116abc",
+        model_config=_config(),
+        system_prompt="提示词",
+        agent_kind="executor",
         tools=[],
         release_state="published",
     )
@@ -53,8 +65,15 @@ def test_create_thread_does_not_run_model():
     assert thread.snapshot == {}
 
 
-def test_send_without_role_is_409():
-    card = _card()
+def test_send_without_model_is_409():
+    card = AIAssistant.objects.create(
+        assistant_id="20261116_NOM",
+        display_name="无模型",
+        marker="teal",
+        model_config=None,
+        tools=[],
+        release_state="published",
+    )
     created = call(
         AssistantThreadView.as_view(),
         _user(),
@@ -234,24 +253,16 @@ def test_draft_thread_surfaces_are_hidden_from_plain_user():
     assert allowed.data["messages"][0]["content"] == "私密"
 
 
-def test_send_freezes_display_name_and_keeps_role_name():
-    from backend.apps.ai_assistant.models import AIModelConfig, AIRole
+def test_send_freezes_display_name_and_agent_kind():
     from backend.apps.ai_assistant.services import assistant_threads
 
-    config = AIModelConfig.objects.create(
-        provider="deepseek", api_key_env="DEEPSEEK_API_KEY", model_name="deepseek-flash"
-    )
-    role = AIRole.objects.create(
-        role_id="20261116ro1",
-        name="执行配置",
-        model_config=config,
-        system_prompt="提示词",
-    )
     card = AIAssistant.objects.create(
         assistant_id="20261116_NAM",
         display_name="小助",
         marker="teal",
-        role_id=role.role_id,
+        model_config=_config(),
+        system_prompt="提示词",
+        agent_kind="executor",
         tools=[],
         release_state="published",
     )
@@ -263,7 +274,8 @@ def test_send_freezes_display_name_and_keeps_role_name():
     thread.refresh_from_db()
 
     assert thread.snapshot["name"] == "小助"
-    assert thread.snapshot["role_name"] == "执行配置"
+    assert thread.snapshot["role_name"] == "executor"
+    assert thread.snapshot["agent_kind"] == "executor"
     assert thread.owner_instance
     assert thread.heartbeat_at is not None
 

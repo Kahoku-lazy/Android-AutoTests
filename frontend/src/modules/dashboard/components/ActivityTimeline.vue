@@ -77,8 +77,6 @@ function loadMoreHistory() {
   if (historyLoading.value || !historyHasMore.value) return
   void loadHistoryPage(false)
 }
-
-defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
 </script>
 
 <template>
@@ -168,8 +166,8 @@ defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
 }
 
 .timeline__title {
-  font-family: var(--app-font-display);
-  font-size: var(--app-size-md);
+  font-family: var(--app-font-card-title);
+  font-size: var(--dash-title);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
   margin: 0;
@@ -190,7 +188,7 @@ defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
   align-items: center;
   justify-content: center;
   color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-text);
 }
 
 .timeline-item {
@@ -222,9 +220,6 @@ defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
 .timeline-item--run .timeline-item__dot {
   border-color: var(--app-status-purple);
 }
-.timeline-item--agent .timeline-item__dot {
-  border-color: var(--c-dashboard);
-}
 
 .timeline-item__dot-inner {
   width: 5px;
@@ -234,9 +229,6 @@ defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
 }
 .timeline-item--run .timeline-item__dot-inner {
   background: var(--app-status-purple);
-}
-.timeline-item--agent .timeline-item__dot-inner {
-  background: var(--c-dashboard);
 }
 
 .timeline-item__line {
@@ -269,19 +261,19 @@ defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
 }
 
 .timeline-item__action {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-text);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
 }
 
 .timeline-item__time {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   color: var(--app-text-secondary);
   flex-shrink: 0;
 }
 
 .timeline-item__detail {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-text);
   color: var(--app-text-secondary);
   margin: 0;
   line-height: var(--app-line-height-normal);
@@ -294,7 +286,7 @@ defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
 }
 
 .timeline-item__tag {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   padding: 2px var(--app-space-sm);
   border-radius: var(--app-radius-pill);
   background: var(--app-bg-subtle);
@@ -323,27 +315,27 @@ defineExpose({ openHistory, loadMoreHistory, historyItems, historyHasMore })
 }
 
 .timeline-history__action {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-text);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
 }
 
 .timeline-history__time {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   color: var(--app-text-secondary);
 }
 
 .timeline-history__detail {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-text);
   color: var(--app-text-secondary);
 }
 
 .timeline-history__empty,
 .timeline-history__error,
 .timeline-history__loading {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   color: var(--app-text-secondary);
   text-align: center;
   padding: var(--app-space-lg) 0;

@@ -75,15 +75,16 @@ def _status_buckets(counts: dict[str, int]) -> dict:
     success = counts.get(TaskStatus.COMPLETED, 0) + counts.get("success", 0)
     running = counts.get(TaskStatus.RUNNING, 0)
     pending = counts.get(TaskStatus.PENDING, 0)
+    failed = counts.get(TaskStatus.FAILED, 0)
     total = sum(counts.values())
-    finished = max(total - running - pending, 0)
+    finished = success + failed
     rate = round(success / finished * 100, 1) if finished else 0.0
     return {
         "total": total,
         "running": running,
         "pending": pending,
         "success": success,
-        "failed": counts.get(TaskStatus.FAILED, 0),
+        "failed": failed,
         "interrupted": counts.get(TaskStatus.INTERRUPTED, 0),
         "cancelled": counts.get(TaskStatus.CANCELLED, 0),
         "finished": finished,
@@ -687,6 +688,36 @@ def workflow_filter_options() -> list[dict]:
     ]
 
 
+def list_published_workflow_options() -> list[dict]:
+    from backend.apps.ai_assistant import api as assistant_api
+    from backend.apps.ai_assistant.models import AssistantRelease
+
+    workflows = [
+        workflow
+        for workflow in assistant_api.list_sop_workflows()
+        if workflow.release_state == "published"
+    ]
+    ids = [str(workflow.id) for workflow in workflows]
+    versions = {
+        target_id: version
+        for target_id, version in AssistantRelease.objects.filter(
+            target_kind="workflow", target_id__in=ids
+        )
+        .order_by("target_id", "version")
+        .values_list("target_id", "version")
+    }
+    return [
+        {
+            "id": workflow.id,
+            "name": workflow.name,
+            "kind": workflow.kind,
+            "orchestration": workflow.orchestration,
+            "release_version": versions.get(str(workflow.id)),
+        }
+        for workflow in workflows
+    ]
+
+
 def serialize_agent_task_row(
     task: Task, *, assistant_name: str | None = None, created_by_name: str = ""
 ) -> dict:
@@ -715,6 +746,7 @@ def serialize_agent_task_row(
         "assistant_name": assistant_name,
         "workflow_id": payload.get("workflow_id") or None,
         "workflow_name": workflow_name,
+        "release_version": task.release_version,
         "created_by": task.created_by or "",
         "created_by_name": created_by_name or "",
         "created_at": str(task.created_at) if task.created_at else "",

@@ -28,11 +28,12 @@
 
 - **底色** `--paper`；**宽度** `var(--side-w)`：默认 **260px**，可拖拽 180–360，折叠 64px（`228px` 只是初始化前的兜底值）
 - **品牌区**：高 `--app-topbar-h`（96px）、底部实线分隔；品牌块 28×28、2.5px 墨框、黄底、青绿硬影
-- **导航项**：`min-height: 42px`、内边距 `10px 12px`、圆角 `2px`、框 `2.5px solid transparent`、字 `--app-size-sm` / 700
+- **导航项**：`min-height: 42px`、内边距 `10px 12px`、圆角 `2px`、框 `2.5px solid transparent`、字 `--app-size-lg` / 700（分组标题 `--app-size-md`、子项 `--app-size-sm`）
 - **激活项**：底 `--app-highlight`、字 `--ink`、字重 800、`2.5px` 实线描边、硬影 `3px 3px 0 0 <模块色>`、微倾 `-0.8deg`
 - **hover**：底 `color-mix(--app-highlight 28%, transparent)`、微倾 `-0.4deg`
 - **未激活文字**：`--ink`（⚠️ **不是** `--app-nav-text`；那个令牌实际由设备管理卡片、AI 工具箱消费）
 - 图标块 22×22（子项 18×18）、2px 墨框、底 = 模块色
+- **字体**：继承全局手写体栈（中文 乐米拾光手札体 / 拉丁 乐米小奶泡体），`font-synthesis: weight` 合成加粗保住 700/800 层级；导航 20px（`--app-size-lg`）、分组标题 16px、子项 14px；品牌标题仍走 `--app-font-brand`（字酷飞扬）。见 [../tokens.md](../tokens.md) §1.5
 - **已知缺口**：`prefers-reduced-motion` 只关了 transition、未置 `transform: none` → 减动效下微倾仍生效（见 [../known-gaps.md](../known-gaps.md)）
 
 **侧栏图标用 Lucide**（`data-lucide` + `window.lucide.createIcons()`），映射真相源 `frontend/src/shared/components/sidebarNavConfig.ts`：

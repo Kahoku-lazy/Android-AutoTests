@@ -1,10 +1,18 @@
+export type AgentKind = "executor" | "verifier" | "planner"
+
 export interface AssistantCard {
   assistant_id: string
   display_name: string
   has_avatar: boolean
   marker: string
-  role_id: string
-  role_name: string
+  model_config_id: number | null
+  provider: string
+  api_key_env: string
+  model_name: string
+  base_url: string
+  api_protocol: string
+  system_prompt: string
+  agent_kind: AgentKind | ""
   tools: ToolSelection[]
   release_state?: string
   revision?: number
@@ -59,9 +67,11 @@ export interface SopWorkflowCard {
 export type MarkerTile =
   { kind: "assistant"; card: AssistantCard } | { kind: "workflow"; card: SopWorkflowCard }
 
-export interface RoleOption {
-  role_id: string
-  name: string
+export interface ModelOption {
+  id: number
+  provider: string
+  model_name: string
+  model_kind: string
 }
 
 export interface AssistantThread {
@@ -70,10 +80,18 @@ export interface AssistantThread {
   title: string
 }
 
+export interface ThreadAttachment {
+  id: number
+  name: string
+  kind: "image" | "document"
+  size: number
+  thumb: string
+}
+
 export interface ThreadMessage {
   role: "user" | "assistant"
   content: string
-
+  attachments?: ThreadAttachment[]
   created_at: string
 }
 

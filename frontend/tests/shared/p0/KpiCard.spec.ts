@@ -9,6 +9,8 @@ describe("[P0] KpiCard", () => {
     })
     expect(wrapper.classes()).toContain("kpi-card")
     expect(wrapper.classes()).toContain("kpi-card--kpi")
+    expect(wrapper.classes()).toContain("d-card")
+    expect(wrapper.classes()).toContain("d-card--accent")
     expect(wrapper.find(".kpi-card__label").text()).toBe("通过率")
     expect(wrapper.find(".kpi-card__value").text()).toBe("96%")
     expect(wrapper.find(".kpi-card__shape--circle").exists()).toBe(true)
@@ -31,7 +33,6 @@ describe("[P0] KpiCard", () => {
         variant: "entry",
         label: "工作流",
         value: 5,
-        desc: "核心指标实时更新",
         deco: "tape",
         live: true,
         color: "var(--c-workflow)",
@@ -41,7 +42,7 @@ describe("[P0] KpiCard", () => {
     })
     expect(wrapper.classes()).toContain("kpi-card--entry")
     expect(wrapper.find(".kpi-card__title").text()).toBe("工作流")
-    expect(wrapper.find(".kpi-card__desc").text()).toBe("核心指标实时更新")
+    expect(wrapper.find(".kpi-card__desc").exists()).toBe(false)
     expect(wrapper.find(".kpi-card__enter").exists()).toBe(false)
     expect(wrapper.find(".kpi-card__tape").exists()).toBe(true)
     expect(wrapper.find(".kpi-card__live").exists()).toBe(true)

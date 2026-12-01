@@ -8,8 +8,6 @@ import { toHourlyPoints, type HourlyPoint } from "./helpers/hourlyPoints"
 
 import type { CaseProjectCardDisplay } from "@/shared/types/dashboard"
 
-import { IconLayers } from "@/shared/icons/index"
-
 export const PAGE_HEADER = {
   title: "仪表盘",
 
@@ -24,14 +22,6 @@ const PROJECT_CARD_COLORS = ["deep", "sage", "cream", "dust"] as const
 
 export function toMillions(n: number): number {
   return Number((n / 1_000_000).toFixed(2))
-}
-
-interface SeriesDisplay {
-  name: string
-
-  data: number[]
-
-  color: string
 }
 
 export interface TodayUsageSeriesDisplay {
@@ -50,10 +40,6 @@ export interface DashboardViewState extends UseDashboardStatsReturn {
   PAGE_HEADER: typeof PAGE_HEADER
 
   caseProjectCards: ComputedRef<CaseProjectCardDisplay[]>
-
-  tokenSeries: ComputedRef<SeriesDisplay[]>
-
-  costSeries: ComputedRef<SeriesDisplay[]>
 
   todayUsageSeries: ComputedRef<TodayUsageSeriesDisplay[]>
 }
@@ -74,16 +60,6 @@ export function useDashboardView(): DashboardViewState {
       path: `/cases/projects/${row.project_id}`,
     })),
   )
-
-  const tokenSeries = computed<SeriesDisplay[]>(() => [
-    { name: "总 Token", data: statsComposable.aiTokenChart.value.totalTokens, color: "#4ECDC4" },
-
-    { name: "缓存命中", data: statsComposable.aiTokenChart.value.cacheTokens, color: "#A78BFA" },
-  ])
-
-  const costSeries = computed<SeriesDisplay[]>(() => [
-    { name: "费用", data: statsComposable.deepseekCostChart.value.cost, color: "#F7C948" },
-  ])
 
   const todayUsageSeries = computed<TodayUsageSeriesDisplay[]>(() => {
     const chart = statsComposable.todayUsageChart.value
@@ -119,10 +95,6 @@ export function useDashboardView(): DashboardViewState {
     PAGE_HEADER,
 
     caseProjectCards,
-
-    tokenSeries,
-
-    costSeries,
 
     todayUsageSeries,
   }

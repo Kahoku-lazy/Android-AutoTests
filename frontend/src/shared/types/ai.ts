@@ -76,6 +76,7 @@ export interface TaskRecord {
   report_name?: string
   workflow_id?: number | null
   workflow_name?: string
+  release_version?: number | null
   orchestration?: string
   kind?: string
 }
@@ -90,6 +91,12 @@ export interface TaskSubmitPayload {
 export interface WorkflowFilterOption {
   id: number
   name: string
+}
+
+export interface WorkflowOption extends WorkflowFilterOption {
+  kind: string
+  orchestration: string
+  release_version: number | null
 }
 
 export interface TaskListResponse {

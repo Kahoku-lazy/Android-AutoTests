@@ -73,10 +73,13 @@ def _platform_config():
     settings_row = get_retrieval_settings()
     if settings_row is None:
         return "检索不可用：尚未配置检索参数"
-    from backend.apps.ai_assistant.models import AIModelConfig
+    from backend.apps.model_config import api as model_config_api
 
-    model = AIModelConfig.objects.filter(pk=settings_row.embedding_model_id).first()
-    if model is None or model.model_kind != "embedding":
+    try:
+        model = model_config_api.get_model_config(settings_row.embedding_model_id)
+    except LookupError:
+        return "检索不可用：向量模型配置缺失"
+    if model.model_kind != "embedding":
         return "检索不可用：向量模型配置缺失"
     try:
         config = build_config(

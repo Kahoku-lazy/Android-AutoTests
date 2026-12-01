@@ -7,7 +7,9 @@ const deleteAssistant = vi.fn(async (_id?: string) => undefined)
 const confirm = vi.fn(async () => undefined)
 
 vi.mock("@/modules/ai-assistant/api/assistants", () => ({
-  listRoleOptions: vi.fn(async () => [{ role_id: "20261116abc", name: "执行配置" }]),
+  listModelOptions: vi.fn(async () => [
+    { id: 1, provider: "deepseek", model_name: "deepseek-flash", model_kind: "chat" },
+  ]),
   listToolCatalog: vi.fn(async () => []),
   createAssistant: (payload: unknown) => createAssistant(payload),
   deleteAssistant: (id: string) => deleteAssistant(id),
@@ -35,15 +37,25 @@ describe("助手配置弹窗", () => {
     expect(labels[1]).toBe("名称")
   })
 
+  async function fillAgentFields(wrapper: ReturnType<typeof mount>): Promise<void> {
+    await wrapper.find("input.assistant-input").setValue("小助")
+    await wrapper.findAll("select")[0].setValue("1")
+    await wrapper.find('input[type="radio"][value="executor"]').setValue()
+  }
+
   it("不选工具也能提交", async () => {
     const wrapper = mount(AssistantEditor)
     await flushPromises()
-    await wrapper.find("input.assistant-input").setValue("小助")
-    await wrapper.find("select").setValue("20261116abc")
+    await fillAgentFields(wrapper)
     await button(wrapper, "创建").trigger("click")
     await flushPromises()
     expect(createAssistant).toHaveBeenCalledWith(
-      expect.objectContaining({ tools: [], display_name: "小助" }),
+      expect.objectContaining({
+        tools: [],
+        display_name: "小助",
+        model_config_id: 1,
+        agent_kind: "executor",
+      }),
     )
   })
 
@@ -51,8 +63,7 @@ describe("助手配置弹窗", () => {
     createAssistant.mockRejectedValueOnce({ message: "未知工具：not_a_tool" })
     const wrapper = mount(AssistantEditor)
     await flushPromises()
-    await wrapper.find("input.assistant-input").setValue("小助")
-    await wrapper.find("select").setValue("20261116abc")
+    await fillAgentFields(wrapper)
     await button(wrapper, "创建").trigger("click")
     await flushPromises()
     expect(wrapper.text()).toContain("未知工具")
@@ -72,8 +83,14 @@ describe("助手配置弹窗", () => {
           display_name: "小助",
           has_avatar: false,
           marker: "teal",
-          role_id: "20261116abc",
-          role_name: "执行配置",
+          model_config_id: 1,
+          provider: "deepseek",
+          api_key_env: "DEEPSEEK_API_KEY",
+          model_name: "deepseek-flash",
+          base_url: "https://api.deepseek.com",
+          api_protocol: "deepseek",
+          system_prompt: "",
+          agent_kind: "executor",
           tools: [],
         },
       },
@@ -94,8 +111,14 @@ describe("助手配置弹窗", () => {
           display_name: "小助",
           has_avatar: false,
           marker: "teal",
-          role_id: "20261116abc",
-          role_name: "执行配置",
+          model_config_id: 1,
+          provider: "deepseek",
+          api_key_env: "DEEPSEEK_API_KEY",
+          model_name: "deepseek-flash",
+          base_url: "https://api.deepseek.com",
+          api_protocol: "deepseek",
+          system_prompt: "",
+          agent_kind: "executor",
           tools: [],
         },
         workflows: [
@@ -126,8 +149,14 @@ describe("助手配置弹窗", () => {
           display_name: "小助",
           has_avatar: false,
           marker: "teal",
-          role_id: "20261116abc",
-          role_name: "执行配置",
+          model_config_id: 1,
+          provider: "deepseek",
+          api_key_env: "DEEPSEEK_API_KEY",
+          model_name: "deepseek-flash",
+          base_url: "https://api.deepseek.com",
+          api_protocol: "deepseek",
+          system_prompt: "",
+          agent_kind: "executor",
           tools: [],
         },
       },

@@ -114,6 +114,6 @@ export async function fetchEvalModelConfigs(modelKind = ""): Promise<{
   message?: string
 }> {
   const params: Record<string, string> = modelKind ? { model_kind: modelKind } : { selectable: "1" }
-  const { data } = await djangoClient.get("/ai/model-configs/", { params })
+  const { data } = await djangoClient.get("/model-configs/", { params })
   return data
 }

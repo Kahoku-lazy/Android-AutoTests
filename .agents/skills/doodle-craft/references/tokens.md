@@ -68,17 +68,19 @@
 
 ## 1.4 字号刻度
 
-字号最小 **12px**，只允许 7 档，**禁止硬编码 `font-size` 字面量**。
+字号最小 **16px**，只允许下列档位，**禁止硬编码 `font-size` 字面量**。
 
 | 刻度 | CSS 变量 | 值 | 场景 |
 |------|----------|:--:|------|
-| xs | `--app-size-xs` | 12px | 按钮文字、表格列头、标签、Badge、时间戳 |
-| sm | `--app-size-sm` | 14px | UI 正文（默认阅读字号） |
-| md | `--app-size-md` | 16px | 卡片标题、表单标签、模块标题、分区块标题 |
-| lg | `--app-size-lg` | 20px | 段落标题、弹窗标题 |
+| xs | `--app-size-xs` | 16px | 状态 / 注释 / 小标签、按钮文字、表格列头、Badge、时间戳 |
+| sm | `--app-size-sm` | 20px | UI 正文（默认阅读字号，`body` 也是 20px / 700） |
+| md | `--app-size-md` | 16px | 卡片标题、表单标签、模块标题、分区块标题、子级导航 |
+| lg | `--app-size-lg` | 20px | 段落标题、弹窗标题、侧栏一级导航 |
 | xl | `--app-size-xl` | 24px | 页面标题 |
 | 2xl | `--app-size-2xl` | 32px | KPI 数字、Hero 数字 |
 | 3xl | `--app-size-3xl` | 48px | 品牌展示级（唯一消费点：登录页 Hero 标题）|
+
+> **2026-12-01 字号刻度**：需求方指定三档排版——**正文 20 加粗 / 标题 24 加粗 / 状态与注释小标签 16 加粗**。落法是改 T0 值：`--font-size-xs` 12→16、`--font-size-sm` 14→20，`md` / `lg` / `xl` / `2xl` / `3xl` 值不动（因此 xs 与 md 同为 16、sm 与 lg 同为 20，语义按"标签 / 正文"分工而非按数值单调）；`body` 同时加 `font-weight: 700`。EP 字号映射随之重排为 xl / lg / sm / sm / xs / xs，保持单调递减。
 
 图形/展示级例外（允许字面量，判定语：表达图形尺寸而非文本层级）：树节点图标 18px · 空态 emoji 40px · 404 数字 96px。
 
@@ -88,16 +90,30 @@
 |------|----------|:--:|------|
 | 页面标题 | `--app-font-display` | 700 | `--app-size-xl` 24px |
 | 段落标题 | `--app-font-display` | 700 | `--app-size-lg` 20px |
-| 品牌文字 | `--app-font-brand` Ziku FeiYang（字库星球飞扬体，仅 400）| 400 | 22–48px（登录页 Hero / 侧栏品牌）|
-| KPI 数字 | `--app-font` | 800 | `--app-size-2xl` 32px |
-| UI 正文 | `--app-font` | 500 | `--app-size-sm` 14px |
-| 辅助文字 | `--app-font` | 500 | `--app-size-xs` 12px |
-| 按钮/标签 | `--app-font` | 600–800 | `--app-size-xs` 12px |
-| 代码 | `--app-font-mono` Cascadia Mono | 400–700 | `--app-size-xs` 12px |
+| 品牌文字 | `--app-font-brand` Ziku FeiYang（字库星球飞扬体，仅 400）| 400 | 12 / 20 / 24 / 32 / 48px（侧栏与页头品牌 24、登录页 Hero 48 与副文案 32、执行报告 12–24）|
+| KPI 数字 | `--app-font-card-number`（Cabin Sketch → 奶泡 → 拾光） | 800 | `--app-size-2xl` 32px |
+| UI 正文 | `--app-font` | 700 | `--app-size-sm` 20px |
+| 辅助文字 / 状态注释 | `--app-font` | 700 | `--app-size-xs` 16px |
+| 按钮/标签 | `--app-font` | 700–800 | `--app-size-xs` 16px / `--app-size-md` 16px |
+| 代码 | `--app-font-mono` Cascadia Mono | 400–700 | `--app-size-xs` 16px |
 
-`--app-font-display` = `--app-font`（同一套字族，没有第二套显示字体）。全局 UI 字体 = **鸿蒙黑体 HarmonyOS Sans SC**（本地 `/fonts/harmonyos-sans/` 分片，随服务同源分发、断网可用；只带 Regular 400 / Semibold 600 / Bold 700 三档，500 与 800 由浏览器就近匹配到 400 / 700，见 `frontend/public/fonts/harmonyos-sans/README.md`）。等宽字体 = **Cascadia Mono / Consolas** 系统栈（`--font-mono`），表格编号与代码用它。品牌字例外用 Ziku FeiYang（本地 `/fonts/ziku-feiyang.ttf`，已子集化，仅 Regular），缺字时回落鸿蒙。
+`--app-font-display` = `--app-font`（同一套字族，没有第二套显示字体）。**默认 UI 字体 = 手写体栈**：`乐米小奶泡体`（拉丁与符号）+ `乐米拾光手札体`（中文）；**鸿蒙黑体 HarmonyOS Sans SC 退为回退链第一位**（本地 `/fonts/harmonyos-sans/` 官方 TTF ×3，随服务同源分发、断网可用，只带 400 / 600 / 700 三档，见 `frontend/public/fonts/harmonyos-sans/README.md`），手写体缺字或字体未取用时兜底。等宽字体 = **Cascadia Mono / Consolas** 系统栈（`--font-mono`），表格编号与代码用它。品牌字用 Ziku FeiYang（本地 `/fonts/ziku-feiyang.ttf`，已子集化，仅 Regular），缺字时回落鸿蒙。
+
+**字体族与场景**（真相源 `tokens.css` 的 `--font-body` / `--font-card*` / `--font-brand`，`@font-face` 在 `shared/styles/card-fonts.css` 与 `style.css`）：
+
+| 字体族 | 令牌 | 真字重 | 文件 | 场景 |
+|--------|------|:--:|------|------|
+| 乐米拾光手札体 TaskPilotChinese | `--font-body` 第 2 族（→ `--app-font` / `--font-card`） | 400 | `public/fonts/tasks-pilot/lemi-shiguang.woff2`（GB2312 6,763 字，2.5 MB） | **全站默认中文**：正文、表格、表单、按钮、标题、侧栏、卡片 |
+| 乐米小奶泡体 TaskPilotNaipao | `--font-body` 首族 | 400 | `…/lemi-naipao-latin.woff2`（`unicode-range` 限拉丁与符号区） | **全站默认西文**：英文、数字、特殊符号 |
+| Cabin Sketch | `--font-card-number` → `--app-font-card-number` | 700（唯一） | `…/cabin-sketch.woff2` | 卡片数字：KPI 大数字、统计卡数值 |
+| **字酷飞扬** Ziku FeiYang | `--font-brand` → `--app-font-brand` | 400 | `public/fonts/ziku-feiyang.ttf` / `.woff2` | 只占**品牌位**：侧栏品牌「智能化测试平台」、主区页头品牌标题、登录页 Hero 标题（48）与三行副文案（32）、AI 执行报告页头主标题 / 页头品牌小标签 / 侧栏品牌（字体以 data URI 内联） |
+| HarmonyOS Sans SC 鸿蒙黑体 | 回退链第一位 | 400 / 600 / 700 | `public/fonts/harmonyos-sans/`（官方 TTF ×3） | **兜底**：手写体缺字、字体文件未取用；`fetch_fonts` 取用策略与构建不阻断策略不变 |
 
 > **2026-11-25 字体变更**：UI 中文由「思源黑体 Noto Sans SC（Google Fonts 分片）」改为「鸿蒙黑体 HarmonyOS Sans SC（本地分片）」，对齐需求方指定的米哈游官网字体；品牌手写体、字号 7 档、字重 5 档、行高与间距不变。变更单：`openspec/changes/switch-ui-font-to-harmonyos-sans`。
+
+> **2026-12-01 默认字体切换**：需求方指定「鸿蒙策略保留，默认字体替换为手写体栈」——`--font-body` 首族改 `TaskPilotNaipao`、次族 `TaskPilotChinese`，鸿蒙退到回退链第一位（资产、`@font-face`、`fetch_fonts` 全保留）；`--font-card` / `--font-card-title` 收成 `var(--font-body)` 别名，`--font-card-number` 只多一层 `TaskPilotLatin`。手写体只有 400 真字重，`body` 统一 `font-synthesis: weight` 合成加粗，原先 `/tasks` 试点与卡片根的 `none` 一并改为 `weight`，避免同字体在不同页面粗细不一致；EP 输入类控件（`.el-input__inner` / `.el-textarea__inner` / `.el-range-input`）显式 `font-family: inherit`，否则浏览器给表单控件兜底 Arial。字号刻度、间距、几何一律未动。**例外**：AI 执行报告（`engines/ae_harness/event/render.py`）正文仍按 `ae-harness-report-render` 规格首选鸿蒙，只有品牌标题用字酷飞扬。
+
+> **2026-12-01 侧栏字体**：`AppSidebar` 中文 = 乐米拾光手札体、拉丁/数字 = 乐米小奶泡体（此前面板级重映射，现已由全局默认承担，侧栏不再单独声明 `--app-font`）；品牌标题仍走 `--app-font-brand`（字酷飞扬，不受影响）。字号：导航项 / 用户名 `--app-size-lg` 20px、分组标题 / 子项 / Badge `--app-size-md` 16px。
 
 ## 1.6 圆角 — 几何不对称（**二值写法，禁四值展开**）
 

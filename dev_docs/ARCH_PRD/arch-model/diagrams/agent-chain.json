@@ -1,0 +1,179 @@
+{
+  "id": "agent-chain",
+  "title": "AGENT 功能业务逻辑：业务口径（按预设）",
+  "question": "这八个模块之间怎么流转？",
+  "caption": "按预设口径绘制。运营模块提供 Agent 与模型配置；平台助手模块用单一智能体助手对外服务、用工作流做多智能体编排；用例管理提供 UI 自动化测试任务；工作流把执行交给任务清单，任务清单产出测试报告与 BUG 单。",
+  "view": {
+    "w": 1220,
+    "h": 700
+  },
+  "cols": [
+    70,
+    460,
+    900
+  ],
+  "rows": [
+    {
+      "y": 50
+    },
+    {
+      "y": 210
+    },
+    {
+      "y": 400
+    },
+    {
+      "y": 560
+    }
+  ],
+  "node_w": 240,
+  "node_h": 88,
+  "boundaries": [
+    {
+      "label": "运营模块",
+      "nodes": [
+        "mcfg",
+        "aconf"
+      ],
+      "pad": 18
+    },
+    {
+      "label": "平台助手模块",
+      "nodes": [
+        "assist",
+        "flow"
+      ],
+      "pad": 18
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mcfg",
+      "col": 0,
+      "row": 0,
+      "title": "模型配置",
+      "sub": "厂商 · 模型 · 密钥",
+      "quant": "运营维护",
+      "module": "ai_assistant",
+      "tone": "external"
+    },
+    {
+      "id": "aconf",
+      "col": 1,
+      "row": 0,
+      "title": "Agent 配置",
+      "sub": "角色 · 提示词 · 类型",
+      "quant": "运营维护",
+      "module": "ai_assistant",
+      "tone": "external"
+    },
+    {
+      "id": "assist",
+      "col": 2,
+      "row": 0,
+      "title": "AI 助手",
+      "sub": "单一智能体",
+      "quant": "解决单一问题",
+      "module": "ai_assistant",
+      "tone": "channel"
+    },
+    {
+      "id": "cases",
+      "col": 1,
+      "row": 1,
+      "title": "用例管理",
+      "sub": "UI 自动化用例",
+      "quant": "提供测试任务",
+      "module": "case_manager",
+      "tone": "channel"
+    },
+    {
+      "id": "flow",
+      "col": 2,
+      "row": 1,
+      "title": "工作流",
+      "sub": "多智能体编排",
+      "quant": "编排与分配",
+      "module": "ai_assistant",
+      "tone": "channel"
+    },
+    {
+      "id": "report",
+      "col": 2,
+      "row": 3,
+      "title": "测试报告",
+      "sub": "执行过程可视化",
+      "quant": "汇总呈现",
+      "module": "report_generator",
+      "tone": "external"
+    },
+    {
+      "id": "task",
+      "col": 2,
+      "row": 2,
+      "title": "任务清单",
+      "sub": "任务台账 · 执行",
+      "quant": "输出执行过程",
+      "module": "task_list",
+      "tone": "channel"
+    },
+    {
+      "id": "bug",
+      "col": 1,
+      "row": 3,
+      "title": "BUG 管理",
+      "sub": "问题单汇总",
+      "quant": "识别与跟踪",
+      "module": "bug_manager",
+      "tone": "external"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mcfg",
+      "to": "aconf",
+      "kind": "chain",
+      "label": "提供模型配置参数",
+      "emphasis": true
+    },
+    {
+      "from": "aconf",
+      "to": "assist",
+      "kind": "chain",
+      "label": "提供配置表单",
+      "emphasis": true
+    },
+    {
+      "from": "assist",
+      "to": "flow",
+      "kind": "chain",
+      "label": "提供 Agent",
+      "emphasis": true
+    },
+    {
+      "from": "cases",
+      "to": "flow",
+      "kind": "chain",
+      "label": "提供 UI 测试用例"
+    },
+    {
+      "from": "flow",
+      "to": "task",
+      "kind": "chain",
+      "label": "执行任务 · 输出过程信息",
+      "emphasis": true
+    },
+    {
+      "from": "task",
+      "to": "report",
+      "kind": "chain",
+      "label": "可视化呈现"
+    },
+    {
+      "from": "task",
+      "to": "bug",
+      "kind": "chain",
+      "label": "识别并汇总 BUG"
+    }
+  ]
+}

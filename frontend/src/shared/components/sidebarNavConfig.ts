@@ -55,7 +55,6 @@ export const NAV_CATEGORIES: NavCategory[] = [
     requiresOperator: true,
     items: [
       { path: "/ops/users", icon: "users-admin", label: "用户管理" },
-      { path: "/ops/agents", icon: "bot", label: "Agent配置" },
       { path: "/ops/model-configs", icon: "model-chip", label: "模型配置" },
     ],
   },
@@ -72,6 +71,5 @@ export const MOD_COLORS = {
   "/serial-log": "var(--c-workflow)",
   "/knowledge-search": "var(--c-case)",
   "/ops/users": "var(--c-account)",
-  "/ops/agents": "var(--c-element)",
   "/ops/model-configs": "var(--c-ops)",
 }

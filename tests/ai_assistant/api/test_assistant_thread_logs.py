@@ -16,7 +16,6 @@ def _thread(status: str) -> AIAssistantThread:
         assistant_id="20261116_K3M",
         display_name="小助",
         marker="teal",
-        role_id="20261116abc",
         release_state="published",
     )
     return AIAssistantThread.objects.create(

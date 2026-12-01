@@ -31,7 +31,7 @@ def _card(kind: str, target_id: str):
 
 
 def _prompt_text(kind: str, target_id: str) -> str:
-    from backend.apps.ai_assistant.models import AIAssistant, AIRole, AISopWorkflow
+    from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
 
     if kind == _WORKFLOW:
         workflow = AISopWorkflow.objects.filter(pk=int(target_id)).first()
@@ -42,8 +42,7 @@ def _prompt_text(kind: str, target_id: str) -> str:
         card = AIAssistant.objects.filter(assistant_id=target_id).first()
     if card is None:
         raise LookupError("助手不存在")
-    role = AIRole.objects.filter(role_id=card.role_id).first()
-    return str(getattr(role, "system_prompt", "") or "")
+    return str(card.system_prompt or "")
 
 
 def _payload(kind: str, target_id: str) -> dict:
@@ -140,16 +139,16 @@ def _handover_of(kind: str, target_id: str, source_ref: str) -> tuple[str, str]:
 
 
 def judge_binding(model_config_id: int | None) -> dict:
-    from backend.apps.ai_assistant.models import AIModelConfig
+    from backend.apps.model_config import api as model_config_api
 
     if model_config_id:
-        config = AIModelConfig.objects.filter(pk=int(model_config_id)).first()
+        config = model_config_api.get_model_config(int(model_config_id))
     else:
-        config = AIModelConfig.objects.filter(api_key_env="DEEPSEEK_API_KEY").first()
+        config = model_config_api.find_by_api_key_env("DEEPSEEK_API_KEY")
     if config is None:
         raise ValueError("没有可用的裁判模型配置")
     return {
-        "model_config_id": config.pk,
+        "model_config_id": config.id,
         "provider": config.provider,
         "api_key_env": config.api_key_env,
         "model_name": config.model_name,

@@ -1,96 +1,10 @@
 from django.db import models
 
 
-class AIModelConfig(models.Model):
-    PROVIDER_CHOICES = [
-        ("deepseek", "deepseek"),
-        ("dashscope", "dashscope"),
-        ("openai", "openai"),
-    ]
-    API_KEY_CHOICES = [
-        ("DEEPSEEK_API_KEY", "DEEPSEEK_API_KEY"),
-        ("DASHSCOPE_API_KEY", "DASHSCOPE_API_KEY"),
-        ("OPENAI_API_KEY", "OPENAI_API_KEY"),
-    ]
-
-    provider = models.CharField(max_length=32, choices=PROVIDER_CHOICES)
-    api_key_env = models.CharField(max_length=64, choices=API_KEY_CHOICES)
-    api_protocol = models.CharField(max_length=32, default="", blank=True)
-    model_kind = models.CharField(max_length=32, default="chat", blank=True)
-    voice = models.CharField(max_length=64, default="", blank=True)
-    dimensions = models.PositiveIntegerField(null=True, blank=True)
-    base_url = models.CharField(max_length=500, default="", blank=True)
-    model_name = models.CharField(max_length=100)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "ai_model_configs"
-        verbose_name = "模型配置"
-        verbose_name_plural = "模型配置"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["api_key_env", "model_name"],
-                name="uniq_ai_model_config_key_model",
-            )
-        ]
-
-    def __str__(self):
-        return f"{self.api_key_env} / {self.model_name}"
-
-
-class AIRole(models.Model):
-    role_id = models.CharField(max_length=11, unique=True)
-    name = models.CharField(max_length=200, unique=True, db_collation="utf8mb4_bin")
-    model_config = models.ForeignKey(
-        AIModelConfig,
-        on_delete=models.PROTECT,
-        related_name="roles",
-    )
-    system_prompt = models.TextField(default="", blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "ai_roles"
-        verbose_name = "Agent配置"
-        verbose_name_plural = "Agent配置"
-
-    def __str__(self):
-        return f"{self.role_id} {self.name}"
-
-
-class AIRoleKind(models.Model):
-    KIND_EXECUTOR = "executor"
-    KIND_VERIFIER = "verifier"
-    KIND_PLANNER = "planner"
-    KIND_CHOICES = [
-        (KIND_EXECUTOR, "执行者"),
-        (KIND_VERIFIER, "验收者"),
-        (KIND_PLANNER, "规划者"),
-    ]
-
-    role = models.ForeignKey(AIRole, on_delete=models.CASCADE, related_name="kinds")
-    kind = models.CharField(max_length=16, choices=KIND_CHOICES)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = "ai_role_kinds"
-        verbose_name = "Agent配置类型"
-        verbose_name_plural = "Agent配置类型"
-        constraints = [
-            models.UniqueConstraint(fields=["role"], name="uniq_ai_role_kind_role"),
-            models.UniqueConstraint(fields=["role", "kind"], name="uniq_ai_role_kind_pair"),
-        ]
-
-    def __str__(self):
-        return f"{self.role_id} {self.kind}"
-
-
 class ModelUseGrant(models.Model):
     user_id = models.PositiveIntegerField()
     model_config = models.ForeignKey(
-        AIModelConfig,
+        "model_config.AIModelConfig",
         on_delete=models.CASCADE,
         related_name="use_grants",
     )
@@ -150,11 +64,28 @@ class AssistantAuthorGrant(models.Model):
 
 
 class AIAssistant(models.Model):
+    KIND_EXECUTOR = "executor"
+    KIND_VERIFIER = "verifier"
+    KIND_PLANNER = "planner"
+    KIND_CHOICES = [
+        (KIND_EXECUTOR, "执行者"),
+        (KIND_VERIFIER, "验收者"),
+        (KIND_PLANNER, "规划者"),
+    ]
+
     assistant_id = models.CharField(max_length=12, unique=True)
     display_name = models.CharField(max_length=200)
     avatar = models.TextField(default="", blank=True)
     marker = models.CharField(max_length=16)
-    role_id = models.CharField(max_length=11)
+    system_prompt = models.TextField(default="", blank=True)
+    agent_kind = models.CharField(max_length=16, choices=KIND_CHOICES, default="", blank=True)
+    model_config = models.ForeignKey(
+        "model_config.AIModelConfig",
+        on_delete=models.PROTECT,
+        related_name="assistants",
+        null=True,
+        blank=True,
+    )
     tools = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -240,6 +171,41 @@ class AIAssistantMessage(models.Model):
 
     def __str__(self):
         return f"{self.role}:{self.id}"
+
+
+class AIAssistantAttachment(models.Model):
+    KIND_IMAGE = "image"
+    KIND_DOCUMENT = "document"
+
+    thread = models.ForeignKey(
+        AIAssistantThread,
+        on_delete=models.CASCADE,
+        related_name="attachments",
+    )
+    message = models.ForeignKey(
+        AIAssistantMessage,
+        on_delete=models.CASCADE,
+        related_name="attachments",
+        null=True,
+        blank=True,
+        db_index=True,
+    )
+    name = models.CharField(max_length=200)
+    kind = models.CharField(max_length=16)
+    size = models.PositiveIntegerField(default=0)
+    stored_name = models.CharField(max_length=200)
+    text = models.TextField(default="", blank=True)
+    thumb = models.TextField(default="", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "ai_assistant_attachments"
+        ordering = ["id"]
+        verbose_name = "助手对话附件"
+        verbose_name_plural = "助手对话附件"
+
+    def __str__(self):
+        return f"{self.kind}:{self.name}"
 
 
 class AssistantEvalCase(models.Model):

@@ -10,7 +10,6 @@ export interface StatsCardProps {
   value?: number
   prefix?: string
   suffix?: string
-  desc?: string
 
   color?: string
   path?: string
@@ -29,7 +28,6 @@ const props = withDefaults(defineProps<StatsCardProps>(), {
   value: 0,
   prefix: "",
   suffix: "",
-  desc: "",
   color: "sage",
   path: "",
   loading: false,
@@ -56,8 +54,6 @@ const COLOR_ACCENTS: Record<string, string> = {
 }
 
 const fill = computed(() => COLOR_ACCENTS[props.color] || COLOR_ACCENTS.sage)
-
-const descText = computed(() => props.desc || "核心指标实时更新")
 
 const trendText = computed(() => {
   if (props.trend === undefined) return ""
@@ -127,7 +123,6 @@ function navigate() {
       variant="entry"
       :label="label"
       :color="fill"
-      :desc="descText"
       :live="live"
       :deco="deco"
       :tilt="tilt"
@@ -177,15 +172,15 @@ function navigate() {
 
 .stats-card__stat strong {
   display: block;
-  font-family: var(--app-font-display, var(--app-font, inherit));
-  font-size: var(--app-size-2xl, 28px);
-  font-weight: var(--app-font-weight-heavy);
+  font-family: var(--app-font-card-number);
+  font-size: var(--app-size-42, 42px);
+  font-weight: var(--app-font-weight-bold);
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .stats-card__stat small {
-  font-size: var(--app-size-sm, 14px);
+  font-size: var(--dash-meta);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-status-success-text, var(--stats-card-trend-text));
 }

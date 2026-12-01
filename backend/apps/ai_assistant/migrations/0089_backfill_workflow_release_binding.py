@@ -18,8 +18,14 @@ def backfill_workflow_release_binding(apps, schema_editor) -> None:
     release_model = apps.get_model("ai_assistant", "AssistantRelease")
     workflow_model = apps.get_model("ai_assistant", "AISopWorkflow")
     card_model = apps.get_model("ai_assistant", "AIAssistant")
-    role_model = apps.get_model("ai_assistant", "AIRole")
-    config_model = apps.get_model("ai_assistant", "AIModelConfig")
+    try:
+        role_model = apps.get_model("ai_assistant", "AIRole")
+    except LookupError:
+        role_model = None
+    try:
+        config_model = apps.get_model("ai_assistant", "AIModelConfig")
+    except LookupError:
+        config_model = apps.get_model("model_config", "AIModelConfig")
 
     for release in release_model.objects.filter(target_kind="workflow").iterator():
         try:
@@ -35,7 +41,11 @@ def backfill_workflow_release_binding(apps, schema_editor) -> None:
             card = card_model.objects.filter(assistant_id=getattr(workflow, card_field)).first()
             if card is None:
                 continue
-            role = role_model.objects.filter(role_id=card.role_id).first()
+            role = (
+                role_model.objects.filter(role_id=getattr(card, "role_id", "")).first()
+                if role_model is not None
+                else None
+            )
             config = (
                 config_model.objects.filter(pk=role.model_config_id).first()
                 if role is not None and role.model_config_id

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from backend.apps.ai_assistant.models import AIModelConfig
 from backend.apps.knowledge_search import api, retrieval
 from backend.apps.knowledge_search.models import RetrievalSettings
+from backend.apps.model_config.models import AIModelConfig
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 

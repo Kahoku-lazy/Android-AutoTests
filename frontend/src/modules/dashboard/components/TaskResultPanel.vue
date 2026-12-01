@@ -23,7 +23,6 @@ interface StatusMetaItem {
 const statusMeta: Record<string, StatusMetaItem> = {
   success: { icon: "✓", label: "全部通过", cls: "is-success" },
   failed: { icon: "✗", label: "全部失败", cls: "is-failed" },
-  partial: { icon: "△", label: "部分失败", cls: "is-partial" },
   running: { icon: "▶", label: "执行中", cls: "is-running" },
   interrupted: { icon: "!", label: "已中断", cls: "is-partial" },
   cancelled: { icon: "–", label: "已取消", cls: "is-idle" },
@@ -37,7 +36,6 @@ function panelStatus(raw?: string): string {
   if (key === "running") return "running"
   if (key === "interrupted") return "interrupted"
   if (key === "cancelled") return "cancelled"
-  if (key === "partial") return "partial"
   return statusMeta[key] ? key : "idle"
 }
 
@@ -92,19 +90,6 @@ function openTask(task: RecentTask) {
         <div class="task-row__body">
           <div class="task-row__title">{{ task.title }}</div>
           <div v-if="task.case_label" class="task-row__case">{{ task.case_label }}</div>
-          <div class="task-row__cases">
-            <span
-              v-for="(c, i) in task.cases || []"
-              :key="i"
-              class="case-icon"
-              :class="meta(c.status).cls"
-              :title="`${c.title} · 成功 ${c.passed} / 失败 ${c.failed}`"
-              >{{ meta(c.status).icon }}</span
-            >
-          </div>
-          <div v-if="task.total" class="task-row__stats">
-            成功 {{ task.passed }} · 失败 {{ task.failed }} · 共 {{ task.total }} 次
-          </div>
         </div>
         <div class="task-row__time">{{ task.time }}</div>
       </div>
@@ -120,6 +105,9 @@ function openTask(task: RecentTask) {
   gap: 12px;
   flex: 1;
   min-height: 0;
+  font-family: var(--app-font-card);
+  font-size: var(--dash-text);
+  font-synthesis: weight;
 }
 
 .task-result-panel__summary {
@@ -135,7 +123,7 @@ function openTask(task: RecentTask) {
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--app-radius-pill);
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   font-weight: var(--app-font-weight-bold);
   border: 1px solid var(--app-border-light);
   background: var(--app-bg-card);
@@ -160,12 +148,12 @@ function openTask(task: RecentTask) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   font-weight: var(--app-font-weight-heavy);
   background: var(--app-bg-card);
 }
 .summary-chip__value {
-  font-size: var(--app-size-md);
+  font-size: var(--dash-text);
   font-weight: var(--app-font-weight-heavy);
 }
 
@@ -206,7 +194,7 @@ function openTask(task: RecentTask) {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   font-weight: var(--app-font-weight-heavy);
   flex-shrink: 0;
 }
@@ -237,58 +225,20 @@ function openTask(task: RecentTask) {
   min-width: 0;
 }
 .task-row__title {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-text);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
   margin-bottom: 3px;
 }
 
 .task-row__case {
-  font-size: var(--app-size-xs);
+  font-size: var(--dash-meta);
   color: var(--app-text-secondary);
   margin-bottom: 3px;
 }
 
-.task-row__cases {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--app-space-xs);
-  margin-bottom: 3px;
-}
-.case-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: var(--app-radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
-}
-.case-icon.is-success {
-  background: var(--app-status-success-bg);
-  color: var(--app-status-success-text);
-}
-.case-icon.is-failed {
-  background: var(--app-status-danger-bg);
-  color: var(--app-status-danger-text);
-}
-.case-icon.is-partial {
-  background: var(--app-status-warning-bg);
-  color: var(--app-warning-text);
-}
-.case-icon.is-running {
-  background: var(--app-status-purple-bg);
-  color: var(--app-status-purple-text);
-}
-
-.task-row__stats {
-  font-size: var(--app-size-sm);
-  color: var(--app-text-secondary);
-  font-weight: var(--app-font-weight-semibold);
-}
 .task-row__time {
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-meta);
   color: var(--app-text-secondary);
   white-space: nowrap;
   flex-shrink: 0;
@@ -298,7 +248,7 @@ function openTask(task: RecentTask) {
 .task-result-panel__empty {
   text-align: center;
   color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
+  font-size: var(--dash-text);
   padding: 20px 0;
 }
 

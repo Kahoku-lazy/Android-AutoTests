@@ -23,10 +23,9 @@ vi.mock("@/modules/dashboard/DashboardView.logic", () => ({
       assistants: { total: 3 },
       workflows: { total: 1 },
       runs: { active: 1, pending: 0 },
-      ops: { users: 4, agents: 2, models: 5 },
+      ops: { users: 4, models: 5 },
       aiUsage: {
         taskCount: { today: 2, total: 9 },
-        agents: [],
         cacheHitRate: { today: 0, total: 0 },
         totalTokens: { today: 0, total: 0 },
         deepseekCost: { today: 0, total: 0 },
@@ -40,9 +39,7 @@ vi.mock("@/modules/dashboard/DashboardView.logic", () => ({
       totalTokens: [],
       cacheTokens: [],
       byModel: [],
-      voiceByModel: [],
     }),
-    deepseekCostChart: ref({ labels: [], cost: [] }),
     recentTasks: ref([]),
     lastUpdated: ref(""),
     systemStatus: ref("normal"),
@@ -89,23 +86,22 @@ describe("[P0] 平台概览卡片", () => {
     operator.value = false
   })
 
-  it("按顺序展示五张运行卡，排队为零也显示", () => {
+  it("按顺序展示五张运行卡", () => {
     const text = mountDashboard().text()
     const labels = ["在线设备", "平台助手", "工作流", "运行中任务", "任务数量"]
     const positions = labels.map((label) => text.indexOf(label))
     expect(positions.every((position) => position >= 0)).toBe(true)
     expect([...positions].sort((a, b) => a - b)).toEqual(positions)
-    expect(text).toContain("排队 0")
     expect(text).not.toContain("活跃智能体")
     expect(text).not.toContain("运营配置")
   })
 
-  it("运营看到三张配置卡", () => {
+  it("运营看到两张配置卡", () => {
     operator.value = true
     const text = mountDashboard().text()
     expect(text).toContain("运营配置")
     expect(text).toContain("用户管理")
-    expect(text).toContain("Agent配置")
+    expect(text).not.toContain("Agent配置")
     expect(text).toContain("模型配置")
   })
 })

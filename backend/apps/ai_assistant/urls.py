@@ -5,6 +5,8 @@ from .views_drf import (
     AgentReportView,
     AssistantAvatarView,
     AssistantPublishView,
+    AssistantThreadAttachmentDeleteView,
+    AssistantThreadAttachmentView,
     AssistantThreadDeleteView,
     AssistantThreadDetailView,
     AssistantThreadLogFileView,
@@ -18,9 +20,7 @@ from .views_drf import (
     EvalReportView,
     EvalScoreView,
     EvalSuiteScoreView,
-    ModelConfigDiscoverView,
-    ModelConfigViewSet,
-    RoleViewSet,
+    ModelOptionsView,
     SopWorkflowDetailView,
     SopWorkflowView,
     ToolCatalogView,
@@ -30,11 +30,10 @@ from .views_drf import (
 app_name = "ai"
 
 router = DefaultRouter()
-router.register("model-configs", ModelConfigViewSet, basename="ai_model_config")
-router.register("roles", RoleViewSet, basename="ai_role")
 router.register("assistants", AssistantViewSet, basename="ai_assistant_card")
 
 urlpatterns = [
+    path("model-options/", ModelOptionsView.as_view(), name="ai_model_options"),
     path("tool-catalog/", ToolCatalogView.as_view(), name="ai_tool_catalog"),
     path("eval-methods/", EvalMethodView.as_view(), name="ai_eval_methods"),
     path("eval-cases/", EvalCaseView.as_view(), name="ai_eval_cases"),
@@ -60,6 +59,16 @@ urlpatterns = [
         "assistants/<str:assistant_id>/threads/",
         AssistantThreadView.as_view(),
         name="ai_assistant_threads",
+    ),
+    path(
+        "assistants/threads/<str:thread_id>/attachments/",
+        AssistantThreadAttachmentView.as_view(),
+        name="ai_assistant_thread_attachments",
+    ),
+    path(
+        "assistants/threads/<str:thread_id>/attachments/<int:attachment_id>/",
+        AssistantThreadAttachmentDeleteView.as_view(),
+        name="ai_assistant_thread_attachment_detail",
     ),
     path(
         "assistants/threads/<str:thread_id>/logs/",
@@ -90,11 +99,6 @@ urlpatterns = [
         "assistants/<str:assistant_id>/avatar/",
         AssistantAvatarView.as_view(),
         name="ai_assistant_avatar",
-    ),
-    path(
-        "model-configs/discover/",
-        ModelConfigDiscoverView.as_view(),
-        name="ai_model_config_discover",
     ),
     *router.urls,
 ]

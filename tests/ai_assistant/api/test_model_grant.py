@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.models import AIModelConfig
-from backend.apps.ai_assistant.views_drf import ModelConfigViewSet, RoleViewSet
+from backend.apps.ai_assistant.views_drf import ModelOptionsView
+from backend.apps.model_config.models import AIModelConfig
 from backend.apps.ops_console.views import OpsUserModelGrantView
 from backend.shared.users import OPERATOR_GROUP
 
@@ -46,39 +46,33 @@ def test_selectable_list_hides_models_outside_grant():
     plain = _user("model-plain")
     own = _config("deepseek-own")
     _config("deepseek-hidden")
-    from backend.apps.ai_assistant.api import grant_model_use
+    from backend.apps.ai_assistant.api import grant_assistant_author, grant_model_use
 
+    grant_assistant_author(plain.id)
     grant_model_use(plain.id, own.id)
 
     response = _call(
         plain,
         "get",
-        "/api/ai/model-configs/",
-        view=ModelConfigViewSet.as_view({"get": "list"}),
-        query="?selectable=1",
+        "/api/ai/model-options/",
+        view=ModelOptionsView.as_view(),
+        query="?model_kind=chat",
     )
 
     assert response.status_code == 200
-    names = [row["model_name"] for row in response.data["configs"]]
+    names = [row["model_name"] for row in response.data["models"]]
     assert names == ["deepseek-own"]
     assert root.id != plain.id
 
 
-def test_role_create_rejects_model_outside_grant():
-    operator = _user("model-operator", operator=True, superuser=True)
+def test_operator_can_use_model_without_grant():
+    operator = _user("model-operator", operator=True)
     hidden = _config("deepseek-role")
-    from backend.apps.ai_assistant.api import revoke_model_use
+    from backend.apps.ai_assistant.api import can_select_model, revoke_model_use
 
     revoke_model_use(operator.id, hidden.id)
-    response = _call(
-        operator,
-        "post",
-        "/api/ai/roles/",
-        {"name": "不能用", "model_config_id": hidden.id, "kinds": ["executor"]},
-        view=RoleViewSet.as_view({"post": "create"}),
-    )
 
-    assert response.status_code == 403
+    assert can_select_model(operator.id, hidden.id) is True
 
 
 def test_operator_cannot_edit_grant_but_superuser_can():

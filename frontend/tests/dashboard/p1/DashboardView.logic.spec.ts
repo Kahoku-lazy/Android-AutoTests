@@ -20,7 +20,6 @@ const ZERO_AI_USAGE: DashboardRawData["ai_usage"] = {
   cache_hit_rate: ZERO_METRIC,
   avg_tokens_per_task: ZERO_METRIC,
   deepseek_cost: ZERO_METRIC,
-  by_role: { today: {}, total: {} },
 }
 
 function makeRaw(): DashboardRawData {

@@ -19,8 +19,9 @@
 #### Scenario: 同一响应来自同一快照
 
 - **WHEN** 在持续写入账本行的同时请求统计接口
-- **THEN** 响应中的 `ai_usage.total_tokens.total` 与 `charts.ai_tokens` 的累计和为同一批行
-- **AND** `charts.execution` 的日合计与 `execution_summary` 的成功加失败数一致
+- **THEN** 响应内部自洽：`ai_usage.total_tokens.today` 等于 `charts.today_usage.tokens` 中非空项之和
+- **AND** `ai_usage.total_tokens.today` 等于 `ai_usage.input_tokens.today` 与 `ai_usage.output_tokens.today` 之和
+- **AND** 连续 20 次请求均满足上述两条
 
 #### Scenario: 三十秒窗口内的重复请求被合并
 

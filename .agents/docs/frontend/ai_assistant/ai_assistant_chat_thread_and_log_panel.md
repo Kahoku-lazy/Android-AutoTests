@@ -15,6 +15,7 @@
 - 日志面板三态用共享件（`SkeletonCard` variant="list" / `ErrorState` 可重试 / `EmptyState`），进行中的一轮只显示「还在写」且不可点、不显示时间。
 - 日志卡是**一轮一张**：`1.5px` 虚线（该助手笔色 70% + 纸色）+ 顶部居中胶带 + `4px 4px` 硬影 + `--app-radius-md` + 白卡底，**0° 不倾斜**（需求方指定，参考图见 doodle-craft `assistant-marker-card.md` §5.2）；卡内首行时间 + 一句话结果，右侧「查看 / 还在写」。
 - 时间只有一个来源：后端消息的 `created_at`（本地 ISO，带 `+08:00`）。气泡时刻 `HH:mm` 用 `helpers/time-label.ts` 的 `clockLabel` 只取墙上时间、**不换算时区**；日志卡用 `logCardTime`（缺 `created_at` 才回落报告编号）。
+- **列宽**：用户气泡沿用 `72ch` 上限并按内容收缩，助手气泡 `max-width: 100%` —— 用例文档式的长回复（标题 + 表格）要占满对话列，别把右侧空出来；短回复仍是内容宽度，不会拉成整行。改这里时同时看 `.ai-chat__row--assistant .ai-chat__bubble-wrap` 与 `.ai-chat__bubble-wrap` 两处。
 
 ## 输入区（多行、附件、失败反馈）
 

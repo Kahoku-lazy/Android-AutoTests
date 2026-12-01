@@ -81,6 +81,10 @@
   align-items: flex-end;
 }
 
+.ai-chat__row--assistant .ai-chat__bubble-wrap {
+  max-width: 100%;
+}
+
 .ai-chat__time {
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);

@@ -88,7 +88,7 @@ describe("输入框组件", () => {
   it("草稿助手禁用发送并提示原因", () => {
     const wrapper = mountComposer({ locked: true })
     expect(wrapper.find("textarea").attributes("placeholder")).toContain("草稿")
-    expect(wrapper.find('button[type="submit"]').attributes("disabled")).toBeDefined()
+    expect(wrapper.find(".chat-composer__send").attributes("disabled")).toBeDefined()
     wrapper.unmount()
   })
 
@@ -106,7 +106,7 @@ describe("输入框组件", () => {
 
   it("运行中发送与附件入口都不可用", () => {
     const wrapper = mountComposer({ running: true })
-    expect(wrapper.find('button[type="submit"]').attributes("disabled")).toBeDefined()
+    expect(wrapper.find(".chat-composer__send").attributes("disabled")).toBeDefined()
     expect(wrapper.find(".chat-composer__attach").attributes("disabled")).toBeDefined()
     wrapper.unmount()
   })

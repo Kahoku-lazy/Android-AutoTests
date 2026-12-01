@@ -106,7 +106,7 @@ watch(
       <li v-if="uploading" class="chat-composer__chip chat-composer__chip--busy">正在上传…</li>
     </ul>
 
-    <form class="chat-composer__main" @submit.prevent="submit">
+    <div class="chat-composer__main">
       <button
         type="button"
         class="chat-composer__attach"
@@ -126,7 +126,9 @@ watch(
         @input="onInput"
         @keydown="onKeydown"
       />
-      <button type="submit" class="chat-composer__send" :disabled="!submitable">发送</button>
+      <button type="button" class="chat-composer__send" :disabled="!submitable" @click="submit">
+        发送
+      </button>
       <button v-if="running" type="button" class="chat-composer__cancel" @click="emit('cancel')">
         取消
       </button>
@@ -138,7 +140,7 @@ watch(
         :accept="ATTACHMENT_ACCEPT"
         @change="onPick"
       />
-    </form>
+    </div>
   </div>
 </template>
 

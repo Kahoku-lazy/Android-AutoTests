@@ -1,4 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils"
+import { ElMessage } from "element-plus"
 import { describe, expect, it, vi } from "vitest"
 import AssistantChat from "@/modules/ai-assistant/chat.vue"
 
@@ -7,6 +8,13 @@ const api = vi.hoisted(() => ({
     { thread_id: "lane-1", status: "idle", title: "" },
     { thread_id: "lane-2", status: "done", title: "第二栏" },
   ]),
+  getAssistant: vi.fn(async () => ({
+    assistant_id: "20261116_K3M",
+    display_name: "小助",
+    release_state: "published",
+  })),
+  uploadThreadAttachment: vi.fn(),
+  deleteThreadAttachment: vi.fn(async () => undefined),
   createThread: vi.fn(),
   pollThread: vi.fn(async (threadId?: string) => ({
     status: "running",
@@ -205,6 +213,53 @@ describe("助手对话", () => {
     expect(wrapper.text()).toContain("跑完一轮")
     expect(wrapper.find(".thread-log__time").text()).toBe("11-16 18:00")
     expect(wrapper.find(".thread-log__card").attributes("disabled")).toBeUndefined()
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it("草稿助手给出常驻提示并禁用发送", async () => {
+    vi.useFakeTimers()
+    api.getAssistant.mockResolvedValueOnce({
+      assistant_id: "20261116_K3M",
+      display_name: "小助",
+      release_state: "draft",
+    })
+    api.pollThread.mockResolvedValueOnce({ status: "done", messages: [] })
+    const wrapper = mount(AssistantChat)
+    await flushPromises()
+
+    const notice = wrapper.find(".ai-chat__notice")
+    expect(notice.exists()).toBe(true)
+    expect(notice.text()).toContain("草稿")
+    expect(notice.text()).toContain("回助手页发布")
+    expect(wrapper.find("textarea").attributes("placeholder")).toContain("草稿")
+    expect(wrapper.find(".chat-composer__send").attributes("disabled")).toBeDefined()
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it("发送失败时提示原因并保留输入", async () => {
+    vi.useFakeTimers()
+    const errorSpy = vi.spyOn(ElMessage, "error").mockImplementation((() => undefined) as never)
+    api.pollThread.mockResolvedValue({ status: "done", messages: [] })
+    api.sendThread.mockRejectedValueOnce({
+      response: { status: 409, data: { message: "助手尚未发布" } },
+    })
+    const wrapper = mount(AssistantChat)
+    await flushPromises()
+
+    const input = wrapper.find("textarea")
+    await input.setValue("1. 开机")
+    await wrapper.vm.$nextTick()
+    const button = wrapper.find(".chat-composer__send")
+    expect(button.attributes("disabled")).toBeUndefined()
+    await button.trigger("click")
+    await flushPromises()
+
+    expect(api.sendThread).toHaveBeenCalled()
+    expect(wrapper.find("textarea").element.value).toBe("1. 开机")
+    expect(errorSpy).toHaveBeenCalledWith("助手尚未发布")
+    errorSpy.mockRestore()
     wrapper.unmount()
     vi.useRealTimers()
   })

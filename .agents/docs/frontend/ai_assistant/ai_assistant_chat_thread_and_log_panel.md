@@ -27,3 +27,11 @@
 - 附件：选文件 → 按 `attachmentRejectReason`（类型 / 20MB / 最多 5 个）本地先拦 → `POST .../threads/<id>/attachments/` 上传，待发 chips 由 `chat.vue` 持有；`✕` 走 `DELETE .../attachments/<id>/`；切栏时把上一栏的待发附件一并删掉（`discardPending`）。
 - 已发送的附件在气泡下方渲染：文档显示文件名 + 体积，图片显示 `thumb` 缩略图并附一句「图片内容不会传给模型」——这句话是**能力边界声明**，不要删。
 - 输入框、附件按钮、发送钮都是**实线**；虚线只留在左栏面板与日志卡（见 `ai_assistant_style_and_redlines.md`）。
+
+## 消息渲染（Markdown）
+
+- **只有助手回复**按 Markdown 渲染：`helpers/markdown.ts` 里的 `markdown-it` 单例（`html:false` / `linkify:true` / `breaks:true`），模板上 `item.role === "assistant"` 走 `v-html="renderMarkdown(item.content)"`，用户自己发的句子仍是插值 + `pre-wrap`（见 design D2：不把用户输入的 `#`、`-` 解释成格式）。
+- `html:false` 是安全前提：消息里的原始 HTML 一律按文本转义，因此**不需要**再挂 DOMPurify；`link_open` 规则统一补 `target="_blank"` 与 `rel="noopener noreferrer"`，`javascript:` 之类的协议由 `markdown-it` 默认 `validateLink` 丢弃。**不要**把 `html` 打开。
+- 排版在 `chat.style.css` 的 `.ai-chat__bubble--md` 作用域内：`h1/h2` 用 `--app-size-xl`、`h3+` 用 `--app-size-sm`、正文 20；`code/pre` 用 `--font-mono` + `--app-bg-subtle` + 1px 实线；表格 `display:block; width:max-content; overflow-x:auto`（宽表只在气泡内横滚，不撑破对话区）；引用 4px 左实线。
+- 消息追加后滚动的是 `.doc-body`（不是窗口），滚到 `scrollHeight` 让最后一条完整落在输入区上方；不要再用 `scrollIntoView({block:"end"})`——粘性输入区会盖住最后一行。
+- 新依赖 `markdown-it` 只被对话页懒加载分块使用；`bundle-budgets.json` 的 `total_js_kb` 预算仍然是硬门禁。

@@ -1465,22 +1465,6 @@ paths:
               schema: {}
           description: ''
       summary: 用例项目列表
-  /api/cases/stats/:
-    get:
-      operationId: cases_stats_retrieve
-      tags:
-      - cases
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 统计
   /api/dashboard/activities/:
     get:
       operationId: dashboard_activities_retrieve
@@ -1507,8 +1491,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/DashboardStats'
           description: ''
       summary: 统计
   /api/devices/:
@@ -1805,22 +1788,6 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 扫描设备
-  /api/devices/stats/:
-    get:
-      operationId: devices_stats_retrieve
-      tags:
-      - devices
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 统计
   /api/knowledge-search/evaluations/:
     get:
       operationId: knowledge_search_evaluations_list
@@ -3258,6 +3225,79 @@ paths:
       summary: 任务媒体详情
 components:
   schemas:
+    Activity:
+      type: object
+      properties:
+        type:
+          type: string
+        action:
+          type: string
+        time:
+          type: string
+        detail:
+          type: string
+      required:
+      - action
+      - time
+      - type
+    AiTokensChart:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        total_tokens:
+          type: array
+          items:
+            type: integer
+        cache_tokens:
+          type: array
+          items:
+            type: integer
+        by_model:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelDailySeries'
+      required:
+      - by_model
+      - cache_tokens
+      - labels
+      - total_tokens
+    AiUsage:
+      type: object
+      properties:
+        task_count:
+          $ref: '#/components/schemas/Metric'
+        input_tokens:
+          $ref: '#/components/schemas/Metric'
+        output_tokens:
+          $ref: '#/components/schemas/Metric'
+        total_tokens:
+          $ref: '#/components/schemas/Metric'
+        cache_hit_tokens:
+          $ref: '#/components/schemas/Metric'
+        cache_hit_rate:
+          $ref: '#/components/schemas/RateMetric'
+        avg_tokens_per_task:
+          $ref: '#/components/schemas/Metric'
+        deepseek_cost:
+          $ref: '#/components/schemas/RateMetric'
+        unpriced_tokens:
+          $ref: '#/components/schemas/Metric'
+        display_fx:
+          $ref: '#/components/schemas/DisplayFx'
+      required:
+      - avg_tokens_per_task
+      - cache_hit_rate
+      - cache_hit_tokens
+      - deepseek_cost
+      - display_fx
+      - input_tokens
+      - output_tokens
+      - task_count
+      - total_tokens
+      - unpriced_tokens
     AssistantInput:
       type: object
       properties:
@@ -3346,6 +3386,128 @@ components:
       - revision
       - system_prompt
       - tools
+    CaseBreakdownItem:
+      type: object
+      properties:
+        project_id:
+          type: integer
+        name:
+          type: string
+        total:
+          type: integer
+      required:
+      - name
+      - project_id
+      - total
+    Cases:
+      type: object
+      properties:
+        total:
+          type: integer
+        breakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseBreakdownItem'
+      required:
+      - breakdown
+      - total
+    Charts:
+      type: object
+      properties:
+        execution:
+          $ref: '#/components/schemas/ExecutionChart'
+        ai_tokens:
+          $ref: '#/components/schemas/AiTokensChart'
+        deepseek_cost:
+          $ref: '#/components/schemas/DeepseekCostChart'
+        today_usage:
+          $ref: '#/components/schemas/TodayUsageChart'
+      required:
+      - ai_tokens
+      - deepseek_cost
+      - execution
+      - today_usage
+    DashboardStats:
+      type: object
+      properties:
+        devices:
+          $ref: '#/components/schemas/Devices'
+        cases:
+          $ref: '#/components/schemas/Cases'
+        assistants:
+          $ref: '#/components/schemas/Total'
+        workflows:
+          $ref: '#/components/schemas/Total'
+        runs:
+          $ref: '#/components/schemas/Runs'
+        ai_usage:
+          $ref: '#/components/schemas/AiUsage'
+        charts:
+          $ref: '#/components/schemas/Charts'
+        execution_summary:
+          $ref: '#/components/schemas/ExecutionSummary'
+        recent_tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecentTask'
+        recent_activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+        last_updated:
+          type: string
+        system_status:
+          type: string
+        ops:
+          $ref: '#/components/schemas/Ops'
+      required:
+      - ai_usage
+      - assistants
+      - cases
+      - charts
+      - devices
+      - execution_summary
+      - last_updated
+      - recent_activities
+      - recent_tasks
+      - runs
+      - system_status
+      - workflows
+    DeepseekCostChart:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        cost:
+          type: array
+          items:
+            type: number
+            format: double
+      required:
+      - cost
+      - labels
+    Devices:
+      type: object
+      properties:
+        online:
+          type: integer
+        total:
+          type: integer
+      required:
+      - online
+      - total
+    DisplayFx:
+      type: object
+      properties:
+        date:
+          type: string
+        usd_cny:
+          type: string
+      required:
+      - date
+      - usd_cny
     EvalTrigger:
       type: object
       properties:
@@ -3366,6 +3528,35 @@ components:
       required:
       - model_config_id
       - module_id
+    ExecutionChart:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        success:
+          type: array
+          items:
+            type: integer
+        failed:
+          type: array
+          items:
+            type: integer
+      required:
+      - failed
+      - labels
+      - success
+    ExecutionSummary:
+      type: object
+      properties:
+        passed:
+          type: integer
+        failed:
+          type: integer
+      required:
+      - failed
+      - passed
     Login:
       type: object
       properties:
@@ -3375,6 +3566,16 @@ components:
         password:
           type: string
           default: ''
+    Metric:
+      type: object
+      properties:
+        today:
+          type: integer
+        total:
+          type: integer
+      required:
+      - today
+      - total
     ModelConfig:
       type: object
       properties:
@@ -3446,6 +3647,24 @@ components:
       - api_protocol
       - id
       - provider
+    ModelDailySeries:
+      type: object
+      properties:
+        name:
+          type: string
+        tokens:
+          type: array
+          items:
+            type: integer
+        cost:
+          type: array
+          items:
+            type: number
+            format: double
+      required:
+      - cost
+      - name
+      - tokens
     ModuleWrite:
       type: object
       properties:
@@ -3465,6 +3684,16 @@ components:
       - data_dir
       - description
       - name
+    Ops:
+      type: object
+      properties:
+        users:
+          type: integer
+        models:
+          type: integer
+      required:
+      - models
+      - users
     PatchedAssistantInput:
       type: object
       properties:
@@ -3634,6 +3863,37 @@ components:
       required:
       - bases
       - question
+    RateMetric:
+      type: object
+      properties:
+        today:
+          type: number
+          format: double
+        total:
+          type: number
+          format: double
+      required:
+      - today
+      - total
+    RecentTask:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        case_label:
+          type: string
+        status:
+          type: string
+        time:
+          type: string
+      required:
+      - case_label
+      - id
+      - status
+      - time
+      - title
     Refresh:
       type: object
       properties:
@@ -3689,6 +3949,16 @@ components:
       - reindex_required
       - score_threshold
       - top_k
+    Runs:
+      type: object
+      properties:
+        active:
+          type: integer
+        pending:
+          type: integer
+      required:
+      - active
+      - pending
     SopWorkflowInput:
       type: object
       properties:
@@ -3808,6 +4078,50 @@ components:
           nullable: true
       required:
       - title
+    TodayUsageChart:
+      type: object
+      properties:
+        tokens:
+          type: array
+          items:
+            type: integer
+            nullable: true
+        cost:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+        current:
+          allOf:
+          - $ref: '#/components/schemas/TodayUsageCurrent'
+          nullable: true
+      required:
+      - cost
+      - current
+      - tokens
+    TodayUsageCurrent:
+      type: object
+      properties:
+        hour:
+          type: number
+          format: double
+        tokens:
+          type: integer
+        cost:
+          type: number
+          format: double
+      required:
+      - cost
+      - hour
+      - tokens
+    Total:
+      type: object
+      properties:
+        total:
+          type: integer
+      required:
+      - total
   securitySchemes:
     jwtAuth:
       type: http

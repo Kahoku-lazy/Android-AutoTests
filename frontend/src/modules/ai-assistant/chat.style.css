@@ -81,6 +81,10 @@
   align-items: flex-end;
 }
 
+.ai-chat__row--assistant .ai-chat__bubble-wrap {
+  max-width: 100%;
+}
+
 .ai-chat__time {
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
@@ -107,95 +111,8 @@
   border: 2px solid var(--assistant-marker);
 }
 
-.ai-chat__running {
-  margin: 0;
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
-}
-
-.ai-chat__anchor {
-  height: 1px;
-}
-
-.ai-chat__notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--app-space-sm);
-  margin: 0;
-  padding: var(--app-space-sm);
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--app-radius-md);
-  background: var(--app-status-warning-bg);
-  color: var(--ink);
-  font-size: var(--app-size-sm);
-}
-
-.ai-chat__notice-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--app-size-sm);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.ai-chat__notice-link:focus-visible {
-  outline: 2px solid var(--c-dashboard);
-  outline-offset: 2px;
-}
-
-.ai-chat__files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--app-space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ai-chat__file {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--app-space-xs);
-  padding: 2px var(--app-space-sm);
-  border: 1px solid var(--app-border-strong);
-  border-radius: 2px;
-  background: var(--app-bg-card);
-  font-size: var(--app-size-xs);
-}
-
-.ai-chat__file-thumb {
-  width: 64px;
-  height: 64px;
-  border: 1px solid var(--app-border-strong);
-  border-radius: 2px;
-  object-fit: cover;
-}
-
-.ai-chat__file--image {
-  padding: var(--app-space-xs);
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.ai-chat__file-name {
-  overflow: hidden;
-  max-width: 200px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ai-chat__file-size {
-  color: var(--app-text-secondary);
-}
-
-.ai-chat__file-note {
-  margin: 0;
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-xs);
+.ai-chat__bubble--md {
+  white-space: normal;
 }
 
 .ai-chat__meta {

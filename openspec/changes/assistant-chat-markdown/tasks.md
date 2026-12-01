@@ -10,7 +10,9 @@
 ## 3. 对话页接入
 
 - [x] 3.1 `chat.vue` 助手气泡改 `v-html="renderMarkdown(item.content)"`，用户气泡保持插值 + `pre-wrap`，验证：`assistant-chat.spec.ts` 新增用例断言助手侧出现 `<h2>`/`<li>`、用户侧仍是 `<p>` 且带 `#`
-- [x] 3.2 `chat.style.css` 增加 `.ai-chat__bubble--md` 排版（标题 24/20、正文 20、代码等宽浅底、表格横向滚、引用 4px 左实线、链接下划线），验证：`node tests/check-style-gates.mjs` 通过
+- [x] 3.2 新增**非 scoped** 的 `chat-markdown.css` 承载 `.ai-chat__bubble--md` 排版（标题 24/20、正文 20、代码等宽浅底、表格外包滚动层、引用 4px 左实线、链接下划线），验证：`node tests/check-style-gates.mjs` 通过；真机测得 `h2` 计算字号 24px、宽表 `scrollWidth 1724 > clientWidth 590`
+  - 踩坑记录：`v-html` 子节点没有 `data-v-*`，写在 scoped 的 `chat.style.css` 里的 `.ai-chat__bubble--md h2` 全部不生效（首次实测 h2 仍是 20px、margin 为 0）
+- [x] 3.3 表格由渲染器 `table_open/table_close` 包一层 `.ai-chat__table`（`overflow-x:auto`），不再用 `display:block` 破坏表格布局（首次实测列被压成竖排）
 - [x] 3.3 消息追加后把 `.doc-body` 滚到 `scrollHeight`（原 `scrollIntoView` 会让粘性输入区盖住最后一行），验证：Playwright 实测 `scrollTop == maxScroll`、最后一条气泡底边在输入区上方（816 < 841）
 
 ## 4. 验证与收口

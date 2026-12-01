@@ -32,6 +32,7 @@
 
 - **只有助手回复**按 Markdown 渲染：`helpers/markdown.ts` 里的 `markdown-it` 单例（`html:false` / `linkify:true` / `breaks:true`），模板上 `item.role === "assistant"` 走 `v-html="renderMarkdown(item.content)"`，用户自己发的句子仍是插值 + `pre-wrap`（见 design D2：不把用户输入的 `#`、`-` 解释成格式）。
 - `html:false` 是安全前提：消息里的原始 HTML 一律按文本转义，因此**不需要**再挂 DOMPurify；`link_open` 规则统一补 `target="_blank"` 与 `rel="noopener noreferrer"`，`javascript:` 之类的协议由 `markdown-it` 默认 `validateLink` 丢弃。**不要**把 `html` 打开。
-- 排版在 `chat.style.css` 的 `.ai-chat__bubble--md` 作用域内：`h1/h2` 用 `--app-size-xl`、`h3+` 用 `--app-size-sm`、正文 20；`code/pre` 用 `--font-mono` + `--app-bg-subtle` + 1px 实线；表格 `display:block; width:max-content; overflow-x:auto`（宽表只在气泡内横滚，不撑破对话区）；引用 4px 左实线。
+- 排版在 `chat-markdown.css`（**不带 `scoped`**）：`.ai-chat__bubble--md` 下的 `h1/h2` 用 `--app-size-xl`、`h3+` 用 `--app-size-sm`、正文 20；`code/pre` 用 `--font-mono` + `--app-bg-subtle` + 1px 实线；表格外层包 `.ai-chat__table`（`overflow-x:auto`，由渲染器的 `table_open/table_close` 规则产出），宽表只在气泡内横滚，不撑破对话区；引用 4px 左实线。
+  **为什么单独一个非 scoped 样式表**：`v-html` 生成出来的 `h2/table/li` 没有 Vue 的 `data-v-*` 属性，写在 `chat.style.css`（scoped）里的 `.ai-chat__bubble--md h2` 全部不生效；容器本身的 `white-space: normal` 仍留在 scoped 那份里（它匹配的是模板元素）。
 - 消息追加后滚动的是 `.doc-body`（不是窗口），滚到 `scrollHeight` 让最后一条完整落在输入区上方；不要再用 `scrollIntoView({block:"end"})`——粘性输入区会盖住最后一行。
 - 新依赖 `markdown-it` 只被对话页懒加载分块使用；`bundle-budgets.json` 的 `total_js_kb` 预算仍然是硬门禁。

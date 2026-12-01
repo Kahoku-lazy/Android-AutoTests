@@ -13,6 +13,9 @@ markdown.renderer.rules.link_open = (tokens, index, options, _env, self) => {
   return self.renderToken(tokens, index, options)
 }
 
+markdown.renderer.rules.table_open = () => '<div class="ai-chat__table"><table>\n'
+markdown.renderer.rules.table_close = () => "</table></div>\n"
+
 const cache = new Map<string, string>()
 const CACHE_LIMIT = 200
 

@@ -365,3 +365,4 @@ onUnmounted(() => window.clearInterval(timer))
 </template>
 
 <style src="./chat.style.css" scoped></style>
+<style src="./chat-markdown.css"></style>

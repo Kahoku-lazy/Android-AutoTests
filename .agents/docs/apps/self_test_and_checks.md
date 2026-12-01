@@ -3,7 +3,7 @@
 > 位置：`.agents/docs/apps/self_test_and_checks.md`（2026-11-23 由 `backend/apps/自测与检测指令.md` 迁入）
 > 仓库根目录执行。覆盖：Django 框架自检、单元/集成测试、代码风格、类型检查、本仓库 Django 相关规范检测。
 > 配置来源：`ruff.toml`、`tests/pytest.ini`、`backend/AGENTS.md` §1、CI `.github/workflows/ci-phase1.yml`
-> 关单门禁（逐项量规）→ `.agents/skills/django-backend-check/`
+> 关单门禁（逐项量规）→ `backend/AGENTS.md` §3 + [`.agents/lint/lint.md`](../../lint/lint.md)（33 条门禁登记表）
 
 ---
 
@@ -14,11 +14,14 @@ python manage.py check
 python manage.py makemigrations --check
 ruff check backend/apps/ backend/config/ backend/gateway/ backend/shared/ backend/models/
 ruff format --check backend/apps/ backend/config/ backend/gateway/ backend/shared/ backend/models/
-python -m pytest -c tests/pytest.ini -m "unit or integration"
+python -m pytest -c tests/pytest.ini -m "api or integration"
 ```
 
 涉及 HTTP/鉴权时再加：`python -m pytest -c tests/pytest.ini -m api`  
-只改某一个 app：`python -m pytest -c tests/pytest.ini tests/<模块>/` 或 `python -m pytest -c tests/pytest.ini -m case_manager`
+只改某一个 app：`python -m pytest -c tests/pytest.ini tests/<模块>/` 或 `python -m pytest -c tests/pytest.ini -m device_pool`
+
+> **单元测试不在 `tests/` 里**：`tests/<模块>/unit/` 已于 2026-11-24 整体迁出，口径见 [`tests/AGENTS.md`](../../../tests/AGENTS.md)。
+> `-m unit` 现在只指向 `tests/arch/unit/` 的契约守护，别拿它当"纯逻辑单测"用。
 
 ---
 
@@ -61,19 +64,22 @@ python -m pytest -c tests/pytest.ini -m "unit or integration"
 
 ```bash
 python -m pytest -c tests/pytest.ini                    # tests/ 下全部
-python -m pytest -c tests/pytest.ini -m unit            # 单元：纯逻辑，零 I/O
-python -m pytest -c tests/pytest.ini -m integration     # 集成：ORM / 多模块
-python -m pytest -c tests/pytest.ini -m api             # 接口：HTTP + 鉴权
-python -m pytest -c tests/pytest.ini -m "unit or integration"  # 日常后端自测
-python -m pytest -c tests/pytest.ini -m e2e             # 端到端（慢）
-python -m pytest -c tests/pytest.ini -m ui              # 真实浏览器（慢）
-python -m pytest -c tests/pytest.ini -m case_manager    # 按业务模块
-python -m pytest -c tests/pytest.ini tests/<模块>/unit -v
+python -m pytest -c tests/pytest.ini -m api             # 灰盒（接口）：HTTP + 鉴权
+python -m pytest -c tests/pytest.ini -m integration     # 灰盒（服务层）：ORM / 多模块
+python -m pytest -c tests/pytest.ini -m "api or integration"   # 日常后端自测
+python -m pytest -c tests/pytest.ini -m e2e             # 浏览器 b2b（慢）
+python -m pytest -c tests/pytest.ini -m perf            # 页面加载性能预算（需 PERF_RUN=1）
+python -m pytest -c tests/pytest.ini -m arch            # 架构契约
+python -m pytest -c tests/pytest.ini -m unit            # 只给 tests/arch/unit 的契约守护
+python -m pytest -c tests/pytest.ini -m auth            # 按业务模块（当前只有 auth / device_pool 在用）
+python -m pytest -c tests/pytest.ini tests/<模块>/api -v
 python -m pytest -c tests/pytest.ini tests/auth/api/test_login_page.py -k test_create
 ```
 
-层级 marker：`unit` | `integration` | `api` | `ui` | `e2e` | `slow`  
-业务 marker：`auth` `dashboard` `device_pool` `element_locator` `case_manager` `report_generator` `ai_assistant` …
+层级 marker：`api` | `integration` | `e2e` | `perf` | `arch` | `unit`（仅 `tests/arch/unit`）| `slow`  
+业务 marker：`pytest.ini` 注册了 `auth` `device_pool` `device_inspector` `element_locator` `case_manager` `dashboard` `report_generator` `ai_assistant`，
+但**当前只有 `auth` 与 `device_pool` 有用例标记**；其余 6 个注册着却 0 用例，`-m <它们>` 会筛出空集。  
+`pytest.ini` 里**没有** `ui` marker，别再写 `-m ui`。
 
 设置模块：`DJANGO_SETTINGS_MODULE = tests.test_settings`
 
@@ -143,16 +149,16 @@ basedpyright backend/apps/          # 全量
 
 ```bash
 # 架构文档是否落后代码
-python utils/gen_arch_stats.py --check-md --doc <架构文档路径>
+python -m utils.gen_arch_stats --check-md --doc <架构文档路径>
 
 # 跨模块 ORM 写 / 防火墙边界（apps 间）
-python utils/gen_arch_stats.py --check-boundaries
+python -m utils.gen_arch_stats --check-boundaries
 
 # 前端相关架构检查
-python utils/gen_arch_stats.py --check-frontend
+python -m utils.gen_arch_stats --check-frontend
 ```
 
-模块防火墙要点（详见 `.agents/skills/boundary-check/SKILL.md` §一 + `backend/AGENTS.md` §1.2）：
+模块防火墙要点（详见 [`backend/AGENTS.md` §1.2](../../../backend/AGENTS.md) + [`.agents/lint/linting.md`](../../lint/linting.md) 第 3 节）：
 
 - 允许：跨 App 读 Model；跨 App 调对方 `api.py`
 - 禁止：跨 App 写 ORM；跨 App import service/runner/consumer/state_machine
@@ -167,10 +173,11 @@ python utils/gen_arch_stats.py --check-frontend
 | 迁移 | `makemigrations --check` | 漏 migration |
 | 风格 | `ruff check` / `ruff format --check` | 写法与格式规范 |
 | 类型 | `mypy` / `basedpyright` | 类型与 Django stubs |
-| 单元 | `python -m pytest -c tests/pytest.ini -m unit` | 纯逻辑 |
+| 单元 | —— | 不进 `tests/`；就地跑一次放 `temps/` |
+| 契约守护 | `python -m pytest -c tests/pytest.ini -m unit` | `tests/arch/unit` 只读源码的一致性断言 |
 | 集成 | `python -m pytest -c tests/pytest.ini -m integration` / `api` | ORM、HTTP、模块协作 |
-| 边界 | `python utils/gen_arch_stats.py --check-boundaries` | backend/apps 防火墙 |
-| E2E | `python -m pytest -c tests/pytest.ini -m e2e` / `ui` | 真链路（不全量日常跑） |
+| 边界 | `python -m utils.gen_arch_stats --check-boundaries` | backend/apps 防火墙 |
+| E2E | `python -m pytest -c tests/pytest.ini -m e2e` | 真链路（不全量日常跑） |
 
 ---
 
@@ -187,5 +194,5 @@ ruff check backend/apps/ backend/config/ backend/gateway/ backend/shared/ backen
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ruff format --check backend/apps/ backend/config/ backend/gateway/ backend/shared/ backend/models/
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python -m pytest -c tests/pytest.ini -m "unit or integration"
+python -m pytest -c tests/pytest.ini -m "api or integration"
 ```

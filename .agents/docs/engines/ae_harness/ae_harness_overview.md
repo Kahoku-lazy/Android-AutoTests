@@ -14,5 +14,6 @@
 
 ## 红线（AI 禁止事项）
 
-1. 禁止 import ae_harness外的功能模块; 可使用 `lint-imports` 指令检查是否违反这个红线。
+1. 禁止 import ae_harness外的功能模块; 用 `python -m utils.linting` 检查是否违反这条红线
+   （合同 `ae-harness-isolation` / `engines-purity`；`tach` / `import-linter` 已退役，`lint-imports` 命令不存在）。
 

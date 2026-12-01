@@ -23,13 +23,24 @@ Harness 内的**独立知识库模块**：向量模型与库列表由调用方�
 
 ## 红线（禁止）
 
-1. **禁止被 ae_harness 内其它子包 import** —— 挂载到 Agent 的效果评测完成前，Harness 内部引用数为零，由 `tests/engines/ae_harness/unit/test_knowledge_independence.py` 守护。评测达标要接回角色时，只允许在目标入口加一处局部可选导入，并同一提交里更新该测试的期望引用清单。**平台 backend 例外**（2026-11-18 变更申请获批，见 `openspec/specs/knowledge-search-entry` 与 `harness-knowledge`）：backend 可经局部可选导入使用只读检索与用量出口，不计入 Harness 内部引用，不得使本模块反向依赖平台。
+1. **禁止被 ae_harness 内其它子包 import** —— 挂载到 Agent 的效果评测完成前，Harness 内部引用数为零。评测达标要接回角色时，只允许在目标入口加一处局部可选导入，并同一提交里更新期望引用清单。**平台 backend 例外**（2026-11-18 变更申请获批，见 `openspec/specs/knowledge-search-entry` 与 `harness-knowledge`）：backend 可经局部可选导入使用只读检索与用量出口，不计入 Harness 内部引用，不得使本模块反向依赖平台。
 2. **禁止 import Harness 其它子包** —— 不 import `agents/`、`assistant/`、`event/`、`middleware/`、`workflow/`、`tools/`。本模块要能整目录删除而不牵连任何一处。
 3. **禁止把知识库放进 `tools/`** —— `tools/` 只收 Python 内置函数工具、Skill、MCP；带配置与状态的模块一律留在根级子包。
 4. **向量模型参数由调用方传入** —— 本模块不读配置文件、不读平台库；参数只允许 `provider` / `api_key` / `model_name` / `dimensions`，出现 chat / realtime / tts 字段即拒绝。
 5. **禁止只读以外的动作** —— 不写资料目录、不落盘截图、不发文档上传或知识库写接口。
 6. **禁止把检索改写成生成** —— 工具只回片段与相似度，不做总结、不改写正文。
 7. **禁止静默失败** —— 「没命中」与「检索不可用」必须给出不同文案，不能都显示成「没查到」。
+
+## 守护现状（如实登记，不是新规则）
+
+红线 1 原先靠 `tests/engines/ae_harness/unit/test_knowledge_independence.py` 守护，该文件已于 2026-11-24
+随单元层整体迁出（归档在 `temps/tests-unit-archive/`）。**当前这条没有自动化守护**：
+
+- `.linting` 的 `ae-harness-isolation` 只挡「`ae_harness` → 其它引擎包 / 根 `utils`」，挡不住「`ae_harness` 内部子包之间」；
+- 补回口径：在 `tests/arch/unit/` 写一条读源码的契约守护（扫 `engines/ae_harness/**` 里对 `knowledge` 的 import），
+  **不要**重建 `tests/**/unit/`；
+- 在补回之前，红线 1 只能靠 review 把关。
+
 
 ## 依赖边界的代价（有意为之）
 
@@ -72,7 +83,7 @@ python -m engines.ae_harness.knowledge --model-name text-embedding-v4 --dimensio
 python -m engines.ae_harness.knowledge --model-name text-embedding-v4 --dimensions 1024 --api-key-env DASHSCOPE_API_KEY --base product_manuals --data-dir D:\data\docs retrieve "指示灯"
 
 # 单测
-python -m pytest -c tests/pytest.ini tests/engines/ae_harness/unit/test_knowledge_*.py -q
+python -m pytest -c tests/pytest.ini tests/knowledge_search -q
 ```
 
 ## 相关路径

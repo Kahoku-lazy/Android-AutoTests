@@ -13,11 +13,11 @@ pydeps engines --show-deps --no-output
 依赖方向统一由仓库根的 `.linting` 定义，执行器是 `utils/linting`（门禁名 `linting`）：
 
 ```bash
-python -m utils.linting          # 全量检查（19 个模块 / 16 条红线）
+python -m utils.linting          # 全量检查（20 个 [[modules]] 条目 / 16 条红线）
 python -m utils.linting --json   # 机器可读输出
 ```
 
-`.linting` 里与 engines 相关的片段：
+`.linting` 里与 engines 相关的片段（照抄原文，别再手写近似版）：
 
 ```toml
 root_packages = ["engines", "backend"]
@@ -28,7 +28,7 @@ slug = "engines-purity"
 name = "engines must not import django or backend apps"
 source = ["engines"]
 forbidden = ["django", "backend.apps", "apps"]
-allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
 ```
 
 口径：

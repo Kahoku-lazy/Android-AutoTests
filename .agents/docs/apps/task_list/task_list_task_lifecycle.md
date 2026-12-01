@@ -9,10 +9,15 @@
 - 拥有任务、附件、事件、媒体、小时用量五张表：
   `task_tasks` / `task_attachments` / `task_events` / `task_media` / `task_usage_hourly`。
 - 提供 `/api/tasks/*`：提交、列表、详情、重跑、关闭、删除、清空、文件上传。
-- **执行链**：`task_runner` → `engine_adapter` → `engines.backend_bridge`（模型与工具包全部由
-  `engines.backend_bridge` 装配）；事件写 `event_store`。
-- **计费**：`task_cost`（`engines/backend_bridge/model_billing/billing.py::DeepSeekBilling` 逐项对拍）
-  → `TaskEventSink` 写事件 → `api.rollup_task_cost` 回写任务；用量落 `usage_ledger`。
+- **执行链**：`task_runner` 直接调 `engines.backend_bridge.workflow` 的 `run_bound_sop` /
+  `run_bound_goal` / `run_bound_team`（模型、工具、报告目录全部由 `engines.backend_bridge` 装配）。
+  `engine_adapter.py` 现在只剩 `resolve_device_serial`（设备序列号解析），**不是**执行链的一环。
+- **事件**：`task_events` 表由 `api.insert_task_events()` 批量写入，读侧是 `api.rollup_task_cost()`
+  （按 `event_type="ModelCallEndEvent"` 聚合）与 `bug_manager/extract.py`（读 `StepInterruptedEvent`）。
+  `event_store.py` 与 `TaskEventSink` **已随 retire-engines-agents 退役**，不要再引用；
+  `engines/backend_bridge/event_log.py` 现在只写运行日志，不承担落库。
+- **计费**：逐次账在 `usage_ledger`；任务侧 `task_cost()` 只是 `task.cost_total` 的访问器，
+  回写走 `api.rollup_task_cost()` 与任务收口时的 `cost_input` / `cost_cache` / `cost_output` / `cost_total`。
   `deepseek_billing.py` 已退役为占位文件，**不要再引用**。
 - **无报告端点**：任务详情报告端点已下线，`urls.py` 不再注册 `report` 路由；报告读取走
   `report_generator` 台账与 `ai_assistant` 的报告通道。
@@ -48,7 +53,7 @@
 ```
 [ ] python manage.py check
 [ ] makemigrations --check
-[ ] python -m pytest -c tests/pytest.ini tests/task/api/test_task_*.py tests/task/unit/test_*task*.py
+[ ] python -m pytest -c tests/pytest.ini tests/task/api/test_task_*.py tests/task/integration/test_task_failure_report.py
 [ ] 旧 /api/ai/tasks/*、/api/ai/agent-tasks/* 返回 404
 [ ] 迁移正向/反向均通过，五张表行数一致
 ```

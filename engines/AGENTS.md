@@ -13,7 +13,7 @@
 
 ## 职责
 
-- **平台总思路**（前端展示 / 后端通道与记账 / engines 能力核心；Agent = Model + Harness）见根 [AGENTS.md](../AGENTS.md)「平台架构定位」；本文只写 engines 落地与红线。
+- **平台总思路**（前端展示 / 后端通道与记账 / engines 能力核心；Agent = Model + Harness）以本条为准——根 [AGENTS.md](../AGENTS.md) 没有「平台架构定位」小节，勿按旧指针去翻；本文只写 engines 落地与红线。
 - `engines/`：可替换引擎层——设备控制、串口日志、视觉 OCR、智能体（SOP / 角色 / 工具）运行时等。导入边界：零 `apps.*`、零 `django.*`（业务工具经注入）。
 - 一级子包（一句话）：
   - `ae_harness/`：**Agent 原语层**——`create_agent`、工具、事件记录与报告渲染、中间件、SOP 抽象、只读知识检索。不定义角色、不保存提示词、不保存流程；控制台入口已删除。
@@ -100,7 +100,7 @@
 
 | 用途 | 路径 |
 |------|------|
-| 平台总思路（Model + Harness） | [../AGENTS.md](../AGENTS.md)「平台架构定位」 |
+| 平台总思路（Model + Harness） | 本文「职责」第 1 条 |
 | 规范原文（风格正文） | [`.agents/rules/engines-code-style.md`](../.agents/rules/engines-code-style.md) |
 | 注释 / docstring 读写技能 | [`.agents/skills/engines-docstring-check/`](../.agents/skills/engines-docstring-check/) |
 | 风格检查技能 | [`.agents/skills/engines-agents-style-check/`](../.agents/skills/engines-agents-style-check/) |

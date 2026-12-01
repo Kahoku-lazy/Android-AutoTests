@@ -19,7 +19,9 @@
 
 规则一句话：**只有登记过的模块才受约束；每个模块只能 import 它 `depends_on` 里列出的模块。**
 
-### 2.1 模块划分（19 个）
+### 2.1 模块划分（20 个）
+
+`.linting` 里共 **20 条 `[[modules]]`**：12 个平台 App + 7 个引擎包 + 1 条公共包 `utils`（`utility = true`，不受允许清单约束）。
 
 | 层 | 模块 | 允许依赖 |
 |---|---|---|
@@ -36,7 +38,8 @@
 | | `backend.apps.task_list` | `ai_assistant`、`bug_manager`、`case_manager`、`device_pool`、`usage_ledger`、`engines.ae_harness`、`engines.backend_bridge`、`engines.device` |
 | | `backend.apps.usage_ledger` | `engines.backend_bridge` |
 | 引擎包 | `engines.ae_harness` | 无 |
-| | `engines.backend_bridge` | `engines.ae_harness` |
+| | `engines.eval` | 无 |
+| | `engines.backend_bridge` | `engines.ae_harness`、`engines.eval` |
 | | `engines.device` / `engines.uart_log` / `engines.vision` / `engines.utils` | 无 |
 | 公共包 | `utils`（`utility = true`） | 谁都可以 import，不必逐个登记 |
 
@@ -85,10 +88,10 @@ depends_on 没写？      → 放行（本仓库每个模块都写了）
 ## 4. 使用方法
 
 ```bash
-python -m utils.linting                    # 全量检查（19 个模块的允许清单 + 16 条红线）
+python -m utils.linting                    # 全量检查（20 个 [[modules]] 条目 + 16 条红线）
 python -m utils.linting --json             # 机器可读，便于 CI 或脚本消费
-python utils/check_gates.py --only linting # 只跑这一条门禁
-python utils/check_gates.py --only boundary,linting  # 与边界检查一起跑
+python -m utils.check_gates --only linting # 只跑这一条门禁
+python -m utils.check_gates --only boundary,linting  # 与边界检查一起跑
 ```
 
 退出码：`0` 通过；`1` 有违规或多写的依赖；`2` 配置错误（含白名单表达式没匹配到任何 import）。
@@ -110,7 +113,7 @@ python utils/check_gates.py --only boundary,linting  # 与边界检查一起跑
 **① 常规全绿**
 
 ```bash
-python utils/check_gates.py --only linting   # 期望 PASS，退出码 0
+python -m utils.check_gates --only linting   # 期望 PASS，退出码 0
 ```
 
 **② 确认每条红线都真的在检查（防“空展开”假绿）**

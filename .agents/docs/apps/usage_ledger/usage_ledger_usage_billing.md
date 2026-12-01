@@ -33,8 +33,10 @@
 
 ```powershell
 python manage.py check
-python -m pytest -c tests/pytest.ini tests/task/unit/test_usage_ledger.py -q
+python -m pytest -c tests/pytest.ini tests/dashboard/api/test_dashboard_agent_usage.py tests/task/integration/test_task_failure_report.py tests/knowledge_search/integration/test_eval_runner.py -q
 ruff check backend/apps/usage_ledger
 ```
+
+`tests/usage_ledger/` 目前只有 `__init__.py`，**没有专属用例**：账本能力分散在上面三条灰盒链路里被间接断言。
 
 命令全集见 [../self_test_and_checks.md](../self_test_and_checks.md)。

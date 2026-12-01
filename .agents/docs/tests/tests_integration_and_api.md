@@ -1,7 +1,7 @@
 # tests · 灰盒层（接口 + 集成 + 落库校验）
 
 > 归属模块：`tests/<模块>/api/`、`tests/<模块>/integration/`、`tests/api_kit/`、`tests/api/` ｜ 类型：模块功能开发说明
-> 代码真相源：`tests/pytest.ini`、`tests/api_kit/loader.py`、`tests/api_kit/schemas.py`、`tests/api/conftest.py`、`tests/api/case/*.yaml`
+> 代码真相源：`tests/pytest.ini`、`tests/api_kit/loader.py`、`tests/api_kit/schemas.py`、`tests/conftest.py`、`tests/api/case/*.yaml`
 > 上级约束：根 `AGENTS.md` ｜ 模块索引：`tests/AGENTS.md`
 
 ## 灰盒是什么口径
@@ -14,7 +14,7 @@
 
 两处的区别只是**入口**，颗粒度一致：一个功能一条用例。
 
-> 运行指令： `python -m pytest tests/<模块>/api -v` ｜ `python -m pytest tests/<模块>/integration -v`
+> 运行指令： `python -m pytest -c tests/pytest.ini tests/<模块>/api -v` ｜ `python -m pytest -c tests/pytest.ini tests/<模块>/integration -v`
 
 ## 颗粒度（与 `tests/AGENTS.md` 对齐）
 
@@ -61,8 +61,8 @@ def test_platform_assistant_create_and_delete(auth_session, base_url):
 | 设备管理 | `tests/device/api/test_devices.py`、`tests/device/integration/` | case/devices.yaml | 设备列表 / 锁定 / 连接 / 断开 / 释放 / 心跳 / 注册表 / 状态机 |
 | 串口日志 | `tests/serial_log/api/`、`tests/serial_log/integration/` | — | 端口开关 / 行读取 / 关键词增删改查 / 自定义端口 |
 | 仪表盘 | `tests/dashboard/api/test_dashboard_agent_usage.py` | — | 智能体用量 |
-| 平台助手 | `tests/ai_assistant/api/` | — | 助手 / 模型配置 / 角色 / SOP 工作流 / 评估 / 发布 |
-| 任务清单 | `tests/task/api/` | — | 提交 SOP / 媒体存储 / 路径 |
+| 平台助手 | `tests/ai_assistant/{api,integration}/` | — | 助手 / 模型配置 / 角色 / SOP 工作流 / 评估 / 发布 / 轮次循环与报告产物 |
+| 任务清单 | `tests/task/{api,integration}/` | — | 提交 SOP / 媒体存储 / 路径 / 失败报告 |
 | 用例管理 | `tests/case/api/test_case_definitions_api.py` | — | 用例定义 / YAML 导入 |
 | 知识库 | `tests/knowledge_search/{api,integration}/` | — | 检索 / 评估运行 / 路径变更 |
 | bug 单 | `tests/bug_ticket/api/test_bug_tickets.py` | — | 列表 / 详情 / 状态 |

@@ -37,7 +37,7 @@
 ### 性能预算怎么跑（`tests/perf/`）
 
 1. 阈值真相源：`tests/perf/budgets.json`，按 `dev`（5173，未打包）/ `preview`（4173，生产构建）两档登记 `lcp_ms` / `load_ms` / `transfer_kb` / `requests`；同文件顶部 `basis` 记实测口径与「为什么是这个数」，`baseline` 记当次中位数。
-2. 默认不跑；显式开启：`PERF_RUN=1 python -m pytest -c tests/pytest.ini -m perf`，需要前端已启动（`python -m run status` 确认）。本机 `deepeval 4.3.5` 的插件在收尾打印 skip 报告时会被 `[/login]` 触发 `rich` 标签错误，实测加 `-p no:deepeval` 规避（缺陷细节见 `openspec/changes/add-page-load-perf-budget/tasks.md` §7）。
+2. 默认不跑；显式开启：`PERF_RUN=1 python -m pytest -c tests/pytest.ini -m perf`，需要前端已启动（`python -m run status` 确认）。本机 `deepeval 4.3.5` 的插件在收尾打印 skip 报告时会被 `[/login]` 触发 `rich` 标签错误，实测加 `-p no:deepeval` 规避（缺陷细节见 `openspec/changes/archive/2026-11-26-add-page-load-perf-budget/tasks.md` §7）。
 3. 生产口径：`$env:PERF_BASE_URL="http://localhost:4173"; $env:PERF_PROFILE="preview"`（先 `npx vite build` + `npx vite preview --port 4173`）。
 4. 明细落 `tests/reports/perf/page-load-*.json`（不入库）；空壳页（`renderedChars == 0`）一律判失败，不算"加载很快"。
 5. 阈值调整必须写清依据（哪台机、什么构建、几轮中位数），不许为了让红变绿而放宽。
@@ -79,12 +79,12 @@
   同时：删除随之变空的 `tests/engines/`（引擎用例已全部迁出）、`pytest.ini` 增加 `norecursedirs = temps`（防止 `temps/` 下的临时与归档用例被收集）。
   回退：`git checkout 41dbdc71 -- tests/<模块>/unit tests/engines`（副本同时保留在 `temps/tests-unit-archive/tests/` 下，路径与仓库内一致）。
 - **2026-11-24（续）**：`engines/` 56 个模块头的「测试」字段清理完毕 —— 删掉指向已迁出用例的条目并重排编号，无剩余条目的写 `1. 暂无`，`时间` 同步为 2026-11-24；模块 docstring 之外的 AST 零变化（`temps/verify_docstring_only.py` 校验 56/56）。
-  规格侧口径变更单：`openspec/changes/align-spec-guards-with-test-policy/`（把 4 个规格里「由 `tests/graybox/unit` 的单元测试断言」改为「由 `tests/arch/unit` 的契约守护断言」）。
+  规格侧口径变更单：`openspec/changes/archive/2026-11-24-align-spec-guards-with-test-policy/`（把 4 个规格里「由 `tests/graybox/unit` 的单元测试断言」改为「由 `tests/arch/unit` 的契约守护断言」）。
 - **2026-11-24（续二）**：新增第四类「页面加载性能预算」——`tests/perf/`（采集引擎 + 会话夹具 + 两份预算 + 2 条用例），
   `pytest.ini` 注册 `perf` marker。默认不跑（`PERF_RUN=1` / `PERF_BASE_URL` 才执行），收集数 541 → 543。
-  口径依据：`openspec/changes/add-page-load-perf-budget/`。
+  口径依据：`openspec/changes/archive/2026-11-26-add-page-load-perf-budget/`。
   回退：删 `tests/perf/`、回退 `pytest.ini` 的 `perf` marker 与本文件第 1 条。
 - **2026-11-26**：`tests/perf` 的 `transfer_kb` 预算重标定 —— UI 字体改为 24.1MB 本地原始 TTF 后，首屏传输从 1.2/1.4MB 变为 25.7/25.9MB（preview）与 30.9/31.1MB（dev），
   预算抬到 28.3/28.6MB 与 34.0/34.3MB（实测中位数 × 1.1）；`lcp_ms` / `load_ms` / `requests` 不动。
   同时新增「字体未就位带原因 skip」的前置判定，避免字体缺失时用 2MB 传输假绿。
-  依据：`openspec/changes/add-page-load-perf-budget/` D7 与 `budgets.json` 的 `basis`。
+  依据：`openspec/changes/archive/2026-11-26-add-page-load-perf-budget/` D7 与 `budgets.json` 的 `basis`。

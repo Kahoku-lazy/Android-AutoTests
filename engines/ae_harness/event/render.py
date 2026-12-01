@@ -14,7 +14,7 @@ __all__ = ["HtmlReportRenderer"]
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _BRAND_MARK = _REPO_ROOT / "frontend" / "public" / "brand" / "ai-mark.png"
-_BRAND_FONT = _REPO_ROOT / "frontend" / "public" / "fonts" / "ziku-feiyang.ttf"
+_BRAND_FONT = _REPO_ROOT / "frontend" / "public" / "fonts" / "ziku-feiyang" / "ziku-feiyang.ttf"
 
 
 def _relpath(target: Path, start: Path) -> str:
@@ -148,7 +148,7 @@ _CSS = """
   --app-status-danger-bg:var(--color-red-95);    --app-status-danger-text:var(--color-red-46);
   --app-marker-red:var(--color-red-69);          --app-offline:var(--color-ink-79);
 
-  --app-font:"HarmonyOS Sans SC","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --app-font:"App Sans","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
   --app-font-mono:"Consolas","Cascadia Mono",ui-monospace,monospace;
   --app-size-xs:12px; --app-size-sm:14px; --app-size-md:16px;
   --app-size-lg:20px; --app-size-xl:24px; --app-size-2xl:32px;
@@ -199,7 +199,7 @@ body {
 .doc-body { padding: var(--app-space-lg) var(--app-space-xl) var(--app-space-2xl); }
 
 @font-face {
-  font-family: "Ziku FeiYang";
+  font-family: "App Brand";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -212,7 +212,7 @@ body {
 }
 .brand-title {
   display: block;
-  font-family: "Ziku FeiYang", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "App Brand", "App Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: var(--app-size-lg);
   font-weight: 400;
   letter-spacing: 0;
@@ -284,13 +284,13 @@ body {
 .task-box p { margin: 0; font-size: var(--app-size-sm); color: var(--app-text-secondary); word-break: break-word; }
 
 .wb-title {
-  font-family: "Ziku FeiYang", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "App Brand", "App Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: var(--app-size-xl); font-weight: 400; margin: 0; letter-spacing: 0;
   white-space: nowrap; color: var(--ink);
 }
 .wb-heading { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .wb-brand {
-  font-family: "Ziku FeiYang", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "App Brand", "App Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: var(--app-size-xs); font-weight: 400; letter-spacing: 0;
   color: var(--app-text-secondary); white-space: nowrap;
 }
@@ -679,7 +679,7 @@ function loadPlatformFont() {
   if (document.getElementById("platform-font")) { return; }
   const style = document.createElement("style");
   style.id = "platform-font";
-  style.textContent = '@import url("' + origin + '/fonts/harmonyos-sans/harmonyos-sans.css");';
+  style.textContent = '@import url("' + origin + '/fonts/fonts.css");';
   document.head.appendChild(style);
 }
 loadPlatformFont();

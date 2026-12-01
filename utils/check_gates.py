@@ -494,6 +494,13 @@ def build_gates() -> list[Gate]:
             blocking=True,
             cwd=FRONTEND,
         ),
+        cmd_gate(
+            "font-rules",
+            "前端字体（只允许 fonts.css 已登记字体）",
+            [NPM, "run", "lint:fonts"],
+            blocking=True,
+            cwd=FRONTEND,
+        ),
         grep_gate(
             "cred-password",
             "硬编码密码",

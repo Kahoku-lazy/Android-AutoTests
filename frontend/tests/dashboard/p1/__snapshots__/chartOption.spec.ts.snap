@@ -17,7 +17,7 @@ exports[`[P1] 图表 option 契约 > ModelLineChart：系列色按序取色板 1
     "itemWidth": 12,
     "textStyle": {
       "color": "#1e1e24",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
       "fontWeight": 700,
     },
@@ -54,14 +54,14 @@ exports[`[P1] 图表 option 契约 > ModelLineChart：系列色按序取色板 1
     },
   ],
   "textStyle": {
-    "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+    "fontFamily": ""App Hand", "App Sans"",
     "fontSize": 16,
   },
   "tooltip": {
     "formatter": "[function]",
     "textStyle": {
       "color": "#1e1e24",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
     },
     "trigger": "axis",
@@ -69,7 +69,7 @@ exports[`[P1] 图表 option 契约 > ModelLineChart：系列色按序取色板 1
   "xAxis": {
     "axisLabel": {
       "color": "#999",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
       "fontWeight": 600,
     },
@@ -89,7 +89,7 @@ exports[`[P1] 图表 option 契约 > ModelLineChart：系列色按序取色板 1
   "yAxis": {
     "axisLabel": {
       "color": "#999",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
       "formatter": "[function]",
     },
@@ -123,7 +123,7 @@ exports[`[P1] 图表 option 契约 > TodayUsageChart：双轴、面积渐变只�
     "itemWidth": 12,
     "textStyle": {
       "color": "#1e1e24",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
       "fontWeight": 700,
     },
@@ -208,13 +208,13 @@ exports[`[P1] 图表 option 契约 > TodayUsageChart：双轴、面积渐变只�
     },
   ],
   "textStyle": {
-    "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+    "fontFamily": ""App Hand", "App Sans"",
     "fontSize": 16,
   },
   "tooltip": {
     "axisPointer": {
       "label": {
-        "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+        "fontFamily": ""App Hand", "App Sans"",
         "fontSize": 16,
         "formatter": "[function]",
       },
@@ -226,7 +226,7 @@ exports[`[P1] 图表 option 契约 > TodayUsageChart：双轴、面积渐变只�
     "formatter": "[function]",
     "textStyle": {
       "color": "#1e1e24",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
     },
     "trigger": "axis",
@@ -235,7 +235,7 @@ exports[`[P1] 图表 option 契约 > TodayUsageChart：双轴、面积渐变只�
   "xAxis": {
     "axisLabel": {
       "color": "#999",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
       "fontWeight": 600,
       "formatter": "[function]",
@@ -260,7 +260,7 @@ exports[`[P1] 图表 option 契约 > TodayUsageChart：双轴、面积渐变只�
     {
       "axisLabel": {
         "color": "#999",
-        "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+        "fontFamily": ""App Hand", "App Sans"",
         "fontSize": 16,
         "formatter": "[function]",
       },
@@ -274,7 +274,7 @@ exports[`[P1] 图表 option 契约 > TodayUsageChart：双轴、面积渐变只�
     {
       "axisLabel": {
         "color": "#999",
-        "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+        "fontFamily": ""App Hand", "App Sans"",
         "fontSize": 16,
         "formatter": "[function]",
       },
@@ -308,7 +308,7 @@ exports[`[P1] 图表 option 契约 > TrendBarChart：数据形状与成功/失�
     "itemWidth": 12,
     "textStyle": {
       "color": "#1e1e24",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
       "fontWeight": 700,
     },
@@ -354,7 +354,7 @@ exports[`[P1] 图表 option 契约 > TrendBarChart：数据形状与成功/失�
     },
   ],
   "textStyle": {
-    "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+    "fontFamily": ""App Hand", "App Sans"",
     "fontSize": 16,
   },
   "tooltip": {
@@ -363,7 +363,7 @@ exports[`[P1] 图表 option 契约 > TrendBarChart：数据形状与成功/失�
     },
     "textStyle": {
       "color": "#1e1e24",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
     },
     "trigger": "axis",
@@ -371,7 +371,7 @@ exports[`[P1] 图表 option 契约 > TrendBarChart：数据形状与成功/失�
   "xAxis": {
     "axisLabel": {
       "color": "#999",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
       "fontWeight": 600,
     },
@@ -392,7 +392,7 @@ exports[`[P1] 图表 option 契约 > TrendBarChart：数据形状与成功/失�
   "yAxis": {
     "axisLabel": {
       "color": "#999",
-      "fontFamily": ""TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif",
+      "fontFamily": ""App Hand", "App Sans"",
       "fontSize": 16,
     },
     "splitLine": {

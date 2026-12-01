@@ -12,26 +12,28 @@
 
 `tests/arch/unit/` 是唯一保留的 `unit/` 目录 —— 它保留的**不是**函数实现断言，而是跨端一致性断言。
 
-> 运行指令： `python -m pytest tests/arch/unit -v`
+> 运行指令：`python -m pytest -c tests/pytest.ini tests/arch/unit -v`（当前 29 个测试文件，收集 234 条）
 
 ## 契约守护（读源码）
 
-`tests/arch/unit/test_api_path_callers.py`、`arch/unit/test_auth_endpoint_declaration.py`、
-`arch/unit/test_auth_validation_parity.py` 与 `arch/unit/test_auth_frontend_contract.py` 会**读取被测源码**做契约对拍。
-这是本仓的一个例外范式，边界如下：
+`tests/arch/unit/` 下 29 个 `test_*.py` 都**读取被测源码**做契约对拍，四个老面孔是
+`test_api_path_callers.py`、`test_auth_endpoint_declaration.py`、`test_auth_validation_parity.py`
+与 `test_auth_frontend_contract.py`；其余按同一范式覆盖鉴权加固、CSRF、日志配置、DB 预检、
+枚举单一真相源、报告渲染契约、设备池 View 边界等。这是本仓的一个例外范式，边界如下：
 
 1. **只读**：只读 `frontend/src/**/*.{ts,vue}`、`tests/**/*.py`、`tests/api/case/*.yaml`，
    不写入、不改动这些产物。
-2. **只做一致性断言**：目前只有四条 —— 全部调用方的 `/api/` 路径与后端路由表一致
-   （`openspec/specs/api-path-convention`）、认证端点的鉴权姿态成对出现
-   （`openspec/specs/auth-session`）、登录/注册的校验文案与数值阈值两侧一致
-   （`openspec/specs/auth-form-validation`）、前端认证 DTO 与后端响应形状一致、
-   拦截器的公开端点清单与网关一致（`openspec/specs/auth-response-shape` 与 `auth-session`）。
+2. **只做一致性断言**：每条用例断言"两侧一致"或"同一份清单只有一处真相源"，例如
+   全部调用方的 `/api/` 路径与后端路由表一致（`openspec/specs/api-path-convention`）、
+   认证端点的鉴权姿态成对出现（`openspec/specs/auth-session`）、
+   登录/注册的校验文案与数值阈值两侧一致（`openspec/specs/auth-form-validation`）、
+   前端认证 DTO 与后端响应形状一致、拦截器的公开端点清单与网关一致
+   （`openspec/specs/auth-response-shape` 与 `auth-session`）。
    不在这里写业务断言。
 3. **零外部依赖**：不启前后端、不需凭据、不联网，因此必须留在默认套件内。
 4. **按"调用形态"扫描，不按行**：调用与路径字面量分处两行时也必须被扫到。
-   按行匹配的版本漏过过真实违规 —— `tests/api/conftest.py` 的登录路径、
-   以及 `frontend/src/modules/ai-assistant/api/agents.ts` 的 `saveAgent`（路径先赋给 `url` 再传参）。
+   按行匹配的版本漏过过真实违规 —— `tests/conftest.py` 的登录路径、
+   以及前端 `saveAgent` 一类写法（路径先赋给 `url` 再传参）。
 5. **例外必须显式**：路径断言中的例外以 `(文件, 字面量, 理由)` 三元组登记在测试内
    （前端自身路由不入断言；`test_api_path_convention.py` 的负向用例另行登记）。
    新增例外必须改测试、进 diff、被 review，不允许静默跳过。

@@ -9,14 +9,14 @@
 ## 怎么跑
 
 ```text
-python run.py check
+python -m run check
 ```
 
-本地跑 `utils/check_gates.py` 里登记的全部 32 条。退出码只看阻塞项。
+本地跑 `utils/check_gates.py` 里登记的全部 33 条。退出码只看阻塞项。
 
-CI 是 `.github/workflows/ci-phase1.yml`。它只点名那 29 条阻塞项，不再把命令抄进 YAML。3 条告警项不进 CI。
+CI 是 `.github/workflows/ci-phase1.yml`。它只点名那 30 条阻塞项，不再把命令抄进 YAML。3 条告警项不进 CI。
 
-## 32 条门禁
+## 33 条门禁
 
 注册表：`utils/check_gates.py` 的 `build_gates()`。
 
@@ -33,6 +33,7 @@ CI 是 `.github/workflows/ci-phase1.yml`。它只点名那 29 条阻塞项，不
 | openapi-coverage | 业务路径都已写进契约 | `utils/check_openapi_coverage.py` | 阻塞 |
 | vitest | 前端单元测试 | `frontend/package.json` 的 `test` | 阻塞 |
 | vite-build | 前端构建 | `frontend/vite.config.js` | 阻塞 |
+| bundle-budget | 前端体积预算（入口 JS/CSS、最大 chunk、JS 总量 gzip） | `utils/check_bundle_budget.py` | 阻塞 |
 | prettier | 前端格式（vue / js / css） | `frontend/.prettierrc`、`frontend/.prettierignore` | 阻塞 |
 | ruff-engines-format | Python 格式（engines） | `ruff.toml` | 阻塞 |
 | ruff-engines-lint | Python lint（engines） | `ruff.toml` | 阻塞 |
@@ -79,7 +80,7 @@ import 方向由 `linting` 门禁承担：`utils/linting` 读仓库根的 `.lint
 | `frontend/tsconfig.json` | vue-tsc | `vue-tsc` 从 `frontend/` 读 |
 | `frontend/tests/check-style-gates.mjs` | style-gates | `npm run lint:styles` 的脚本路径 |
 | `frontend/tests/check-dashed-whitelist.mjs` | dashed-whitelist | `npm run lint:lines` 的脚本路径 |
-| `utils/check_gates.py` | 全部 32 条的注册表 | `run.py check` 与 CI 都调用它 |
+| `utils/check_gates.py` | 全部 33 条的注册表 | `python -m run check` 与 CI 都调用它 |
 | `utils/linting/` | linting | 读取仓库根的 `.linting`；判定逻辑不在这里改 |
 | `.linting` | linting | 仓库根的依赖真相源；linting 只认这个路径 |
 | `utils/frontend-whitelist.json` | vue-file-size | `gen_arch_stats.py` 按这个路径读 |
@@ -102,7 +103,7 @@ OpenSpec 这两份不在 `check_gates.py` 里，也不在 CI 里。只有跑 Ope
 | 跨 App 只能碰对方公开模块 | `.linting` 的 `ignore_imports` 白名单 | 白名单命中不到真实 import 会报错，白名单不会越积越多 |
 | 跨 App 写库、`.u2` 句柄、五个具名内部模块 | `boundary` | 前两件不是 import 关系；五个模块名是行首文本规则 |
 
-两边本地都已跑过：`python -m utils.linting` 通过（19 个模块、16 条红线），`python utils/check_gates.py --only boundary,linting` 2/2 通过。
+两边本地都已跑过：`python -m utils.linting` 通过（20 个 `[[modules]]` 条目、16 条红线），`python -m utils.check_gates --only boundary,linting` 2/2 通过。
 
 ## 改一条检查时改哪里
 

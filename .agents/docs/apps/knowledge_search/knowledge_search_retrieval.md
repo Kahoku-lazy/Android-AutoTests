@@ -8,25 +8,31 @@
 
 知识模块的**检索面与评测面**，四张表：
 
-| 表 | 模型 | 说明 |
+| 表名 | 模型 | 说明 |
 | --- | --- | --- |
-| `KnowledgeModule` | 知识模块 | 名称、描述、数据目录、启用开关 |
-| `RetrievalSettings` | 检索设置 | 单例行；embedding 模型引用 `AIModelConfig`（跨 App 只读） |
-| `KsEvalRun` | 评测批次 | 状态、进度、阶段、指标 |
-| `KsEvalQuery` | 评测查询 | 单条查询的命中与指标明细 |
+| `ks_modules` | `KnowledgeModule` | 知识模块：名称、描述、数据目录、启用开关 |
+| `ks_retrieval_settings` | `RetrievalSettings` | 检索设置：单例行；embedding 模型引用 `AIModelConfig`（跨 App 只读） |
+| `ks_eval_runs` | `KsEvalRun` | 评测批次：状态、进度、阶段、指标 |
+| `ks_eval_queries` | `KsEvalQuery` | 评测查询：单条查询的命中与指标明细 |
 
-模块清单**落库**（`KnowledgeModule`），旧的 `registry.py` 已删除。
+模块清单**落库**（`ks_modules`），旧的 `registry.py` 已删除。
 
 ## 接口（`/api/knowledge-search/`，全部带尾斜杠）
 
+7 条路径、11 个「方法 + 路径」组合；表里没列的方法会返回 405，不要按它写前端。
+
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET / PATCH | `settings/` | 读 / 写检索设置 |
+| GET | `settings/` | 读检索设置 |
+| PUT | `settings/` | 写检索设置（**没有 PATCH**） |
 | GET | `modules/` | 模块列表 |
-| GET / PATCH / DELETE | `modules/<int:pk>/` | 模块详情 / 更新 / 删除 |
+| POST | `modules/` | 新建模块 |
+| PATCH | `modules/<int:pk>/` | 更新模块（**没有 GET**，详情走列表） |
+| DELETE | `modules/<int:pk>/` | 删除模块 |
 | POST | `modules/<int:pk>/index/` | 为模块建索引 |
 | POST | `query/` | 检索查询 |
 | GET | `evaluations/` | 评测批次列表（`?module=` 过滤） |
+| POST | `evaluations/` | 发起评测 |
 | GET | `evaluations/<int:pk>/` | 评测批次详情 |
 
 ## 写库与生命周期
@@ -41,7 +47,7 @@
 ## 待偿债权（如实登记，勿当成已合规）
 
 **View 编排未下沉（审计 R-4）**：`views.py` 直接编排 `api` / `retrieval` / `eval_runner`，
-并两处直接读跨 App Model——`AIModelConfig.objects.filter(...)`（`views.py:46`、`:230`）。
+并两处直接读跨 App Model——`AIModelConfig.objects.filter(...)`（`views.py:32`、`:198`）。
 跨 App **读** Model 按 `backend/AGENTS.md` §1.1 是允许的，所以这不是违规；
 但「编排逻辑留在 View」属于技术债，收敛方向是把编排挪进 `api.py`。改动该模块时**不要**继续加厚 View。
 

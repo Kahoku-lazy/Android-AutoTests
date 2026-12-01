@@ -2,7 +2,7 @@
 
 ## 行为规范
 
-1. **必须** 遵循`OpenSpec` 规范驱动流程的四步开发功能, 详细说明见`.agents\docs\github.md` 
+1. **必须** 遵循`OpenSpec` 规范驱动流程的四步开发功能, 详细说明见`.agents\docs\openspec.md`（git 提交规则另见 `.agents\docs\github.md`）
 
 2. **必须** 遵循结论先行原则，使用**麦肯锡电梯30秒理论**概括任务结果
 
@@ -36,4 +36,4 @@
 
 1. 启动/停止/检查平台： `python -m run start / stop / status`
 2. 本地质量门禁： `python -m run check`
-3. 测试统一入口： `python -m pytest -c tests/pytest.ini` — 测试资产全部在 `tests/` 下（`pytest.ini` / `test_settings.py` / 用例）。
+3. 测试统一入口：`python -m pytest -c tests/pytest.ini` — **后端 / 引擎测试资产全在 `tests/` 下**（`pytest.ini` / `test_settings.py` / 用例）；前端单测另有 `frontend/tests/**/*.spec.ts`，由 `frontend/package.json` 的 `npm test`（vitest）跑，不在 `tests/` 里

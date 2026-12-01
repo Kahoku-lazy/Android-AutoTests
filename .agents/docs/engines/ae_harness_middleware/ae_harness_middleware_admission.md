@@ -34,6 +34,13 @@
 
 ## 测试
 
-```bash
-python -m pytest -c tests/pytest.ini tests/engines/ae_harness/unit/test_observer.py tests/engines/ae_harness/unit/test_retry_middleware.py tests/engines/ae_harness/unit/test_run_control.py -q
-```
+`tests/` 下**当前没有**这三类中间件的用例：`tests/engines/ae_harness/unit/` 已于 2026-11-24 随单元层整体迁出（见
+[`tests/AGENTS.md`](../../../../tests/AGENTS.md)），那批文件在 `temps/tests-unit-archive/` 里，不再进仓库与 CI。
+
+改中间件时按现行口径补测试，**不要重建 `tests/**/unit/`**：
+
+1. 能走功能链路的，写成灰盒（`tests/<模块>/integration/`）；
+2. 只能读源码断言的（例如"`create_agent` 不得内置中间件""预算/取消必须抛各自异常"），
+   写成 `tests/arch/unit/` 的契约守护。
+
+在此之前，「三类之外一律拒绝」这条只靠 review 把关，别当成有自动化兜底。

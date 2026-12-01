@@ -83,7 +83,7 @@
 [ ] python manage.py makemigrations --check
 [ ] python -m pytest -c tests/pytest.ini tests/device -q
 [ ] python manage.py spectacular --validate
-[ ] 涉及跨模块 → python utils/gen_arch_stats.py --check-boundaries
+[ ] 涉及跨模块 → python -m utils.gen_arch_stats --check-boundaries
 ```
 
 全局关单清单见 `backend/AGENTS.md` §3。

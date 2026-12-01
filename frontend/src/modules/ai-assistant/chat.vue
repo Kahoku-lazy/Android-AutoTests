@@ -25,6 +25,7 @@ import {
 } from "./api/assistants"
 import { formatBytes, attachmentRejectReason } from "./helpers/composer"
 import { markerVars } from "./helpers/marker"
+import { renderMarkdown } from "./helpers/markdown"
 import { clockLabel } from "./helpers/time-label"
 import { threadStatusLabel } from "./helpers/thread-status"
 import type {
@@ -234,7 +235,8 @@ watch(
   () => messages.value.length,
   async () => {
     await nextTick()
-    anchor.value?.scrollIntoView?.({ block: "end" })
+    const scroller = anchor.value?.closest(".doc-body")
+    if (scroller instanceof HTMLElement) scroller.scrollTop = scroller.scrollHeight
   },
 )
 
@@ -312,7 +314,12 @@ onUnmounted(() => window.clearInterval(timer))
               :class="`ai-chat__row--${item.role}`"
             >
               <div class="ai-chat__bubble-wrap">
-                <p v-if="item.content" class="ai-chat__bubble">{{ item.content }}</p>
+                <div
+                  v-if="item.role === 'assistant' && item.content"
+                  class="ai-chat__bubble ai-chat__bubble--md"
+                  v-html="renderMarkdown(item.content)"
+                />
+                <p v-else-if="item.content" class="ai-chat__bubble">{{ item.content }}</p>
                 <ul v-if="item.attachments?.length" class="ai-chat__files">
                   <li
                     v-for="file in item.attachments"
@@ -358,3 +365,4 @@ onUnmounted(() => window.clearInterval(timer))
 </template>
 
 <style src="./chat.style.css" scoped></style>
+<style src="./chat-markdown.css"></style>

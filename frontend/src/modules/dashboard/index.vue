@@ -7,7 +7,6 @@ import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import StatsAppCard from "./components/StatsCard.vue"
 import AppCard from "@/shared/components/AppCard.vue"
-import { sketchToneAt, sketchTiltAt } from "@/shared/helpers/sketchCard"
 import { formatSignificant } from "@/shared/animations"
 import TrendBarChart from "./components/TrendBarChart.vue"
 import ModelLineChart from "./components/ModelLineChart.vue"
@@ -327,7 +326,7 @@ function tokenUnit(tokens: number): string {
         <div class="ai-usage-trends">
           <div class="subhead">用量趋势 <span class="subhead__tag">Usage</span></div>
           <div class="dashboard__trends dashboard__trends--pair">
-            <AppCard class="trends-chart-card" :tone="sketchToneAt(2)" :tilt="sketchTiltAt(2)">
+            <AppCard class="trends-chart-card" :seed="2">
               <div class="trends-tasks-card__title">近 7 日 Token 与费用</div>
               <div class="trend-scope">
                 <button
@@ -353,7 +352,7 @@ function tokenUnit(tokens: number): string {
               />
               <p v-else class="usage-empty">暂无用量</p>
             </AppCard>
-            <AppCard class="trends-chart-card" :tone="sketchToneAt(3)" :tilt="sketchTiltAt(3)">
+            <AppCard class="trends-chart-card" :seed="3">
               <div class="trends-tasks-card__title">今日 Token 与费用</div>
               <TodayUsageChart :series="todayUsageSeries" />
             </AppCard>
@@ -372,11 +371,11 @@ function tokenUnit(tokens: number): string {
         </header>
 
         <div class="dashboard__trends">
-          <AppCard class="trends-chart-card" :tone="sketchToneAt(0)" :tilt="sketchTiltAt(0)">
+          <AppCard class="trends-chart-card" :seed="0">
             <div class="trends-tasks-card__title">助手任务卡</div>
             <TrendBarChart :chart="executionChart" />
           </AppCard>
-          <AppCard class="trends-tasks-card" :tone="sketchToneAt(1)" :tilt="sketchTiltAt(1)">
+          <AppCard class="trends-tasks-card" :seed="1">
             <div class="trends-tasks-card__title">任务执行结果</div>
             <TaskResultPanel :tasks="recentTasks" :summary="executionSummary" />
           </AppCard>

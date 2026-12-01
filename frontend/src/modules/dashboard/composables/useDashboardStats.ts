@@ -1,5 +1,5 @@
 import { ref, type Ref } from "vue"
-import { fetchDashboardStats, fetchRecentActivities } from "../api"
+import { fetchDashboardStats } from "../api"
 import type {
   DashboardStats,
   ExecutionChart,
@@ -105,6 +105,7 @@ interface MappedData {
   deepseekCostChart: DeepSeekCostChart
   todayUsageChart: TodayUsageChart
   recentTasks: RecentTask[]
+  activities: ActivityItem[]
   lastUpdated: string
   systemStatus: string
 }
@@ -184,6 +185,7 @@ export function mapStatsResponse(raw: DashboardRawData): MappedData {
       current: raw.charts?.today_usage?.current ?? null,
     },
     recentTasks: raw.recent_tasks ?? [],
+    activities: raw.recent_activities ?? [],
     lastUpdated: raw.last_updated ?? "",
     systemStatus: raw.system_status ?? "normal",
   }
@@ -207,6 +209,8 @@ export function useDashboardStats(): UseDashboardStatsReturn {
 
   let lastSignature = ""
 
+  let lastEtag = ""
+
   let silentInFlight = false
 
   async function _fetchAndMap(
@@ -217,59 +221,49 @@ export function useDashboardStats(): UseDashboardStatsReturn {
     if (!silent) setLoadingFlag(true)
     if (!silent) error.value = null
     try {
-      const [statsRes, activitiesRes] = await Promise.allSettled([
-        fetchDashboardStats(),
-        fetchRecentActivities(),
-      ])
+      let statsRes
+      try {
+        statsRes = await fetchDashboardStats(lastEtag || undefined)
+      } catch {
+        if (!silent) error.value = "统计数据加载失败，请检查网络连接"
+        return
+      }
+      if (statsRes.status === 304) return
 
-      let mapped: ReturnType<typeof mapStatsResponse> | null = null
-      let nextActivities: ActivityItem[] | null = null
-      let activitiesFailed = false
-
-      if (statsRes.status === "fulfilled") {
-        const body = statsRes.value.data
-        if (body?.status && body.data) mapped = mapStatsResponse(body.data)
-        else if (!silent) error.value = body?.message || "统计数据加载失败，请检查网络连接"
-      } else if (!silent) {
-        error.value = "统计数据加载失败，请检查网络连接"
+      const body = statsRes.data
+      const mapped = body?.status && body.data ? mapStatsResponse(body.data) : null
+      if (!mapped) {
+        if (!silent) error.value = body?.message || "统计数据加载失败，请检查网络连接"
+        return
       }
 
-      if (activitiesRes.status === "fulfilled") {
-        const body = activitiesRes.value.data
-        if (body?.status) nextActivities = body.data || []
-      } else if (!silent && !error.value) {
-        activitiesFailed = true
-        error.value = "活动记录加载失败，请检查网络连接"
-      }
+      lastEtag = statsRes.headers?.etag ?? lastEtag
 
       const signature = JSON.stringify({
-        stats: mapped?.stats ?? null,
-        executionChart: mapped?.executionChart ?? null,
-        executionSummary: mapped?.executionSummary ?? null,
-        aiTokenChart: mapped?.aiTokenChart ?? null,
-        deepseekCostChart: mapped?.deepseekCostChart ?? null,
-        todayUsageChart: mapped?.todayUsageChart ?? null,
-        recentTasks: mapped?.recentTasks ?? null,
-        activities: nextActivities,
+        stats: mapped.stats,
+        executionChart: mapped.executionChart,
+        executionSummary: mapped.executionSummary,
+        aiTokenChart: mapped.aiTokenChart,
+        deepseekCostChart: mapped.deepseekCostChart,
+        todayUsageChart: mapped.todayUsageChart,
+        recentTasks: mapped.recentTasks,
+        activities: mapped.activities,
       })
       const unchanged = signature === lastSignature
       lastSignature = signature
       if (silent && unchanged) return
 
-      if (mapped) {
-        stats.value = mapped.stats
-        executionChart.value = mapped.executionChart
-        executionSummary.value = mapped.executionSummary
-        aiTokenChart.value = mapped.aiTokenChart
-        deepseekCostChart.value = mapped.deepseekCostChart
-        todayUsageChart.value = mapped.todayUsageChart
-        recentTasks.value = mapped.recentTasks
-        lastUpdated.value = mapped.lastUpdated
-        systemStatus.value = mapped.systemStatus
-
-        if (!activitiesFailed) error.value = null
-      }
-      if (nextActivities) activities.value = nextActivities
+      stats.value = mapped.stats
+      executionChart.value = mapped.executionChart
+      executionSummary.value = mapped.executionSummary
+      aiTokenChart.value = mapped.aiTokenChart
+      deepseekCostChart.value = mapped.deepseekCostChart
+      todayUsageChart.value = mapped.todayUsageChart
+      recentTasks.value = mapped.recentTasks
+      lastUpdated.value = mapped.lastUpdated
+      systemStatus.value = mapped.systemStatus
+      activities.value = mapped.activities
+      error.value = null
     } catch {
       if (!silent) error.value = "仪表盘数据加载失败，请稍后重试"
     } finally {

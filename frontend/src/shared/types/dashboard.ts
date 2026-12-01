@@ -232,6 +232,7 @@ export interface DashboardRawData {
   }
   execution_summary: ExecutionSummary
   recent_tasks: RecentTask[]
+  recent_activities?: ActivityItem[]
   last_updated: string
   system_status: string
 

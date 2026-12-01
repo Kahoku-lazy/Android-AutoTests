@@ -1,6 +1,12 @@
+import hashlib
+import json
+import threading
+import time
+
 from django.contrib.auth import get_user_model
 from django.db import OperationalError, ProgrammingError
 from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.response import Response
@@ -91,59 +97,115 @@ def _cases_breakdown(user_id=None):
     ]
 
 
+_STATS_TTL = 30.0
+_STATS_CACHE: dict[tuple, tuple[float, dict, str]] = {}
+_STATS_LOCKS: dict[tuple, threading.Lock] = {}
+_STATS_GUARD = threading.Lock()
+
+
+def _stats_key(user_id, operator):
+    return (str(user_id) if user_id is not None else "", bool(operator))
+
+
+def _payload_etag(payload):
+    stable = {key: value for key, value in payload.items() if key != "last_updated"}
+    digest = hashlib.sha1(
+        json.dumps(stable, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+    return f'"{digest}"'
+
+
+def _etag_matches(header, etag):
+    tokens = {token.strip().removeprefix("W/") for token in header.split(",")}
+    return etag in tokens or "*" in tokens
+
+
+def _build_stats_payload(user_id, operator):
+    device_online, device_total = _device_dashboard_stats()
+    cases_breakdown = _cases_breakdown(user_id)
+    case_total = sum(row["total"] for row in cases_breakdown)
+    case_enabled = case_total
+    tasks = workflow_task_counts(user_id)
+    counts = _platform_counts()
+
+    daily_ai = ai_daily_series(user_id)
+
+    payload = {
+        "devices": {"online": device_online, "total": device_total},
+        "cases": {
+            "total": case_total,
+            "enabled": case_enabled,
+            "breakdown": cases_breakdown,
+        },
+        "assistants": {"total": counts["assistants"]},
+        "workflows": {"total": counts["workflows"]},
+        "runs": {"active": tasks["running"], "pending": tasks["pending"]},
+        "ai_usage": ai_usage_stats(user_id),
+        "usage_ledger": usage_dashboard(),
+        "charts": {
+            "execution": ai_task_daily_execution(user_id),
+            "ai_tokens": {
+                "labels": daily_ai["labels"],
+                "total_tokens": daily_ai["total_tokens"],
+                "cache_tokens": daily_ai["cache_tokens"],
+                "by_model": daily_ai["by_model"],
+                "voice_by_model": daily_ai["voice_by_model"],
+            },
+            "deepseek_cost": {
+                "labels": daily_ai["labels"],
+                "cost": daily_ai["deepseek_cost"],
+            },
+            "today_usage": ai_today_usage_slots(user_id),
+        },
+        "execution_summary": ai_task_execution_summary(user_id),
+        "recent_tasks": ai_recent_tasks(user_id),
+        "recent_activities": platform_activities(user_id, limit=10),
+        "last_updated": timezone.now().strftime("%Y-%m-%d %H:%M"),
+        "system_status": "normal" if device_online > 0 or device_total == 0 else "no_devices",
+    }
+    if operator:
+        payload["ops"] = {
+            "users": counts["users"],
+            "agents": counts["agents"],
+            "models": counts["models"],
+        }
+    return payload
+
+
+def _cached_stats(key, build):
+    with _STATS_GUARD:
+        entry = _STATS_CACHE.get(key)
+        if entry and entry[0] > time.monotonic():
+            return entry[1], entry[2]
+        lock = _STATS_LOCKS.setdefault(key, threading.Lock())
+    with lock:
+        with _STATS_GUARD:
+            entry = _STATS_CACHE.get(key)
+            if entry and entry[0] > time.monotonic():
+                return entry[1], entry[2]
+        payload = build()
+        etag = _payload_etag(payload)
+        with _STATS_GUARD:
+            _STATS_CACHE[key] = (time.monotonic() + _STATS_TTL, payload, etag)
+    return payload, etag
+
+
 @extend_schema(responses=OpenApiTypes.OBJECT)
 class DashboardStatsAPIView(APIView):
     def get(self, request):
         user_id = _user_id(request)
+        operator = bool(is_operator(user_id))
+        key = _stats_key(user_id, operator)
+        payload, etag = _cached_stats(key, lambda: _build_stats_payload(user_id, operator))
 
-        device_online, device_total = _device_dashboard_stats()
-        cases_breakdown = _cases_breakdown(user_id)
-        case_total = sum(row["total"] for row in cases_breakdown)
-        case_enabled = case_total
-        tasks = workflow_task_counts(user_id)
-        counts = _platform_counts()
-
-        daily_ai = ai_daily_series(user_id)
-
-        payload = {
-            "devices": {"online": device_online, "total": device_total},
-            "cases": {
-                "total": case_total,
-                "enabled": case_enabled,
-                "breakdown": cases_breakdown,
-            },
-            "assistants": {"total": counts["assistants"]},
-            "workflows": {"total": counts["workflows"]},
-            "runs": {"active": tasks["running"], "pending": tasks["pending"]},
-            "ai_usage": ai_usage_stats(user_id),
-            "usage_ledger": usage_dashboard(),
-            "charts": {
-                "execution": ai_task_daily_execution(user_id),
-                "ai_tokens": {
-                    "labels": daily_ai["labels"],
-                    "total_tokens": daily_ai["total_tokens"],
-                    "cache_tokens": daily_ai["cache_tokens"],
-                    "by_model": daily_ai["by_model"],
-                    "voice_by_model": daily_ai["voice_by_model"],
-                },
-                "deepseek_cost": {
-                    "labels": daily_ai["labels"],
-                    "cost": daily_ai["deepseek_cost"],
-                },
-                "today_usage": ai_today_usage_slots(user_id),
-            },
-            "execution_summary": ai_task_execution_summary(user_id),
-            "recent_tasks": ai_recent_tasks(user_id),
-            "last_updated": timezone.now().strftime("%Y-%m-%d %H:%M"),
-            "system_status": "normal" if device_online > 0 or device_total == 0 else "no_devices",
-        }
-        if is_operator(user_id):
-            payload["ops"] = {
-                "users": counts["users"],
-                "agents": counts["agents"],
-                "models": counts["models"],
-            }
-        return Response(payload)
+        if_none_match = request.headers.get("If-None-Match")
+        if if_none_match and _etag_matches(if_none_match, etag):
+            response = HttpResponse(status=304)
+        else:
+            response = Response(payload)
+        response["ETag"] = etag
+        response["Cache-Control"] = "no-cache"
+        return response
 
 
 def _parse_activity_paging(request):

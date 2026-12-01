@@ -2,8 +2,15 @@
 import { formatSignificant } from "@/shared/animations"
 import { useECharts } from "@/shared/composables/useECharts"
 import type { ModelDailySeries } from "@/shared/types/dashboard"
-
-const COLORS = ["#4ECDC4", "#F7C948", "#A78BFA", "#FFB5A7", "#89CFF0", "#7C6F83"]
+import {
+  CHART_SERIES,
+  chartAxisLabel,
+  chartAxisLine,
+  chartBase,
+  chartLegend,
+  chartSplitLine,
+  chartTooltip,
+} from "../helpers/chartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -38,28 +45,20 @@ function buildTooltip(params: { seriesName?: string; marker?: string; dataIndex?
 
 function buildOption() {
   return {
-    animation: true,
-    animationDuration: 800,
-    tooltip: { trigger: "axis", textStyle: { color: "#1e1e24" }, formatter: buildTooltip },
-    legend: {
-      bottom: 0,
-      type: "scroll",
-      itemWidth: 12,
-      itemHeight: 12,
-      textStyle: { color: "#1e1e24", fontWeight: 700 },
-    },
-    grid: { top: 16, right: 8, bottom: 36, left: 8, containLabel: true },
+    ...chartBase(),
+    tooltip: chartTooltip({ formatter: buildTooltip }),
+    legend: chartLegend({ type: "scroll" }),
     xAxis: {
       type: "category",
       data: props.labels,
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: "#e8ecf1" } },
-      axisLabel: { color: "#999", fontWeight: 600 },
+      axisLine: chartAxisLine(),
+      axisLabel: chartAxisLabel({ fontWeight: 600 }),
     },
     yAxis: {
       type: "value",
-      splitLine: { lineStyle: { color: "#f0ede8" } },
-      axisLabel: { color: "#999", formatter: compactNumber },
+      splitLine: chartSplitLine(),
+      axisLabel: chartAxisLabel({ formatter: compactNumber }),
     },
     series: props.series.map((item, index) => ({
       name: item.name,
@@ -68,7 +67,7 @@ function buildOption() {
       symbol: "circle",
       symbolSize: 6,
       data: item.tokens,
-      color: COLORS[index % COLORS.length],
+      color: CHART_SERIES[index % CHART_SERIES.length],
       lineStyle: { width: 3 },
     })),
   }

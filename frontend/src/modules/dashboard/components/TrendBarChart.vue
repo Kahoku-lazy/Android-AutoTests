@@ -1,7 +1,17 @@
 <script setup lang="ts">
-import { computed } from "vue"
 import { useECharts } from "@/shared/composables/useECharts"
 import type { ExecutionChart } from "@/shared/types/dashboard"
+import {
+  CHART_FAILED,
+  CHART_SUCCESS,
+  chartAxisLabel,
+  chartAxisLine,
+  chartBase,
+  chartLegend,
+  chartMotion,
+  chartSplitLine,
+  chartTooltip,
+} from "../helpers/chartTheme"
 
 const props = withDefaults(defineProps<{ chart: ExecutionChart }>(), {
   chart: () => ({ labels: [], success: [], failed: [] }),
@@ -10,41 +20,28 @@ const props = withDefaults(defineProps<{ chart: ExecutionChart }>(), {
 function buildOption() {
   const c = props.chart
   return {
-    animation: true,
-    animationDuration: 800,
-    animationEasing: "cubicOut",
-    animationDurationUpdate: 450,
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "shadow" },
-      textStyle: { fontSize: 12, color: "#1e1e24" },
-    },
-    legend: {
-      bottom: 0,
-      itemWidth: 12,
-      itemHeight: 12,
-      itemGap: 20,
-      textStyle: { fontSize: 12, color: "#1e1e24", fontWeight: 700 },
-    },
-    grid: { top: 16, right: 8, bottom: 36, left: 8, containLabel: true },
+    ...chartBase(),
+    ...chartMotion(),
+    tooltip: chartTooltip({ axisPointer: { type: "shadow" } }),
+    legend: chartLegend({ itemGap: 20 }),
     xAxis: {
       type: "category",
       data: c.labels || [],
-      axisLine: { lineStyle: { color: "#e8ecf1" } },
+      axisLine: chartAxisLine(),
       axisTick: { show: false },
-      axisLabel: { fontSize: 12, color: "#999", fontWeight: 600 },
+      axisLabel: chartAxisLabel({ fontWeight: 600 }),
     },
     yAxis: {
       type: "value",
-      splitLine: { lineStyle: { color: "#f0ede8" } },
-      axisLabel: { fontSize: 12, color: "#999" },
+      splitLine: chartSplitLine(),
+      axisLabel: chartAxisLabel(),
     },
     series: [
       {
         name: "任务成功",
         type: "bar",
         data: c.success || [],
-        color: "#6BCB77",
+        color: CHART_SUCCESS,
         barMaxWidth: 16,
         itemStyle: { borderRadius: [4, 4, 0, 0] },
         animationDelay: (idx) => idx * 40,
@@ -53,7 +50,7 @@ function buildOption() {
         name: "任务失败",
         type: "bar",
         data: c.failed || [],
-        color: "#FFB5A7",
+        color: CHART_FAILED,
         barMaxWidth: 16,
         itemStyle: { borderRadius: [4, 4, 0, 0] },
         animationDelay: (idx) => idx * 40 + 60,

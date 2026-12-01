@@ -45,4 +45,15 @@ describe("[P0] AppCard", () => {
     const wrapper = mountCard({ color: "app-device" })
     expect(wrapper.attributes("style")).toContain("--ac-accent: var(--c-device)")
   })
+
+  it("seed 推导卡面色与倾斜角", () => {
+    const style = mountCard({ seed: 2 }).attributes("style") ?? ""
+    expect(style).toContain("--ac-accent: var(--c-element)")
+    expect(style).toContain("--ac-tilt: -0.6deg")
+  })
+
+  it("显式 tilt 优先于 seed", () => {
+    const style = mountCard({ seed: 2, tilt: 5 }).attributes("style") ?? ""
+    expect(style).toContain("--ac-tilt: 5deg")
+  })
 })

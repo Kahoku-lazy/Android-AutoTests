@@ -45,4 +45,25 @@ describe("[P0] SketchCard", () => {
     await wrapper.trigger("keydown", { key: "Enter" })
     expect(onActivate).toHaveBeenCalledTimes(1)
   })
+
+  it("不传 seed 时用默认色与默认倾斜角", () => {
+    const style = mount(SketchCard, { props: { title: "默认" } }).attributes("style") ?? ""
+    expect(style).toContain("--sketch-accent: var(--c-dashboard)")
+    expect(style).toContain("--sketch-tilt: -1.2deg")
+  })
+
+  it("seed 推导卡面色与倾斜角", () => {
+    const style = mount(SketchCard, { props: { title: "种子", seed: 1 } }).attributes("style") ?? ""
+    expect(style).toContain("--sketch-accent: var(--c-device)")
+    expect(style).toContain("--sketch-tilt: 1deg")
+  })
+
+  it("显式 tone / tilt 优先于 seed", () => {
+    const style =
+      mount(SketchCard, {
+        props: { title: "覆盖", seed: 1, tone: "var(--c-ops)", tilt: 2 },
+      }).attributes("style") ?? ""
+    expect(style).toContain("--sketch-accent: var(--c-ops)")
+    expect(style).toContain("--sketch-tilt: 2deg")
+  })
 })

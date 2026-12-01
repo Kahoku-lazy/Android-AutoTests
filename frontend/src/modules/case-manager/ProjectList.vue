@@ -9,7 +9,6 @@ import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
-import { sketchTiltAt, sketchToneAt } from "@/shared/helpers/sketchCard"
 import { useProjects } from "./composables/useProjects"
 import { LIBRARY_OPTIONS, type LibraryKind } from "./types"
 
@@ -107,8 +106,7 @@ async function onDeleteProject(id: number, name: string) {
           :description="item.description"
           :meta="`${item.library_kind === 'automation' ? '自动化' : '功能'} · ${item.case_count}/999`"
           icon="layers"
-          :tone="sketchToneAt(index)"
-          :tilt="sketchTiltAt(index)"
+          :seed="index"
           deletable
           delete-label="删除项目"
           @activate="enterProject(item.id)"

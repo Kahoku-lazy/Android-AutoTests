@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import { sketchTiltAt, sketchToneAt } from "@/shared/helpers/sketchCard"
+
+const DEFAULT_TILT = 0.3
 
 const props = withDefaults(
   defineProps<{
@@ -10,11 +13,12 @@ const props = withDefaults(
     tilt?: number
 
     pin?: boolean
+
+    seed?: number
   }>(),
   {
     color: "",
     tone: "",
-    tilt: 0.3,
     pin: true,
   },
 )
@@ -41,16 +45,28 @@ const COLOR_TONE: Record<string, string> = {
 
 const resolvedTone = computed(() => {
   if (props.tone) return props.tone
+  if (props.seed !== undefined && props.seed !== null) return sketchToneAt(props.seed)
   const key = props.color.replace(/^app-/, "")
   return COLOR_TONE[key] || "var(--c-dashboard)"
 })
 
+const resolvedTilt = computed(() => {
+  if (props.tilt !== undefined && props.tilt !== null) return props.tilt
+  if (props.seed !== undefined && props.seed !== null) return sketchTiltAt(props.seed)
+  return DEFAULT_TILT
+})
+
 const rootStyle = computed(() => ({
   "--ac-accent": resolvedTone.value,
-  "--ac-tilt": `${props.tilt}deg`,
+  "--ac-tilt": `${resolvedTilt.value}deg`,
 }))
 
-const rootClass = computed(() => ["ac-card", props.pin ? "ac-card--pin" : ""])
+const rootClass = computed(() => [
+  "ac-card",
+  "d-card",
+  "d-card--flat",
+  props.pin ? "ac-card--pin" : "",
+])
 </script>
 
 <template>

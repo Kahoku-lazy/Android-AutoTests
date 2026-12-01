@@ -326,3 +326,18 @@ def test_sweep_marks_only_stale_running():
     assert stale.status == AIAssistantThread.STATUS_INTERRUPTED
     assert legacy.status == AIAssistantThread.STATUS_INTERRUPTED
     assert done.status == AIAssistantThread.STATUS_DONE
+
+
+def test_create_thread_records_initiator():
+    card = _card()
+    user = _user("thread-owner")
+    response = call(
+        AssistantThreadView.as_view(),
+        user,
+        "post",
+        "/api/ai/assistants/x/threads/",
+        assistant_id=card.assistant_id,
+    )
+
+    thread = AIAssistantThread.objects.get(thread_id=response.data["thread_id"])
+    assert thread.user_id == str(user.id)

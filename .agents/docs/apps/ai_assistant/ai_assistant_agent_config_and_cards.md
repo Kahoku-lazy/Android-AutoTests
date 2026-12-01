@@ -77,6 +77,15 @@
   `eval-candidates/`、`eval-suite-scores/`。
 - 依赖：`deepeval>=4.3.5` 只在评分服务里延迟 import，并设 `DEEPEVAL_TELEMETRY_OPT_OUT=1`；它把 `click` 钉在 `<8.4.0`，与 `huggingface-hub`（cnstd→OCR）的下限冲突，属已知代价。
 
+## 技能与发起人
+
+- 助手名片多一个 `skills` 数组，存技能名；编辑器按平台 / 管理员专属 / 通用分组多选，保存时校验名字存在（未知技能 400，旧名单不变）。
+- 技能由 `engines/backend_bridge/skills/` 提供：`SKILL.md` + `tools` 声明。勾选技能即同时注册说明与声明的工具，`device_pool` 不进入「工具域」下拉。
+- `GET /api/ai/skill-catalog/` 返回技能名、描述、类型与附带工具数，供编辑器分组。
+- 对话栏新增 `user_id` 记录发起人；首次发送时写进 `snapshot.user_id`。设备工具按该身份复用设备池可见性；`admin/` 技能只在发起人为管理员（超管 / 助手作者授权）时注册。
+- 装配时 `assistant_threads._DevicePort` 用闭包把设备池 `api.py` 包成四个回调注入 `thread_agent`，`ai_assistant` 不直接 import 设备池内部实现。
+- 历史会话没有 `user_id` 时按空身份处理：只少管理员技能与私有设备，不中断对话。
+
 ## 分层纪律
 
 **写库入口只在 `api.py`** —— View / Tool 一律经 `api.py` 落库，View 直写 ORM 属违规。

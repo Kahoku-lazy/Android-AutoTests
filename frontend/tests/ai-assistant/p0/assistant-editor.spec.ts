@@ -11,6 +11,7 @@ vi.mock("@/modules/ai-assistant/api/assistants", () => ({
     { id: 1, provider: "deepseek", model_name: "deepseek-flash", model_kind: "chat" },
   ]),
   listToolCatalog: vi.fn(async () => []),
+  listSkillCatalog: vi.fn(async () => []),
   createAssistant: (payload: unknown) => createAssistant(payload),
   deleteAssistant: (id: string) => deleteAssistant(id),
   updateAssistant: vi.fn(),

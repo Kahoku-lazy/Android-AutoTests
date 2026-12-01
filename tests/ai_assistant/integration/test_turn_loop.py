@@ -24,7 +24,7 @@ def conversation(db):
 def test_two_turns_reuse_one_event_loop(monkeypatch, conversation):
     worker_ids: list[int] = []
 
-    async def fake_agent(thread_id, snapshot):
+    async def fake_agent(thread_id, snapshot, **kwargs):
         worker_ids.append(threading.get_ident())
         return object()
 

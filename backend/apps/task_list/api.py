@@ -3,7 +3,7 @@ import json
 import re
 
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from backend.apps.task_list.case_identity import case_identity_label, case_identity_rows
@@ -92,12 +92,16 @@ def _status_buckets(counts: dict[str, int]) -> dict:
     }
 
 
-def task_stats(tasks) -> dict:
-    counts = {
-        str(row["status"] or ""): int(row["count"])
-        for row in tasks.values("status").annotate(count=Count("id"))
-    }
-    return _status_buckets(counts)
+def task_stats(tasks, since=None) -> dict:
+    annotations = {"count": Count("id")}
+    if since is not None:
+        annotations["today"] = Count("id", filter=Q(created_at__gte=since))
+    rows = list(tasks.values("status").annotate(**annotations))
+    counts = {str(row["status"] or ""): int(row["count"]) for row in rows}
+    stats = _status_buckets(counts)
+    if since is not None:
+        stats["today"] = sum(int(row.get("today") or 0) for row in rows)
+    return stats
 
 
 def task_stats_by_agent(tasks, agents) -> list[dict]:

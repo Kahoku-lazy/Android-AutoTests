@@ -3,11 +3,19 @@ from __future__ import annotations
 from typing import Any
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db.models import Case, Count, IntegerField, OuterRef, Subquery, When
+from django.db.models.functions import Coalesce
 
 from utils.logs import backend_log
 
-from .models import LIBRARY_AUTOMATION, LIBRARY_FUNCTIONAL, LIBRARY_KIND_CHOICES, CaseProject
+from .models import (
+    LIBRARY_AUTOMATION,
+    LIBRARY_FUNCTIONAL,
+    LIBRARY_KIND_CHOICES,
+    AutomationCase,
+    CaseProject,
+    FunctionalCase,
+)
 
 __all__ = [
     "ConflictError",
@@ -52,10 +60,29 @@ def serialize_project(obj: CaseProject) -> dict[str, Any]:
     }
 
 
+def _case_total_subquery(model):
+    return Subquery(
+        model.objects.filter(project=OuterRef("pk"))
+        .values("project")
+        .annotate(total=Count("id"))
+        .values("total")[:1],
+        output_field=IntegerField(),
+    )
+
+
 def list_projects(*, user_id: str) -> list[dict[str, Any]]:
     qs = (
         CaseProject.objects.filter(created_by=user_id)
-        .annotate(case_count=Count("automation_cases") + Count("functional_cases"))
+        .annotate(
+            case_count=Case(
+                When(
+                    library_kind=LIBRARY_AUTOMATION,
+                    then=Coalesce(_case_total_subquery(AutomationCase), 0),
+                ),
+                default=Coalesce(_case_total_subquery(FunctionalCase), 0),
+                output_field=IntegerField(),
+            )
+        )
         .order_by("-created_at")
     )
     return [serialize_project(obj) for obj in qs]

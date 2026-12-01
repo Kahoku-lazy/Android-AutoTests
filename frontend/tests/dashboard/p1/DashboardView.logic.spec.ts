@@ -27,7 +27,6 @@ function makeRaw(): DashboardRawData {
     devices: { online: 3, total: 5 },
     cases: {
       total: 12,
-      enabled: 12,
       breakdown: [
         { project_id: 10, name: "家电冒烟", total: 8 },
         { project_id: 11, name: "空项目", total: 0 },
@@ -104,7 +103,7 @@ describe("[P1] useDashboardView（编排）", () => {
 
   it("无项目时 caseProjectCards 为空", async () => {
     const raw = makeRaw()
-    raw.cases = { total: 0, enabled: 0, breakdown: [] }
+    raw.cases = { total: 0, breakdown: [] }
     const result = await mountView(raw)
 
     expect(result.caseProjectCards.value).toEqual([])

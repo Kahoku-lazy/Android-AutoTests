@@ -236,3 +236,8 @@ dev_docs/DEV_TEST/设计方案与报告/
 # ── 本地诊断产物（ACL 修复备份、一次性命令输出，不入库）──
 _acl-recovery/
 result.json
+
+# ── dev_docs 只保留笔记目录，其余文件不再入库（历史提交不回写）──
+/dev_docs/*
+!/dev_docs/笔记/
+!/dev_docs/笔记/**

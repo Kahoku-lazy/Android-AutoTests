@@ -107,6 +107,116 @@
   border: 2px solid var(--assistant-marker);
 }
 
+.ai-chat__bubble--md {
+  white-space: normal;
+}
+
+.ai-chat__bubble--md > :first-child {
+  margin-top: 0;
+}
+
+.ai-chat__bubble--md > :last-child {
+  margin-bottom: 0;
+}
+
+.ai-chat__bubble--md h1,
+.ai-chat__bubble--md h2 {
+  margin: var(--app-space-md) 0 var(--app-space-xs);
+  font-size: var(--app-size-xl);
+  line-height: 1.3;
+}
+
+.ai-chat__bubble--md h3,
+.ai-chat__bubble--md h4,
+.ai-chat__bubble--md h5,
+.ai-chat__bubble--md h6 {
+  margin: var(--app-space-sm) 0 var(--app-space-xs);
+  font-size: var(--app-size-sm);
+  line-height: 1.4;
+}
+
+.ai-chat__bubble--md p {
+  margin: var(--app-space-xs) 0;
+}
+
+.ai-chat__bubble--md ul,
+.ai-chat__bubble--md ol {
+  margin: var(--app-space-xs) 0;
+  padding-left: var(--app-space-lg);
+}
+
+.ai-chat__bubble--md li {
+  margin: 0;
+}
+
+.ai-chat__bubble--md code {
+  padding: 2px var(--app-space-xs);
+  border-radius: 2px;
+  background: var(--app-bg-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--app-size-xs);
+}
+
+.ai-chat__bubble--md pre {
+  margin: var(--app-space-xs) 0;
+  padding: var(--app-space-sm);
+  border: 1px solid var(--app-border-strong);
+  border-radius: 2px;
+  background: var(--app-bg-subtle);
+  overflow-x: auto;
+  white-space: pre;
+  word-break: normal;
+}
+
+.ai-chat__bubble--md pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.ai-chat__bubble--md table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: var(--app-space-xs) 0;
+  border-collapse: collapse;
+  overflow-x: auto;
+}
+
+.ai-chat__bubble--md th,
+.ai-chat__bubble--md td {
+  padding: var(--app-space-xs) var(--app-space-sm);
+  border: 1px solid var(--app-border-strong);
+  font-size: var(--app-size-sm);
+  text-align: left;
+}
+
+.ai-chat__bubble--md th {
+  background: var(--app-bg-subtle);
+}
+
+.ai-chat__bubble--md blockquote {
+  margin: var(--app-space-xs) 0;
+  padding: 0 var(--app-space-sm);
+  border-left: 4px solid var(--assistant-marker);
+  color: var(--app-text-secondary);
+}
+
+.ai-chat__bubble--md a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.ai-chat__bubble--md hr {
+  margin: var(--app-space-sm) 0;
+  border: 0;
+  border-top: 1px solid var(--app-border-strong);
+}
+
+.ai-chat__bubble--md img {
+  max-width: 100%;
+  height: auto;
+}
+
 .ai-chat__running {
   margin: 0;
   color: var(--app-text-secondary);

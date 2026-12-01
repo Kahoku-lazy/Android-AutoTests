@@ -263,4 +263,32 @@ describe("助手对话", () => {
     wrapper.unmount()
     vi.useRealTimers()
   })
+
+  it("助手回复按 Markdown 渲染，用户消息保持纯文本", async () => {
+    vi.useFakeTimers()
+    api.pollThread.mockResolvedValue({
+      status: "done",
+      messages: [
+        { role: "user", content: "# 开机需求", created_at: "2026-12-01T11:00:00+08:00" },
+        {
+          role: "assistant",
+          content: "## 范围与假设\n\n- 覆盖对象：电源键\n- 观察点：指示灯",
+          created_at: "2026-12-01T11:01:00+08:00",
+        },
+      ],
+    })
+    const wrapper = mount(AssistantChat)
+    await flushPromises()
+
+    const assistant = wrapper.find(".ai-chat__row--assistant .ai-chat__bubble")
+    expect(assistant.find("h2").text()).toBe("范围与假设")
+    expect(assistant.findAll("li")).toHaveLength(2)
+
+    const user = wrapper.find(".ai-chat__row--user .ai-chat__bubble")
+    expect(user.element.tagName).toBe("P")
+    expect(user.text()).toBe("# 开机需求")
+    expect(user.find("h1").exists()).toBe(false)
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
 })

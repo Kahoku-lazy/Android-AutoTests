@@ -289,14 +289,18 @@ def get_sop_workflow(workflow_id: int) -> AISopWorkflow:
 
 
 def resolve_sop_workflow(workflow_id: int) -> dict:
+    workflow = get_workflow(workflow_id)
     release = (
         AssistantRelease.objects.filter(target_kind="workflow", target_id=str(workflow_id))
         .order_by("-version")
         .first()
     )
     if release is None:
-        return resolve_workflow(get_workflow(workflow_id))
-    return _resolved_from_release(release)
+        return resolve_workflow(workflow)
+    resolved = _resolved_from_release(release)
+    if not _release_covers(workflow, resolved):
+        return resolve_workflow(workflow)
+    return resolved
 
 
 def resolve_sop_release(workflow_id: int, version: int) -> dict:
@@ -312,10 +316,27 @@ def resolve_sop_release(workflow_id: int, version: int) -> dict:
 
 def _resolved_from_release(release: AssistantRelease) -> dict:
     payload = release.payload
+    if str(payload.get("orchestration") or "") == ORCHESTRATION_TEAM:
+        leader = dict(payload.get("leader") or {})
+        members = [dict(item) for item in payload.get("members") or [] if isinstance(item, dict)]
+        _refresh_team_run_names(leader, members)
+        return {"leader": leader, "members": members, "version": release.version}
     executor = dict(payload.get("executor") or {})
     verifier = dict(payload.get("verifier") or {})
     _refresh_run_names(executor, verifier)
     return {"executor": executor, "verifier": verifier, "version": release.version}
+
+
+def _release_covers(workflow: AISopWorkflow, resolved: dict) -> bool:
+    if workflow.orchestration == ORCHESTRATION_TEAM:
+        leader = resolved.get("leader") or {}
+        members = [item for item in resolved.get("members") or [] if isinstance(item, dict)]
+        if not leader.get("assistant_id") or not members:
+            return False
+        return all(item.get("assistant_id") for item in members)
+    executor = resolved.get("executor") or {}
+    verifier = resolved.get("verifier") or {}
+    return bool(executor.get("assistant_id")) and bool(verifier.get("assistant_id"))
 
 
 def _refresh_run_names(executor: dict, verifier: dict) -> None:
@@ -333,6 +354,21 @@ def _refresh_run_names(executor: dict, verifier: dict) -> None:
         if assistant_id and current:
             side["run_name"] = current
     align_run_names(executor, verifier)
+
+
+def _refresh_team_run_names(leader: dict, members: list[dict]) -> None:
+    sides = [leader, *members]
+    ids = [str(side.get("assistant_id") or "") for side in sides]
+    names = dict(
+        AIAssistant.objects.filter(assistant_id__in=[item for item in ids if item]).values_list(
+            "assistant_id", "display_name"
+        )
+    )
+    for side in sides:
+        assistant_id = str(side.get("assistant_id") or "")
+        current = names.get(assistant_id)
+        if assistant_id and current:
+            side["run_name"] = current
 
 
 def _release_payload_for_assistant(card: AIAssistant) -> dict:
@@ -615,39 +651,52 @@ def _published_card(assistant_id: str, message: str) -> AIAssistant:
     return card
 
 
-def publish_workflow(workflow: AISopWorkflow) -> AssistantRelease:
+def _pair_release_payload(workflow: AISopWorkflow) -> dict:
     from backend.apps.ai_assistant.services.sop_workflows import align_run_names
 
-    if workflow.release_state == "published":
-        raise ValueError("已经发布，请先改一版再发")
-    if workflow.orchestration == ORCHESTRATION_TEAM:
-        team_ids = [workflow.leader_assistant_id]
-        team_ids.extend(str(item.get("assistant_id") or "") for item in workflow.members or [])
-        for assistant_id in team_ids:
-            if assistant_id:
-                _published_card(assistant_id, "队长与成员名片都要先发布")
-    else:
-        for assistant_id in (workflow.executor_assistant_id, workflow.verifier_assistant_id):
-            if assistant_id:
-                _published_card(assistant_id, "两侧名片都要先发布")
+    executor = _published_card(workflow.executor_assistant_id, "两侧名片都要先发布")
+    verifier = _published_card(workflow.verifier_assistant_id, "两侧名片都要先发布")
     payload = {
         "name": workflow.name,
         "orchestration": workflow.orchestration,
         "kind": workflow.kind,
         "executor_assistant_id": workflow.executor_assistant_id,
         "verifier_assistant_id": workflow.verifier_assistant_id,
-        "executor": _release_payload_for_assistant(
-            AIAssistant.objects.get(assistant_id=workflow.executor_assistant_id)
-        )
-        if workflow.executor_assistant_id
-        else {},
-        "verifier": _release_payload_for_assistant(
-            AIAssistant.objects.get(assistant_id=workflow.verifier_assistant_id)
-        )
-        if workflow.verifier_assistant_id
-        else {},
+        "executor": _release_payload_for_assistant(executor),
+        "verifier": _release_payload_for_assistant(verifier),
     }
     align_run_names(payload["executor"], payload["verifier"])
+    return payload
+
+
+def _team_release_payload(workflow: AISopWorkflow) -> dict:
+    leader = _published_card(workflow.leader_assistant_id, "队长与成员名片都要先发布")
+    members = []
+    for item in workflow.members or []:
+        card = _published_card(str(item.get("assistant_id") or ""), "队长与成员名片都要先发布")
+        members.append(
+            {
+                **_release_payload_for_assistant(card),
+                "description": str(item.get("description") or ""),
+            }
+        )
+    return {
+        "name": workflow.name,
+        "orchestration": workflow.orchestration,
+        "kind": workflow.kind,
+        "leader_assistant_id": workflow.leader_assistant_id,
+        "leader": _release_payload_for_assistant(leader),
+        "members": members,
+    }
+
+
+def publish_workflow(workflow: AISopWorkflow) -> AssistantRelease:
+    if workflow.release_state == "published":
+        raise ValueError("已经发布，请先改一版再发")
+    if workflow.orchestration == ORCHESTRATION_TEAM:
+        payload = _team_release_payload(workflow)
+    else:
+        payload = _pair_release_payload(workflow)
     release = _next_release(AssistantRelease.KIND_WORKFLOW, str(workflow.id), payload)
     workflow.release_state = "published"
     workflow.revision += 1

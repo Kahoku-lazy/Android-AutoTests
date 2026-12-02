@@ -20,8 +20,10 @@ defineProps({
 .skeleton-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: var(--app-space-xs) 0;
+  gap: var(--app-space-sm);
+  padding: var(--app-space-md);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: var(--app-radius-md);
 }
 .skeleton-card__bar {
   --skeleton-shimmer-faint: var(--comp-skeleton-shimmer-faint);

@@ -197,7 +197,7 @@
   --comp-sidebar-red: var(--color-red-69);
   --comp-sidebar-teal: var(--color-teal-49);
   --comp-sidebar-yellow: var(--app-highlight, var(--c-dashboard));
-  --comp-skeleton-shimmer-base: var(--color-ink-05-a05);
+  --comp-skeleton-shimmer-base: var(--color-ink-05-a10);
   --comp-skeleton-shimmer-faint: var(--color-ink-05-a05);
   --comp-sketch-accent: var(--color-yellow-63);
   --comp-sketch-tilt: -1.2deg;

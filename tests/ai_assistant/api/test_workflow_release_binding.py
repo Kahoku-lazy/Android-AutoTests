@@ -69,6 +69,25 @@ def _workflow(executor: AIAssistant, verifier: AIAssistant) -> AISopWorkflow:
     )
 
 
+def _team_workflow(
+    config: AIModelConfig,
+) -> tuple[AISopWorkflow, AIAssistant, AIAssistant, AIAssistant]:
+    leader = _card(config, "team-lead", "队长", "队长提示词")
+    member_a = _card(config, "team-mem-a", "成员甲", "甲提示词")
+    member_b = _card(config, "team-mem-b", "成员乙", "乙提示词")
+    workflow = AISopWorkflow.objects.create(
+        name="团队流程",
+        orchestration="team",
+        kind="requirement_breakdown",
+        leader_assistant_id=leader.assistant_id,
+        members=[
+            {"assistant_id": member_a.assistant_id, "description": "拆固件"},
+            {"assistant_id": member_b.assistant_id, "description": "拆 APP"},
+        ],
+    )
+    return workflow, leader, member_a, member_b
+
+
 def _submit(user, workflow: AISopWorkflow):
     factory = APIRequestFactory()
     request = factory.post(
@@ -245,3 +264,66 @@ def test_legacy_release_payload_is_backfilled_for_run():
     resolved = assistant_api.resolve_sop_release(workflow.id, 1)
     assert task_runner._binding(resolved["executor"]).run_name == "旧执行名片"
     assert task_runner._binding(resolved["verifier"]).run_name == "旧验收名片"
+
+
+def test_team_release_freezes_leader_and_members():
+    config = _config()
+    workflow, leader, member_a, member_b = _team_workflow(config)
+
+    release = assistant_api.publish_workflow(workflow)
+
+    stored = release.payload
+    assert stored["orchestration"] == "team"
+    assert stored["leader"]["assistant_id"] == leader.assistant_id
+    assert stored["leader"]["run_name"] == "队长"
+    assert stored["leader"]["system_prompt"] == "队长提示词"
+    assert [item["assistant_id"] for item in stored["members"]] == [
+        member_a.assistant_id,
+        member_b.assistant_id,
+    ]
+    assert [item["description"] for item in stored["members"]] == ["拆固件", "拆 APP"]
+    assert "executor" not in stored
+
+    resolved = assistant_api.resolve_sop_workflow(workflow.id)
+    assert resolved["version"] == release.version
+    assert resolved["leader"]["assistant_id"] == leader.assistant_id
+    assert [item["description"] for item in resolved["members"]] == ["拆固件", "拆 APP"]
+    assert task_runner._binding(resolved["leader"]).run_name == "队长"
+    assert task_runner._binding(resolved["members"][0]).run_name == "成员甲"
+
+    leader.display_name = "新队长"
+    leader.save(update_fields=["display_name"])
+    renamed = assistant_api.resolve_sop_workflow(workflow.id)
+    assert renamed["leader"]["run_name"] == "新队长"
+    release.refresh_from_db()
+    assert release.payload["leader"]["run_name"] == "队长"
+
+
+def test_legacy_team_release_falls_back_to_live_binding():
+    config = _config()
+    workflow, leader, member_a, member_b = _team_workflow(config)
+    legacy = {
+        "name": workflow.name,
+        "orchestration": "team",
+        "kind": "requirement_breakdown",
+        "executor_assistant_id": "",
+        "verifier_assistant_id": "",
+        "executor": {},
+        "verifier": {},
+    }
+    release = AssistantRelease.objects.create(
+        target_kind="workflow", target_id=str(workflow.id), version=1, payload=legacy
+    )
+
+    resolved = assistant_api.resolve_sop_workflow(workflow.id)
+
+    assert resolved["leader"]["assistant_id"] == leader.assistant_id
+    assert [item["assistant_id"] for item in resolved["members"]] == [
+        member_a.assistant_id,
+        member_b.assistant_id,
+    ]
+    assert [item["description"] for item in resolved["members"]] == ["拆固件", "拆 APP"]
+    assert "version" not in resolved
+
+    release.refresh_from_db()
+    assert release.payload == legacy

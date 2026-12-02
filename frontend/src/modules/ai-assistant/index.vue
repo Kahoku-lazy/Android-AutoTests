@@ -16,7 +16,6 @@ import AssistantEditor from "./components/AssistantEditor.vue"
 import { useAuthUser } from "@/shared/composables/useAuthUser"
 import { listAssistants, publishAssistant } from "./api/assistants"
 import type { AssistantCard, SopWorkflow } from "./types"
-import "./tokens.css"
 import "./editor-form.css"
 
 const router = useRouter()

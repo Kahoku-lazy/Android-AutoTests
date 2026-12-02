@@ -86,7 +86,11 @@ const PALETTE = new Set([
   "--color-ink-05-a05",
   "--color-ink-05-a10",
   "--color-ink-05-a18",
+  "--color-ink-05-a06",
   "--color-ink-05-a30",
+  "--color-ink-60",
+  "--color-ink-73",
+  "--color-lime-97",
   "--color-ink-34",
   "--color-ink-42",
   "--color-ink-46",
@@ -593,11 +597,82 @@ if (canvasFonts.length > CANVAS_FONT_BASELINE || canvasSub.length > CANVAS_FONT_
 
 if (violations.length === 0) {
   console.log(`[style-gates] 批 1 通过：无 font-size < ${FONT_FLOOR}px 的硬编码`)
-  process.exit(0)
+} else {
+  console.error(`[style-gates] 批 1 硬门禁失败：${violations.length} 处 font-size < ${FONT_FLOOR}px`)
+  for (const v of violations) {
+    console.error("  " + v.file + ":" + v.line + "  " + v.size + "px  → 改用 var(--font-size-xs)")
+  }
+  process.exit(1)
 }
 
-console.error(`[style-gates] 批 1 硬门禁失败：${violations.length} 处 font-size < ${FONT_FLOOR}px`)
-for (const v of violations) {
-  console.error("  " + v.file + ":" + v.line + "  " + v.size + "px  → 改用 var(--font-size-xs)")
+/* ───────── 批 5 · 令牌层边界（token-layer-split） ───────── */
+
+const TOKEN_PATH_RE = /^shared\/styles\/tokens(\.css|\/.+\.css)$/
+
+const strayLiterals = consumption.filter((c) => !TOKEN_PATH_RE.test(c.split(":")[0]))
+if (strayLiterals.length) {
+  console.error(`[style-gates] 批 5 失败：令牌层外出现 ${strayLiterals.length} 处字面量`)
+  for (const s of strayLiterals.slice(0, 40)) console.error("  " + s)
+  console.error("  → 真值只能写在 shared/styles/tokens.css 或 tokens/*.css；消费点请用 var()")
+  process.exit(1)
 }
-process.exit(1)
+
+const TOKEN_VALUES = JSON.parse(readFileSync(join(FRONTEND, "tests/token-values.json"), "utf8"))
+const valueSet = new Set(TOKEN_VALUES)
+const COLOR_LITERAL_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g
+const tokenFiles = [
+  join(SRC, "shared/styles/tokens.css"),
+  ...(readdirSync(join(SRC, "shared/styles/tokens")).filter((f) => f.endsWith(".css")).map((f) => join(SRC, "shared/styles/tokens", f))),
+]
+const unregistered = []
+for (const f of tokenFiles) {
+  const rel = relOf(f)
+  for (const m of readFileSync(f, "utf8").matchAll(COLOR_LITERAL_RE)) {
+    const v = m[0].replace(/\s+/g, "").toLowerCase()
+    if (!valueSet.has(v)) unregistered.push(`${rel}  ${m[0]}`)
+  }
+}
+if (unregistered.length) {
+  console.error(`[style-gates] 批 5 失败：令牌层出现 ${unregistered.length} 个未登记色值`)
+  for (const u of unregistered.slice(0, 20)) console.error("  " + u)
+  console.error("  → 先登记到 frontend/tests/token-values.json")
+  process.exit(1)
+}
+
+const MODULE_ROOTS = {
+  backdrop: "app-shell--backdrop",
+  "ai-assistant": "ai-assistant-page",
+  "bug-manager": "bug-workbench",
+  "case-manager": "case-workbench",
+  "dashboard": "dashboard-workbench",
+  "device-pool": "device-workbench",
+  "knowledge-search": "knowledge-search-workbench",
+  "ops-console": "ops-workbench",
+  "report-generator": "report-workbench",
+  "serial-log": "serial-log-workbench",
+  "task-list": "task-workbench",
+}
+const scopeProblems = []
+for (const f of readdirSync(join(SRC, "shared/styles/tokens")).filter((n) => n.endsWith(".css"))) {
+  if (f === "sidebar.css") continue
+  const mod = f.replace(/\.css$/, "")
+  const root = MODULE_ROOTS[mod]
+  if (!root) {
+    scopeProblems.push(`tokens/${f} 的文件名不在模块清单内`)
+    continue
+  }
+  const css = readFileSync(join(SRC, "shared/styles/tokens", f), "utf8")
+  const selectors = [...css.matchAll(/^\s*([^\n{]+?)\s*\{/gm)].map((m) => m[1].trim())
+  for (const s of selectors) {
+    if (s !== `.${root}`) scopeProblems.push(`tokens/${f} 的选择器 "${s}" 必须是 .${root}`)
+  }
+}
+if (scopeProblems.length) {
+  console.error(`[style-gates] 批 5 失败：模块令牌文件作用域不合规 ${scopeProblems.length} 处`)
+  for (const p of scopeProblems.slice(0, 20)) console.error("  " + p)
+  process.exit(1)
+}
+
+console.log(
+  `[style-gates] 批 5 通过：令牌层外字面量 0 · 令牌值已登记 ${valueSet.size} 个 · 模块令牌作用域合规`,
+)

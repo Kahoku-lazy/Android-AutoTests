@@ -1,0 +1,11 @@
+.app-shell--backdrop {
+  --dash-bg-surface: color-mix(in srgb, var(--color-white) 22%, transparent);
+  --dash-bg-header-border: color-mix(in srgb, var(--ink) 34%, transparent);
+  --dash-bg-sidebar-card: color-mix(in srgb, var(--color-lime-97) 58%, transparent);
+  --dash-bg-footer: color-mix(in srgb, var(--app-bg-card) 42%, transparent);
+  --dash-bg-doodle-opacity: 0.2;
+  --comp-paper-mark-brown: var(--color-blue-89);
+  --comp-paper-mark-yellow: color-mix(in srgb, var(--color-cyan-74) 55%, var(--color-white));
+  --comp-paper-mark-red: color-mix(in srgb, var(--color-green-61) 40%, var(--color-white));
+  --comp-paper-mark-teal: color-mix(in srgb, var(--color-teal-49) 45%, var(--color-white));
+}

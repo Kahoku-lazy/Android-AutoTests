@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
@@ -198,7 +198,7 @@ const roleHint = computed(() => {
   font-weight: var(--app-font-weight-heavy);
   border-radius: var(--app-radius-sm);
   border: 1.5px solid var(--ink);
-  background: color-mix(in srgb, var(--paper) 55%, var(--app-bg-card));
+  background: color-mix(in srgb, var(--app-table-bg) 55%, var(--app-bg-card));
   color: var(--app-text-primary);
 }
 

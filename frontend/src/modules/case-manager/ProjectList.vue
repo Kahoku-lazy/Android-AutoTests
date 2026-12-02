@@ -74,7 +74,7 @@ async function onDeleteProject(id: number, name: string) {
     <WorkbenchHeader
       title="用例管理"
       icon="layers"
-      :icon-gradient="'linear-gradient(135deg,var(--c-case),var(--case-icon-accent))'"
+      :icon-gradient="'linear-gradient(135deg,var(--c-case),var(--sheet-icon-accent))'"
     />
 
     <div v-if="loading" class="doc-body">

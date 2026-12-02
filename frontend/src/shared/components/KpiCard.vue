@@ -132,7 +132,7 @@ function onKeydown(e: KeyboardEvent) {
   --kpi-radius: var(--comp-kpi-radius);
 
   --card-accent: var(--kpi-accent);
-  --card-bg: var(--color-white);
+  --card-bg: var(--color-lime-97);
   --card-radius: var(--kpi-radius);
   --card-tilt: var(--kpi-tilt);
 
@@ -148,9 +148,9 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card.is-clickable:hover {
   transform: rotate(0deg) translate(-1px, -1px);
   box-shadow:
-    5px 5px 0 0 color-mix(in srgb, var(--kpi-accent) 42%, var(--paper)),
-    9px 9px 0 0 color-mix(in srgb, var(--kpi-accent) 20%, var(--paper)),
-    13px 13px 0 0 color-mix(in srgb, var(--kpi-accent) 8%, var(--paper));
+    5px 5px 0 0 color-mix(in srgb, var(--kpi-accent) 42%, var(--app-shadow-base)),
+    9px 9px 0 0 color-mix(in srgb, var(--kpi-accent) 20%, var(--app-shadow-base)),
+    13px 13px 0 0 color-mix(in srgb, var(--kpi-accent) 8%, var(--app-shadow-base));
 }
 
 .kpi-card:focus-visible {
@@ -187,8 +187,8 @@ function onKeydown(e: KeyboardEvent) {
   border: 1px solid var(--kpi-tape-border);
   background: repeating-linear-gradient(
     90deg,
-    color-mix(in srgb, var(--kpi-accent) 70%, #fff),
-    color-mix(in srgb, var(--kpi-accent) 70%, #fff) 8px,
+    color-mix(in srgb, var(--kpi-accent) 70%, var(--color-white)),
+    color-mix(in srgb, var(--kpi-accent) 70%, var(--color-white)) 8px,
     var(--kpi-accent) 8px,
     var(--kpi-accent) 16px
   );
@@ -213,7 +213,7 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card__shape-inner {
   width: 6px;
   height: 6px;
-  background: var(--color-white);
+  background: var(--color-lime-97);
   border-radius: 1px;
 }
 
@@ -337,7 +337,7 @@ function onKeydown(e: KeyboardEvent) {
   flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid var(--app-live);
-  background: var(--color-white);
+  background: var(--color-lime-97);
   animation: kpiLivePulse 1.5s ease-in-out infinite;
 }
 

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import "@/modules/task-list/task-font-pilot.css"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import TaskBoard from "./components/TaskBoard.vue"
 
@@ -12,7 +11,7 @@ const PAGE_HEADER = {
 </script>
 
 <template>
-  <div class="doc-page doc-page--fixed wb-shell task-workbench task-font-pilot">
+  <div class="doc-page doc-page--fixed wb-shell task-workbench">
     <WorkbenchHeader
       :title="PAGE_HEADER.title"
       :subtitle="PAGE_HEADER.subtitle"

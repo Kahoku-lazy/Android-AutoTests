@@ -164,7 +164,6 @@ function openTask(task: RecentTask) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  --task-row-height: 68px;
   max-height: calc(var(--task-row-height) * 4 + 8px * 3);
 }
 

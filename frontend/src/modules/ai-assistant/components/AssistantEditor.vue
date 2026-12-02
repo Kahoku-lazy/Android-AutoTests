@@ -367,7 +367,7 @@ async function save(): Promise<void> {
   background: linear-gradient(
     165deg,
     var(--assistant-marker) 0%,
-    color-mix(in srgb, var(--assistant-marker) 34%, var(--paper)) 100%
+    color-mix(in srgb, var(--assistant-marker) 34%, var(--app-tint-base)) 100%
   );
 }
 
@@ -393,7 +393,7 @@ async function save(): Promise<void> {
   padding: 0 var(--app-space-md);
   border: 2px solid var(--ink);
   border-radius: 2px;
-  background: var(--paper);
+  background: var(--app-bg-card);
   color: var(--ink);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-heavy);

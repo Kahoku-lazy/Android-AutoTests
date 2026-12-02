@@ -27,9 +27,9 @@
 }
 
 .d-card--accent {
-  --card-border: 2.5px solid color-mix(in srgb, var(--card-accent) 42%, var(--paper));
+  --card-border: 2.5px solid color-mix(in srgb, var(--card-accent) 42%, var(--app-bg-card));
   --card-shadow:
-    4px 4px 0 0 color-mix(in srgb, var(--card-accent) 42%, var(--paper)),
-    8px 8px 0 0 color-mix(in srgb, var(--card-accent) 20%, var(--paper)),
-    12px 12px 0 0 color-mix(in srgb, var(--card-accent) 8%, var(--paper));
+    4px 4px 0 0 color-mix(in srgb, var(--card-accent) 42%, var(--app-shadow-base)),
+    8px 8px 0 0 color-mix(in srgb, var(--card-accent) 20%, var(--app-shadow-base)),
+    12px 12px 0 0 color-mix(in srgb, var(--card-accent) 8%, var(--app-shadow-base));
 }

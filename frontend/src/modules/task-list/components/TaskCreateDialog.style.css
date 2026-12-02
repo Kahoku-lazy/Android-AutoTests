@@ -187,7 +187,7 @@
   padding: 0 var(--app-space-md);
   border: 2px solid var(--ink);
   border-radius: 2px;
-  background: var(--paper);
+  background: var(--app-bg-card);
   color: var(--ink);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-heavy);

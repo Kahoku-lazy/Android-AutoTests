@@ -47,7 +47,7 @@ function onClick(e: MouseEvent) {
   padding: 0 14px;
   border: 2.5px solid var(--ink);
   border-radius: 2px;
-  background: var(--paper);
+  background: var(--app-bg-card);
   color: var(--app-text-primary);
   font-family: inherit;
   font-size: var(--app-size-sm, 13px);
@@ -62,7 +62,7 @@ function onClick(e: MouseEvent) {
 
 .doodle-btn--danger {
   background: var(--app-marker-red);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .doodle-btn--teal {
@@ -76,7 +76,7 @@ function onClick(e: MouseEvent) {
 }
 
 .doodle-btn--paper {
-  background: var(--paper);
+  background: var(--app-bg-card);
   color: var(--app-text-primary);
 }
 
@@ -100,13 +100,13 @@ function onClick(e: MouseEvent) {
   background: var(--dbtn-disabled-bg);
   color: var(--dbtn-disabled-ink);
   cursor: not-allowed;
-  box-shadow: 3px 3px 0 0 #bbb;
+  box-shadow: 3px 3px 0 0 var(--color-ink-73);
 }
 
 .doodle-btn.is-disabled:hover,
 .doodle-btn:disabled:hover {
   transform: none;
-  box-shadow: 3px 3px 0 0 #bbb;
+  box-shadow: 3px 3px 0 0 var(--color-ink-73);
 }
 
 @media (prefers-reduced-motion: reduce) {

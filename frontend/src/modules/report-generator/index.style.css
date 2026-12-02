@@ -134,8 +134,8 @@
 .report-workbench :deep(.sketch-sheet) {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c-report) 10%, var(--paper)),
-    color-mix(in srgb, var(--c-report) 5%, var(--paper))
+    color-mix(in srgb, var(--c-report) 10%, var(--app-tint-base)),
+    color-mix(in srgb, var(--c-report) 5%, var(--app-tint-base))
   ) !important;
   box-shadow: none;
 }
@@ -197,7 +197,7 @@
   color: var(--app-text-primary);
   border-color: var(--ink);
   background: color-mix(in srgb, var(--c-report) 20%, var(--app-bg-card));
-  box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--c-report) 40%, var(--paper));
+  box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--c-report) 40%, var(--app-shadow-base));
 }
 
 .report-source {

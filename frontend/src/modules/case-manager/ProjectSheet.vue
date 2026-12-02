@@ -220,7 +220,7 @@ onMounted(load)
     <WorkbenchHeader
       :title="projectName"
       icon="layers"
-      :icon-gradient="'linear-gradient(135deg,var(--c-case),var(--case-icon-accent))'"
+      :icon-gradient="'linear-gradient(135deg,var(--c-case),var(--sheet-icon-accent))'"
     />
     <div class="doc-body">
       <WorkbenchCrumbs back-to="/cases" back-label="返回项目列表" :items="crumbs" />

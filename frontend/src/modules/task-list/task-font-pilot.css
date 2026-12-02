@@ -1,6 +1,0 @@
-.task-font-pilot {
-  --app-font: var(--app-font-card);
-  --el-font-family: var(--app-font);
-
-  font-family: var(--app-font);
-}

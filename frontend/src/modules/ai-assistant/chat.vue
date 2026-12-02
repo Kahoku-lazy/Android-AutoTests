@@ -35,7 +35,6 @@ import type {
   ThreadLog,
   ThreadMessage,
 } from "./types"
-import "./tokens.css"
 
 const route = useRoute()
 const router = useRouter()

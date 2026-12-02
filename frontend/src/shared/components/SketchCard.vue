@@ -123,7 +123,7 @@ function onDelete(e: MouseEvent) {
   padding: var(--app-space-md) var(--app-space-md) 28px;
   text-align: left;
   cursor: pointer;
-  background: var(--color-white);
+  background: var(--color-lime-97);
   border: 1px solid var(--ink);
   border-radius: 2px;
   box-shadow: 4px 4px 0 0 var(--sketch-accent);
@@ -221,7 +221,7 @@ function onDelete(e: MouseEvent) {
 
 .sketch-card__kill:hover {
   background: var(--app-marker-red);
-  color: #fff;
+  color: var(--color-white);
   opacity: 1;
   border-style: solid;
 }

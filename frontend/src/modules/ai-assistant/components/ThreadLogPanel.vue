@@ -125,7 +125,7 @@ function cardSummary(item: ThreadLog): string {
   gap: var(--app-space-xs);
   width: 100%;
   padding: var(--app-space-md);
-  border: 1.5px dashed color-mix(in srgb, var(--assistant-marker) 70%, var(--paper));
+  border: 1.5px dashed color-mix(in srgb, var(--assistant-marker) 70%, var(--app-tint-base));
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--assistant-marker) 24%, transparent);
@@ -165,7 +165,7 @@ function cardSummary(item: ThreadLog): string {
   height: 14px;
   transform: translateX(-50%);
   border: 1px solid color-mix(in srgb, var(--assistant-marker) 38%, transparent);
-  background: color-mix(in srgb, var(--assistant-marker) 26%, var(--paper));
+  background: color-mix(in srgb, var(--assistant-marker) 26%, var(--app-tint-base));
   pointer-events: none;
 }
 

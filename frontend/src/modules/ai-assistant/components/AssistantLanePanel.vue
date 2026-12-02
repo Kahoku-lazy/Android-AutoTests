@@ -152,7 +152,7 @@ function bindRenameInput(el: Element | ComponentPublicInstance | null): void {
   flex-direction: column;
   gap: var(--app-space-sm);
   padding: var(--app-space-md);
-  background: var(--paper);
+  background: var(--app-bg-card);
 
   border: 1.5px dashed color-mix(in srgb, var(--ink) 38%, transparent);
   border-radius: var(--app-radius-md);

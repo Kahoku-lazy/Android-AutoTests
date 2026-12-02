@@ -1,7 +1,0 @@
-.case-workbench {
-  --case-border-subtle: var(--color-blue-82-a18);
-  --case-border: var(--color-blue-82-a30);
-  --case-icon-accent: var(--color-teal-67);
-  --case-z-context: var(--z-overlay);
-  --case-tree-pane-w: var(--layout-pane-left);
-}

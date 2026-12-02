@@ -1,6 +1,6 @@
 .ai-chat {
-  --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--paper));
-  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--paper));
+  --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--app-tint-base));
+  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--app-tint-base));
   --assistant-marker-gradient: linear-gradient(
     180deg,
     var(--assistant-marker) 0%,
@@ -102,7 +102,7 @@
 }
 
 .ai-chat__row--user .ai-chat__bubble {
-  background: var(--paper);
+  background: var(--app-bg-card);
   border: 2px solid var(--ink);
 }
 

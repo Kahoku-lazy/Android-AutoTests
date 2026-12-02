@@ -1,6 +1,7 @@
 :root,
 [data-theme="light"] {
-  --color-white: #f7f3e8;
+  --color-white: #ffffff;
+  --color-lime-97: #f7f3e8;
   --color-white-a60: rgba(255, 255, 255, 0.6);
 
   --color-ink-79: #c9cacc;
@@ -12,6 +13,9 @@
   --color-ink-05-a10: rgba(0, 0, 0, 0.1);
   --color-ink-05-a18: rgba(0, 0, 0, 0.18);
   --color-ink-05-a30: rgba(0, 0, 0, 0.3);
+  --color-ink-05-a06: rgba(0, 0, 0, 0.06);
+  --color-ink-60: #999999;
+  --color-ink-73: #bbbbbb;
 
   --color-red-95: #ffe9e8;
   --color-red-85: #f2c0bd;
@@ -179,7 +183,7 @@
 
   --comp-ac-card-pin-shadow: var(--color-ink-05-a18);
   --comp-kpi-radius: 2px;
-  --comp-kpi-shape-border: var(--color-white);
+  --comp-kpi-shape-border: var(--color-lime-97);
   --comp-kpi-tape-border: var(--color-indigo-13-a30);
   --comp-kpi-tilt: -0.8deg;
   --comp-mascot-antenna-tip: var(--color-red-69);
@@ -206,11 +210,11 @@
   --comp-crumb-marker: var(--color-yellow-62);
   --comp-crumb-ink: var(--color-indigo-13);
   --comp-crumb-muted: var(--color-ink-57);
-  --comp-crumb-back-bg: var(--color-white);
+  --comp-crumb-back-bg: var(--color-lime-97);
   --comp-crumb-back-shadow: 2px 2px 0 0 var(--color-indigo-13);
 
   --comp-sheet-border: 1px solid var(--color-ink-79);
-  --comp-sheet-bg: var(--color-white);
+  --comp-sheet-bg: var(--color-lime-97);
   --comp-sheet-radius: 2px 6px 2px 4px;
   --comp-sheet-shadow-x: 4px;
   --comp-sheet-shadow-y: 4px;
@@ -228,7 +232,7 @@
   --comp-dialog-border: 1px solid var(--color-ink-79);
   --comp-dialog-shadow: 4px 4px 0 0 var(--color-indigo-13);
   --comp-dialog-radius: 6px 10px 6px 10px;
-  --comp-dialog-bg: var(--color-white);
+  --comp-dialog-bg: var(--color-lime-97);
 
   --comp-device-field-fill: linear-gradient(
     135deg,
@@ -261,7 +265,7 @@
     var(--app-status-success) 85%,
     var(--app-status-success-text)
   );
-  --comp-kit-save-to: color-mix(in srgb, var(--app-status-success) 45%, var(--color-white));
+  --comp-kit-save-to: color-mix(in srgb, var(--app-status-success) 45%, var(--color-lime-97));
   --comp-kit-save-gradient: linear-gradient(
     180deg,
     var(--comp-kit-save-from),
@@ -269,7 +273,22 @@
   );
 
   --ink: var(--color-indigo-13);
-  --paper: var(--color-lime-94);
+  --paper-base: var(--color-white);
+  --paper:
+    radial-gradient(
+      86rem 68rem at -4% -8%,
+      color-mix(in srgb, var(--color-blue-89) 20%, transparent) 0%,
+      color-mix(in srgb, var(--color-blue-89) 8%, transparent) 45%,
+      transparent 70%
+    ),
+    radial-gradient(
+      92rem 74rem at 104% 108%,
+      color-mix(in srgb, var(--color-green-87) 18%, transparent) 0%,
+      color-mix(in srgb, var(--color-green-87) 7%, transparent) 46%,
+      transparent 72%
+    ),
+    var(--paper-base);
+  --login-bg: var(--color-lime-94);
   --dot: var(--color-orange-76);
 
   --c-dashboard: var(--color-yellow-63);
@@ -310,11 +329,13 @@
   --app-error: var(--color-red-69);
   --app-error-bg: var(--color-red-95);
 
-  --app-bg-card: var(--color-white);
-  --app-bg-input: var(--color-white);
+  --app-bg-card: var(--color-lime-97);
+  --app-table-bg: var(--color-lime-94);
+  --app-bg-input: var(--color-lime-97);
   --app-bg-subtle: var(--color-lime-94);
-  --app-bg-canvas: var(--paper);
-  --app-bg-muted: color-mix(in srgb, var(--ink) 4%, var(--color-white));
+  --app-bg-muted: color-mix(in srgb, var(--ink) 4%, var(--color-lime-97));
+  --app-shadow-base: var(--color-lime-94);
+  --app-tint-base: var(--color-lime-94);
 
   --app-text: var(--ink);
   --app-text-primary: var(--ink);
@@ -322,10 +343,10 @@
   --app-text-tertiary: var(--color-ink-57);
   --app-text-disabled: var(--color-ink-79);
   --app-text-muted: var(--color-ink-79);
-  --app-text-inverse: var(--color-white);
+  --app-text-inverse: var(--color-lime-97);
   --app-nav-text: var(--color-ink-34);
 
-  --app-border-light: var(--color-white);
+  --app-border-light: var(--color-lime-97);
   --app-border-lighter: var(--color-lime-94);
   --app-border-subtle: color-mix(in srgb, var(--ink) 10%, transparent);
   --app-border-strong: color-mix(in srgb, var(--ink) 24%, transparent);
@@ -340,7 +361,7 @@
   --app-btn-hover-purple: var(--color-violet-89);
   --app-btn-hover-danger: var(--color-red-85);
   --app-btn-disabled-color: var(--color-ink-79);
-  --app-page-active-bg: var(--color-white);
+  --app-page-active-bg: var(--color-lime-97);
   --app-footer-yellow-text: var(--color-yellow-24);
   --app-pushpin-light: var(--color-lime-94);
   --app-pushpin-dark: var(--color-ink-57);
@@ -429,12 +450,12 @@
   --el-color-error-light-8: var(--color-red-95);
   --el-color-error-light-9: var(--color-red-95);
 
-  --el-bg-color: var(--paper);
-  --el-bg-color-overlay: var(--color-white);
-  --el-bg-color-page: var(--paper);
+  --el-bg-color: var(--app-bg-card);
+  --el-bg-color-overlay: var(--app-bg-card);
+  --el-bg-color-page: var(--paper-base);
   --el-fill-color: var(--color-orange-76);
   --el-fill-color-darker: var(--color-orange-76);
-  --el-fill-color-blank: var(--color-white);
+  --el-fill-color-blank: var(--color-lime-97);
   --el-fill-color-light: var(--color-lime-94);
 
   --el-text-color-primary: var(--ink);

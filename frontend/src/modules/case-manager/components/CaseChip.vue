@@ -37,15 +37,15 @@ withDefaults(
 }
 
 .case-chip--p2 {
-  background: color-mix(in srgb, var(--c-case) 32%, var(--color-white));
+  background: color-mix(in srgb, var(--c-case) 32%, var(--color-lime-97));
 }
 
 .case-chip--system {
-  background: color-mix(in srgb, var(--c-workflow) 30%, var(--color-white));
+  background: color-mix(in srgb, var(--c-workflow) 30%, var(--color-lime-97));
 }
 
 .case-chip--business {
-  background: color-mix(in srgb, var(--c-element) 24%, var(--color-white));
+  background: color-mix(in srgb, var(--c-element) 24%, var(--color-lime-97));
 }
 
 .case-chip--steps {

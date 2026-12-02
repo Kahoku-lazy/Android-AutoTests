@@ -152,7 +152,7 @@ watch(
   flex-direction: column;
   gap: var(--app-space-xs);
   padding: var(--app-space-sm) 0;
-  background: var(--paper);
+  background: var(--app-bg-card);
 }
 
 .chat-composer__pending {
@@ -319,7 +319,7 @@ watch(
   padding: 0 var(--app-space-md);
   border: 2px solid var(--app-status-danger-text);
   border-radius: 2px;
-  background: var(--paper);
+  background: var(--app-bg-card);
   color: var(--app-status-danger-text);
   font-family: inherit;
   font-size: var(--app-size-sm);

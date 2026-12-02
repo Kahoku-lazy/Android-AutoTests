@@ -139,8 +139,8 @@ onMounted(async () => {
 
 <style scoped>
 .assistant-card {
-  --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--paper));
-  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--paper));
+  --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--app-tint-base));
+  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--app-tint-base));
 
   position: relative;
   display: flex;
@@ -148,7 +148,7 @@ onMounted(async () => {
   align-items: center;
   gap: var(--app-space-sm);
   padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
-  background: var(--paper);
+  background: var(--app-bg-card);
   border: 2.5px dashed var(--ink);
   border-radius: 2px;
   box-shadow: 4px 4px 0 0 var(--assistant-marker);
@@ -165,7 +165,7 @@ onMounted(async () => {
   height: 12px;
   border-radius: 50%;
   background: var(--assistant-marker);
-  box-shadow: 0 0 0 3px var(--paper);
+  box-shadow: 0 0 0 3px var(--app-bg-card);
   transform: translateX(-50%);
 }
 
@@ -264,16 +264,16 @@ onMounted(async () => {
 .assistant-card__action--config {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c-workflow) 20%, var(--paper)),
-    color-mix(in srgb, var(--c-workflow) 5%, var(--paper))
+    color-mix(in srgb, var(--c-workflow) 20%, var(--app-tint-base)),
+    color-mix(in srgb, var(--c-workflow) 5%, var(--app-tint-base))
   );
 }
 
 .assistant-card__action--chat {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c-device) 20%, var(--paper)),
-    color-mix(in srgb, var(--c-device) 5%, var(--paper))
+    color-mix(in srgb, var(--c-device) 20%, var(--app-tint-base)),
+    color-mix(in srgb, var(--c-device) 5%, var(--app-tint-base))
   );
 }
 
@@ -288,8 +288,8 @@ onMounted(async () => {
 }
 
 .sop-card {
-  --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--paper));
-  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--paper));
+  --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--app-tint-base));
+  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--app-tint-base));
 
   position: relative;
   display: flex;
@@ -375,7 +375,7 @@ onMounted(async () => {
 }
 
 .sop-card__action {
-  background: var(--paper);
+  background: var(--app-bg-card);
   cursor: pointer;
   transition:
     transform var(--app-duration-fast) var(--app-ease),
@@ -385,8 +385,8 @@ onMounted(async () => {
 .sop-card__action--config {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c-workflow) 20%, var(--paper)),
-    color-mix(in srgb, var(--c-workflow) 5%, var(--paper))
+    color-mix(in srgb, var(--c-workflow) 20%, var(--app-tint-base)),
+    color-mix(in srgb, var(--c-workflow) 5%, var(--app-tint-base))
   );
 }
 
@@ -413,7 +413,7 @@ onMounted(async () => {
   padding: 1px var(--app-space-xs);
   border: 1.5px dashed var(--ink);
   border-radius: 2px;
-  background: color-mix(in srgb, var(--c-dashboard) 32%, var(--paper));
+  background: color-mix(in srgb, var(--c-dashboard) 32%, var(--app-tint-base));
   color: var(--ink);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-heavy);
@@ -424,8 +424,8 @@ onMounted(async () => {
 .sop-card__action--publish {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c-case) 20%, var(--paper)),
-    color-mix(in srgb, var(--c-case) 5%, var(--paper))
+    color-mix(in srgb, var(--c-case) 20%, var(--app-tint-base)),
+    color-mix(in srgb, var(--c-case) 5%, var(--app-tint-base))
   );
 }
 

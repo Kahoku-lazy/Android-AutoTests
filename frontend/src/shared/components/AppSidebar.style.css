@@ -1,10 +1,4 @@
 .sidebar {
-  --sidebar-line: solid;
-  --sidebar-border: var(--size-stroke-sketch) var(--sidebar-line) var(--ink);
-  --sidebar-yellow: var(--comp-sidebar-yellow);
-  --sidebar-teal: var(--comp-sidebar-teal);
-  --sidebar-red: var(--comp-sidebar-red);
-
   flex: 0 0 var(--side-w, 228px);
   width: var(--side-w, 228px);
   min-width: var(--side-w, 228px);

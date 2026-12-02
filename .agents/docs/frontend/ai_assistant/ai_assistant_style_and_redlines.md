@@ -1,7 +1,7 @@
 # ai-assistant · 样式与红线
 
 > 归属模块：`frontend/src/modules/ai-assistant` ｜ 类型：模块功能开发说明
-> 代码真相源：`frontend/src/modules/ai-assistant/tokens.css`、`helpers/marker.ts`、`frontend/src/shared/styles/tokens.css`、`frontend/tests/check-dashed-whitelist.mjs`
+> 代码真相源：`frontend/src/shared/styles/tokens/ai-assistant.css`、`helpers/marker.ts`、`frontend/src/shared/styles/tokens.css`、`frontend/tests/check-dashed-whitelist.mjs`
 > 上级约束：根 `AGENTS.md`、`frontend/AGENTS.md` ｜ 模块索引：`frontend/AGENTS.md`
 
 ## 样式

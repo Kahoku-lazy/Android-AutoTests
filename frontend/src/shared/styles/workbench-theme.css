@@ -24,7 +24,7 @@
 .wb-shell .el-button.wb-btn:hover {
   background: var(--c-dashboard);
   transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 1px 1px 0 var(--color-ink-05-a06);
 }
 
 .wb-shell .wb-btn.el-button--primary,

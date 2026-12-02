@@ -96,16 +96,15 @@
   --color-purple-56: #c050d0;
   --color-purple-47: #9741b0;
 
-  --font-body:
-    "TaskPilotNaipao", "TaskPilotChinese", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC",
-    "Microsoft YaHei", system-ui, sans-serif;
+  --font-body: "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-hand:
+    "App Hand", "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "Consolas", "Cascadia Mono", ui-monospace, monospace;
   --font-card: var(--font-body);
-  --font-card-title: var(--font-body);
-  --font-card-number: "TaskPilotLatin", var(--font-body);
+  --font-card-title: var(--font-hand);
+  --font-card-number: "App Num", var(--font-body);
   --font-brand:
-    "Ziku FeiYang", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
-    sans-serif;
+    "App Brand", "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
 
   --font-size-xs: 16px;
   --font-size-sm: 20px;

@@ -12,21 +12,21 @@ pytestmark = [pytest.mark.unit, pytest.mark.arch]
 
 
 class TestReportFontContract:
-    def test_body_font_starts_with_harmonyos(self):
+    def test_body_font_starts_with_app_sans_alias(self):
         content = RENDER.read_text(encoding="utf-8")
-        assert '"HarmonyOS Sans SC","PingFang SC","Noto Sans SC"' in content
+        assert '"App Sans","PingFang SC","Noto Sans SC"' in content
         assert '"Cascadia Mono","Noto Sans SC"' not in content
 
     def test_platform_font_is_loaded_from_same_origin(self):
         content = RENDER.read_text(encoding="utf-8")
         assert "loadPlatformFont" in content
-        assert "/fonts/harmonyos-sans/harmonyos-sans.css" in content
+        assert "/fonts/fonts.css" in content
         assert "location.href" in content
 
     def test_brand_font_stays_inlined(self):
         content = RENDER.read_text(encoding="utf-8")
         assert "_brand_font_src" in content
-        assert 'font-family: "Ziku FeiYang"' in content
+        assert 'font-family: "App Brand"' in content
 
 
 class TestReportBlocksContract:

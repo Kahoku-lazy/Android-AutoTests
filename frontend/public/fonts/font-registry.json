@@ -1,0 +1,20 @@
+{
+  "allowedFiles": [
+    "public/fonts/fonts.css",
+    "src/shared/styles/tokens.css",
+    "src/shared/helpers/chartFont.ts"
+  ],
+  "systemFamilies": [
+    "PingFang SC",
+    "Noto Sans SC",
+    "Microsoft YaHei",
+    "system-ui",
+    "sans-serif",
+    "serif",
+    "monospace",
+    "Consolas",
+    "Cascadia Mono",
+    "ui-monospace"
+  ],
+  "cssKeywords": ["inherit", "initial", "unset", "revert", "revert-layer"]
+}

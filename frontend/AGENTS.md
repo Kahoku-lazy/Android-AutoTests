@@ -17,6 +17,10 @@
 
 1. 字体使用必须遵循[`font-assets.md`](../.agents/rules/frontend/theme-assets/font-assets.md)
 
+### 2. 侧边栏设计
+
+1. 侧栏样式一律遵循 [`sidebar_theme_and_typography.md`](../.agents/docs/frontend/sidebar/sidebar_theme_and_typography.md)。
+
 ## 怎么用
 
 1. 先读上面的「技术规范」与根 `AGENTS.md`。
@@ -46,6 +50,7 @@
 | report-generator | [report_generator_layout_and_closeout.md](../.agents/docs/frontend/report_generator/report_generator_layout_and_closeout.md) | 版式与 `--c-report`、`constants.ts` 唯一真相源、关单附加项 |
 | serial-log | [serial_log_entry_and_permissions.md](../.agents/docs/frontend/serial_log/serial_log_entry_and_permissions.md) | `/serial-log` 入口、两个模块私有 Tab、`/api/serial-log/` 端点与超管权限 |
 | serial-log | [serial_log_style_and_redlines.md](../.agents/docs/frontend/serial_log/serial_log_style_and_redlines.md) | 多根节点面板的样式归属、`--c-device` 强调色、三条红线 |
+| sidebar | [sidebar_theme_and_typography.md](../.agents/docs/frontend/sidebar/sidebar_theme_and_typography.md) | L1 侧栏的排版令牌族与 14 落点表、颜色与几何、9 条红线、改法与验证 |
 | task-list | [task_list_task_board_page.md](../.agents/docs/frontend/task_list/task_list_task_board_page.md) | `/tasks` 任务清单职责、任务无详情页、`/api/tasks/*` 出口与 `report_run` 契约 |
 | task-list | [task_list_redlines_and_verify.md](../.agents/docs/frontend/task_list/task_list_redlines_and_verify.md) | 只做/禁止对照表、快速验证命令 |
 

@@ -4,6 +4,58 @@
   --sidebar-yellow: var(--comp-sidebar-yellow);
   --sidebar-teal: var(--comp-sidebar-teal);
   --sidebar-red: var(--comp-sidebar-red);
+  --sidebar-group-data: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--c-workflow) 30%, var(--ink)) 0%,
+    color-mix(in srgb, var(--c-workflow) 45%, var(--ink)) 100%
+  );
+  --sidebar-group-ai-tasks: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--c-case) 30%, var(--ink)) 0%,
+    color-mix(in srgb, var(--c-case) 45%, var(--ink)) 100%
+  );
+  --sidebar-group-ops: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--c-ops) 30%, var(--ink)) 0%,
+    color-mix(in srgb, var(--c-ops) 45%, var(--ink)) 100%
+  );
+
+  --sidebar-font-brand: var(--app-font-brand);
+  --sidebar-font-ui: var(--app-font);
+
+  --sidebar-size-brand: var(--app-size-xl);
+  --sidebar-size-nav: var(--app-size-18);
+  --sidebar-size-user: var(--app-size-md);
+  --sidebar-size-mark: var(--app-size-lg);
+  --sidebar-size-sub: var(--app-size-md);
+  --sidebar-size-group: var(--app-size-md);
+  --sidebar-size-badge: var(--app-size-xs);
+  --sidebar-size-meta: var(--app-size-md);
+
+  --sidebar-weight-brand: var(--app-font-weight-regular);
+  --sidebar-weight-group: var(--app-font-weight-regular);
+  --sidebar-weight-nav: var(--app-font-weight-medium);
+  --sidebar-weight-nav-active: var(--app-font-weight-semibold);
+  --sidebar-weight-footer: var(--app-font-weight-regular);
+  --sidebar-weight-item: var(--app-font-weight-bold);
+  --sidebar-weight-item-active: var(--app-font-weight-heavy);
+  --sidebar-weight-meta: var(--app-font-weight-semibold);
+
+  --sidebar-color-text: var(--app-text-primary);
+  --sidebar-color-group: var(--app-text-secondary);
+  --sidebar-color-status: var(--app-status-success-text);
+  --sidebar-color-on-danger: var(--app-bg-card);
+  --sidebar-color-danger-text: var(--app-status-danger-text);
+
+  --sidebar-lh-tight: var(--app-line-height-tight);
+  --sidebar-lh-icon: 1;
+  --sidebar-lh-badge: 16px;
+  --sidebar-lh-badge-dev: 15px;
+
+  --sidebar-tracking-brand: -0.02em;
+  --sidebar-tracking-none: 0;
+  --sidebar-tracking-group: 0.06em;
+  --sidebar-tracking-badge: 0.03em;
 
   flex: 0 0 var(--side-w, 228px);
   width: var(--side-w, 228px);
@@ -18,8 +70,8 @@
   z-index: var(--z-raised);
   border-right: var(--sidebar-border);
   box-shadow: none;
-  color: var(--app-text-primary);
-  font-family: var(--app-font);
+  color: var(--sidebar-color-text);
+  font-family: var(--sidebar-font-ui);
   transition:
     width var(--app-duration-slow) var(--app-ease),
     min-width var(--app-duration-slow) var(--app-ease),
@@ -49,12 +101,12 @@
   border-radius: 2px;
   background: var(--color-white);
   box-shadow: 2px 2px 0 0 var(--sidebar-teal);
-  color: var(--app-text-primary);
-  font-family: var(--app-font);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-heavy);
+  color: var(--sidebar-color-text);
+  font-family: var(--sidebar-font-ui);
+  font-size: var(--sidebar-size-meta);
+  font-weight: var(--sidebar-weight-item-active);
   cursor: pointer;
-  line-height: 1;
+  line-height: var(--sidebar-lh-icon);
   display: grid;
   place-items: center;
   transition:
@@ -112,16 +164,17 @@
   display: grid;
   place-items: center;
   border-radius: 2px;
-  font-size: var(--app-size-md);
-  line-height: 1;
+  font-size: var(--sidebar-size-meta);
+  line-height: var(--sidebar-lh-icon);
 }
 .sidebar__icon-logout {
   border: 2px solid var(--ink);
   background: var(--sidebar-red);
   cursor: pointer;
-  font-family: var(--app-font);
-  font-size: var(--app-size-md);
-  color: var(--app-bg-card);
+  font-family: var(--sidebar-font-ui);
+  font-size: var(--sidebar-size-meta);
+  font-weight: var(--sidebar-weight-footer);
+  color: var(--sidebar-color-on-danger);
   padding: var(--app-space-xs);
   border-radius: 2px;
   box-shadow: 2px 2px 0 0 var(--ink);
@@ -177,19 +230,19 @@
   margin: 0;
   padding: 0 14px;
   border-bottom: var(--sidebar-border);
-  letter-spacing: -0.02em;
-  color: var(--app-text-primary);
+  letter-spacing: var(--sidebar-tracking-brand);
+  color: var(--sidebar-color-text);
   text-decoration: none;
   cursor: pointer;
 }
 .sidebar__header:hover {
-  color: var(--app-text-primary);
+  color: var(--sidebar-color-text);
 }
 .sidebar__brand {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: var(--app-line-height-tight);
+  line-height: var(--sidebar-lh-tight);
 }
 
 .brand-mark {
@@ -203,14 +256,14 @@
 .brand-title {
   display: block;
 
-  font-family: var(--app-font-brand);
-  font-size: var(--app-size-xl);
-  font-weight: var(--app-font-weight-regular);
-  letter-spacing: 0;
+  font-family: var(--sidebar-font-brand);
+  font-size: var(--sidebar-size-brand);
+  font-weight: var(--sidebar-weight-brand);
+  letter-spacing: var(--sidebar-tracking-none);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--app-text-primary);
+  color: var(--sidebar-color-text);
 }
 
 .brand-accent {
@@ -243,14 +296,31 @@
 }
 .sidebar__group-label {
   padding: 0 10px 8px;
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.06em;
+  font-size: var(--sidebar-size-group);
+  font-weight: var(--sidebar-weight-group);
+  letter-spacing: var(--sidebar-tracking-group);
   text-transform: uppercase;
 
-  color: var(--app-text-secondary);
-  line-height: var(--app-line-height-tight);
+  color: var(--sidebar-color-group);
+  line-height: var(--sidebar-lh-tight);
   user-select: none;
+}
+.sidebar__group-label--data,
+.sidebar__group-label--ai-tasks,
+.sidebar__group-label--ops {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.35px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.sidebar__group-label--data {
+  background-image: var(--sidebar-group-data);
+}
+.sidebar__group-label--ai-tasks {
+  background-image: var(--sidebar-group-ai-tasks);
+}
+.sidebar__group-label--ops {
+  background-image: var(--sidebar-group-ops);
 }
 
 .sidebar-menu__item {
@@ -263,10 +333,10 @@
   min-height: 46px;
   padding: 10px 12px;
   margin-bottom: 6px;
-  font-family: var(--app-font);
-  font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-bold);
-  color: var(--app-text-primary);
+  font-family: var(--sidebar-font-ui);
+  font-size: var(--sidebar-size-nav);
+  font-weight: var(--sidebar-weight-nav);
+  color: var(--sidebar-color-text);
   text-align: left;
   text-decoration: none;
   background: transparent;
@@ -299,7 +369,7 @@
 .nav-lucide-icon {
   width: 14px;
   height: 14px;
-  color: var(--app-text-primary);
+  color: var(--sidebar-color-text);
   stroke-width: 2;
 }
 .nav-lucide-icon--sub {
@@ -309,16 +379,16 @@
 
 .sidebar-menu__item:hover {
   background: color-mix(in srgb, var(--sidebar-yellow) 28%, transparent);
-  color: var(--app-text-primary);
+  color: var(--sidebar-color-text);
   transform: rotate(-0.4deg);
 }
 .sidebar-menu__item:hover .nav-lucide-icon {
-  color: var(--app-text-primary);
+  color: var(--sidebar-color-text);
 }
 
 .sidebar-menu__item.active {
-  color: var(--app-text-primary);
-  font-weight: var(--app-font-weight-heavy);
+  color: var(--sidebar-color-text);
+  font-weight: var(--sidebar-weight-nav-active);
   background: var(--sidebar-yellow);
   border: var(--sidebar-border);
   border-radius: 2px;
@@ -331,8 +401,8 @@
 }
 .sidebar-menu__item.active .nav-lucide-icon,
 .sidebar-menu__item.active .sidebar-menu__label {
-  color: var(--app-text-primary);
-  font-weight: var(--app-font-weight-heavy);
+  color: var(--sidebar-color-text);
+  font-weight: var(--sidebar-weight-nav-active);
 }
 .sidebar-menu__item.active::before,
 .sidebar-menu__item.active::after {
@@ -343,37 +413,37 @@
 .sidebar-menu__label {
   flex: 1;
   min-width: 0;
-  line-height: var(--app-line-height-tight);
+  line-height: var(--sidebar-lh-tight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--sidebar-size-nav);
+  font-weight: var(--sidebar-weight-nav);
 }
 
 .sidebar-menu__badge {
   flex-shrink: 0;
   padding: 2px 7px;
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
-  letter-spacing: 0.03em;
-  color: var(--app-text-primary);
+  font-size: var(--sidebar-size-badge);
+  font-weight: var(--sidebar-weight-item);
+  letter-spacing: var(--sidebar-tracking-badge);
+  color: var(--sidebar-color-text);
   background: var(--color-white);
   border-radius: 2px;
-  line-height: 16px;
+  line-height: var(--sidebar-lh-badge);
   margin-left: auto;
   border: 1.5px solid var(--ink);
 }
 
 .sidebar-menu__badge--dev {
   background: var(--app-status-danger-bg);
-  border-color: var(--app-status-danger-text);
-  color: var(--app-status-danger-text);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0;
-  line-height: 15px;
+  border-color: var(--sidebar-color-danger-text);
+  color: var(--sidebar-color-danger-text);
+  font-size: var(--sidebar-size-badge);
+  font-weight: var(--sidebar-weight-meta);
+  letter-spacing: var(--sidebar-tracking-none);
+  line-height: var(--sidebar-lh-badge-dev);
   padding: 1px 6px;
 }
 .sidebar-menu__badge--pending {
@@ -386,22 +456,23 @@
 
 .sidebar-menu__item.active .sidebar-menu__badge--dev {
   background: var(--app-status-danger-bg);
-  border-color: var(--app-status-danger-text);
-  color: var(--app-status-danger-text);
+  border-color: var(--sidebar-color-danger-text);
+  color: var(--sidebar-color-danger-text);
 }
 
 .sidebar-menu__item--group {
   width: 100%;
   text-align: left;
-  font-family: var(--app-font);
+  font-family: var(--sidebar-font-ui);
 }
 .sidebar-menu__chevron {
   flex-shrink: 0;
   margin-left: auto;
-  font-size: var(--app-size-sm);
-  color: var(--app-text-primary);
+  font-size: var(--sidebar-size-mark);
+  font-weight: var(--sidebar-weight-item);
+  color: var(--sidebar-color-text);
   opacity: 0.55;
-  line-height: 1;
+  line-height: var(--sidebar-lh-icon);
   transition: transform var(--app-duration) var(--app-ease);
 }
 .sidebar-menu__chevron.open {
@@ -426,7 +497,9 @@
   margin-bottom: 4px;
 }
 .sidebar-menu__item--sub .sidebar-menu__label {
-  font-size: var(--app-size-md);
+  font-size: var(--sidebar-size-sub);
+  font-weight: var(--sidebar-weight-item);
+  color: var(--sidebar-color-text);
 }
 .sidebar-menu__item--sub.active {
   transform: rotate(-0.4deg);
@@ -459,17 +532,17 @@
   padding: 0;
   border: none;
   background: transparent;
-  font-family: var(--app-font);
-  font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-bold);
-  color: var(--app-text-primary);
+  font-family: var(--sidebar-font-ui);
+  font-size: var(--sidebar-size-user);
+  font-weight: var(--sidebar-weight-footer);
+  color: var(--sidebar-color-text);
   text-align: left;
   margin: 3px 0;
 }
 .sidebar__user-status {
-  font-size: var(--app-size-md);
-  color: var(--app-status-success-text);
-  font-weight: var(--app-font-weight-semibold);
+  font-size: var(--sidebar-size-meta);
+  color: var(--sidebar-color-status);
+  font-weight: var(--sidebar-weight-footer);
 }
 .sidebar__user-row {
   display: flex;
@@ -479,25 +552,26 @@
 }
 .sidebar__user-name {
   display: inline-block;
-  color: var(--app-text-primary);
-  font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-bold);
+  color: var(--sidebar-color-text);
+  font-size: var(--sidebar-size-user);
+  font-weight: var(--sidebar-weight-footer);
 }
 
 .logout-btn {
   background: var(--sidebar-red) !important;
   border: 2px solid var(--ink) !important;
   border-radius: 2px !important;
-  color: var(--app-bg-card) !important;
-  font-weight: var(--app-font-weight-bold) !important;
-  font-size: var(--app-size-md) !important;
+  color: var(--sidebar-color-on-danger) !important;
+  font-family: var(--sidebar-font-ui) !important;
+  font-weight: var(--sidebar-weight-footer) !important;
+  font-size: var(--sidebar-size-meta) !important;
   padding: 4px 12px !important;
   box-shadow: 2px 2px 0 0 var(--ink) !important;
 }
 .logout-btn:hover {
   background: var(--sidebar-red) !important;
   border-color: var(--ink) !important;
-  color: var(--app-bg-card) !important;
+  color: var(--sidebar-color-on-danger) !important;
   transform: translate(-1px, -1px) !important;
   box-shadow: 3px 3px 0 0 var(--ink) !important;
 }

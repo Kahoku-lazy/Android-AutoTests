@@ -1,4 +1,4 @@
-.ops-workbench :deep(.sketch-sheet) {
+﻿.ops-workbench :deep(.sketch-sheet) {
   box-shadow: none;
 }
 
@@ -95,7 +95,7 @@
 }
 
 .ops-identity--user {
-  background: color-mix(in srgb, var(--paper) 55%, var(--app-bg-card));
+  background: color-mix(in srgb, var(--app-table-bg) 55%, var(--app-bg-card));
   border-color: var(--app-border-strong);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);

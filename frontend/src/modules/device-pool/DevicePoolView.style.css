@@ -118,7 +118,7 @@
 }
 
 .device-workbench :deep(.el-button--danger:not(.is-plain)) {
-  color: var(--color-white) !important;
+  color: var(--color-lime-97) !important;
 }
 
 .device-workbench :deep(.el-button.is-disabled) {

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue"
 import type { OpsUser } from "../types"
 
@@ -47,7 +47,7 @@ const initial = computed(() => (props.user.username || "?").slice(0, 1).toUpperC
 }
 
 .ops-avatar--user {
-  background: color-mix(in srgb, var(--paper) 55%, var(--app-bg-card));
+  background: color-mix(in srgb, var(--app-table-bg) 55%, var(--app-bg-card));
 }
 
 .ops-identity-cell__text {

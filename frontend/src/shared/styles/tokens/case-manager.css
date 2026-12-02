@@ -1,0 +1,31 @@
+﻿.case-workbench {
+  --app-bg-card: #f7f3e8;
+  --app-bg-subtle: #f3efe2;
+  --app-font-mono: var(--font-mono);
+  --app-font-weight-bold: 700;
+  --app-font-weight-heavy: 800;
+  --app-line-height-normal: 1.5;
+  --app-line-height-relaxed: 1.7;
+  --app-line-height-tight: 1.25;
+  --app-radius-md: 6px 10px;
+  --app-radius-pill: 4px 10px 6px 8px;
+  --app-radius-sm: 4px 8px;
+  --app-size-sm: 20px;
+  --app-size-xs: 16px;
+  --app-space-lg: 24px;
+  --app-space-md: 16px;
+  --app-space-sm: 8px;
+  --app-space-xs: 4px;
+  --app-status-danger-text: #b23838;
+  --app-text-muted: #c9cacc;
+  --app-text-primary: #1e1e24;
+  --app-text-secondary: #6b6b74;
+  --c-case: #4ecdc4;
+  --c-dashboard: #f7c948;
+  --c-element: #a78bfa;
+  --c-runner: #ffb5a7;
+  --c-workflow: #89cff0;
+  --ink: #1e1e24;
+  --sheet-border-subtle: rgba(162, 209, 254, 0.18);
+  --sheet-icon-accent: #6ee7d8;
+}

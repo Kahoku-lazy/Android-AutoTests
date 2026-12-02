@@ -301,7 +301,7 @@ onMounted(load)
   padding: 0 var(--app-space-sm);
   border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   border-radius: var(--app-radius-sm);
-  background: var(--paper);
+  background: var(--app-bg-card);
   color: var(--app-text-primary);
   font-family: inherit;
   font-size: var(--app-size-sm);
@@ -319,7 +319,7 @@ onMounted(load)
   padding: var(--app-space-sm);
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: var(--app-radius-sm);
-  background: color-mix(in srgb, var(--c-case) 6%, var(--paper));
+  background: color-mix(in srgb, var(--c-case) 6%, var(--app-tint-base));
 }
 
 .bank-form__step-title {

@@ -80,9 +80,9 @@
 
 .step-drawer__input {
   width: 100%;
-  border: 2px solid var(--case-border-subtle);
+  border: 2px solid var(--sheet-border-subtle);
   border-radius: var(--app-radius-md);
-  background: var(--paper);
+  background: var(--app-bg-card);
   color: var(--app-text-primary);
   font-family: inherit;
   font-size: var(--app-size-sm);

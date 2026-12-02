@@ -1,0 +1,43 @@
+﻿.bug-workbench {
+  --app-bg-card: #f7f3e8;
+  --app-bg-subtle: #f3efe2;
+  --app-border-light: #f7f3e8;
+  --app-border-strong: color-mix(in srgb, #1e1e24 24%, transparent);
+  --app-duration-fast: 0.12s;
+  --app-font-display: var(--font-body);
+  --app-font-mono: var(--font-mono);
+  --app-font-weight-bold: 700;
+  --app-font-weight-heavy: 800;
+  --app-font-weight-semibold: 600;
+  --app-line-height-relaxed: 1.7;
+  --app-line-height-snug: 1.4;
+  --app-offline: #c9cacc;
+  --app-radius-md: 6px 10px;
+  --app-radius-sm: 4px 8px;
+  --app-size-md: 16px;
+  --app-size-sm: 20px;
+  --app-size-xs: 16px;
+  --app-space-lg: 24px;
+  --app-space-md: 16px;
+  --app-space-sm: 8px;
+  --app-space-xl: 32px;
+  --app-space-xs: 4px;
+  --app-status-success-bg: #c8f5d0;
+  --app-status-success-text: #2d7a31;
+  --app-status-warning-bg: #fff8e0;
+  --app-text-primary: #1e1e24;
+  --app-text-secondary: #6b6b74;
+  --app-warning-text: #826208;
+  --c-ai: #e879f9;
+  --c-case: #4ecdc4;
+  --c-element: #a78bfa;
+  --c-report: #7c6f83;
+  --c-runner: #ffb5a7;
+  --c-workflow: #89cff0;
+  --comp-bug-error-fill: linear-gradient(
+    135deg,
+    color-mix(in srgb, #f56b6a 18%, transparent),
+    color-mix(in srgb, #f56b6a 6%, transparent)
+  );
+  --ink: #1e1e24;
+}

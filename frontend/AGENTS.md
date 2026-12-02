@@ -30,6 +30,7 @@
 |------|--------|
 | [frontend_project_structure.md](../.agents/docs/frontend/frontend_project_structure.md) | `public/` 与 `src/` 的分工、模块模板结构（按需取用）、L0–L5 布局区域与模块拥有的层级 |
 | [frontend_vue_conventions.md](../.agents/docs/frontend/frontend_vue_conventions.md) | 7 条硬性规范（组件只渲染、禁魔法字符串、PascalCase、500 行拆分、字号只取刻度）+ 组合式 API 偏好与示例 |
+| [theme_token_first_workflow.md](../.agents/docs/frontend/theme_token_first_workflow.md) | 主题换色/换肤的令牌先行顺序、令牌归属、反例与门禁 |
 
 ## 模块 → 文档
 

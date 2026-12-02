@@ -1,0 +1,26 @@
+.knowledge-search-workbench {
+  --app-bg-card: #f7f3e8;
+  --app-duration-fast: 0.12s;
+  --app-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --app-font-mono: var(--font-mono);
+  --app-font-weight-bold: 700;
+  --app-font-weight-heavy: 800;
+  --app-font-weight-semibold: 600;
+  --app-line-height-normal: 1.5;
+  --app-radius-md: 6px 10px;
+  --app-radius-sm: 4px 8px;
+  --app-size-md: 16px;
+  --app-size-sm: 20px;
+  --app-size-xs: 16px;
+  --app-space-lg: 24px;
+  --app-space-md: 16px;
+  --app-space-sm: 8px;
+  --app-space-xs: 4px;
+  --app-status-danger: #ffb5a7;
+  --app-status-danger-text: #b23838;
+  --app-status-purple: #c7b6f8;
+  --app-text-primary: #1e1e24;
+  --app-text-secondary: #6b6b74;
+  --c-case: #4ecdc4;
+  --ink: #1e1e24;
+}

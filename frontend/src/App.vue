@@ -6,10 +6,11 @@ import PaperDoodles from "@/shared/components/PaperDoodles.vue"
 
 const route = useRoute()
 const showSidebar = computed(() => route.path !== "/login")
+const showBackdrop = computed(() => route.path !== "/login")
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'app-shell--backdrop': showBackdrop }">
     <AppSidebar v-if="showSidebar" />
     <main class="main-content">
       <PaperDoodles v-if="showSidebar" />
@@ -35,6 +36,19 @@ const showSidebar = computed(() => route.path !== "/login")
   z-index: var(--z-base);
   background: var(--paper);
   overflow: hidden;
+}
+
+.app-shell--backdrop :deep(.paper-doodles) {
+  opacity: var(--dash-bg-doodle-opacity);
+}
+
+.app-shell--backdrop :deep(.wb-header) {
+  background: transparent !important;
+  border-bottom-color: var(--dash-bg-header-border) !important;
+}
+
+.app-shell--backdrop :deep(.doc-section) {
+  background: var(--dash-bg-surface) !important;
 }
 
 .main-content {

@@ -208,3 +208,36 @@ def test_draft_avatar_is_hidden_from_plain_user():
     visible = _avatar(plain, created.data["assistant_id"])
     assert visible.status_code == 200
     assert visible.data["avatar"]
+
+
+def test_create_with_skill_roundtrip():
+    from backend.apps.ai_assistant.models import AIAssistant
+
+    config = _config()
+    author = _author("author-skill")
+    response = call(author, "post", _payload(config, skills=["device-management"]))
+
+    assert response.status_code == 201
+    assert response.data["skills"] == ["device-management"]
+    card = AIAssistant.objects.get(assistant_id=response.data["assistant_id"])
+    assert card.skills == ["device-management"]
+
+
+def test_unknown_skill_is_rejected_and_keeps_old_list():
+    from backend.apps.ai_assistant.models import AIAssistant
+
+    config = _config()
+    author = _author("author-bad-skill")
+    created = call(author, "post", _payload(config, skills=["device-management"]))
+    assistant_id = created.data["assistant_id"]
+
+    response = call(
+        author,
+        "patch",
+        _payload(config, skills=["nope"], revision=created.data["revision"]),
+        assistant_id=assistant_id,
+    )
+
+    assert response.status_code == 400
+    assert "nope" in str(response.data)
+    assert AIAssistant.objects.get(assistant_id=assistant_id).skills == ["device-management"]

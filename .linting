@@ -17,7 +17,7 @@ depends_on = ["backend.apps.ai_assistant"]
 
 [[modules]]
 path = "backend.apps.ai_assistant"
-depends_on = ["backend.apps.model_config", "backend.apps.usage_ledger", "engines.ae_harness", "engines.backend_bridge"]
+depends_on = ["backend.apps.device_pool", "backend.apps.model_config", "backend.apps.usage_ledger", "engines.ae_harness", "engines.backend_bridge"]
 
 [[modules]]
 path = "backend.apps.bug_manager"
@@ -126,8 +126,8 @@ unmatched_ignore_imports_alerting = "error"
 slug = "ai-assistant-cross-app"
 name = "ai_assistant may only use the public surface of other apps"
 source = ["backend.apps.ai_assistant"]
-forbidden = ["backend.apps.accounts", "backend.apps.bug_manager", "backend.apps.case_manager", "backend.apps.dashboard", "backend.apps.device_pool", "backend.apps.knowledge_search.**", "backend.apps.ops_console", "backend.apps.report_generator", "backend.apps.serial_log", "backend.apps.task_list", "backend.apps.usage_ledger.**"]
-ignore_imports = ["backend.apps.ai_assistant.** -> backend.apps.usage_ledger.api"]
+forbidden = ["backend.apps.accounts", "backend.apps.bug_manager", "backend.apps.case_manager", "backend.apps.dashboard", "backend.apps.device_pool.**", "backend.apps.knowledge_search.**", "backend.apps.ops_console", "backend.apps.report_generator", "backend.apps.serial_log", "backend.apps.task_list", "backend.apps.usage_ledger.**"]
+ignore_imports = ["backend.apps.ai_assistant.** -> backend.apps.device_pool.api", "backend.apps.ai_assistant.** -> backend.apps.usage_ledger.api"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "error"
 

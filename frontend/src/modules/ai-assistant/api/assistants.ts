@@ -5,6 +5,7 @@ import type {
   SopWorkflow,
   AssistantThread,
   ModelOption,
+  SkillCatalogItem,
   ThreadAttachment,
   ThreadLog,
   ThreadMessage,
@@ -37,12 +38,18 @@ export async function listToolCatalog(): Promise<ToolCatalogDomain[]> {
   return data.data || []
 }
 
+export async function listSkillCatalog(): Promise<SkillCatalogItem[]> {
+  const { data } = await djangoClient.get<DjangoResponse<SkillCatalogItem[]>>("/ai/skill-catalog/")
+  return data.data || []
+}
+
 export async function createAssistant(payload: {
   display_name: string
   model_config_id: number
   system_prompt: string
   agent_kind: string
   tools: ToolSelection[]
+  skills: string[]
   avatar?: File | null
 }): Promise<AssistantCard> {
   const body = new FormData()
@@ -51,6 +58,7 @@ export async function createAssistant(payload: {
   body.set("system_prompt", payload.system_prompt)
   body.set("agent_kind", payload.agent_kind)
   body.set("tools", JSON.stringify(payload.tools))
+  body.set("skills", JSON.stringify(payload.skills))
   if (payload.avatar) body.set("avatar", payload.avatar)
   const { data } = await djangoClient.post<DjangoResponse<AssistantCard>>("/ai/assistants/", body, {
     headers: { "Content-Type": "multipart/form-data" },
@@ -71,6 +79,7 @@ export async function updateAssistant(
     system_prompt: string
     agent_kind: string
     tools: ToolSelection[]
+    skills: string[]
     revision?: number
     avatar?: File | null
     clearAvatar?: boolean
@@ -82,6 +91,7 @@ export async function updateAssistant(
   body.set("system_prompt", payload.system_prompt)
   body.set("agent_kind", payload.agent_kind)
   body.set("tools", JSON.stringify(payload.tools))
+  body.set("skills", JSON.stringify(payload.skills))
   if (payload.revision !== undefined) body.set("revision", String(payload.revision))
   if (payload.avatar) body.set("avatar", payload.avatar)
   if (payload.clearAvatar) body.set("clear_avatar", "1")

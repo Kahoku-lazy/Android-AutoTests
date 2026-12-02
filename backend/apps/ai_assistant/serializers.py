@@ -16,6 +16,7 @@ class AssistantInputSerializer(serializers.Serializer):
     system_prompt = serializers.CharField(required=False, allow_blank=True)
     agent_kind = serializers.ChoiceField(choices=AGENT_KIND_VALUES, required=False)
     tools = serializers.ListField(required=False, child=serializers.DictField())
+    skills = serializers.ListField(required=False, child=serializers.CharField())
     revision = serializers.IntegerField(required=False)
 
     def validate_display_name(self, value):
@@ -23,6 +24,15 @@ class AssistantInputSerializer(serializers.Serializer):
         if not name:
             raise serializers.ValidationError("名称不能为空")
         return name
+
+    def validate_skills(self, value):
+        from engines.backend_bridge.skills.registry import list_skills
+
+        known = {skill.name for skill in list_skills(include_admin=True)}
+        unknown = [name for name in value if name not in known]
+        if unknown:
+            raise serializers.ValidationError(f"未知技能：{', '.join(unknown)}")
+        return list(dict.fromkeys(value))
 
 
 class AssistantOutputSerializer(serializers.Serializer):
@@ -39,6 +49,7 @@ class AssistantOutputSerializer(serializers.Serializer):
     system_prompt = serializers.CharField()
     agent_kind = serializers.CharField()
     tools = serializers.JSONField()
+    skills = serializers.JSONField()
     release_state = serializers.CharField()
     revision = serializers.IntegerField()
     created_at = serializers.DateTimeField()

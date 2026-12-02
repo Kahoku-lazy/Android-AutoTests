@@ -59,10 +59,11 @@ def _local_iso(value) -> str:
     return value.astimezone(zone).isoformat()
 
 
-def new_thread_fields(assistant_id: str) -> dict:
+def new_thread_fields(assistant_id: str, user_id: str = "") -> dict:
     return {
         "thread_id": secrets.token_hex(8),
         "assistant_id": assistant_id,
+        "user_id": str(user_id or ""),
         "status": AIAssistantThread.STATUS_IDLE,
     }
 
@@ -160,6 +161,7 @@ def _snapshot_for(card: AIAssistant) -> dict:
         "base_url": config.base_url,
         "system_prompt": card.system_prompt,
         "tools": list(card.tools or []),
+        "skills": list(card.skills or []),
     }
 
 
@@ -261,6 +263,41 @@ def _run_turn(thread_id: str) -> None:
         close_old_connections()
 
 
+class _DevicePort:
+    def __init__(self, user_id: str) -> None:
+        self.user_id = str(user_id or "")
+
+    async def _list_devices(self) -> dict:
+        from asgiref.sync import sync_to_async
+
+        from backend.apps.device_pool.api import list_devices
+
+        return await sync_to_async(list_devices, thread_sensitive=True)(self.user_id)
+
+    async def _connect_lan(self, addr: str, pair_port: str, pair_code: str) -> dict:
+        from asgiref.sync import sync_to_async
+
+        from backend.apps.device_pool.api import scan_and_register
+
+        return await sync_to_async(scan_and_register, thread_sensitive=True)(
+            addr, self.user_id, pair_port=pair_port, pair_code=pair_code
+        )
+
+    async def _disconnect_lan(self, serial: str) -> None:
+        from asgiref.sync import sync_to_async
+
+        from backend.apps.device_pool.api import disconnect_device
+
+        await sync_to_async(disconnect_device, thread_sensitive=True)(serial)
+
+    async def _activate(self, serial: str) -> str:
+        from asgiref.sync import sync_to_async
+
+        from backend.apps.device_pool.api import activate_device
+
+        return await sync_to_async(activate_device, thread_sensitive=True)(serial, self.user_id)
+
+
 async def _turn(
     thread_id: str,
     user_text: str,
@@ -269,9 +306,19 @@ async def _turn(
     snapshot: dict,
     report_title: str = "",
 ) -> tuple[str, str, list, str]:
+    from asgiref.sync import sync_to_async
+
+    from backend.shared.users import is_assistant_author
     from engines.backend_bridge.agents.thread_run import thread_agent, thread_observer
 
-    agent = await thread_agent(thread_id, snapshot)
+    user_id = str(snapshot.get("user_id") or "")
+    is_admin = await sync_to_async(is_assistant_author, thread_sensitive=True)(user_id)
+    agent = await thread_agent(
+        thread_id,
+        snapshot,
+        device_port=_DevicePort(user_id),
+        is_admin=is_admin,
+    )
     return await _reply(
         agent,
         user_text,
@@ -425,6 +472,7 @@ def send_message(
         if card is None:
             raise AssistantRoleMissingError("助手不存在")
         thread.snapshot = _snapshot_for(card)
+        thread.snapshot["user_id"] = thread.user_id
     rows = claim_attachments(thread, attachment_ids or [])
     message = thread.messages.create(role=AIAssistantMessage.ROLE_USER, content=content)
     attach_to_message(rows, message)

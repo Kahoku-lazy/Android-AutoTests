@@ -17,14 +17,26 @@ _CANCELS: dict[str, CancelToken] = {}
 _OBSERVERS: dict[str, ObservationMiddleware] = {}
 
 
-async def thread_agent(thread_id: str, snapshot: dict) -> object:
+def _agent_key(thread_id: str, snapshot: dict) -> str:
+    return f"{thread_id}|{snapshot.get('user_id') or ''}"
+
+
+async def thread_agent(
+    thread_id: str,
+    snapshot: dict,
+    *,
+    device_port: object | None = None,
+    is_admin: bool = False,
+) -> object:
     key = thread_id.strip()
     if not key:
         raise ValueError("thread_id 不能为空")
-    current = _AGENTS.get(key)
+    cache_key = _agent_key(key, snapshot)
+    current = _AGENTS.get(cache_key)
     if current is not None:
         return current
-    observer = ObservationMiddleware(capture_messages=True)
+    observer = _OBSERVERS.get(key) or ObservationMiddleware(capture_messages=True)
+    _OBSERVERS[key] = observer
     bundle = await build_card_agent(
         name=str(snapshot.get("name") or "assistant"),
         provider=str(snapshot["provider"]),
@@ -33,10 +45,12 @@ async def thread_agent(thread_id: str, snapshot: dict) -> object:
         base_url=str(snapshot.get("base_url") or ""),
         system_prompt=str(snapshot.get("system_prompt") or ""),
         tools=list(snapshot.get("tools") or []),
+        skills=list(snapshot.get("skills") or []),
+        is_admin=is_admin,
+        device_port=device_port,
         observers=[CancelMiddleware(thread_cancel_token(key)), observer],
     )
-    _AGENTS[key] = bundle.agent
-    _OBSERVERS[key] = observer
+    _AGENTS[cache_key] = bundle.agent
     return bundle.agent
 
 
@@ -63,6 +77,7 @@ def request_thread_cancel(thread_id: str) -> bool:
 
 def drop_thread(thread_id: str) -> None:
     key = thread_id.strip()
-    _AGENTS.pop(key, None)
+    for cache_key in [item for item in _AGENTS if item.startswith(f"{key}|")]:
+        _AGENTS.pop(cache_key, None)
     _CANCELS.pop(key, None)
     _OBSERVERS.pop(key, None)

@@ -87,6 +87,7 @@ class AIAssistant(models.Model):
         blank=True,
     )
     tools = models.JSONField(default=list, blank=True)
+    skills = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     release_state = models.CharField(max_length=16, default="draft")
@@ -132,6 +133,7 @@ class AIAssistantThread(models.Model):
 
     thread_id = models.CharField(max_length=32, unique=True)
     assistant_id = models.CharField(max_length=12)
+    user_id = models.CharField(max_length=64, default="", blank=True)
     title = models.CharField(max_length=80, default="", blank=True)
     snapshot = models.JSONField(default=dict, blank=True)
     status = models.CharField(max_length=16, default=STATUS_IDLE)

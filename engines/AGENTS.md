@@ -74,6 +74,7 @@
 | 模块 | 文档 | 讲什么 |
 |------|------|--------|
 | backend_bridge | [backend_bridge_role_assembly.md](../.agents/docs/engines/backend_bridge/backend_bridge_role_assembly.md) | 平台角色唯一落点、SOP 与单角色分工、11 条红线、与后端分工、已定事项 |
+| backend_bridge | [backend_bridge_skills.md](../.agents/docs/engines/backend_bridge/backend_bridge_skills.md) | 技能目录三类、`SKILL.md` 与 `tools` 声明、注册与装配、管理员门槛、失败隔离 |
 | ae_harness | [ae_harness_overview.md](../.agents/docs/engines/ae_harness/ae_harness_overview.md) | 原语层定位、AgentScope 2.0.12、禁止 import 外部功能模块 |
 | eval | [eval_deepeval_wrapper.md](../.agents/docs/engines/eval/eval_deepeval_wrapper.md) | deepeval 封装、官方裁判与看板、延迟导入、不依赖 ae_harness |
 | ae_harness/agents | [ae_harness_agents_agent_creation.md](../.agents/docs/engines/ae_harness_agents/ae_harness_agents_agent_creation.md) | `create_agent` 唯一出口、`AgentBundle`、角色只有三样、观测中间件准入清单 |

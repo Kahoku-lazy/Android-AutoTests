@@ -2,22 +2,31 @@
 import { computed, onMounted, onUnmounted, ref } from "vue"
 import { ElMessage, ElMessageBox } from "element-plus"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import AssistantSkillsPicker from "./AssistantSkillsPicker.vue"
 import { formatApiError } from "@/shared/api-client"
 import {
   avatarUrl,
   createAssistant,
   deleteAssistant,
   listModelOptions,
+  listSkillCatalog,
   listToolCatalog,
   updateAssistant,
 } from "../api/assistants"
-import { blankForm, formFromCard, toToolSelection, type EditorForm } from "../helpers/editor-form"
+import {
+  blankForm,
+  formFromCard,
+  toSkillSelection,
+  toToolSelection,
+  type EditorForm,
+} from "../helpers/editor-form"
 import { assistantInUseMessage, workflowsUsingAssistant } from "../helpers/assistant-usage"
 import { markerVars } from "../helpers/marker"
 import type {
   AgentKind,
   AssistantCard,
   ModelOption,
+  SkillCatalogItem,
   SopWorkflow,
   ToolCatalogDomain,
 } from "../types"
@@ -34,6 +43,7 @@ const emit = defineEmits<{ close: []; saved: []; deleted: [] }>()
 const form = ref<EditorForm>(props.card ? formFromCard(props.card) : blankForm())
 const models = ref<ModelOption[]>([])
 const catalog = ref<ToolCatalogDomain[]>([])
+const skillCatalog = ref<SkillCatalogItem[]>([])
 const avatar = ref<File | null>(null)
 const promptFile = ref<HTMLInputElement>()
 const clearAvatar = ref(false)
@@ -52,9 +62,14 @@ const avatarHint = computed(() =>
 )
 
 onMounted(async () => {
-  const [modelList, toolCatalog] = await Promise.all([listModelOptions(), listToolCatalog()])
+  const [modelList, toolCatalog, skills] = await Promise.all([
+    listModelOptions(),
+    listToolCatalog(),
+    listSkillCatalog(),
+  ])
   models.value = modelList
   catalog.value = toolCatalog
+  skillCatalog.value = skills
   if (props.card?.has_avatar && !clearAvatar.value) {
     existingAvatar.value = await avatarUrl(props.card.assistant_id)
   }
@@ -155,6 +170,7 @@ async function save(): Promise<void> {
     system_prompt: form.value.systemPrompt,
     agent_kind: form.value.agentKind,
     tools: toToolSelection(form.value),
+    skills: toSkillSelection(form.value),
   }
   try {
     if (props.card) {
@@ -273,6 +289,8 @@ async function save(): Promise<void> {
         </select>
       </span>
     </label>
+
+    <AssistantSkillsPicker v-model="form.skills" :catalog="skillCatalog" />
 
     <p v-if="error" class="assistant-editor__error">{{ error }}</p>
 

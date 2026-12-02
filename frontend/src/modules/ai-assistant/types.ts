@@ -14,6 +14,7 @@ export interface AssistantCard {
   system_prompt: string
   agent_kind: AgentKind | ""
   tools: ToolSelection[]
+  skills?: string[]
   release_state?: string
   revision?: number
 }
@@ -30,6 +31,13 @@ export interface ToolCatalogDomain {
   label: string
   presets: { id: "all" | "readonly"; label: string }[]
   tools: { name: string; description: string; read_only: boolean }[]
+}
+
+export interface SkillCatalogItem {
+  name: string
+  description: string
+  category: "platform" | "admin" | "general"
+  tools: { domain: string; preset: string }[]
 }
 
 export interface WorkflowMember {

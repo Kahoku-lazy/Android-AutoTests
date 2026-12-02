@@ -164,6 +164,7 @@ def create_assistant(
     *,
     avatar: bytes | None = None,
     tools: list | None = None,
+    skills: list | None = None,
 ):
     latest = (
         AIAssistant.objects.order_by("-created_at", "-id").values_list("marker", flat=True).first()
@@ -177,6 +178,7 @@ def create_assistant(
         is_taken=lambda candidate: AIAssistant.objects.filter(assistant_id=candidate).exists(),
         avatar=avatar,
         tools=tools,
+        skills=skills,
     )
     try:
         return AIAssistant.objects.create(**fields)
@@ -381,6 +383,7 @@ def _release_payload_for_assistant(card: AIAssistant) -> dict:
         "system_prompt": card.system_prompt,
         "agent_kind": card.agent_kind,
         "tools": list(card.tools or []),
+        "skills": list(card.skills or []),
         "model_config_id": config.id if config is not None else None,
         "model_name": config.model_name if config is not None else "",
         "provider": config.provider if config is not None else "",
@@ -704,7 +707,7 @@ def publish_workflow(workflow: AISopWorkflow) -> AssistantRelease:
     return release
 
 
-def create_thread(assistant_id: str):
+def create_thread(assistant_id: str, user_id: str = ""):
     if not AIAssistant.objects.filter(assistant_id=assistant_id).exists():
         raise AIAssistant.DoesNotExist(assistant_id)
-    return AIAssistantThread.objects.create(**new_thread_fields(assistant_id))
+    return AIAssistantThread.objects.create(**new_thread_fields(assistant_id, user_id=user_id))

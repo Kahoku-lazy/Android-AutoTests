@@ -8,6 +8,7 @@ export interface EditorForm {
   domain: string
   preset: "all" | "readonly"
   removed: string[]
+  skills: string[]
 }
 
 export function blankForm(): EditorForm {
@@ -19,6 +20,7 @@ export function blankForm(): EditorForm {
     domain: "",
     preset: "readonly",
     removed: [],
+    skills: [],
   }
 }
 
@@ -32,10 +34,15 @@ export function formFromCard(card: AssistantCard): EditorForm {
     domain: first?.domain || "",
     preset: first?.preset || "readonly",
     removed: [...(first?.remove || [])],
+    skills: [...(card.skills || [])],
   }
 }
 
 export function toToolSelection(form: EditorForm): ToolSelection[] {
   if (!form.domain) return []
   return [{ domain: form.domain, preset: form.preset, add: [], remove: [...form.removed] }]
+}
+
+export function toSkillSelection(form: EditorForm): string[] {
+  return [...new Set(form.skills)]
 }

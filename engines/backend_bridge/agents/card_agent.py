@@ -1,9 +1,19 @@
 from __future__ import annotations
 
 from engines.ae_harness.agents.creator import AgentBundle, create_agent
+from engines.backend_bridge.agents.skill_tools import build_skill_tools
 from engines.backend_bridge.agents.tool_selection import select_tools
+from engines.backend_bridge.skills.registry import SkillSpec, list_skills
 
 __all__ = ["build_card_agent"]
+
+
+def _selected_skills(names: list[str] | None, *, is_admin: bool) -> list[SkillSpec]:
+    wanted = [str(item) for item in (names or [])]
+    if not wanted:
+        return []
+    known = {skill.name: skill for skill in list_skills(include_admin=is_admin)}
+    return [known[name] for name in wanted if name in known]
 
 
 async def build_card_agent(
@@ -15,8 +25,12 @@ async def build_card_agent(
     base_url: str = "",
     system_prompt: str = "",
     tools: list[dict] | None = None,
+    skills: list[str] | None = None,
+    is_admin: bool = False,
+    device_port: object | None = None,
     observers: list | None = None,
 ) -> AgentBundle:
+    chosen = _selected_skills(skills, is_admin=is_admin)
     bundle = create_agent(
         name,
         system_prompt=system_prompt,
@@ -25,7 +39,15 @@ async def build_card_agent(
         model_name=model_name,
         base_url=base_url,
         observers=list(observers or []),
+        skills_or_loaders=[skill.dir for skill in chosen],
     )
+    mounted: set[str] = set()
     for tool in select_tools(tools):
         await bundle.agent.toolkit.add_tool(tool)
+        mounted.add(tool.name)
+    for tool in build_skill_tools(chosen, device_port):
+        if tool.name in mounted:
+            continue
+        await bundle.agent.toolkit.add_tool(tool)
+        mounted.add(tool.name)
     return bundle

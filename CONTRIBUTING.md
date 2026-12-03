@@ -49,7 +49,7 @@ python run.py start      # 启动平台；status 查看状态；stop 停止
 - **密钥卫生**：严禁提交真实密钥；密钥只从 `.env` 读取，CI 有凭据门禁。
 - **临时文件**：一律放 `temps/`，不要污染项目根目录。
 - **测试资产**：全部在 `tests/` 下，统一入口 `python -m pytest -c tests/pytest.ini`。
-- **文档位置**：设计方案 / 报告在 `dev_docs/DEV_TEST`，需求 / 架构在 `dev_docs/ARCH_PRD`。
+- **文档位置**：设计方案 / 报告在 `dev_docs/DEV_TEST`，需求 / 架构在 `dev_docs/ARCH_PRD`；两者都是本地参考、不入库（只有 `dev_docs/笔记/` 入库），**架构真值以实际代码为准**。
 
 ## 行为准则
 

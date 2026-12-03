@@ -168,7 +168,12 @@ onUnmounted(() => {
 
     <nav class="sidebar__nav">
       <div v-for="cat in categories" :key="cat.key" class="sidebar__group">
-        <div v-if="cat.label && !collapsed" class="sidebar__group-label">{{ cat.label }}</div>
+        <div
+          v-if="cat.label && !collapsed"
+          :class="['sidebar__group-label', `sidebar__group-label--${cat.key}`]"
+        >
+          {{ cat.label }}
+        </div>
         <div class="nav-section-items">
           <template v-for="item in cat.items" :key="item.path">
             <template v-if="item.children">

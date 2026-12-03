@@ -116,6 +116,7 @@
   --font-size-lg: 20px;
   --font-size-xl: 24px;
   --font-size-2xl: 32px;
+  --font-size-18: 18px;
   --font-size-42: 42px;
   --font-size-3xl: 48px;
   --font-size-4xl: 96px;
@@ -165,7 +166,7 @@
   --size-border-width: 3px;
 
   --size-stroke-sketch: 2.5px;
-  --size-topbar-h: 96px;
+  --size-topbar-h: 86px;
   --size-sidebar-w: 228px;
 
   --comp-dbtn-disabled-bg: var(--color-lime-94);
@@ -383,6 +384,7 @@
   --app-size-lg: var(--font-size-lg);
   --app-size-xl: var(--font-size-xl);
   --app-size-2xl: var(--font-size-2xl);
+  --app-size-18: var(--font-size-18);
   --app-size-42: var(--font-size-42);
   --app-size-3xl: var(--font-size-3xl);
   --app-size-4xl: var(--font-size-4xl);

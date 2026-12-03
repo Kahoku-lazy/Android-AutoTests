@@ -51,6 +51,7 @@ const COLOR_ACCENTS: Record<string, string> = {
   deep: "var(--c-case)",
   cream: "var(--c-element)",
   dust: "var(--c-report)",
+  ops: "var(--c-ops)",
 }
 
 const fill = computed(() => COLOR_ACCENTS[props.color] || COLOR_ACCENTS.sage)
@@ -147,7 +148,6 @@ function navigate() {
 
 <style scoped>
 .stats-card {
-  --stats-card-trend-text: var(--color-teal-29);
   width: 100%;
   min-width: 0;
 }
@@ -182,6 +182,6 @@ function navigate() {
 .stats-card__stat small {
   font-size: var(--dash-meta);
   font-weight: var(--app-font-weight-bold);
-  color: var(--app-status-success-text, var(--stats-card-trend-text));
+  color: var(--app-status-success-text);
 }
 </style>

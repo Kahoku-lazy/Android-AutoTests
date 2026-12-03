@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { flushPromises } from "@vue/test-utils"
 import { fetchDashboardStats, fetchRecentActivities } from "@/modules/dashboard/api"
-import { useDashboardView, toMillions } from "@/modules/dashboard/DashboardView.logic"
+import { useDashboardView } from "@/modules/dashboard/DashboardView.logic"
 import { mountComposable } from "../../helpers/mountComposable"
 import type { DashboardRawData } from "@/shared/types/dashboard"
 
@@ -37,17 +37,12 @@ function makeRaw(): DashboardRawData {
     runs: { active: 2, pending: 1 },
     ai_usage: ZERO_AI_USAGE,
     charts: {
-      execution: { labels: [], success: [], failed: [] },
+
       ai_tokens: { labels: [], total_tokens: [], cache_tokens: [] },
       deepseek_cost: { labels: [], cost: [] },
-      today_usage: {
-        tokens: [5, 10, ...Array<number | null>(22).fill(null)],
-        cost: [0.0001, 0.0002, ...Array<number | null>(22).fill(null)],
-        current: { hour: 3.5, tokens: 30, cost: 0.0003 },
-      },
+
     },
-    execution_summary: { passed: 0, failed: 0 },
-    recent_tasks: [],
+
     last_updated: "",
     system_status: "normal",
   }
@@ -84,17 +79,13 @@ describe("[P1] useDashboardView（编排）", () => {
 
     expect(result.caseProjectCards.value).toEqual([
       {
-        projectId: 10,
         name: "家电冒烟",
         total: 8,
-        color: "deep",
         path: "/cases/projects/10",
       },
       {
-        projectId: 11,
         name: "空项目",
         total: 0,
-        color: "sage",
         path: "/cases/projects/11",
       },
     ])
@@ -112,40 +103,5 @@ describe("[P1] useDashboardView（编排）", () => {
   it("暴露展示配置：页头", async () => {
     const result = await mountView()
     expect(result.PAGE_HEADER.title).toBe("仪表盘")
-  })
-
-  it("toMillions：token 按百万换算并保留 2 位小数", () => {
-    expect(toMillions(12_345_678)).toBe(12.35)
-    expect(toMillions(0)).toBe(0)
-  })
-
-  it("todayUsageSeries：token 走左轴、费用走右轴，逐小时点只到当前时刻", async () => {
-    const result = await mountView()
-
-    expect(result.todayUsageChart.value.tokens).toHaveLength(24)
-    expect(result.todayUsageSeries.value).toEqual([
-      {
-        name: "Token 消耗",
-        data: [
-          [1, 5],
-          [2, 10],
-          [3.5, 30],
-        ],
-        color: "#4ECDC4",
-        axisIndex: 0,
-        unit: "token",
-      },
-      {
-        name: "费用",
-        data: [
-          [1, 0.0001],
-          [2, 0.0002],
-          [3.5, 0.0003],
-        ],
-        color: "#F7C948",
-        axisIndex: 1,
-        unit: "cost",
-      },
-    ])
   })
 })

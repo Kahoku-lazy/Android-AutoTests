@@ -8,28 +8,29 @@
 
 ### Requirement: 统计响应顶层字段
 
-`GET /api/dashboard/stats/` 的响应 MUST 只包含以下顶层字段：`devices`、`cases`、`assistants`、`workflows`、`runs`、`ai_usage`、`charts`、`execution_summary`、`recent_tasks`、`recent_activities`、`last_updated`、`system_status`；运营身份另含 `ops`。`cases` MUST NOT 含 `enabled` 字段。非运营身份的响应 MUST NOT 含 `ops` 键（不是 `null`）。
+`GET /api/dashboard/stats/` 的响应 MUST 只包含以下顶层字段：`devices`、`cases`、`assistants`、`workflows`、`runs`、`models`、`ai_usage`、`charts`、`recent_activities`、`last_updated`、`system_status`。`models` MUST 对全部登录身份返回，其键恰为 `total`。`cases` MUST NOT 含 `enabled` 字段。响应 MUST NOT 含 `ops` 键（不是 `null`），也 MUST NOT 含 `execution_summary`、`recent_tasks`。
 
 #### Scenario: 普通身份字段清单
 
-- **WHEN** 普通用户请求统计接口
-- **THEN** 顶层键恰为上文列出的 12 个
+- **WHEN** 用户请求统计接口
+- **THEN** 顶层键恰为上文列出的 11 个
 - **AND** `cases` 的键恰为 `total` 与 `breakdown`，不存在 `enabled`
+- **AND** `models` 的键恰为 `total`
 
 #### Scenario: 运营身份多一个 ops
 
 - **WHEN** 运营或超管请求统计接口
-- **THEN** 顶层多出 `ops`，其键恰为 `users` 与 `models`
-- **AND** 普通身份响应中不存在 `ops` 键
+- **THEN** 响应顶层与普通身份完全一致，不再多出 `ops`
+- **AND** 两侧都不存在 `ops` 键
 
 ### Requirement: 字段类型与时间格式
 
-`devices`、`cases`、`assistants`、`workflows`、`runs`、`execution_summary` 与 `ops` MUST 为对象，其中的计数字段 MUST 为整数；`cases.breakdown`、`recent_tasks` 与 `recent_activities` MUST 为数组，`recent_tasks` 的元素 MUST 含 `id`、`title`、`case_label`、`status`、`time`，`recent_activities` 的元素 MUST 含 `type`、`action`、`time`；`charts` MUST 为对象且含 `execution`、`ai_tokens`、`deepseek_cost`、`today_usage` 四个键；`last_updated` MUST 为 `YYYY-MM-DD HH:MM` 格式的本地时间字符串。
+`devices`、`cases`、`assistants`、`workflows`、`runs`、`models` 与 `ai_usage` MUST 为对象，其中的计数字段 MUST 为整数；`cases.breakdown` 与 `recent_activities` MUST 为数组，`recent_activities` 的元素 MUST 含 `type`、`action`、`time`，MAY 含 `status` 与 `detail`；`charts` MUST 为对象且含 `ai_tokens`、`deepseek_cost`、`workflow_progress` 三个键；`last_updated` MUST 为 `YYYY-MM-DD HH:MM` 格式的本地时间字符串。
 
 #### Scenario: 计数字段是整数
 
-- **WHEN** 检查响应中的 `devices.online`、`runs.active`、`execution_summary.passed`
-- **THEN** 三者均为整数，不是字符串或小数
+- **WHEN** 检查响应中的 `devices.online`、`runs.active`、`models.total`
+- **THEN** 这些值均为整数，不是字符串或小数
 
 #### Scenario: 时间字段格式
 

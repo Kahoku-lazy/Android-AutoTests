@@ -3,10 +3,9 @@ from decimal import Decimal
 
 from django.db import OperationalError, ProgrammingError
 from django.db.models import Count, Q, Sum
-from django.db.models.functions import TruncDate, TruncHour
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from backend.apps.task_list.case_identity import case_identity_label
 from backend.apps.task_list.models import Task
 from backend.apps.usage_ledger.models import ModelUsage
 from backend.apps.usage_ledger.rates import DISPLAY_FX_DATE, DISPLAY_FX_USD_CNY
@@ -216,60 +215,6 @@ def ai_daily_series(user_id, days=7):
 _HOURS_PER_DAY = 24
 
 
-def ai_today_usage_slots(user_id, now=None):
-    now = now or timezone.now()
-    now_hour = min(24.0, round(now.hour + now.minute / 60 + now.second / 3600, 2))
-    today = now.date()
-    today_start = datetime.combine(today, time.min)
-    tomorrow_start = today_start + timedelta(days=1)
-    hourly_tokens = [0] * _HOURS_PER_DAY
-    hourly_cost = [Decimal(0)] * _HOURS_PER_DAY
-    try:
-        rows = (
-            _priced(_ledger_qs())
-            .filter(occurred_at__gte=today_start, occurred_at__lt=tomorrow_start)
-            .annotate(stat_hour=TruncHour("occurred_at"))
-            .values("stat_hour")
-            .annotate(
-                inp=Sum("input_tokens"),
-                out=Sum("output_tokens"),
-                spent=Sum("cost_total"),
-            )
-        )
-        for row in rows:
-            moment = row["stat_hour"]
-            hour = moment.hour if hasattr(moment, "hour") else int(moment or 0)
-            if not 0 <= hour < _HOURS_PER_DAY:
-                continue
-            hourly_tokens[hour] += int(row["inp"] or 0) + int(row["out"] or 0)
-            hourly_cost[hour] += Decimal(row["spent"] or 0)
-    except (OperationalError, ProgrammingError):
-        pass
-
-    tokens = []
-    cost = []
-    current = None
-    for hour in range(_HOURS_PER_DAY):
-        if hour + 1 <= now_hour:
-            tokens.append(hourly_tokens[hour])
-            cost.append(_money(hourly_cost[hour]))
-            continue
-        tokens.append(None)
-        cost.append(None)
-        if hour < now_hour < hour + 1:
-            current = {
-                "hour": now_hour,
-                "tokens": hourly_tokens[hour],
-                "cost": _money(hourly_cost[hour]),
-            }
-
-    return {
-        "tokens": tokens,
-        "cost": cost,
-        "current": current,
-    }
-
-
 _TASK_SUCCESS = ("completed", "success")
 _TASK_FAILED = ("failed",)
 
@@ -285,83 +230,41 @@ def _panel_status(raw: str) -> str:
     return "idle"
 
 
-def _day_labels(days: int):
-    first_day = (timezone.now() - timedelta(days=days - 1)).replace(
-        hour=0, minute=0, second=0, microsecond=0
-    )
-    labels = [
-        (timezone.now() - timedelta(days=days - 1 - i)).strftime("%m/%d") for i in range(days)
-    ]
-    return first_day, labels
+_WORKFLOW_PROGRESS_LIMIT = 6
+_RUNNING_STATUSES = ("running", "pending")
 
 
-def ai_task_daily_execution(user_id, days=7):
-    first_day, labels = _day_labels(days)
-    success = [0] * days
-    failed = [0] * days
-    start_date = first_day.date()
-    try:
-        rows = (
-            _task_qs(user_id)
-            .filter(created_at__gte=first_day)
-            .annotate(stat_date=TruncDate("created_at"))
-            .values("stat_date", "status")
-            .annotate(count=Count("id"))
-        )
-    except (OperationalError, ProgrammingError):
-        return {"labels": labels, "success": success, "failed": failed}
+def ai_workflow_progress(user_id, limit=_WORKFLOW_PROGRESS_LIMIT):
+    from backend.apps.ai_assistant.models import AISopWorkflow
 
-    for row in rows:
-        stat_date = row["stat_date"]
-        if hasattr(stat_date, "date"):
-            stat_date = stat_date.date()
-        idx = (stat_date - start_date).days
-        if not 0 <= idx < days:
-            continue
-        key = str(row["status"] or "").lower()
-        count = int(row["count"] or 0)
-        if key in _TASK_SUCCESS:
-            success[idx] += count
-        elif key in _TASK_FAILED:
-            failed[idx] += count
-    return {"labels": labels, "success": success, "failed": failed}
-
-
-def ai_task_execution_summary(user_id):
-    qs = _task_qs(user_id)
-    try:
-        row = qs.aggregate(
-            passed=Count("id", filter=Q(status__in=_TASK_SUCCESS)),
-            failed=Count("id", filter=Q(status__in=_TASK_FAILED)),
-        )
-    except (OperationalError, ProgrammingError):
-        return {"passed": 0, "failed": 0}
-    return {"passed": int(row["passed"] or 0), "failed": int(row["failed"] or 0)}
-
-
-def ai_recent_tasks(user_id, limit=8):
     try:
         rows = list(
             _task_qs(user_id)
-            .order_by("-created_at")
-            .only("id", "title", "goal", "status", "created_at", "case_identity")[:limit]
+            .exclude(workflow_id__isnull=True)
+            .values("workflow_id")
+            .annotate(
+                done=Count("id", filter=Q(status__in=_TASK_SUCCESS)),
+                running=Count("id", filter=Q(status__in=_RUNNING_STATUSES)),
+            )
+            .order_by("-done", "-running", "workflow_id")[:limit]
         )
     except (OperationalError, ProgrammingError):
         return []
-
-    items = []
-    for t in rows:
-        created = t.created_at.strftime("%Y-%m-%d %H:%M") if t.created_at else ""
-        items.append(
-            {
-                "id": t.id,
-                "title": t.title or t.goal or "未命名任务",
-                "case_label": case_identity_label(t.case_identity),
-                "status": _panel_status(t.status),
-                "time": created,
-            }
-        )
-    return items
+    ids = [int(row["workflow_id"]) for row in rows]
+    if not ids:
+        return []
+    try:
+        names = dict(AISopWorkflow.objects.filter(id__in=ids).values_list("id", "name"))
+    except (OperationalError, ProgrammingError):
+        names = {}
+    return [
+        {
+            "name": names.get(int(row["workflow_id"])) or f"工作流 {row['workflow_id']}",
+            "done": int(row["done"] or 0),
+            "running": int(row["running"] or 0),
+        }
+        for row in rows
+    ]
 
 
 _ACTIVITY_WINDOW = 100
@@ -385,7 +288,7 @@ def platform_activities(user_id, *, limit=10, offset=0):
             {
                 "type": "run",
                 "action": f"助手任务: {title}",
-                "detail": f"状态: {_panel_status(t.status)}",
+                "status": _panel_status(t.status),
                 "time": created,
             }
         )

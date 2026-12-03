@@ -113,6 +113,7 @@
   --font-size-xs: 16px;
   --font-size-sm: 20px;
   --font-size-md: 16px;
+  --font-size-18: 18px;
   --font-size-lg: 20px;
   --font-size-xl: 24px;
   --font-size-2xl: 32px;
@@ -380,6 +381,7 @@
   --app-size-xs: var(--font-size-xs);
   --app-size-sm: var(--font-size-sm);
   --app-size-md: var(--font-size-md);
+  --app-size-18: var(--font-size-18);
   --app-size-lg: var(--font-size-lg);
   --app-size-xl: var(--font-size-xl);
   --app-size-2xl: var(--font-size-2xl);

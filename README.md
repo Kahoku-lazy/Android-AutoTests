@@ -199,8 +199,8 @@ python run.py check      # 本地质量门禁（与 CI 同一批检查，不跑�
 | `utils/` | 运行日志，以及质量门禁、架构统计等开发脚本 |
 | `tests/` | 测试资产都在这里。入口：`python -m pytest -c tests/pytest.ini` |
 | `openspec/` | 能力规格 `specs/`、变更 `changes/`、OpenAPI 基线 `openapi.yaml` |
-| `dev_docs/ARCH_PRD/` | 需求与架构文档的**本地**参考目录，不入库。架构真值以代码为准 |
-| `dev_docs/DEV_TEST/` | 设计方案、分析报告、接口说明，同样只留本地、不入库 |
+| `.agents/docs/` | agent 主动阅读的文档：术语表 `glossary/`、工作流 `workflow/`，随代码实时维护 |
+| `dev_docs/` | 需求方本地管理的开发文档，已 gitignore，只有 `笔记/` 入库；架构真值以代码为准 |
 | `data/` | **运行时数据根**，已 gitignore。截图、上传、任务媒体都在这里。可用 `DATA_DIR` 指到仓库外 |
 | `temps/` | **临时沙箱**，已 gitignore。探针、调试截图、门禁产物放这里。可以整目录清空 |
 | `tools/platform-tools/` | **本地 adb**，已 gitignore。由 `python run.py setup` 安装；也可用 `ADB_PATH` 指向其它 adb |

@@ -37,6 +37,7 @@
 
 ### 项目工具
 
-1. 启动/停止/检查平台： `python -m run start / stop / status`
-2. 本地质量门禁： `python -m run check`
-3. 测试统一入口：`python -m pytest -c tests/pytest.ini` — **后端 / 引擎测试资产全在 `tests/` 下**（`pytest.ini` / `test_settings.py` / 用例）；前端单测另有 `frontend/tests/**/*.spec.ts`，由 `frontend/package.json` 的 `npm test`（vitest）跑，不在 `tests/` 里
+1. **Python 命令一律用项目虚拟环境**：`.\.venv\Scripts\python.exe -m <模块>`（macOS/Linux：`.venv/bin/python -m <模块>`）。裸 `python` 可能指向系统解释器（本机是 3.15，缺 `django` / `MySQLdb` / `yaml` / `ruff`），会把数据库误报成 `OFFLINE`、把门禁误报成 9 项 FAIL。先自检：`.\.venv\Scripts\python.exe -c "import django, MySQLdb, yaml"` 无报错
+2. 启动/停止/检查平台： `python -m run start / stop / status`（前缀同第 1 条，下同）
+3. 本地质量门禁： `python -m run check`
+4. 测试统一入口：`python -m pytest -c tests/pytest.ini` — **后端 / 引擎测试资产全在 `tests/` 下**（`pytest.ini` / `test_settings.py` / 用例）；前端单测另有 `frontend/tests/**/*.spec.ts`，由 `frontend/package.json` 的 `npm test`（vitest）跑，不在 `tests/` 里

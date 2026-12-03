@@ -111,7 +111,7 @@ python .agents/skills/django-61-docs/scripts/doc_link_lint.py --changed         
 
 ## 与仓库流程的衔接
 
-- 结论要进方案/报告 → 落 `dev_docs/`（架构类 `ARCH_PRD`，测试/方案类 `DEV_TEST`）
+- 结论要进方案/报告 → 落 `temps/`（不入库）；`dev_docs/` 由需求方管理，agent 不主动往里写
 - 结论要变成代码改动 → 走 OpenSpec 四步（explore → propose → apply → archive），本技能不改代码
 - 本技能对 `backend/` 的既有结论（例如 `check` 在 6.1 会连库、OpenAPI 基线必须用 mysql 配置生成）
   先看 [references/pitfalls.md](references/pitfalls.md)，别重复踩

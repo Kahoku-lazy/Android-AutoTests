@@ -247,7 +247,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="doc-page doc-page--fixed wb-shell eval-page">
+  <div class="doc-page doc-page--fixed wb-shell ai-assistant-page eval-page">
     <WorkbenchHeader title="评测" icon="bot" />
     <div class="doc-body">
       <WorkbenchCrumbs :items="EVAL_CRUMBS" back-to="/ai-assistant" back-label="返回助手" />

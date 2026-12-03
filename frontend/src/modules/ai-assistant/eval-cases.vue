@@ -149,7 +149,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="doc-page doc-page--fixed wb-shell eval-bank">
+  <div class="doc-page doc-page--fixed wb-shell ai-assistant-page eval-bank">
     <WorkbenchHeader title="评测题库" icon="bot" />
     <div class="doc-body">
       <WorkbenchCrumbs :items="CRUMBS" back-to="/ai-assistant/evals" back-label="返回评测" />

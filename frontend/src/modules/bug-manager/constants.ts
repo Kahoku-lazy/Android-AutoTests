@@ -42,7 +42,7 @@ export const BUG_CATEGORY_TABS = [
 
 export const BUG_TABLE_COLUMNS = [
   { title: "BUG 编号", dataIndex: "bug_no", icon: "🐞", width: 200 },
-  { title: "分类", dataIndex: "category", icon: "🏷", width: 124, align: "center" },
+  { title: "分类", dataIndex: "category", icon: "🏷", width: 176, align: "center" },
   { title: "标题", dataIndex: "title", icon: "📝", minWidth: 260 },
   { title: "关联任务", dataIndex: "task_id", icon: "🔗", width: 156, align: "center" },
   { title: "状态", dataIndex: "status", icon: "🚦", width: 124, align: "center" },

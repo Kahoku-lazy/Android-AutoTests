@@ -79,7 +79,11 @@ function resolveVar(name: string, tokens: Map<string, string>, depth = 0): strin
   return resolveVar(ref[1], tokens, depth + 1)
 }
 
-const sidebarCss = readFileSync(SIDEBAR_CSS, "utf8")
+const sidebarTokensCss = readFileSync(
+  resolve(HERE, "../../../src/shared/styles/tokens/sidebar.css"),
+  "utf8",
+)
+const sidebarCss = sidebarTokensCss + "\n" + readFileSync(SIDEBAR_CSS, "utf8")
 const tokensCss = readFileSync(TOKENS_CSS, "utf8")
 
 const sidebarTokens = tokenMap(

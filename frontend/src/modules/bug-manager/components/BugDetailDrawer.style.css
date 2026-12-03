@@ -30,34 +30,34 @@
 .bug-status {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--app-space-xs);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--app-radius-sm);
+  padding: 2px var(--app-space-sm);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .bug-badge.is-ui {
-  border-color: var(--c-ai);
+  background: color-mix(in srgb, var(--c-ai) 26%, var(--color-lime-97));
 }
 
 .bug-badge.is-case {
-  border-color: var(--c-case);
+  background: color-mix(in srgb, var(--c-case) 34%, var(--color-lime-97));
 }
 
 .bug-status.is-open {
-  background: var(--app-status-warning-bg);
-  color: var(--app-warning-text);
+  background: var(--color-yellow-63);
 }
 
 .bug-status.is-resolved {
-  background: var(--app-status-success-bg);
-  color: var(--app-status-success-text);
+  background: var(--color-green-61);
 }
 
 .bug-status.is-ignored {
   background: var(--app-offline);
-  color: var(--app-text-secondary);
 }
 
 .bug-meta {

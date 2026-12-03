@@ -430,22 +430,6 @@ T0 主 token 的颜色原子 SHALL 收敛为一套经感知聚类（CIE76 ΔE �
 - **THEN** 字号下限、token 唯一性与引用完整性、几何尺度四类检查均不新增命中
 - **AND** 新增原子名命中 `--size-*` 规格命名，不含模块前缀
 
-### Requirement: 字体二进制不入库，缺失时按需取用且不阻断构建
-
-字体二进制（三个 TTF，合计约 24.1MB）MUST NOT 入库；仓库只跟踪 `@font-face` 样式表、来源说明与字体协议。缺失时 MUST 能由 `python -m utils.fetch_fonts` 按需取用（幂等：已就位即跳过）。`npm run dev`、`npm run build` 与 `python -m run start frontend` MUST 在启动前尝试取用，但取用失败 MUST NOT 阻断构建或启动，此时 MUST 回退到系统字体且 MUST NOT 报错；CI 构建 MUST NOT 为此下载字体。
-
-#### Scenario: 字体二进制不入库
-
-- **WHEN** 在全新克隆的仓库里执行 `git ls-files frontend/public/fonts/harmonyos-sans`
-- **THEN** 只列出 `harmonyos-sans.css` / `README.md` / `LICENSE_Fonts`，不出现任何 `.ttf`
-- **AND** `.gitignore` 命中 `frontend/public/fonts/harmonyos-sans/*.ttf`
-
-#### Scenario: 缺失时按需取用且不阻断构建
-
-- **WHEN** 字体尚未就位时执行 `npm run build` 或 `python -m run start frontend`
-- **THEN** 先尝试 `python -m utils.fetch_fonts`（已就位则秒过），取用失败只打印可操作提示
-- **AND** 构建与启动仍然成功，页面回退到系统字体，`tests/perf` 因字体缺失 skip 而不是判通过
-
 ### Requirement: Element Plus text sizes follow the platform scale
 
 `shared/styles/tokens.css` MUST 把 Element Plus 的 `--el-font-size-*` 映射到 `--app-size-*` 刻度，映射 MUST 只写 `var(...)`，MUST NOT 让 EP 出厂值（14 / 13 / 12px）绕过平台刻度。调整字号刻度时，EP 组件（表格正文、分页、小号控件）MUST 随之变化，不得只改一半。
@@ -474,43 +458,6 @@ T0 主 token 的颜色原子 SHALL 收敛为一套经感知聚类（CIE76 ΔE �
 - **WHEN** 在 `/tasks` 与 `/dashboard` 上遍历可见文本节点读取计算字号
 - **THEN** 出现的字号集合是 `--app-size-*` 刻度的子集（图形 / 展示级例外除外）
 - **AND** 不出现 13px 与 13.33px
-
-### Requirement: 默认 UI 字体为手写体栈，鸿蒙黑体作回退与兜底
-
-`shared/styles/tokens.css` 的 `--font-body` MUST 以手写体栈为首选：首族 `TaskPilotNaipao`（乐米小奶泡体，`unicode-range` 限定拉丁与符号区）、次族 `TaskPilotChinese`（乐米拾光手札体，中文）。回退链 MUST 依序为 `HarmonyOS Sans SC` → `PingFang SC` → `Noto Sans SC` → `Microsoft YaHei` → `system-ui`，手写体缺字或文件未就位时由鸿蒙接管，MUST NOT 报错。
-
-`--font-card` 与 `--font-card-title` MUST 是 `var(--font-body)` 的别名；`--font-card-number` MUST 在手写体栈前多加 `TaskPilotLatin`（Cabin Sketch），供卡片大数字使用。`--font-brand` MUST 继续以 `Ziku FeiYang` 为首族。
-
-手写体只有 400 真字重，`body` MUST 声明 `font-synthesis: weight`，各边界 MUST NOT 再单独声明 `font-synthesis: none`，避免同一支字体在不同页面粗细不一致。
-
-鸿蒙策略 MUST 保留：`frontend/public/fonts/harmonyos-sans/` 的三个官方原始 TTF、对应 `@font-face`、`python -m utils.fetch_fonts` 的幂等取用，以及缺字时不阻断构建与启动的行为。
-
-#### Scenario: 全站默认文字由手写体栈渲染
-
-- **WHEN** 打开登录页、`/dashboard`、`/tasks`，读取 `body` 与 `.wb-shell` 的计算 `font-family`
-- **THEN** 首族为 `TaskPilotNaipao`、次族为 `TaskPilotChinese`
-- **AND** 后续回退链含 `HarmonyOS Sans SC`
-
-#### Scenario: 手写体缺字时由鸿蒙兜底
-
-- **WHEN** 页面出现手写体未覆盖的字符，或手写体文件未就位
-- **THEN** 计算 `font-family` 不变，缺字由 `HarmonyOS Sans SC` 渲染
-- **AND** 页面不报错、不白屏
-
-#### Scenario: 鸿蒙资产与取用策略不变
-
-- **WHEN** 检查 `frontend/public/fonts/harmonyos-sans/` 并执行 `python -m utils.fetch_fonts`
-- **THEN** 三个官方原始 TTF 仍在、`@font-face` 仍在，取用幂等且失败只打印提示、不阻断构建
-
-#### Scenario: 品牌字不受影响
-
-- **WHEN** 检查侧栏品牌、页头标题与登录页 Hero 标题的计算 `font-family`
-- **THEN** 首族仍为 `Ziku FeiYang`，缺字时回落到鸿蒙
-
-#### Scenario: 字重口径全局一致
-
-- **WHEN** 在 `/tasks`、`/dashboard`、卡片与侧栏上读取任一 700 / 800 文本节点的 `font-synthesis`
-- **THEN** 计算值均为 `weight`，不存在被局部改成 `none` 的作用域
 
 ### Requirement: 字号刻度为三档（正文 20 / 标题 24 / 小标签 16）
 
@@ -616,3 +563,91 @@ T0 主 token 的颜色原子 SHALL 收敛为一套经感知聚类（CIE76 ΔE �
 
 - **WHEN** 模块页面内打开 `el-dialog` / `el-drawer`
 - **THEN** 弹层颜色取 `tokens.css`，MUST NOT 受模块令牌覆盖（弹层 Teleport 到 `body`，模块作用域不可达）
+
+### Requirement: 默认 UI 字体为鸿蒙黑体，手写体退为装饰位
+
+`shared/styles/tokens.css` 的 `--font-body` MUST 以 `HarmonyOS Sans SC` 为首族，回退链 MUST 依序为 `PingFang SC` → `Noto Sans SC` → `Microsoft YaHei` → `system-ui`。
+
+手写体 MUST 只以装饰位存在：`--font-hand` MUST 为 `TaskPilotNaipao`（拉丁与符号，`unicode-range` 限定）→ `TaskPilotChinese`（中文）→ `HarmonyOS Sans SC` → 系统栈，且 MUST 只被 `--font-card-title` 消费。`TaskPilotNaipao` / `TaskPilotChinese` MUST NOT 出现在 `--font-body` 或 `--font-card` 的族列表里。
+
+`--font-card` MUST 是 `var(--font-body)` 的别名；`--font-card-number` MUST 以 `TaskPilotLatin`（Cabin Sketch）打头后回落到 `--font-body`。`--font-brand` MUST 继续以 `Ziku FeiYang` 为首族，缺字时回落到鸿蒙。
+
+`body` MUST 保留 `font-synthesis: weight`：鸿蒙 400 / 600 / 700 由真字重渲染，`--font-weight-heavy`（800）仍由浏览器合成；各边界 MUST NOT 声明 `font-synthesis: none`。
+
+登录页页脚 MUST 显著声明「字体 HarmonyOS Sans SC」，以满足 HarmonyOS Sans 许可条件①（软件内声明使用了该字体）。
+
+#### Scenario: 全站默认文字由鸿蒙渲染
+
+- **WHEN** 打开登录页、`/dashboard`、`/tasks`，读取 `body` 与 `.wb-shell` 的计算 `font-family`
+- **THEN** 首族为 `HarmonyOS Sans SC`
+- **AND** 回退链依序含 `PingFang SC`、`Noto Sans SC`、`Microsoft YaHei`
+
+#### Scenario: 手写体只出现在卡片标题装饰位
+
+- **WHEN** 读取卡片标题与卡片正文的计算 `font-family`
+- **THEN** 卡片标题首族为 `TaskPilotChinese`（中文）/ `TaskPilotNaipao`（拉丁），且其回退链含 `HarmonyOS Sans SC`
+- **AND** 卡片正文首族为 `HarmonyOS Sans SC`，且 `--font-body` 的族列表内不含任何 `TaskPilot*`
+
+#### Scenario: 品牌字不受影响
+
+- **WHEN** 检查侧栏品牌、页头标题与登录页 Hero 标题的计算 `font-family`
+- **THEN** 首族仍为 `Ziku FeiYang`，缺字时回落到鸿蒙
+
+#### Scenario: 字重按真字重与合成分工渲染
+
+- **WHEN** 在 `/tasks`、`/dashboard`、卡片与侧栏上读取 400 / 600 / 700 / 800 文本节点的计算 `font-synthesis`
+- **THEN** 计算值均为 `weight`，不存在被局部改成 `none` 的作用域
+- **AND** 700 文本由 `HarmonyOS Sans SC` 的 Bold 档渲染，不依赖合成加粗
+
+#### Scenario: 许可声明随主字体同步
+
+- **WHEN** 打开登录页读取页脚文案
+- **THEN** 文案中出现「HarmonyOS Sans SC」
+- **AND** 不再声明使用了手写体作为全站字体
+
+#### Scenario: 平台前端与执行报告重新同族
+
+- **WHEN** 对比平台 `--font-body` 与 AI 执行报告 HTML 的正文 `--app-font`
+- **THEN** 两者首族均为 `HarmonyOS Sans SC`
+- **AND** 报告侧的字体内联与回退策略不变（断网时回落系统字体栈且不报错）
+
+### Requirement: 字体二进制以 woff2 入库
+
+`frontend/public/fonts/harmonyos-sans/` MUST 入库三个 woff2（Regular / Semibold / Bold），由华为官方原包 TTF 无损转码而来；对应 `@font-face` 的 `src` MUST 指向 woff2 并保留 `font-display: swap`。
+
+官方原包 TTF MUST NOT 入库，`.gitignore` MUST 继续忽略 `frontend/public/fonts/harmonyos-sans/*.ttf`。
+
+`python -m utils.fetch_fonts` MUST 保留为升级与重建工具：幂等地取用官方 TTF 并生成同名 woff2；取用失败 MUST 只打印可操作提示并以 0 退出，MUST NOT 删除已入库的 woff2。
+
+`npm run dev` 与 `npm run build` MUST NOT 依赖外网：构建入口 MUST NOT 在缺字体时自动下载；三档 woff2 有缺失时 MUST 构建失败并打印重建指令，MUST NOT 静默退化到系统字体。
+
+转码 MUST 是无损容器转换：解压后的字形与字体表 MUST 与官方包一致（不裁字形、不切片、不改表）。许可文件 `LICENSE_Fonts` 与 `README.md` MUST 随目录入库，`README.md` 的合规表 MUST 把第②条记为「容器格式转换（TTF→woff2），字形与表数据未改动」。
+
+#### Scenario: 字体二进制以 woff2 入库
+
+- **WHEN** 在全新克隆的仓库里执行 `git ls-files frontend/public/fonts/harmonyos-sans`
+- **THEN** 列出三个 `.woff2` 与 `harmonyos-sans.css` / `README.md` / `LICENSE_Fonts`
+- **AND** 不出现任何 `.ttf` 文件
+
+#### Scenario: 字体声明指向 woff2
+
+- **WHEN** 检查 `harmonyos-sans.css` 的三条 `@font-face`
+- **THEN** `src` 均形如 `url("./HarmonyOS_SansSC_<Weight>.woff2") format("woff2")`
+- **AND** 每条都带 `font-display: swap`
+
+#### Scenario: 构建不依赖外网且缺字体即失败
+
+- **WHEN** 断网执行 `npm run build`
+- **THEN** 构建成功，不发起任何字体下载
+- **AND** 当三个 woff2 中任意一个被删除后再次构建时，构建以非零退出码失败并打印 `python -m utils.fetch_fonts` 重建指令
+
+#### Scenario: 转码无损可校验
+
+- **WHEN** 用 `fontTools` 解出 woff2 的字体表并与同版本官方 TTF 比对 `glyf` / `loca` / `name` / `OS/2`
+- **THEN** 表内容一致，字形数量与族名不变
+
+#### Scenario: 取用工具幂等且不破坏已入库资产
+
+- **WHEN** 在 woff2 已就位时执行 `python -m utils.fetch_fonts`
+- **THEN** 跳过下载直出结果并以 0 退出
+- **AND** 外部取用失败时只打印提示，已入库的 woff2 仍完整可读

@@ -23,4 +23,5 @@ def test_serializer_matches_frontend_raw_type():
 
     assert serializer_keys == frontend_keys
     assert "recent_activities" in serializer_keys
-    assert "ops" in serializer_keys
+    assert "models" in serializer_keys
+    assert "ops" not in serializer_keys

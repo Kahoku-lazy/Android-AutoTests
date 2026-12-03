@@ -103,12 +103,12 @@ frontend/vite.config.docker.js
 Thumbs.db
 desktop.ini
 
-# ── Product-specific content (DO NOT upload to GitHub) ──
-dev_docs/H717D/
-backend/apps/case_manager/management/commands/import_h717d_cases.py
+# ── dev_docs 入库白名单：只放行 笔记/，其余（ARCH_PRD / DEV_TEST / 功能 / 架构图与交付产物）只留本地 ──
+dev_docs/*
+!dev_docs/笔记/
 
-# ── Archived obsolete docs (已实现计划被取代，配套文档不随仓库分发) ──
-dev_docs/_archive/
+# ── Product-specific content (DO NOT upload to GitHub) ──
+backend/apps/case_manager/management/commands/import_h717d_cases.py
 
 # ── Claude Code sessions & Superpowers (auto-generated, DO NOT upload) ──
 /docs/
@@ -127,7 +127,7 @@ data_migration.json
 # ── Test exports ──
 demo_test_*.yaml
 
-# ── Dev docs debug/design reports (HTML/PPT/生成的脚本等) ──
+# ── Dev docs debug/design reports (HTML/PPT/生成的脚本等，dev_docs 全目录含 笔记/ 一并适用) ──
 dev_docs/**/*.html
 dev_docs/**/*.pptx
 dev_docs/**/gen_ppt*.py
@@ -203,13 +203,6 @@ govee_report/
 # ── 实验脚本（不入库）──
 mobile_agent/
 
-# ── archify 架构图校验回执（工具产物不入库；已在库的历史回执不受影响）──
-dev_docs/ARCH_PRD/*.browser-check.json
-dev_docs/ARCH_PRD/*.delivery.json
-dev_docs/ARCH_PRD/*.finalize.json
-dev_docs/ARCH_PRD/*.finalize-summary.json
-dev_docs/ARCH_PRD/*.visual-check.json
-
 # ── OpenSpec 本地工作流（自动生成，不入库）──
 # openspec/
 plans/
@@ -217,7 +210,6 @@ plans/
 /package-lock.json
 
 # ── 本地测试数据 ──
-dev_docs\05-寮€鍙戜笌娴嬭瘯\govee
 temps/
 
 # ── 测试产物（Allure / JUnit 报告，自动生成）──
@@ -229,9 +221,6 @@ tests/reports/
 # ── 本地安装的 platform-tools（python run.py setup 产物，不入库）──
 tools/platform-tools/
 tools/.cache/
-
-# ── 设计方案与报告（只留本地，不入库；已入库部分已从最新版本移除）──
-dev_docs/DEV_TEST/设计方案与报告/
 
 # ── 本地诊断产物（ACL 修复备份、一次性命令输出，不入库）──
 _acl-recovery/

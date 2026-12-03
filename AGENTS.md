@@ -25,12 +25,14 @@
 ### 项目文档
 
 1. 临时生成的代码与文件、临时生成的测试数据 **必须**放到 `temps/` 中，**禁止**在项目根目录下生成临时文件
-2. 设计方案与报告，接口文档在 `dev_docs\DEV_TEST`目录中，文件名举例：XXX.md/XXX.html
-3. 需求文档与架构文档放在 `dev_docs\ARCH_PRD` 中，文件名举例：ARCH-XXX.md/ARCH-XXX.html 或 PRD-XXX.md/PRD-XXX.html
-4. 项目全局的Python代码编写规则文档在`.agents\rules\python-code.md`
-5. 全仓代码**不写注释**（模块头 / 类与函数 docstring / 行内 `#` 注释都不写）；唯一例外是交给模型的工具函数 docstring（`engines\ae_harness\tools` 下的工具）与 `tests\**\e2e` 用例 docstring，`# noqa` 等工具链指令必须保留。规则见`.agents\rules\python-docstring-style.md`
-6. **大范围机械改造（一次改上百个文件）前先读**`.agents\rules\mechanical-change.md`：基线、批量进程与语义校验的做法
-7. 术语统一看 [`.agents/docs/glossary/`](.agents/docs/glossary/)：平台模块是 [`platform.md`](.agents/docs/glossary/platform.md)，前端卡片是 [`frontend.md`](.agents/docs/glossary/frontend.md)，引擎能力是 [`engines.md`](.agents/docs/glossary/engines.md)
+2. agent 主动阅读的文档在 `.agents/docs/`（术语表 `glossary/`、工作流 `workflow/`）；这些文档 **必须**随代码实时维护——代码改了文档描述的事实，同一变更里同步更新
+3. agent 新产出的设计文档、ARCH 文档、接口文档、评审报告默认放 `temps/`；只有需求方明确要求在 `dev_docs/` 时才放那里
+4. `dev_docs/` 是需求方本地管理的开发文档目录，agent **不主动**往里新放文件；仓库只入库 `dev_docs/笔记/`，其余由 `.gitignore` 忽略
+5. 架构问题 **以实际代码为准**（`backend/apps/*/api.py`、`routes.py`、`models.py`、`frontend/src/modules/*/routes.ts`），`dev_docs/` 下的 ARCH / PRD 只作参考；文档与代码不一致时以代码为准，并指出文档已过期
+6. 项目全局的Python代码编写规则文档在`.agents\rules\python-code.md`
+7. 全仓代码**不写注释**（模块头 / 类与函数 docstring / 行内 `#` 注释都不写）；唯一例外是交给模型的工具函数 docstring（`engines\ae_harness\tools` 下的工具）与 `tests\**\e2e` 用例 docstring，`# noqa` 等工具链指令必须保留。规则见`.agents\rules\python-docstring-style.md`
+8. **大范围机械改造（一次改上百个文件）前先读**`.agents\rules\mechanical-change.md`：基线、批量进程与语义校验的做法
+9. 术语统一看 [`.agents/docs/glossary/`](.agents/docs/glossary/)：平台模块是 [`platform.md`](.agents/docs/glossary/platform.md)，前端卡片是 [`frontend.md`](.agents/docs/glossary/frontend.md)，引擎能力是 [`engines.md`](.agents/docs/glossary/engines.md)
 
 
 ### 项目工具

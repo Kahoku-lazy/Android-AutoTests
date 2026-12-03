@@ -132,7 +132,7 @@ function onKeydown(e: KeyboardEvent) {
   --kpi-radius: var(--comp-kpi-radius);
 
   --card-accent: var(--kpi-accent);
-  --card-bg: var(--color-lime-97);
+  --card-bg: var(--comp-card-bg);
   --card-radius: var(--kpi-radius);
   --card-tilt: var(--kpi-tilt);
 
@@ -213,7 +213,7 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card__shape-inner {
   width: 6px;
   height: 6px;
-  background: var(--color-lime-97);
+  background: var(--card-bg);
   border-radius: 1px;
 }
 
@@ -337,7 +337,7 @@ function onKeydown(e: KeyboardEvent) {
   flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid var(--app-live);
-  background: var(--color-lime-97);
+  background: var(--card-bg);
   animation: kpiLivePulse 1.5s ease-in-out infinite;
 }
 

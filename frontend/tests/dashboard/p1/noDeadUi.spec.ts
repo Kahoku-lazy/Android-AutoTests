@@ -23,14 +23,6 @@ describe("[P1] 仪表盘不保留已退役数据链的 UI", () => {
     expect(style).not.toContain("trend-scope")
   })
 
-  it("任务结果面板不再渲染后端不返回的逐用例字段", () => {
-    const panel = readSource("dashboard/components/TaskResultPanel.vue")
-
-    expect(panel).not.toContain("task.cases")
-    expect(panel).not.toContain("task.total")
-    expect(panel).not.toContain("case-icon")
-  })
-
   it("活动时间线不再暴露无人使用的句柄与 agent 分支样式", () => {
     const timeline = readSource("dashboard/components/ActivityTimeline.vue")
 

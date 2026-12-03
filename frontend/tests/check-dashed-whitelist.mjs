@@ -7,10 +7,11 @@ const SRC = join(FRONTEND, "src")
 const EXTS = [".vue", ".css"]
 
 const OWNERS = new Set([
-  "modules/ai-assistant/components/AgentRouteCard.vue",
   "modules/ai-assistant/components/AssistantCard.vue",
   "modules/ai-assistant/components/AssistantLanePanel.vue",
   "modules/ai-assistant/components/ThreadLogPanel.vue",
+  "modules/dashboard/DashboardView.style.css",
+  "modules/dashboard/components/ModelLineChart.vue",
   "shared/components/SectionDivider.vue",
   "shared/styles/sketched-kit.css",
 ])

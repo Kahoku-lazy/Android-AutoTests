@@ -91,9 +91,55 @@ describe("[P1] ActivityTimeline", () => {
     expect(second.find(".timeline-item__tags").exists()).toBe(false)
   })
 
-  it("分隔线：数量 = 条目数 - 1（最后一条无线）", () => {
+  it("不再渲染垂直轨道线", () => {
     const wrapper = mountTimeline({ items })
-    expect(wrapper.findAll(".timeline-item__line")).toHaveLength(items.length - 1)
+    expect(wrapper.findAll(".timeline-item__line")).toHaveLength(0)
+    expect(wrapper.findAll(".timeline-item__dot")).toHaveLength(items.length)
+  })
+
+  it("状态徽标：已知状态中文标签，未知状态显示原文，缺失不渲染", () => {
+    const wrapper = mountTimeline({
+      items: [
+        { type: "success", action: "执行完成", time: "10:00", status: "success" },
+        { type: "error", action: "执行失败", time: "09:40", status: "failed" },
+        { type: "run", action: "排队中", time: "09:20", status: "running" },
+        { type: "weird", action: "未知态", time: "09:10", status: "paused" },
+        { type: "info", action: "无状态", time: "09:00" },
+      ],
+    })
+    const pills = wrapper.findAll(".activity-status")
+
+    expect(pills).toHaveLength(4)
+    expect(pills[0].find(".activity-status__icon").text()).toBe("✓")
+    expect(pills[0].text()).toBe("✓成功")
+    expect(pills[0].classes()).toContain("is-success")
+    expect(pills[1].find(".activity-status__icon").text()).toBe("✕")
+    expect(pills[1].text()).toBe("✕失败")
+    expect(pills[1].classes()).toContain("is-failed")
+    expect(pills[2].text()).toBe("⟳进行中")
+    expect(pills[3].text()).toBe("paused")
+  })
+
+  it("历史弹窗同样呈现状态徽标", async () => {
+    fetchRecentActivities.mockResolvedValue({
+      data: {
+        status: true,
+        data: [
+          { type: "error", action: "执行失败", time: "09:40", status: "failed" },
+          { type: "success", action: "执行完成", time: "09:00" },
+        ],
+      },
+    })
+
+    const wrapper = mountTimeline({ items: [] })
+    await wrapper.find(".stub-doodle").trigger("click")
+    await flushPromises()
+
+    const rows = wrapper.findAll(".timeline-history__row")
+    expect(rows).toHaveLength(2)
+    expect(rows[0].find(".activity-status").text()).toBe("✕失败")
+    expect(rows[0].find(".activity-status").classes()).toContain("is-failed")
+    expect(rows[1].find(".activity-status").exists()).toBe(false)
   })
 
   it("条目数变化：重新触发 reveal 动画", async () => {

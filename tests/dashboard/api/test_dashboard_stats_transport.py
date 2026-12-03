@@ -61,5 +61,5 @@ def test_stats_cache_is_per_user(viewer):
 
     assert as_operator.status_code == 200
     assert as_viewer.status_code == 200
-    assert "ops" in as_operator.data
-    assert "ops" not in as_viewer.data
+    assert set(as_operator.data) == set(as_viewer.data)
+    assert "ops" not in as_operator.data

@@ -22,11 +22,6 @@ export interface AiUsage {
   displayFx: { date: string; usdCny: string }
 }
 
-export interface OpsCounts {
-  users: number
-  models: number
-}
-
 export interface DashboardStats {
   devices: { online: number; total: number }
   cases: { total: number; breakdown: CaseBreakdownItem[] }
@@ -34,14 +29,9 @@ export interface DashboardStats {
   workflows: { total: number }
   runs: { active: number; pending: number }
 
-  ops: OpsCounts | null
-  aiUsage: AiUsage
-}
+  models: { total: number }
 
-export interface ExecutionChart {
-  labels: string[]
-  success: number[]
-  failed: number[]
+  aiUsage: AiUsage
 }
 
 export interface ModelDailySeries {
@@ -57,22 +47,10 @@ export interface AiTokenChart {
   byModel: ModelDailySeries[]
 }
 
-export interface TodayUsageCurrent {
-  hour: number
-  tokens: number
-  cost: number
-}
-
-export interface TodayUsageChart {
-  tokens: (number | null)[]
-  cost: (number | null)[]
-  current: TodayUsageCurrent | null
-}
-
-export interface TodayUsageChartRaw {
-  tokens: (number | null)[]
-  cost: (number | null)[]
-  current?: TodayUsageCurrent | null
+export interface WorkflowProgressItem {
+  name: string
+  done: number
+  running: number
 }
 
 export interface ModelDailySeriesRaw {
@@ -93,26 +71,11 @@ export interface DeepSeekCostChartRaw {
   cost: number[]
 }
 
-export interface ExecutionSummary {
-  passed: number
-  failed: number
-}
-
-export interface RecentTask {
-  id?: string | number
-  task_id?: string
-  run_id?: string
-  status: string
-  title?: string
-  case_label?: string
-  timestamp?: string
-  time?: string
-}
-
 export interface ActivityItem {
   type: string
   action: string
   time: string
+  status?: string
   detail?: string
   tags?: string[]
 }
@@ -124,7 +87,8 @@ export interface DashboardRawData {
   workflows?: { total: number }
   runs: { active: number; pending?: number }
 
-  ops?: { users: number; models: number }
+  models?: { total: number }
+
   ai_usage: {
     task_count: AiUsageMetric
     input_tokens: AiUsageMetric
@@ -138,23 +102,19 @@ export interface DashboardRawData {
     display_fx?: { date: string; usd_cny: string }
   }
   charts: {
-    execution: ExecutionChart
     ai_tokens: AiTokenChartRaw
     deepseek_cost?: DeepSeekCostChartRaw
 
-    today_usage?: TodayUsageChartRaw
+    workflow_progress?: WorkflowProgressItem[]
   }
-  execution_summary: ExecutionSummary
-  recent_tasks: RecentTask[]
+
   recent_activities?: ActivityItem[]
   last_updated: string
   system_status: string
 }
 
 export interface CaseProjectCardDisplay {
-  projectId: number
   name: string
   total: number
-  color: string
   path: string
 }

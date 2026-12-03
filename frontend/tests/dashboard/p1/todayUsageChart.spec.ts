@@ -1,56 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { mount } from "@vue/test-utils"
 import { defineComponent, h } from "vue"
-import { clockLabel, hourLabel, toHourlyPoints } from "@/modules/dashboard/helpers/hourlyPoints"
 import {
   msUntilNextMidnight,
   useMidnightRefresh,
 } from "@/modules/dashboard/composables/useMidnightRefresh"
-
-describe("[P1] toHourlyPoints", () => {
-  it("逐小时点落在整点（第 h 小时 → h+1 时刻），进行中窗口追加到当前时刻", () => {
-    const values = [10, 20, null, null]
-
-    const points = toHourlyPoints(values, 30, 3.5)
-
-    expect(points).toEqual([
-      [1, 10],
-      [2, 20],
-      [3.5, 30],
-    ])
-  })
-
-  it("当前时刻不晚于最后一个点时：不重复追加", () => {
-    const points = toHourlyPoints([10, 20, 30], 0, 3)
-
-    expect(points).toEqual([
-      [1, 10],
-      [2, 20],
-      [3, 30],
-    ])
-  })
-
-  it("当前小时没有消耗时：不追加末端点，避免掉到 0 的假谷底", () => {
-    expect(toHourlyPoints([10, 20, null], 0, 3.5)).toEqual([
-      [1, 10],
-      [2, 20],
-    ])
-  })
-
-  it("没有进行中数据时：只有已走完的小时", () => {
-    expect(toHourlyPoints([5, 6, null], undefined, undefined)).toEqual([
-      [1, 5],
-      [2, 6],
-    ])
-  })
-
-  it("标签：刻度取整点，当前时刻带分钟", () => {
-    expect(hourLabel(24)).toBe("24:00")
-    expect(hourLabel(4)).toBe("04:00")
-    expect(clockLabel(11.08)).toBe("11:05")
-    expect(clockLabel(24)).toBe("24:00")
-  })
-})
 
 function mountRollover(onRollover: () => void) {
   const Comp = defineComponent({

@@ -3,7 +3,6 @@ import json
 import threading
 import time
 
-from django.contrib.auth import get_user_model
 from django.db import OperationalError, ProgrammingError, transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse
@@ -17,18 +16,14 @@ from backend.apps.case_manager.api import list_projects
 from backend.apps.dashboard.ai_usage import (
     _task_qs,
     ai_daily_series,
-    ai_recent_tasks,
-    ai_task_daily_execution,
-    ai_task_execution_summary,
-    ai_today_usage_slots,
     ai_usage_stats,
+    ai_workflow_progress,
     platform_activities,
 )
 from backend.apps.dashboard.serializers import DashboardStatsSerializer
 from backend.apps.device_pool.models import Device
 from backend.apps.model_config import api as model_config_api
 from backend.apps.task_list.api import task_stats
-from backend.shared.users import is_operator
 from utils.logs import backend_log
 
 
@@ -69,15 +64,12 @@ def _device_dashboard_stats():
     return int(row["online"] or 0), int(row["total"] or 0)
 
 
-def _platform_counts(operator):
-    counts = {
+def _platform_counts():
+    return {
         "assistants": _safe_count(AIAssistant),
         "workflows": _safe_count(AISopWorkflow),
         "models": model_config_api.count_model_configs(),
     }
-    if operator:
-        counts["users"] = _safe_count(get_user_model())
-    return counts
 
 
 def _cases_breakdown(user_id=None):
@@ -100,8 +92,8 @@ _STATS_LOCKS: dict[tuple, threading.Lock] = {}
 _STATS_GUARD = threading.Lock()
 
 
-def _stats_key(user_id, operator):
-    return (str(user_id) if user_id is not None else "", bool(operator))
+def _stats_key(user_id):
+    return str(user_id) if user_id is not None else ""
 
 
 def _payload_etag(payload):
@@ -117,7 +109,7 @@ def _etag_matches(header, etag):
     return etag in tokens or "*" in tokens
 
 
-def _build_stats_payload(user_id, operator):
+def _build_stats_payload(user_id):
     started_at = timezone.now()
     with transaction.atomic():
         device_online, device_total = _device_dashboard_stats()
@@ -125,7 +117,7 @@ def _build_stats_payload(user_id, operator):
         case_total = sum(row["total"] for row in cases_breakdown)
         today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
         tasks = task_stats(_task_qs(user_id), since=today_start)
-        counts = _platform_counts(operator)
+        counts = _platform_counts()
 
         daily_ai = ai_daily_series(user_id)
 
@@ -138,9 +130,9 @@ def _build_stats_payload(user_id, operator):
             "assistants": {"total": counts["assistants"]},
             "workflows": {"total": counts["workflows"]},
             "runs": {"active": tasks["running"], "pending": tasks["pending"]},
+            "models": {"total": counts["models"]},
             "ai_usage": ai_usage_stats(tasks),
             "charts": {
-                "execution": ai_task_daily_execution(user_id),
                 "ai_tokens": {
                     "labels": daily_ai["labels"],
                     "total_tokens": daily_ai["total_tokens"],
@@ -151,19 +143,12 @@ def _build_stats_payload(user_id, operator):
                     "labels": daily_ai["labels"],
                     "cost": daily_ai["deepseek_cost"],
                 },
-                "today_usage": ai_today_usage_slots(user_id),
+                "workflow_progress": ai_workflow_progress(user_id),
             },
-            "execution_summary": ai_task_execution_summary(user_id),
-            "recent_tasks": ai_recent_tasks(user_id),
             "recent_activities": platform_activities(user_id, limit=10),
             "last_updated": started_at.strftime("%Y-%m-%d %H:%M"),
             "system_status": "normal" if device_online > 0 else "no_devices",
         }
-        if operator:
-            payload["ops"] = {
-                "users": counts["users"],
-                "models": counts["models"],
-            }
         return payload
 
 
@@ -189,9 +174,8 @@ def _cached_stats(key, build):
 class DashboardStatsAPIView(APIView):
     def get(self, request):
         user_id = _user_id(request)
-        operator = bool(is_operator(user_id))
-        key = _stats_key(user_id, operator)
-        payload, etag = _cached_stats(key, lambda: _build_stats_payload(user_id, operator))
+        key = _stats_key(user_id)
+        payload, etag = _cached_stats(key, lambda: _build_stats_payload(user_id))
 
         if_none_match = request.headers.get("If-None-Match")
         if if_none_match and _etag_matches(if_none_match, etag):

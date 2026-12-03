@@ -66,9 +66,13 @@ def test_usage_stats_sums_ledger_rows_without_dead_keys():
 def test_stats_payload_drops_dead_top_level_and_chart_fields():
     _seed_ledger()
 
-    payload = _build_stats_payload("1", False)
+    payload = _build_stats_payload("1")
 
     assert "usage_ledger" not in payload
     assert "recent_activities" in payload
     assert "voice_by_model" not in payload["charts"]["ai_tokens"]
     assert "ops" not in payload
+    assert "execution" not in payload["charts"]
+    assert "today_usage" not in payload["charts"]
+    assert "execution_summary" not in payload
+    assert "recent_tasks" not in payload

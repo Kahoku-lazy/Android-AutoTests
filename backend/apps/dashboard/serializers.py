@@ -54,12 +54,6 @@ class AiUsageSerializer(serializers.Serializer):
     display_fx = DisplayFxSerializer()
 
 
-class ExecutionChartSerializer(serializers.Serializer):
-    labels = serializers.ListField(child=serializers.CharField())
-    success = serializers.ListField(child=serializers.IntegerField())
-    failed = serializers.ListField(child=serializers.IntegerField())
-
-
 class ModelDailySeriesSerializer(serializers.Serializer):
     name = serializers.CharField()
     tokens = serializers.ListField(child=serializers.IntegerField())
@@ -78,48 +72,24 @@ class DeepseekCostChartSerializer(serializers.Serializer):
     cost = serializers.ListField(child=serializers.FloatField())
 
 
-class TodayUsageCurrentSerializer(serializers.Serializer):
-    hour = serializers.FloatField()
-    tokens = serializers.IntegerField()
-    cost = serializers.FloatField()
-
-
-class TodayUsageChartSerializer(serializers.Serializer):
-    tokens = serializers.ListField(child=serializers.IntegerField(allow_null=True))
-    cost = serializers.ListField(child=serializers.FloatField(allow_null=True))
-    current = TodayUsageCurrentSerializer(allow_null=True)
+class WorkflowProgressItemSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    done = serializers.IntegerField()
+    running = serializers.IntegerField()
 
 
 class ChartsSerializer(serializers.Serializer):
-    execution = ExecutionChartSerializer()
     ai_tokens = AiTokensChartSerializer()
     deepseek_cost = DeepseekCostChartSerializer()
-    today_usage = TodayUsageChartSerializer()
-
-
-class ExecutionSummarySerializer(serializers.Serializer):
-    passed = serializers.IntegerField()
-    failed = serializers.IntegerField()
-
-
-class RecentTaskSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    title = serializers.CharField()
-    case_label = serializers.CharField()
-    status = serializers.CharField()
-    time = serializers.CharField()
+    workflow_progress = WorkflowProgressItemSerializer(many=True)
 
 
 class ActivitySerializer(serializers.Serializer):
     type = serializers.CharField()
     action = serializers.CharField()
     time = serializers.CharField()
+    status = serializers.CharField(required=False)
     detail = serializers.CharField(required=False)
-
-
-class OpsSerializer(serializers.Serializer):
-    users = serializers.IntegerField()
-    models = serializers.IntegerField()
 
 
 class DashboardStatsSerializer(serializers.Serializer):
@@ -128,11 +98,9 @@ class DashboardStatsSerializer(serializers.Serializer):
     assistants = TotalSerializer()
     workflows = TotalSerializer()
     runs = RunsSerializer()
+    models = TotalSerializer()
     ai_usage = AiUsageSerializer()
     charts = ChartsSerializer()
-    execution_summary = ExecutionSummarySerializer()
-    recent_tasks = RecentTaskSerializer(many=True)
     recent_activities = ActivitySerializer(many=True)
     last_updated = serializers.CharField()
     system_status = serializers.CharField()
-    ops = OpsSerializer(required=False)

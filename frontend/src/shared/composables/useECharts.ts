@@ -1,4 +1,4 @@
-import { ref, watch, onMounted, onUnmounted, nextTick } from "vue"
+import { ref, shallowRef, markRaw, watch, onMounted, onUnmounted, nextTick } from "vue"
 import echarts from "@/shared/helpers/echarts-setup"
 
 export function useECharts(
@@ -7,6 +7,7 @@ export function useECharts(
   opts: { group?: string; devicePixelRatio?: number } = {},
 ) {
   const container = ref(null)
+  const chart = shallowRef<ReturnType<typeof echarts.init> | null>(null)
   let instance = null
   let resizeObserver = null
 
@@ -35,6 +36,7 @@ export function useECharts(
       echarts.connect(opts.group)
     }
 
+    chart.value = markRaw(instance)
     renderChart()
     ensureObserver()
   }
@@ -75,7 +77,8 @@ export function useECharts(
       instance.dispose()
     }
     instance = null
+    chart.value = null
   })
 
-  return { container }
+  return { container, chart }
 }

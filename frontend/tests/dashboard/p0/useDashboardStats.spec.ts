@@ -32,15 +32,14 @@ function makeRaw(): DashboardRawData {
     assistants: { total: 3 },
     workflows: { total: 2 },
     runs: { active: 2, pending: 1 },
-    ops: { users: 4, models: 3 },
+
     ai_usage: ZERO_AI_USAGE,
     charts: {
-      execution: { labels: ["W1"], success: [10], failed: [2] },
+
       ai_tokens: { labels: [], total_tokens: [], cache_tokens: [] },
       deepseek_cost: { labels: [], cost: [] },
     },
-    execution_summary: { passed: 50, failed: 3 },
-    recent_tasks: [{ id: "r1", status: "success", title: "冒烟" }],
+
     recent_activities: [{ type: "success", action: "执行完成", time: "10:00" }],
     last_updated: "2026-08-13 10:00",
     system_status: "no_device",
@@ -70,12 +69,8 @@ describe("[P0] useDashboardStats", () => {
     expect(s.stats.value.assistants.total).toBe(3)
     expect(s.stats.value.workflows.total).toBe(2)
     expect(s.stats.value.runs).toEqual({ active: 2, pending: 1 })
-    expect(s.stats.value.ops).toEqual({ users: 4, models: 3 })
-    expect(s.executionChart.value.labels).toEqual(["W1"])
-    expect(s.executionSummary.value).toEqual({ passed: 50, failed: 3 })
-    expect(s.recentTasks.value).toHaveLength(1)
-    expect(s.lastUpdated.value).toBe("2026-08-13 10:00")
-    expect(s.systemStatus.value).toBe("no_device")
+    expect(s.stats.value.models.total).toBe(0)
+    expect(s.workflowProgress.value).toEqual([])
     expect(s.activities.value).toHaveLength(1)
   })
 
@@ -180,6 +175,24 @@ describe("[P0] useDashboardStats", () => {
     expect(s.stats.value.devices.online).toBe(3)
   })
 
+  it("refreshSilently：仅 workflow_progress 变化时仍写入", async () => {
+    const s = useDashboardStats()
+    await s.loadData()
+    expect(s.workflowProgress.value).toEqual([])
+
+    const next = makeRaw()
+    next.charts = {
+      ...next.charts,
+      workflow_progress: [{ name: "UI执行", done: 5, running: 1 }],
+    }
+    vi.mocked(fetchDashboardStats).mockResolvedValue(makeStatsRes(true, next) as never)
+
+    await s.refreshSilently()
+
+    expect(s.workflowProgress.value).toEqual([{ name: "UI执行", done: 5, running: 1 }])
+    expect(s.stats.value.devices.online).toBe(3)
+  })
+
   it("refreshSilently：失败时保留上次成功数据且不写错误态", async () => {
     const s = useDashboardStats()
     await s.loadData()
@@ -203,11 +216,7 @@ describe("[P0] mapStatsResponse（纯映射）", () => {
       total: 20,
       breakdown: [{ project_id: 1, name: "冒烟项目", total: 8 }],
     })
-    expect(mapped.executionChart.success).toEqual([10])
-    expect(mapped.executionSummary.passed).toBe(50)
-    expect(mapped.recentTasks).toHaveLength(1)
-    expect(mapped.lastUpdated).toBe("2026-08-13 10:00")
-    expect(mapped.systemStatus).toBe("no_device")
+    expect(mapped.activities).toHaveLength(1)
   })
 
   it("空对象：全部回退默认值", () => {
@@ -215,11 +224,32 @@ describe("[P0] mapStatsResponse（纯映射）", () => {
 
     expect(mapped.stats.devices).toEqual({ online: 0, total: 0 })
     expect(mapped.stats.cases.breakdown).toEqual([])
-    expect(mapped.executionChart).toEqual({ labels: [], success: [], failed: [] })
-    expect(mapped.executionSummary).toEqual({ passed: 0, failed: 0 })
-    expect(mapped.recentTasks).toEqual([])
-    expect(mapped.lastUpdated).toBe("")
-    expect(mapped.systemStatus).toBe("normal")
+    expect(mapped.stats.models.total).toBe(0)
+    expect(mapped.aiTokenChart).toEqual({
+      labels: [],
+      totalTokens: [],
+      cacheTokens: [],
+      byModel: [],
+    })
+    expect(mapped.workflowProgress).toEqual([])
+    expect(mapped.activities).toEqual([])
+  })
+
+  it("workflow_progress 原样透传，缺失回退空数组", () => {
+    const withProgress = mapStatsResponse({
+      charts: { workflow_progress: [{ name: "UI执行", done: 4, running: 2 }] },
+    } as unknown as DashboardRawData)
+    const withoutProgress = mapStatsResponse({ charts: {} } as unknown as DashboardRawData)
+
+    expect(withProgress.workflowProgress).toEqual([{ name: "UI执行", done: 4, running: 2 }])
+    expect(withoutProgress.workflowProgress).toEqual([])
+  })
+
+  it("models 计数来自顶层字段，缺失回退 0", () => {
+    expect(
+      mapStatsResponse({ models: { total: 7 } } as unknown as DashboardRawData).stats.models.total,
+    ).toBe(7)
+    expect(mapStatsResponse({} as DashboardRawData).stats.models.total).toBe(0)
   })
 
   it("ai_tokens / deepseek_cost：snake_case 映射为 camelCase", () => {
@@ -269,12 +299,10 @@ describe("[P0] mapStatsResponse（纯映射）", () => {
     expect(mapped.stats.devices.online).toBe(2)
     expect(mapped.stats.devices.total).toBe(4)
     expect(mapped.stats.runs).toEqual({ active: 1, pending: 0 })
-    expect(mapped.stats.ops).toBeNull()
     expect(mapped.stats.cases).toEqual({
       total: 0,
       breakdown: [],
     })
-    expect(mapped.executionChart.labels).toEqual([])
-    expect(mapped.systemStatus).toBe("normal")
+    expect(mapped.workflowProgress).toEqual([])
   })
 })

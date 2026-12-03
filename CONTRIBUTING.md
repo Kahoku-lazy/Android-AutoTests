@@ -29,6 +29,8 @@ python run.py setup      # 首次/换机：安装项目内 adb（唯一会联网
 python run.py start      # 启动平台；status 查看状态；stop 停止
 ```
 
+> **用项目虚拟环境跑 Python**：仓库已有 `.venv`，命令写成 `.venv\Scripts\python.exe run.py check`（macOS/Linux：`.venv/bin/python run.py check`）。用系统 Python 时缺 `django` / `MySQLdb` / `yaml` / `ruff`，会把数据库误报成 `OFFLINE`、把门禁误报成 9 项失败。
+
 ## 开发流程（PR 是唯一入口）
 
 仓库单主干 **`Kahoku`**，已启用分支保护：**禁止直推主干、禁止强推，管理员同样生效**。所有改动必须走 PR：

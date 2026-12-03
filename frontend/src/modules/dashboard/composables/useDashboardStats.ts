@@ -2,15 +2,12 @@ import { ref, type Ref } from "vue"
 import { fetchDashboardStats } from "../api"
 import type {
   DashboardStats,
-  ExecutionChart,
-  ExecutionSummary,
-  RecentTask,
   ActivityItem,
   DashboardRawData,
   AiUsage,
   AiUsageMetric,
   AiTokenChart,
-  TodayUsageChart,
+  WorkflowProgressItem,
 } from "@/shared/types/dashboard"
 
 export interface UseDashboardStatsReturn {
@@ -18,17 +15,11 @@ export interface UseDashboardStatsReturn {
   refreshing: Ref<boolean>
   error: Ref<string | null>
   stats: Ref<DashboardStats>
-  executionChart: Ref<ExecutionChart>
-  executionSummary: Ref<ExecutionSummary>
   aiTokenChart: Ref<AiTokenChart>
-  todayUsageChart: Ref<TodayUsageChart>
-  recentTasks: Ref<RecentTask[]>
-  lastUpdated: Ref<string>
-  systemStatus: Ref<string>
+  workflowProgress: Ref<WorkflowProgressItem[]>
   activities: Ref<ActivityItem[]>
   loadData: () => Promise<void>
   refreshData: () => Promise<void>
-
   refreshSilently: () => Promise<void>
 }
 
@@ -54,34 +45,22 @@ const DEFAULT_STATS: DashboardStats = {
   assistants: { total: 0 },
   workflows: { total: 0 },
   runs: { active: 0, pending: 0 },
-  ops: null,
+  models: { total: 0 },
   aiUsage: DEFAULT_AI_USAGE,
 }
 
-const DEFAULT_CHART: ExecutionChart = { labels: [], success: [], failed: [] }
-const DEFAULT_SUMMARY: ExecutionSummary = { passed: 0, failed: 0 }
 const DEFAULT_AI_TOKEN_CHART: AiTokenChart = {
   labels: [],
   totalTokens: [],
   cacheTokens: [],
   byModel: [],
 }
-const DEFAULT_TODAY_USAGE_CHART: TodayUsageChart = {
-  tokens: [],
-  cost: [],
-  current: null,
-}
 
 interface MappedData {
   stats: DashboardStats
-  executionChart: ExecutionChart
-  executionSummary: ExecutionSummary
   aiTokenChart: AiTokenChart
-  todayUsageChart: TodayUsageChart
-  recentTasks: RecentTask[]
+  workflowProgress: WorkflowProgressItem[]
   activities: ActivityItem[]
-  lastUpdated: string
-  systemStatus: string
 }
 
 export function mapStatsResponse(raw: DashboardRawData): MappedData {
@@ -101,12 +80,7 @@ export function mapStatsResponse(raw: DashboardRawData): MappedData {
         active: raw.runs?.active ?? 0,
         pending: raw.runs?.pending ?? 0,
       },
-      ops: raw.ops
-        ? {
-            users: raw.ops.users ?? 0,
-            models: raw.ops.models ?? 0,
-          }
-        : null,
+      models: { total: raw.models?.total ?? 0 },
       aiUsage: {
         taskCount: toMetric(raw.ai_usage?.task_count),
         inputTokens: toMetric(raw.ai_usage?.input_tokens),
@@ -123,23 +97,14 @@ export function mapStatsResponse(raw: DashboardRawData): MappedData {
         },
       },
     },
-    executionChart: raw.charts?.execution ?? DEFAULT_CHART,
-    executionSummary: raw.execution_summary ?? DEFAULT_SUMMARY,
     aiTokenChart: {
       labels: raw.charts?.ai_tokens?.labels ?? [],
       totalTokens: raw.charts?.ai_tokens?.total_tokens ?? [],
       cacheTokens: raw.charts?.ai_tokens?.cache_tokens ?? [],
       byModel: raw.charts?.ai_tokens?.by_model ?? [],
     },
-    todayUsageChart: {
-      tokens: raw.charts?.today_usage?.tokens ?? [],
-      cost: raw.charts?.today_usage?.cost ?? [],
-      current: raw.charts?.today_usage?.current ?? null,
-    },
-    recentTasks: raw.recent_tasks ?? [],
+    workflowProgress: raw.charts?.workflow_progress ?? [],
     activities: raw.recent_activities ?? [],
-    lastUpdated: raw.last_updated ?? "",
-    systemStatus: raw.system_status ?? "normal",
   }
 }
 
@@ -149,13 +114,8 @@ export function useDashboardStats(): UseDashboardStatsReturn {
   const error = ref<string | null>(null)
 
   const stats = ref<DashboardStats>({ ...DEFAULT_STATS })
-  const executionChart = ref<ExecutionChart>({ ...DEFAULT_CHART })
-  const executionSummary = ref<ExecutionSummary>({ ...DEFAULT_SUMMARY })
   const aiTokenChart = ref<AiTokenChart>({ ...DEFAULT_AI_TOKEN_CHART })
-  const todayUsageChart = ref<TodayUsageChart>({ ...DEFAULT_TODAY_USAGE_CHART })
-  const recentTasks = ref<RecentTask[]>([])
-  const lastUpdated = ref("")
-  const systemStatus = ref("normal")
+  const workflowProgress = ref<WorkflowProgressItem[]>([])
   const activities = ref<ActivityItem[]>([])
 
   let lastSignature = ""
@@ -192,25 +152,17 @@ export function useDashboardStats(): UseDashboardStatsReturn {
 
       const signature = JSON.stringify({
         stats: mapped.stats,
-        executionChart: mapped.executionChart,
-        executionSummary: mapped.executionSummary,
         aiTokenChart: mapped.aiTokenChart,
-        todayUsageChart: mapped.todayUsageChart,
-        recentTasks: mapped.recentTasks,
         activities: mapped.activities,
+        workflowProgress: mapped.workflowProgress,
       })
       const unchanged = signature === lastSignature
       lastSignature = signature
       if (silent && unchanged) return
 
       stats.value = mapped.stats
-      executionChart.value = mapped.executionChart
-      executionSummary.value = mapped.executionSummary
       aiTokenChart.value = mapped.aiTokenChart
-      todayUsageChart.value = mapped.todayUsageChart
-      recentTasks.value = mapped.recentTasks
-      lastUpdated.value = mapped.lastUpdated
-      systemStatus.value = mapped.systemStatus
+      workflowProgress.value = mapped.workflowProgress
       activities.value = mapped.activities
       error.value = null
     } catch {
@@ -247,13 +199,8 @@ export function useDashboardStats(): UseDashboardStatsReturn {
     refreshing,
     error,
     stats,
-    executionChart,
-    executionSummary,
     aiTokenChart,
-    todayUsageChart,
-    recentTasks,
-    lastUpdated,
-    systemStatus,
+    workflowProgress,
     activities,
     loadData,
     refreshData,

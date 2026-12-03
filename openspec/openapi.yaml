@@ -3250,6 +3250,8 @@ components:
           type: string
         time:
           type: string
+        status:
+          type: string
         detail:
           type: string
       required:
@@ -3436,19 +3438,18 @@ components:
     Charts:
       type: object
       properties:
-        execution:
-          $ref: '#/components/schemas/ExecutionChart'
         ai_tokens:
           $ref: '#/components/schemas/AiTokensChart'
         deepseek_cost:
           $ref: '#/components/schemas/DeepseekCostChart'
-        today_usage:
-          $ref: '#/components/schemas/TodayUsageChart'
+        workflow_progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowProgressItem'
       required:
       - ai_tokens
       - deepseek_cost
-      - execution
-      - today_usage
+      - workflow_progress
     DashboardStats:
       type: object
       properties:
@@ -3462,16 +3463,12 @@ components:
           $ref: '#/components/schemas/Total'
         runs:
           $ref: '#/components/schemas/Runs'
+        models:
+          $ref: '#/components/schemas/Total'
         ai_usage:
           $ref: '#/components/schemas/AiUsage'
         charts:
           $ref: '#/components/schemas/Charts'
-        execution_summary:
-          $ref: '#/components/schemas/ExecutionSummary'
-        recent_tasks:
-          type: array
-          items:
-            $ref: '#/components/schemas/RecentTask'
         recent_activities:
           type: array
           items:
@@ -3480,18 +3477,15 @@ components:
           type: string
         system_status:
           type: string
-        ops:
-          $ref: '#/components/schemas/Ops'
       required:
       - ai_usage
       - assistants
       - cases
       - charts
       - devices
-      - execution_summary
       - last_updated
+      - models
       - recent_activities
-      - recent_tasks
       - runs
       - system_status
       - workflows
@@ -3550,35 +3544,6 @@ components:
       required:
       - model_config_id
       - module_id
-    ExecutionChart:
-      type: object
-      properties:
-        labels:
-          type: array
-          items:
-            type: string
-        success:
-          type: array
-          items:
-            type: integer
-        failed:
-          type: array
-          items:
-            type: integer
-      required:
-      - failed
-      - labels
-      - success
-    ExecutionSummary:
-      type: object
-      properties:
-        passed:
-          type: integer
-        failed:
-          type: integer
-      required:
-      - failed
-      - passed
     Login:
       type: object
       properties:
@@ -3706,16 +3671,6 @@ components:
       - data_dir
       - description
       - name
-    Ops:
-      type: object
-      properties:
-        users:
-          type: integer
-        models:
-          type: integer
-      required:
-      - models
-      - users
     PatchedAssistantInput:
       type: object
       properties:
@@ -3901,25 +3856,6 @@ components:
       required:
       - today
       - total
-    RecentTask:
-      type: object
-      properties:
-        id:
-          type: integer
-        title:
-          type: string
-        case_label:
-          type: string
-        status:
-          type: string
-        time:
-          type: string
-      required:
-      - case_label
-      - id
-      - status
-      - time
-      - title
     Refresh:
       type: object
       properties:
@@ -4104,43 +4040,6 @@ components:
           nullable: true
       required:
       - title
-    TodayUsageChart:
-      type: object
-      properties:
-        tokens:
-          type: array
-          items:
-            type: integer
-            nullable: true
-        cost:
-          type: array
-          items:
-            type: number
-            format: double
-            nullable: true
-        current:
-          allOf:
-          - $ref: '#/components/schemas/TodayUsageCurrent'
-          nullable: true
-      required:
-      - cost
-      - current
-      - tokens
-    TodayUsageCurrent:
-      type: object
-      properties:
-        hour:
-          type: number
-          format: double
-        tokens:
-          type: integer
-        cost:
-          type: number
-          format: double
-      required:
-      - cost
-      - hour
-      - tokens
     Total:
       type: object
       properties:
@@ -4148,6 +4047,19 @@ components:
           type: integer
       required:
       - total
+    WorkflowProgressItem:
+      type: object
+      properties:
+        name:
+          type: string
+        done:
+          type: integer
+        running:
+          type: integer
+      required:
+      - done
+      - name
+      - running
   securitySchemes:
     jwtAuth:
       type: http

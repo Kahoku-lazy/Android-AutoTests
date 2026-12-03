@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, nextTick, watch } from "vue"
 import { staggerReveal } from "@/shared/animations"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import ActivityStatusPill from "./ActivityStatusPill.vue"
 import { fetchRecentActivities } from "../api"
 import type { ActivityItem } from "@/shared/types/dashboard"
 
@@ -93,13 +94,14 @@ function loadMoreHistory() {
         class="timeline-item"
         :class="'timeline-item--' + (item.type || 'info')"
       >
-        <div class="timeline-item__dot">
-          <div class="timeline-item__dot-inner"></div>
-        </div>
         <div class="timeline-item__content">
           <div class="timeline-item__header">
-            <span class="timeline-item__action">{{ item.action }}</span>
             <span class="timeline-item__time">{{ item.time }}</span>
+            <div class="timeline-item__dot">
+              <div class="timeline-item__dot-inner"></div>
+            </div>
+            <span class="timeline-item__action">{{ item.action }}</span>
+            <ActivityStatusPill :status="item.status" />
           </div>
           <p v-if="item.detail" class="timeline-item__detail">{{ item.detail }}</p>
           <div v-if="item.tags" class="timeline-item__tags">
@@ -108,7 +110,6 @@ function loadMoreHistory() {
             }}</span>
           </div>
         </div>
-        <div v-if="i < boardItems.length - 1" class="timeline-item__line"></div>
       </div>
 
       <div v-if="!boardItems.length" class="timeline__empty">
@@ -128,8 +129,9 @@ function loadMoreHistory() {
           class="timeline-history__row"
           :class="'timeline-item--' + (item.type || 'info')"
         >
-          <span class="timeline-history__action">{{ item.action }}</span>
           <span class="timeline-history__time">{{ item.time }}</span>
+          <span class="timeline-history__action">{{ item.action }}</span>
+          <ActivityStatusPill :status="item.status" />
           <p v-if="item.detail" class="timeline-history__detail">{{ item.detail }}</p>
         </li>
       </ul>
@@ -152,9 +154,9 @@ function loadMoreHistory() {
 
 <style scoped>
 .activity-timeline {
-  height: 100%;
   display: flex;
   flex-direction: column;
+  margin-top: var(--app-space-lg);
 }
 
 .timeline__head {
@@ -193,8 +195,8 @@ function loadMoreHistory() {
 
 .timeline-item {
   position: relative;
-  padding-left: 30px;
-  padding-bottom: var(--app-space-md);
+  padding-left: 0;
+  padding-bottom: var(--app-space-lg);
   opacity: 0;
 }
 
@@ -203,9 +205,9 @@ function loadMoreHistory() {
 }
 
 .timeline-item__dot {
-  position: absolute;
-  left: 0;
-  top: 4px;
+  flex: none;
+  margin-left: calc(var(--app-space-sm) + var(--app-space-xs));
+  margin-right: var(--app-space-sm);
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -231,45 +233,38 @@ function loadMoreHistory() {
   background: var(--app-status-purple);
 }
 
-.timeline-item__line {
-  position: absolute;
-  left: 6px;
-  top: 22px;
-  bottom: 0;
-  width: 2px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-    0deg,
-    var(--app-border-light) 0px,
-    var(--app-border-light) 3px,
-    transparent 3px,
-    transparent 6px
-  );
-}
-
 .timeline-item__content {
   display: flex;
   flex-direction: column;
-  gap: var(--app-space-xs);
+  gap: var(--app-space-sm);
 }
 
 .timeline-item__header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: var(--app-space-sm);
 }
 
 .timeline-item__action {
-  font-size: var(--dash-text);
+  font-family: var(--app-font);
+  font-size: var(--app-size-md);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
 }
 
 .timeline-item__time {
+  position: relative;
   font-size: var(--dash-meta);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline__head :deep(.doodle-btn) {
+  font-family: var(--app-font-card-title);
+  font-size: var(--app-size-18);
 }
 
 .timeline-item__detail {
@@ -308,7 +303,8 @@ function loadMoreHistory() {
 
 .timeline-history__row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
   gap: var(--app-space-xs) var(--app-space-md);
   padding: var(--app-space-sm) 0;
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
@@ -323,6 +319,7 @@ function loadMoreHistory() {
 .timeline-history__time {
   font-size: var(--dash-meta);
   color: var(--app-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .timeline-history__detail {

@@ -2,7 +2,7 @@
 
 ## 行为规范
 
-1. **必须** 遵循`OpenSpec` 规范驱动流程的四步开发功能, 详细说明见`.agents\docs\openspec.md`（git 提交规则另见 `.agents\docs\github.md`）
+1. **必须** 遵循`OpenSpec` 规范驱动流程的四步开发功能, 详细说明见`.agents\rules\openspec.md`（git 提交规则另见 `.agents\rules\github.md`）
 
 2. **必须** 遵循结论先行原则，使用**麦肯锡电梯30秒理论**概括任务结果
 
@@ -16,7 +16,7 @@
 
    「变更申请」至少写清四件事：**改什么、为什么必须改、影响面、怎么回退**。理由再充分也不能自己批——规则的意义就是在"看起来必须破例"时拦住 AI。
 
-5. GitHub 版本提交前 **必须遵循** 项目制订的规则，规则文件路径 `.agents\docs\github.md`.
+5. GitHub 版本提交前 **必须遵循** 项目制订的规则，规则文件路径 `.agents\rules\github.md`.
 
 6. 使用`python -m` 方式运行Python文件
 
@@ -27,10 +27,10 @@
 1. 临时生成的代码与文件、临时生成的测试数据 **必须**放到 `temps/` 中，**禁止**在项目根目录下生成临时文件
 2. 设计方案与报告，接口文档在 `dev_docs\DEV_TEST`目录中，文件名举例：XXX.md/XXX.html
 3. 需求文档与架构文档放在 `dev_docs\ARCH_PRD` 中，文件名举例：ARCH-XXX.md/ARCH-XXX.html 或 PRD-XXX.md/PRD-XXX.html
-4. 项目全局的Python代码编写规则文档在`.agents\docs\Python代码规则.md`
+4. 项目全局的Python代码编写规则文档在`.agents\rules\python-code.md`
 5. 全仓代码**不写注释**（模块头 / 类与函数 docstring / 行内 `#` 注释都不写）；唯一例外是交给模型的工具函数 docstring（`engines\ae_harness\tools` 下的工具）与 `tests\**\e2e` 用例 docstring，`# noqa` 等工具链指令必须保留。规则见`.agents\rules\python-docstring-style.md`
-6. **大范围机械改造（一次改上百个文件）前先读**`.agents\docs\repo_wide_comment_removal_retro_2026-11-24.md`：里面是 2026-11-24 全仓去注释的耗时复盘、走过的弯路（过期基线、逐文件起进程、逐文件 `git show`）与下次该怎么做
-7. 前端样式设计、组件与视觉口径看`.agents\docs\前端相关术语约定.md`；后端与平台模块术语看`.agents\docs\平台相关专有术语约定.md`
+6. **大范围机械改造（一次改上百个文件）前先读**`.agents\rules\mechanical-change.md`：基线、批量进程与语义校验的做法
+7. 术语统一看 [`.agents/docs/glossary/`](.agents/docs/glossary/)：平台模块是 [`platform.md`](.agents/docs/glossary/platform.md)，前端卡片是 [`frontend.md`](.agents/docs/glossary/frontend.md)，引擎能力是 [`engines.md`](.agents/docs/glossary/engines.md)
 
 
 ### 项目工具

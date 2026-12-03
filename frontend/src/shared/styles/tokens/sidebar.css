@@ -2,6 +2,8 @@
   --sidebar-line: solid;
   --sidebar-border: var(--size-stroke-sketch) var(--sidebar-line) var(--ink);
   --sidebar-yellow: var(--comp-sidebar-yellow);
+  --sidebar-active-bg: var(--comp-sidebar-active-bg);
+  --sidebar-active-ink: var(--comp-sidebar-active-ink);
   --sidebar-teal: var(--comp-sidebar-teal);
   --sidebar-red: var(--comp-sidebar-red);
   --sidebar-group-data: linear-gradient(

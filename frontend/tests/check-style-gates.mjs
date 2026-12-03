@@ -676,3 +676,69 @@ if (scopeProblems.length) {
 console.log(
   `[style-gates] 批 5 通过：令牌层外字面量 0 · 令牌值已登记 ${valueSet.size} 个 · 模块令牌作用域合规`,
 )
+
+/* ───────── 批 6 · 模块令牌全量自持（页根覆盖 / 模块内零真值） ───────── */
+
+const DECL_LITERAL_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\(|\b\d+(?:\.\d+)?px\b/
+
+const selfContainProblems = []
+
+for (const [mod, root] of Object.entries(MODULE_ROOTS)) {
+  if (mod === "backdrop") continue
+  const tokenFile = join(SRC, "shared/styles/tokens", mod + ".css")
+  try {
+    readFileSync(tokenFile, "utf8")
+  } catch {
+    continue
+  }
+  const moduleDir = join(SRC, "modules", mod)
+
+  let pageFiles = []
+  let routesMissing = false
+  try {
+    const routesText = readFileSync(join(moduleDir, "routes.ts"), "utf8")
+    pageFiles = [...routesText.matchAll(/import\("@\/([^"]+\.vue)"\)/g)].map((m) => m[1])
+  } catch {
+    routesMissing = true
+    pageFiles = []
+  }
+  if (pageFiles.length === 0) {
+    selfContainProblems.push(
+      routesMissing
+        ? `tokens/${mod}.css 存在但 ${mod}/routes.ts 缺失或不可读，无法校验页根覆盖`
+        : `tokens/${mod}.css 存在但 ${mod}/routes.ts 未匹配到任何 @/…vue 动态 import，校验会空过`,
+    )
+  }
+  for (const page of pageFiles) {
+    const text = readFileSync(join(SRC, page), "utf8")
+    const at = text.indexOf("<template>")
+    const rootTag = at === -1 ? null : text.slice(at).match(/^<template>\s*<[a-zA-Z][\w-]*([^>]*)>/s)
+    const classAttr = rootTag ? rootTag[1].match(/(?:^|\s)class="([^"]*)"/) : null
+    const classes = classAttr ? classAttr[1].split(/\s+/) : []
+    if (!classes.includes(root))
+      selfContainProblems.push(`tokens/${mod}.css 的作用域 .${root} 未覆盖路由页 ${page}`)
+  }
+
+  for (const file of walk(moduleDir)) {
+    const rel = relOf(file)
+    const text = readFileSync(file, "utf8")
+    const blocks = rel.endsWith(".css") ? [{ css: text, startLine: 1 }] : styleBlocks(text)
+    for (const b of blocks) {
+      for (const d of scanDeclarations(b.css)) {
+        if (!DECL_LITERAL_RE.test(d.value)) continue
+        selfContainProblems.push(
+          `modules/** 内的 ${d.name} 持字面量 ${d.value}（${rel}:${b.startLine + d.line - 1}）`,
+        )
+      }
+    }
+  }
+}
+
+if (selfContainProblems.length) {
+  console.error(`[style-gates] 批 6 硬门禁失败：${selfContainProblems.length} 处`)
+  for (const p of selfContainProblems.slice(0, 40)) console.error("  " + p)
+  process.exit(1)
+}
+console.log(
+  "[style-gates] 批 6 通过：模块令牌页根覆盖全部路由页 · modules/** 声明无真值",
+)

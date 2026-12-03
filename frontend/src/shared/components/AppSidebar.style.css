@@ -320,7 +320,7 @@
 }
 
 .sidebar-menu__item:hover {
-  background: color-mix(in srgb, var(--sidebar-yellow) 28%, transparent);
+  background: color-mix(in srgb, var(--sidebar-active-bg) 60%, transparent);
   color: var(--sidebar-color-text);
   transform: rotate(-0.4deg);
 }
@@ -331,11 +331,11 @@
 .sidebar-menu__item.active {
   color: var(--sidebar-color-text);
   font-weight: var(--sidebar-weight-nav-active);
-  background: var(--sidebar-yellow);
-  border: var(--sidebar-border);
+  background: var(--sidebar-active-bg);
+  border: var(--size-stroke-sketch) var(--sidebar-line) var(--sidebar-active-ink);
   border-radius: 2px;
   clip-path: none;
-  box-shadow: 3px 3px 0 0 var(--mod-color, var(--sidebar-teal));
+  box-shadow: 3px 3px 0 0 var(--sidebar-teal);
   transform: rotate(-0.8deg);
 }
 .sidebar-menu__item.active .nav-ico {

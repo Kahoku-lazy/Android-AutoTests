@@ -202,6 +202,8 @@
   --comp-sidebar-red: var(--color-red-69);
   --comp-sidebar-teal: var(--color-teal-49);
   --comp-sidebar-yellow: var(--app-highlight, var(--c-dashboard));
+  --comp-sidebar-active-bg: var(--color-blue-82);
+  --comp-sidebar-active-ink: var(--color-blue-64);
   --comp-skeleton-shimmer-base: var(--color-ink-05-a05);
   --comp-skeleton-shimmer-faint: var(--color-ink-05-a05);
   --comp-sketch-accent: var(--color-yellow-63);

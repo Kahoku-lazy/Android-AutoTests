@@ -4,9 +4,6 @@
   --sidebar-yellow: var(--comp-sidebar-yellow);
   --sidebar-teal: var(--comp-sidebar-teal);
   --sidebar-red: var(--comp-sidebar-red);
-  --sidebar-select: #53c6be;
-  --sidebar-select-soft: color-mix(in srgb, var(--sidebar-select) 24%, transparent);
-  --sidebar-select-shadow: var(--color-blue-68);
   --sidebar-group-data: linear-gradient(
     100deg,
     color-mix(in srgb, var(--c-workflow) 30%, var(--ink)) 0%,
@@ -22,19 +19,16 @@
     color-mix(in srgb, var(--c-ops) 30%, var(--ink)) 0%,
     color-mix(in srgb, var(--c-ops) 45%, var(--ink)) 100%
   );
-
   --sidebar-font-brand: var(--app-font-brand);
   --sidebar-font-ui: var(--app-font);
-
   --sidebar-size-brand: var(--app-size-xl);
-  --sidebar-size-nav: 18px;
+  --sidebar-size-nav: var(--app-size-18);
   --sidebar-size-user: var(--app-size-md);
   --sidebar-size-mark: var(--app-size-lg);
   --sidebar-size-sub: var(--app-size-md);
   --sidebar-size-group: var(--app-size-md);
   --sidebar-size-badge: var(--app-size-xs);
   --sidebar-size-meta: var(--app-size-md);
-
   --sidebar-weight-brand: var(--app-font-weight-regular);
   --sidebar-weight-group: var(--app-font-weight-regular);
   --sidebar-weight-nav: var(--app-font-weight-medium);
@@ -43,18 +37,15 @@
   --sidebar-weight-item: var(--app-font-weight-bold);
   --sidebar-weight-item-active: var(--app-font-weight-heavy);
   --sidebar-weight-meta: var(--app-font-weight-semibold);
-
   --sidebar-color-text: var(--app-text-primary);
   --sidebar-color-group: var(--app-text-secondary);
   --sidebar-color-status: var(--app-status-success-text);
   --sidebar-color-on-danger: var(--app-bg-card);
   --sidebar-color-danger-text: var(--app-status-danger-text);
-
   --sidebar-lh-tight: var(--app-line-height-tight);
   --sidebar-lh-icon: 1;
   --sidebar-lh-badge: 16px;
   --sidebar-lh-badge-dev: 15px;
-
   --sidebar-tracking-brand: -0.02em;
   --sidebar-tracking-none: 0;
   --sidebar-tracking-group: 0.06em;

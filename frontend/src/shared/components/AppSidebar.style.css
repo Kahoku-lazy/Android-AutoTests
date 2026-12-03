@@ -1,11 +1,4 @@
 .sidebar {
-
-
-
-
-
-
-
   flex: 0 0 var(--side-w, 228px);
   width: var(--side-w, 228px);
   min-width: var(--side-w, 228px);

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppTable from "@/shared/components/AppTable.vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DeviceIdentityCell from "./components/DeviceIdentityCell.vue"
 import DeviceStatusCell from "./components/DeviceStatusCell.vue"
 import DeviceActionsCell from "./components/DeviceActionsCell.vue"
@@ -70,10 +71,12 @@ const {
       <section class="device-section--list">
         <div class="device-toolbar">
           <div class="device-toolbar__right">
-            <div class="dev-mock-toggle" title="开发调试：注入 60 条模拟设备">
-              <span class="dev-mock-toggle__label">开发调试</span>
-              <el-switch :model-value="devMockEnabled" size="small" @change="toggleDevMock" />
-            </div>
+            <AppTooltip content="开发调试：注入 60 条模拟设备">
+              <div class="dev-mock-toggle">
+                <span class="dev-mock-toggle__label">开发调试</span>
+                <el-switch :model-value="devMockEnabled" size="small" @change="toggleDevMock" />
+              </div>
+            </AppTooltip>
             <button type="button" class="control-key" @click="openNetworkDialog">
               <IconWifi :size="16" /> 局域网
             </button>
@@ -110,48 +113,50 @@ const {
             </el-input>
           </div>
           <div class="page-nav">
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="上一页"
-              title="上一页"
-              :disabled="currentPage <= 1"
-              @click="goPage(currentPage - 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+            <AppTooltip content="上一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="上一页"
+                :disabled="currentPage <= 1"
+                @click="goPage(currentPage - 1)"
               >
-                <path d="M15 5 8 12l7 7" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="下一页"
-              title="下一页"
-              :disabled="currentPage >= totalPages"
-              @click="goPage(currentPage + 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 5 8 12l7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
+            <AppTooltip content="下一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="下一页"
+                :disabled="currentPage >= totalPages"
+                @click="goPage(currentPage + 1)"
               >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
           </div>
         </div>
 
@@ -198,12 +203,9 @@ const {
               >
             </template>
             <template #cell-lock_status="{ record }">
-              <span
-                v-if="record.locked_by"
-                class="vis-chip vis-chip--locked"
-                :title="`锁定者: ${record.locked_by}`"
-                >🔒 {{ record.locked_by }}</span
-              >
+              <AppTooltip v-if="record.locked_by" :content="`锁定者: ${record.locked_by}`">
+                <span class="vis-chip vis-chip--locked">🔒 {{ record.locked_by }}</span>
+              </AppTooltip>
               <span v-else class="vis-chip vis-chip--open">公开</span>
             </template>
             <template #cell-screen="{ record }">

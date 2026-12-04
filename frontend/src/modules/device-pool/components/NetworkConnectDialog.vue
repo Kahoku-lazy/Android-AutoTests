@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
+import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import { validateLanConnect, type LanConnectPayload } from "../helpers"
 
 const props = withDefaults(
@@ -95,12 +97,12 @@ function handleCancel() {
 </script>
 
 <template>
-  <el-dialog
+  <FormDialog
     :model-value="visible"
     title="局域网连接设备"
-    width="520px"
-    :close-on-click-modal="false"
-    @close="handleCancel"
+    :submit-text="willPair ? '配对并连接' : '连接'"
+    @cancel="handleCancel"
+    @submit="handleConfirm"
   >
     <div class="net-form">
       <p class="net-hint">
@@ -165,12 +167,14 @@ function handleCancel() {
     </div>
 
     <template #footer>
-      <el-button :disabled="loading" @click="handleCancel">取消</el-button>
-      <el-button type="primary" :loading="loading" @click="handleConfirm">
+      <DoodleBtn tone="paper" type="button" :disabled="loading" @click="handleCancel"
+        >取消</DoodleBtn
+      >
+      <DoodleBtn tone="yellow" type="button" :disabled="loading" @click="handleConfirm">
         {{ willPair ? "配对并连接" : "连接" }}
-      </el-button>
+      </DoodleBtn>
     </template>
-  </el-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>

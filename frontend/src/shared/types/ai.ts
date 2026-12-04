@@ -74,6 +74,7 @@ export interface TaskRecord {
   report_run?: string
 
   report_name?: string
+  view_kind?: string
   workflow_id?: number | null
   workflow_name?: string
   release_version?: number | null

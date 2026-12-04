@@ -74,21 +74,17 @@ const {
               <span class="dev-mock-toggle__label">开发调试</span>
               <el-switch :model-value="devMockEnabled" size="small" @change="toggleDevMock" />
             </div>
-            <el-button
-              class="action-bar-btn action-bar-btn--network"
-              size="small"
-              @click="openNetworkDialog"
-            >
-              <IconWifi :size="14" /> 局域网
-            </el-button>
-            <el-button
-              class="action-bar-btn action-bar-btn--primary"
-              size="small"
-              :loading="scanning || loading"
+            <button type="button" class="control-key" @click="openNetworkDialog">
+              <IconWifi :size="16" /> 局域网
+            </button>
+            <button
+              type="button"
+              class="control-key control-key--primary"
+              :disabled="scanning || loading"
               @click="handleRefresh"
             >
-              <IconRefresh :size="14" /> 刷新
-            </el-button>
+              <IconRefresh :size="16" /> {{ scanning || loading ? "刷新中" : "刷新" }}
+            </button>
           </div>
         </div>
 
@@ -96,40 +92,66 @@ const {
           <span class="page-info"
             >第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ filteredDevices.length }} 台</span
           >
-          <el-select v-model="activeFilter" class="filter-select" size="small">
-            <el-option
-              v-for="tab in filterTabs"
-              :key="tab.key"
-              :value="tab.key"
-              :label="`${tab.label} · ${tab.count}`"
-            />
-          </el-select>
-          <el-input
-            v-model="searchKey"
-            class="device-search"
-            size="small"
-            clearable
-            :placeholder="SEARCH_PLACEHOLDER"
-          >
-            <template #prefix>
-              <IconSearch :size="14" />
-            </template>
-          </el-input>
+          <div class="control-select filter-select">
+            <el-select v-model="activeFilter" size="small">
+              <el-option
+                v-for="tab in filterTabs"
+                :key="tab.key"
+                :value="tab.key"
+                :label="`${tab.label} · ${tab.count}`"
+              />
+            </el-select>
+          </div>
+          <div class="control-search device-search">
+            <el-input v-model="searchKey" size="small" clearable :placeholder="SEARCH_PLACEHOLDER">
+              <template #prefix>
+                <IconSearch :size="14" />
+              </template>
+            </el-input>
+          </div>
           <div class="page-nav">
-            <el-button
-              class="wb-btn"
-              size="small"
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="上一页"
+              title="上一页"
               :disabled="currentPage <= 1"
               @click="goPage(currentPage - 1)"
-              >上一页</el-button
             >
-            <el-button
-              class="wb-btn"
-              size="small"
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 5 8 12l7 7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="下一页"
+              title="下一页"
               :disabled="currentPage >= totalPages"
               @click="goPage(currentPage + 1)"
-              >下一页</el-button
             >
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
         </div>
 

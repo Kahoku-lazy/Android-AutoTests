@@ -5,7 +5,6 @@ import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import BugDetailDrawer from "./components/BugDetailDrawer.vue"
@@ -152,9 +151,14 @@ function errorMessage(error: unknown, fallback: string): string {
       </section>
 
       <section class="doc-section bug-table-section">
-        <div class="filter-bar sketch-kit">
-          <FilterTabs class="bug-category-tabs" :tabs="categoryTabs" v-model="category" />
-          <div class="sketch-field bug-field">
+        <div class="filter-bar">
+          <FilterTabs
+            class="bug-category-tabs"
+            variant="solid"
+            :tabs="categoryTabs"
+            v-model="category"
+          />
+          <div class="control-search bug-field">
             <el-input
               v-model="keyword"
               :placeholder="BUG_KEYWORD_PLACEHOLDER"
@@ -162,7 +166,7 @@ function errorMessage(error: unknown, fallback: string): string {
               class="bug-filter-input"
             />
           </div>
-          <div class="sketch-field bug-field bug-field--status">
+          <div class="control-select bug-field--status">
             <el-select
               v-model="status"
               :placeholder="BUG_STATUS_PLACEHOLDER"
@@ -181,7 +185,7 @@ function errorMessage(error: unknown, fallback: string): string {
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
-        <div class="table-toolbar sketch-kit">
+        <div class="table-toolbar">
           <span class="toolbar-label">显示行数</span>
           <div class="page-size-btns">
             <button
@@ -199,20 +203,52 @@ function errorMessage(error: unknown, fallback: string): string {
             第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ total }} 条
           </span>
           <div class="page-nav bug-page-nav">
-            <DoodleBtn tone="paper" :disabled="currentPage <= 1" @click="goPage(currentPage - 1)">
-              上一页
-            </DoodleBtn>
-            <DoodleBtn
-              tone="paper"
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="上一页"
+              title="上一页"
+              :disabled="currentPage <= 1"
+              @click="goPage(currentPage - 1)"
+            >
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 5 8 12l7 7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="下一页"
+              title="下一页"
               :disabled="currentPage >= totalPages"
               @click="goPage(currentPage + 1)"
             >
-              下一页
-            </DoodleBtn>
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
-          <DoodleBtn class="bug-sync-btn" tone="paper" :disabled="syncing" @click="sync">
+          <button type="button" class="control-key" :disabled="syncing" @click="sync">
             {{ syncing ? BUG_SYNC.running : "同步历史错误" }}
-          </DoodleBtn>
+          </button>
         </div>
 
         <AppTable
@@ -259,7 +295,7 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-actions="{ record }">
-            <DoodleBtn tone="paper" @click.stop="openDetail(record)">查看</DoodleBtn>
+            <button type="button" class="control-key" @click.stop="openDetail(record)">查看</button>
           </template>
 
           <template #empty>

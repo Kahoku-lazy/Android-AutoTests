@@ -241,7 +241,7 @@ python run.py check      # 本地质量门禁（与 CI 同一批检查，不跑�
 **版本控制**（见根目录 `AGENTS.md`）：
 
 - 长期分支只有 `Kahoku`。Conventional Commits：`{type}({scope}): {描述}`，type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`。
-- 一次提交只做一件事。逐文件 `git add`，不要 `git add -A`。禁止对 `Kahoku` 强推。
+- 一次提交只含一个模块的最终状态。按模块路径 `git add`，不要 `git add -A`；共享层、`engines/`、`openspec/` 各单独提交并排在被消费模块之前。禁止对 `Kahoku` 强推。
 - 提交前跑 `python run.py check`。推送后确认 `ci-phase1.yml` 的 `python` 与 `frontend` 两个 job 全绿。
 
 ---

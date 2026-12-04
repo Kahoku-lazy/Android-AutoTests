@@ -3,15 +3,17 @@ from rest_framework.routers import DefaultRouter
 
 from .views_drf import (
     AgentReportView,
+    AssistantAttachmentThumbView,
     AssistantAvatarView,
     AssistantPublishView,
+    AssistantSessionView,
     AssistantThreadAttachmentDeleteView,
     AssistantThreadAttachmentView,
     AssistantThreadDeleteView,
     AssistantThreadDetailView,
     AssistantThreadLogFileView,
     AssistantThreadLogView,
-    AssistantThreadView,
+    AssistantThreadStreamView,
     AssistantViewSet,
     EvalCandidateView,
     EvalCaseDetailView,
@@ -58,14 +60,19 @@ urlpatterns = [
         name="ai_sop_workflow_detail",
     ),
     path(
-        "assistants/<str:assistant_id>/threads/",
-        AssistantThreadView.as_view(),
-        name="ai_assistant_threads",
+        "assistants/sessions/",
+        AssistantSessionView.as_view(),
+        name="ai_assistant_sessions",
     ),
     path(
         "assistants/threads/<str:thread_id>/attachments/",
         AssistantThreadAttachmentView.as_view(),
         name="ai_assistant_thread_attachments",
+    ),
+    path(
+        "assistants/threads/<str:thread_id>/attachments/<int:attachment_id>/thumb/",
+        AssistantAttachmentThumbView.as_view(),
+        name="ai_assistant_thread_attachment_thumb",
     ),
     path(
         "assistants/threads/<str:thread_id>/attachments/<int:attachment_id>/",
@@ -81,6 +88,11 @@ urlpatterns = [
         "assistants/threads/<str:thread_id>/logs/<str:report_id>/",
         AssistantThreadLogFileView.as_view(),
         name="ai_assistant_thread_log_file",
+    ),
+    path(
+        "assistants/threads/<str:thread_id>/stream/",
+        AssistantThreadStreamView.as_view(),
+        name="ai_assistant_thread_stream",
     ),
     path(
         "assistants/threads/<str:thread_id>/",

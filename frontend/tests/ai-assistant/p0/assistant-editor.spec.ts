@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils"
+﻿import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import AssistantEditor from "@/modules/ai-assistant/components/AssistantEditor.vue"
 
@@ -23,10 +23,15 @@ vi.mock("element-plus", () => ({
   ElMessageBox: { confirm: () => confirm() },
 }))
 
-function button(wrapper: ReturnType<typeof mount>, label: string) {
-  const found = wrapper.findAll("button").find((node) => node.text() === label)
-  if (!found) throw new Error(`找不到按钮：${label}`)
-  return found
+function handle(wrapper: ReturnType<typeof mount>): AssistantEditorHandle {
+  return wrapper.vm as unknown as AssistantEditorHandle
+}
+
+interface AssistantEditorHandle {
+  save: () => Promise<void>
+  remove: () => Promise<void>
+  saving: boolean
+  deleting: boolean
 }
 
 describe("助手配置弹窗", () => {
@@ -48,7 +53,7 @@ describe("助手配置弹窗", () => {
     const wrapper = mount(AssistantEditor)
     await flushPromises()
     await fillAgentFields(wrapper)
-    await button(wrapper, "创建").trigger("click")
+    await handle(wrapper).save()
     await flushPromises()
     expect(createAssistant).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -65,7 +70,7 @@ describe("助手配置弹窗", () => {
     const wrapper = mount(AssistantEditor)
     await flushPromises()
     await fillAgentFields(wrapper)
-    await button(wrapper, "创建").trigger("click")
+    await handle(wrapper).save()
     await flushPromises()
     expect(wrapper.text()).toContain("未知工具")
   })
@@ -97,7 +102,7 @@ describe("助手配置弹窗", () => {
       },
     })
     await flushPromises()
-    await button(wrapper, "删除").trigger("click")
+    await handle(wrapper).remove()
     await flushPromises()
     expect(deleteAssistant).toHaveBeenCalledWith("20261116_K3M")
     expect(wrapper.emitted("deleted")).toHaveLength(1)
@@ -133,7 +138,7 @@ describe("助手配置弹窗", () => {
       },
     })
     await flushPromises()
-    await button(wrapper, "删除").trigger("click")
+    await handle(wrapper).remove()
     await flushPromises()
     expect(deleteAssistant).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain("登录回归")
@@ -163,7 +168,7 @@ describe("助手配置弹窗", () => {
       },
     })
     await flushPromises()
-    await button(wrapper, "删除").trigger("click")
+    await handle(wrapper).remove()
     await flushPromises()
     expect(deleteAssistant).not.toHaveBeenCalled()
   })

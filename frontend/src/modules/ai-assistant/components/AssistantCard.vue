@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import { avatarUrl } from "../api/assistants"
 import { markerVars } from "../helpers/marker"
 import type { MarkerTile } from "../types"
@@ -18,7 +19,7 @@ const props = withDefaults(
     error: "",
   },
 )
-const emit = defineEmits<{ edit: []; activate: []; publish: [] }>()
+const emit = defineEmits<{ edit: []; publish: [] }>()
 
 const src = ref("")
 
@@ -53,8 +54,6 @@ const verifierLine = computed(() => {
   return `验收者：${props.item.card.verifier_name}`
 })
 
-const secondaryLabel = "对话"
-
 const avatar = computed(() => (props.item.kind === "assistant" ? src.value : ""))
 
 const isDraft = computed(() => props.item.card.release_state === "draft")
@@ -79,8 +78,12 @@ onMounted(async () => {
     <span v-if="isDraft" class="assistant-card__chip">草稿</span>
     <img v-if="avatar" class="assistant-card__avatar" :src="avatar" alt="" />
     <span v-else class="assistant-card__swatch" aria-hidden="true" />
-    <h3 class="assistant-card__name" :title="title">{{ title }}</h3>
-    <p class="assistant-card__role" :title="detail">{{ detail }}</p>
+    <AppTooltip :content="title"
+      ><h3 class="assistant-card__name">{{ title }}</h3></AppTooltip
+    >
+    <AppTooltip :content="detail"
+      ><p class="assistant-card__role">{{ detail }}</p></AppTooltip
+    >
     <div class="assistant-card__actions">
       <button
         v-if="canEdit !== false"
@@ -89,13 +92,6 @@ onMounted(async () => {
         @click="emit('edit')"
       >
         配置
-      </button>
-      <button
-        type="button"
-        class="assistant-card__action assistant-card__action--chat"
-        @click="emit('activate')"
-      >
-        {{ secondaryLabel }}
       </button>
       <button
         v-if="showPublish"
@@ -112,9 +108,15 @@ onMounted(async () => {
   <article v-else class="sop-card" :style="markerVars(item.card.marker)" :data-tilt="index % 3">
     <span class="sop-card__tape" aria-hidden="true" />
     <span v-if="isDraft" class="sop-card__chip">草稿</span>
-    <h3 class="sop-card__name" :title="title">{{ title }}</h3>
-    <p class="sop-card__line" :title="executorLine">{{ executorLine }}</p>
-    <p class="sop-card__line" :title="verifierLine">{{ verifierLine }}</p>
+    <AppTooltip :content="title"
+      ><h3 class="sop-card__name">{{ title }}</h3></AppTooltip
+    >
+    <AppTooltip :content="executorLine">
+      <p class="sop-card__line">{{ executorLine }}</p>
+    </AppTooltip>
+    <AppTooltip :content="verifierLine">
+      <p class="sop-card__line">{{ verifierLine }}</p>
+    </AppTooltip>
     <div class="sop-card__trail">
       <button
         v-if="canEdit !== false"
@@ -149,9 +151,9 @@ onMounted(async () => {
   gap: var(--app-space-sm);
   padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
   background: var(--app-bg-card);
-  border: 2.5px dashed var(--ink);
+  border: 2px solid var(--color-indigo-13-a18);
   border-radius: 2px;
-  box-shadow: 4px 4px 0 0 var(--assistant-marker);
+  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
   transition:
     transform var(--app-duration) var(--app-ease),
     box-shadow var(--app-duration) var(--app-ease);
@@ -184,7 +186,7 @@ onMounted(async () => {
 
 .assistant-card:hover {
   transform: rotate(0deg) translate(-2px, -2px);
-  box-shadow: 6px 6px 0 0 var(--assistant-marker);
+  box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--assistant-marker) 32%, transparent);
 }
 
 .assistant-card__name {
@@ -193,7 +195,7 @@ onMounted(async () => {
   overflow: hidden;
   color: var(--ink);
   font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-bold);
   line-height: var(--app-line-height-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -242,13 +244,13 @@ onMounted(async () => {
 .assistant-card__action {
   min-height: 30px;
   padding: 0 var(--app-space-sm);
-  border: 1.5px dashed var(--ink);
+  border: 1.5px solid var(--color-indigo-13-a18);
   border-radius: 2px;
   background: transparent;
   color: var(--ink);
   font-family: inherit;
   font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-bold);
   cursor: pointer;
   transition:
     background-color var(--app-duration-fast) var(--app-ease),
@@ -258,7 +260,7 @@ onMounted(async () => {
 
 .assistant-card__action:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 2px 2px 0 0 var(--assistant-marker);
+  box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--assistant-marker) 30%, transparent);
 }
 
 .assistant-card__action--config {
@@ -266,14 +268,6 @@ onMounted(async () => {
     180deg,
     color-mix(in srgb, var(--c-workflow) 20%, var(--app-tint-base)),
     color-mix(in srgb, var(--c-workflow) 5%, var(--app-tint-base))
-  );
-}
-
-.assistant-card__action--chat {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--c-device) 20%, var(--app-tint-base)),
-    color-mix(in srgb, var(--c-device) 5%, var(--app-tint-base))
   );
 }
 
@@ -297,7 +291,7 @@ onMounted(async () => {
   gap: var(--app-space-sm);
   padding: var(--app-space-xl);
   background: var(--app-bg-card);
-  border: 2px dashed color-mix(in srgb, var(--ink) 32%, transparent);
+  border: 2px solid var(--color-indigo-13-a18);
   border-radius: var(--app-radius-md);
   transition:
     transform var(--app-duration) var(--app-ease),
@@ -312,18 +306,14 @@ onMounted(async () => {
   width: 88px;
   height: 26px;
   border-radius: 2px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--assistant-marker) 42%, transparent) 0%,
-    color-mix(in srgb, var(--assistant-marker) 14%, transparent) 100%
-  );
+  background: color-mix(in srgb, var(--assistant-marker) 22%, var(--color-white));
   pointer-events: none;
   transform: translateX(-50%) rotate(-2deg);
 }
 
 .sop-card:hover {
-  border-color: color-mix(in srgb, var(--assistant-marker) 55%, transparent);
-  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--assistant-marker) 28%, transparent);
+  border-color: color-mix(in srgb, var(--assistant-marker) 40%, var(--color-indigo-13-a18));
+  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
   transform: rotate(0deg) translate(-2px, -2px);
 }
 
@@ -333,7 +323,7 @@ onMounted(async () => {
   overflow: hidden;
   color: var(--ink);
   font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-bold);
   line-height: var(--app-line-height-tight);
   text-overflow: ellipsis;
   white-space: nowrap;

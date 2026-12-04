@@ -139,6 +139,7 @@ class AIAssistantThread(models.Model):
     status = models.CharField(max_length=16, default=STATUS_IDLE)
     owner_instance = models.CharField(max_length=64, default="", blank=True)
     heartbeat_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    closed_at = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -162,6 +163,8 @@ class AIAssistantMessage(models.Model):
     )
     role = models.CharField(max_length=16)
     content = models.TextField()
+    assistant_id = models.CharField(max_length=12, default="", blank=True)
+    snapshot = models.JSONField(default=dict, blank=True)
     report_id = models.CharField(max_length=32, default="", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

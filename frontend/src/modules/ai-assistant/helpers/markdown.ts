@@ -1,10 +1,27 @@
 import MarkdownIt from "markdown-it"
+import hljs from "highlight.js/lib/core"
+import bash from "highlight.js/lib/languages/bash"
+import javascript from "highlight.js/lib/languages/javascript"
+import json from "highlight.js/lib/languages/json"
+import python from "highlight.js/lib/languages/python"
+import typescript from "highlight.js/lib/languages/typescript"
+
+hljs.registerLanguage("bash", bash)
+hljs.registerLanguage("javascript", javascript)
+hljs.registerLanguage("json", json)
+hljs.registerLanguage("python", python)
+hljs.registerLanguage("typescript", typescript)
 
 const markdown = new MarkdownIt({
   html: false,
   linkify: true,
   breaks: true,
   typographer: false,
+  highlight: (code, language) => {
+    const name = language && hljs.getLanguage(language) ? language : ""
+    if (!name) return ""
+    return hljs.highlight(code, { language: name, ignoreIllegals: true }).value
+  },
 })
 
 markdown.renderer.rules.link_open = (tokens, index, options, _env, self) => {

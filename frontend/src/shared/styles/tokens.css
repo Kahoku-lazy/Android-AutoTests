@@ -290,6 +290,12 @@
   --comp-btn-danger-shadow: 2px 2px 0 var(--color-ink-05-a06);
   --comp-btn-danger-focus: var(--color-red-69);
 
+  --comp-popper-bg: var(--app-bg-card);
+  --comp-popper-border: 1px solid var(--color-ink-79);
+  --comp-popper-radius: var(--app-radius-sm);
+  --comp-popper-shadow: 4px 4px 0 0 var(--color-indigo-13);
+  --comp-popper-pad: var(--app-space-xs) var(--app-space-sm);
+
   --comp-device-field-fill: linear-gradient(
     135deg,
     color-mix(in srgb, var(--c-device) 45%, transparent),

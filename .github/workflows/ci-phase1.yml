@@ -77,5 +77,5 @@ jobs:
           DJANGO_SECRET_KEY: ci-not-for-prod
         run: |
           gates=vitest,vite-build,bundle-budget,prettier,eslint,dashed-whitelist
-          gates="$gates,vue-tsc,prettier-ts,style-gates,cred-frontend"
+          gates="$gates,vue-tsc,prettier-ts,style-gates,overlay-usage,float-usage,cred-frontend"
           python utils/check_gates.py --only "$gates"

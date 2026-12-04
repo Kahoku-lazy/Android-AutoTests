@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUpdated } from "vue"
+import AppTooltip from "./AppTooltip.vue"
 import { sketchTiltAt, sketchToneAt } from "@/shared/helpers/sketchCard"
 
 const DEFAULT_TONE = "var(--c-dashboard)"
@@ -92,15 +93,11 @@ function onDelete(e: MouseEvent) {
     @click="onActivate"
     @keydown="onKeydown"
   >
-    <button
-      v-if="deletable"
-      type="button"
-      class="sketch-card__kill"
-      :title="deleteLabel"
-      @click="onDelete"
-    >
-      ×
-    </button>
+    <AppTooltip v-if="deletable" :content="deleteLabel">
+      <button type="button" class="sketch-card__kill" :aria-label="deleteLabel" @click="onDelete">
+        ×
+      </button>
+    </AppTooltip>
     <div class="sketch-card__icon" aria-hidden="true">
       <slot name="icon">
         <i :data-lucide="icon"></i>

@@ -1,17 +1,17 @@
 {
-  "measured_at": "2026-11-26",
+  "measured_at": "2026-12-04",
   "gzip_level": 9,
-  "note": "口径（2026-11-26 起）：entry_js_kb = dist/index.html 里 <script src> 的 JS + rel=modulepreload/preload 的 JS —— 后者是首屏一定会被预下载的块，旧实现只算前者，把 element-plus 的 296.7KB 预载漏在门外（详见 openspec/changes/add-bundle-size-budget/design.md D5）。baseline = 本机同一构建实测（npx vite build + 本脚本复算 gzip level 9），budget = baseline × 1.1 向上取整。同口径下旧分块策略实测 386.3（会红），现行 133.5。",
+  "note": "口径（2026-11-26 起）：entry_js_kb = dist/index.html 里 <script src> 的 JS + rel=modulepreload/preload 的 JS —— 后者是首屏一定会被预下载的块，旧实现只算前者，把 element-plus 的 296.7KB 预载漏在门外（详见 openspec/changes/add-bundle-size-budget/design.md D5）。baseline = 本机同一构建实测（npx vite build + 本脚本复算 gzip level 9），budget = baseline × 1.1 向上取整。2026-12-04 重测：会话工作台、报告查看页、AppTooltip 与 popper 皮肤入仓后 entry 133.5→148.7、total 573.9→644.2，预算按同一公式重算为 164 / 709。",
   "baseline": {
-    "entry_js_kb": 133.5,
-    "entry_css_kb": 55.4,
-    "largest_chunk_kb": 194.4,
-    "total_js_kb": 573.9
+    "entry_js_kb": 148.7,
+    "entry_css_kb": 58.9,
+    "largest_chunk_kb": 194.5,
+    "total_js_kb": 644.2
   },
   "budget": {
-    "entry_js_kb": 147,
-    "entry_css_kb": 61,
+    "entry_js_kb": 164,
+    "entry_css_kb": 65,
     "largest_chunk_kb": 214,
-    "total_js_kb": 632
+    "total_js_kb": 709
   }
 }

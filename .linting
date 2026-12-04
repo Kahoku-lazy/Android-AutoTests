@@ -49,7 +49,7 @@ depends_on = ["backend.apps.accounts", "backend.apps.ai_assistant"]
 
 [[modules]]
 path = "backend.apps.report_generator"
-depends_on = ["backend.apps.ai_assistant", "backend.apps.task_list"]
+depends_on = ["backend.apps.ai_assistant", "backend.apps.task_list", "engines.backend_bridge"]
 
 [[modules]]
 path = "backend.apps.serial_log"

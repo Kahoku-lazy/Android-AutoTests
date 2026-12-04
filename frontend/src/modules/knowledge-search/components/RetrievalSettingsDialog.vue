@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue"
 import { ElMessage } from "element-plus"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import { formatApiError } from "@/shared/types/api-error"
@@ -73,13 +73,12 @@ watch(visible, (open) => {
 </script>
 
 <template>
-  <el-dialog
+  <FormDialog
     v-model="visible"
     :title="KS_RETRIEVAL_DIALOG_TITLE"
-    width="520px"
-    append-to-body
-    destroy-on-close
-    :close-on-click-modal="false"
+    submit-text="保存"
+    :submit-disabled="saving || !settings"
+    @submit="save"
   >
     <SkeletonCard v-if="loading" variant="list" :lines="5" />
     <ErrorState v-else-if="loadError" :message="loadError" @retry="load" />
@@ -110,11 +109,7 @@ watch(visible, (open) => {
         切块参数已变更，需对模块重建索引后才能检索。
       </p>
     </el-form>
-    <template #footer>
-      <DoodleBtn @click="visible = false">取消</DoodleBtn>
-      <DoodleBtn tone="yellow" :disabled="saving || !settings" @click="save">保存</DoodleBtn>
-    </template>
-  </el-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>

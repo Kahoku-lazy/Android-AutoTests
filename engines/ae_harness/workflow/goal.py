@@ -9,7 +9,12 @@ from typing import Any
 from agentscope.pipeline import GoalPipeline
 
 from engines.ae_harness.agents.messages import user_message
-from engines.ae_harness.event import AgentEventRecorder, HtmlReportRenderer, RunRecord
+from engines.ae_harness.event import (
+    AgentEventRecorder,
+    HtmlReportRenderer,
+    RunRecord,
+    write_run_document,
+)
 
 __all__ = ["GoalResult", "run_goal"]
 
@@ -60,4 +65,5 @@ async def run_goal(
             message = str(output.get("message") or "")
     record = recorder.finish(round(time.perf_counter() - begin, 2))
     (renderer or HtmlReportRenderer()).save(record)
+    write_run_document(record)
     return GoalResult(passed=verdict == "pass", verdict=verdict, message=message, record=record)

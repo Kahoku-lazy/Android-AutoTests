@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import hashlib
+import json
+
 from engines.ae_harness.middleware.control import CancelMiddleware, CancelToken
 from engines.ae_harness.middleware.observer import ObservationMiddleware
 from engines.backend_bridge.agents.card_agent import build_card_agent
@@ -17,21 +20,25 @@ _CANCELS: dict[str, CancelToken] = {}
 _OBSERVERS: dict[str, ObservationMiddleware] = {}
 
 
-def _agent_key(thread_id: str, snapshot: dict) -> str:
-    return f"{thread_id}|{snapshot.get('user_id') or ''}"
+def _agent_key(thread_id: str, snapshot: dict, assistant_id: str = "") -> str:
+    fingerprint = hashlib.sha1(
+        json.dumps(snapshot, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()[:10]
+    return f"{thread_id}|{snapshot.get('user_id') or ''}|{assistant_id}|{fingerprint}"
 
 
 async def thread_agent(
     thread_id: str,
     snapshot: dict,
     *,
+    assistant_id: str = "",
     device_port: object | None = None,
     is_admin: bool = False,
 ) -> object:
     key = thread_id.strip()
     if not key:
         raise ValueError("thread_id 不能为空")
-    cache_key = _agent_key(key, snapshot)
+    cache_key = _agent_key(key, snapshot, assistant_id)
     current = _AGENTS.get(cache_key)
     if current is not None:
         return current

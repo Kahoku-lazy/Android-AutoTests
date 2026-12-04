@@ -3,7 +3,6 @@ import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import { useReportInventory } from "./composables/useReportInventory"
@@ -104,9 +103,14 @@ function onRowClick(row: ReportRow) {
           >
         </div>
 
-        <div class="filter-bar sketch-kit">
-          <FilterTabs class="report-source-tabs" :tabs="sourceTabs" v-model="source" />
-          <div class="sketch-field report-field">
+        <div class="filter-bar">
+          <FilterTabs
+            class="report-source-tabs"
+            variant="solid"
+            :tabs="sourceTabs"
+            v-model="source"
+          />
+          <div class="control-search report-field">
             <el-input
               v-model="keyword"
               :placeholder="KEYWORD_PLACEHOLDER"
@@ -114,7 +118,7 @@ function onRowClick(row: ReportRow) {
               class="report-filter-input"
             />
           </div>
-          <div class="sketch-field report-field report-field--date">
+          <div class="control-search report-field--date">
             <el-date-picker
               v-model="dateRange"
               type="daterange"
@@ -128,7 +132,7 @@ function onRowClick(row: ReportRow) {
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
-        <div class="table-toolbar sketch-kit">
+        <div class="table-toolbar">
           <span class="toolbar-label">显示行数</span>
           <div class="page-size-btns">
             <button
@@ -146,16 +150,48 @@ function onRowClick(row: ReportRow) {
             第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ total }} 条
           </span>
           <div class="page-nav report-page-nav">
-            <DoodleBtn tone="paper" :disabled="currentPage <= 1" @click="goPage(currentPage - 1)">
-              上一页
-            </DoodleBtn>
-            <DoodleBtn
-              tone="paper"
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="上一页"
+              title="上一页"
+              :disabled="currentPage <= 1"
+              @click="goPage(currentPage - 1)"
+            >
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 5 8 12l7 7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="下一页"
+              title="下一页"
               :disabled="currentPage >= totalPages"
               @click="goPage(currentPage + 1)"
             >
-              下一页
-            </DoodleBtn>
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -211,7 +247,9 @@ function onRowClick(row: ReportRow) {
           </template>
 
           <template #cell-actions="{ record }">
-            <DoodleBtn tone="paper" @click.stop="openReport(record)">查看报告</DoodleBtn>
+            <button type="button" class="control-key" @click.stop="openReport(record)">
+              查看报告
+            </button>
           </template>
 
           <template #empty>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import type { OpsModelConfig } from "../types"
 
 const props = defineProps<{ config: OpsModelConfig }>()
@@ -23,10 +24,12 @@ const emptyLabel = computed(() => {
 </script>
 
 <template>
-  <div v-if="parts" class="ops-addr" :title="parts.full">
-    <span class="ops-addr__host">{{ parts.host }}</span>
-    <span v-if="parts.path" class="ops-addr__path">{{ parts.path }}</span>
-  </div>
+  <AppTooltip v-if="parts" :content="parts.full">
+    <div class="ops-addr">
+      <span class="ops-addr__host">{{ parts.host }}</span>
+      <span v-if="parts.path" class="ops-addr__path">{{ parts.path }}</span>
+    </div>
+  </AppTooltip>
   <span v-else class="ops-addr--empty">{{ emptyLabel }}</span>
 </template>
 

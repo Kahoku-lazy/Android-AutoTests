@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
@@ -152,48 +153,50 @@ function refreshIcons(): void {
             <span class="ops-page-info">
               第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ visibleConfigs.length }} 条
             </span>
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="上一页"
-              title="上一页"
-              :disabled="currentPage <= 1"
-              @click="goPage(currentPage - 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+            <AppTooltip content="上一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="上一页"
+                :disabled="currentPage <= 1"
+                @click="goPage(currentPage - 1)"
               >
-                <path d="M15 5 8 12l7 7" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="下一页"
-              title="下一页"
-              :disabled="currentPage >= totalPages"
-              @click="goPage(currentPage + 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 5 8 12l7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
+            <AppTooltip content="下一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="下一页"
+                :disabled="currentPage >= totalPages"
+                @click="goPage(currentPage + 1)"
               >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
           </div>
         </div>
 
@@ -225,52 +228,54 @@ function refreshIcons(): void {
 
             <template #cell-actions="{ record }">
               <div class="ops-row-actions">
-                <button
-                  type="button"
-                  class="control-key control-key--icon"
-                  aria-label="编辑"
-                  title="编辑"
-                  @click.stop="openEdit(record)"
-                >
-                  <svg
-                    class="control-key__icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+                <AppTooltip content="编辑">
+                  <button
+                    type="button"
+                    class="control-key control-key--icon"
+                    aria-label="编辑"
+                    @click.stop="openEdit(record)"
                   >
-                    <path
-                      d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
-                    />
-                    <path d="m15 5 4 4" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  class="control-key control-key--icon control-key--danger"
-                  aria-label="删除"
-                  title="删除"
-                  @click.stop="remove(record)"
-                >
-                  <svg
-                    class="control-key__icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+                    <svg
+                      class="control-key__icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+                      />
+                      <path d="m15 5 4 4" />
+                    </svg>
+                  </button>
+                </AppTooltip>
+                <AppTooltip content="删除">
+                  <button
+                    type="button"
+                    class="control-key control-key--icon control-key--danger"
+                    aria-label="删除"
+                    @click.stop="remove(record)"
                   >
-                    <path d="M3 6h18" />
-                    <path d="M8 6V4h8v2" />
-                    <path d="M19 6l-1 14H6L5 6" />
-                    <path d="M10 11v6M14 11v6" />
-                  </svg>
-                </button>
+                    <svg
+                      class="control-key__icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                      <path d="M10 11v6M14 11v6" />
+                    </svg>
+                  </button>
+                </AppTooltip>
               </div>
             </template>
 

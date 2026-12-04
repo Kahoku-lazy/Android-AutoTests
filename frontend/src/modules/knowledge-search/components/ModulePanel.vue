@@ -1,5 +1,6 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref } from "vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import AppCard from "@/shared/components/AppCard.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import ConfirmButton from "@/shared/components/patterns/ConfirmButton.vue"
@@ -93,14 +94,21 @@ defineExpose({ closeDialog })
             </span>
           </div>
           <p class="ks-module__desc">{{ row.description }}</p>
-          <p class="ks-module__dir" :title="row.data_dir">{{ row.data_dir }}</p>
+          <AppTooltip :content="row.data_dir">
+            <p class="ks-module__dir">{{ row.data_dir }}</p>
+          </AppTooltip>
           <div v-if="canManage" class="ks-module__actions">
             <DoodleBtn @click="openEdit(row)">编辑</DoodleBtn>
             <DoodleBtn @click="emit('toggle-enabled', row)">
               {{ row.enabled ? "停用" : "启用" }}
             </DoodleBtn>
             <DoodleBtn tone="teal" @click="emit('index', row.id)">预建索引</DoodleBtn>
-            <ConfirmButton doodle :message="KS_DELETE_MESSAGE" @confirm="emit('remove', row.id)">
+            <ConfirmButton
+              doodle
+              :message="KS_DELETE_MESSAGE"
+              confirm-text="删除"
+              @confirm="emit('remove', row.id)"
+            >
               删除
             </ConfirmButton>
           </div>

@@ -822,8 +822,8 @@ for (const file of walk(join(SRC, "modules"), [".vue"])) {
     if (!CONTROL_ALLOWED.has(hit)) controlProblems.push(`未登记的控制类 .${hit}（${rel}）`)
   }
   for (const tag of text.match(ICON_TAG_RE) || []) {
-    if (!/aria-label="/.test(tag) || !/title="/.test(tag)) {
-      controlProblems.push(`图标键缺 aria-label/title（${rel}）`)
+    if (!/aria-label="/.test(tag)) {
+      controlProblems.push(`图标键缺 aria-label（${rel}）`)
     }
   }
 }

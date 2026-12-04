@@ -72,3 +72,9 @@
 - [x] 9.4 行内「关闭 / 重新执行 / 报告」→ `control-key--danger` / `--primary` / 中性；移除 `DoodleBtn` 依赖
 - [x] 9.5 登记 manifest（owner: task）；实测 1440/1280 下拉 2px+3px、翻页 34px
 - [ ] 9.6 遗留：`CasePicker` 的 `⌕` 自定义搜索仍是私有实现（弹层内，未纳入本阶段）；「调试·清空」保留共享 `ConfirmButton`（危险实心，属调试例外）
+
+## 10. CI 验证与共享层补齐
+
+- [x] 10.1 在干净检出（dedicated worktree）上跑通 CI 两个 job 的全部门禁：python 20/20、frontend 10/10
+- [x] 10.2 补齐共享层依赖闭包（`patterns/{ConfirmDialog,DetailDrawer,FormDialog,NoticeDialog,confirm}`、`helpers/report-view.ts`、`TaskRecord.view_kind`），修复干净检出构建与 `vue-tsc` 失败
+- [x] 10.3 本地工作区里并发改动引入的 11 项门禁红已定位并修正（prettier / 虚线 / ruff format / openapi 基线 / linting 边 / silent-except），随对应用户的变更一起提交

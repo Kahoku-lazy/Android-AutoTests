@@ -138,7 +138,13 @@
     </template>
   </div>
 
-  <el-drawer v-model="drawerVisible" :title="drawerTitle" size="760px" @close="closeLog">
+  <DetailDrawer
+    v-model="drawerVisible"
+    :title="drawerTitle"
+    size="lg"
+    mode="read"
+    @close="closeLog"
+  >
     <div class="lp-log">
       <div class="lp-log-bar sketch-kit">
         <span class="lp-tail">
@@ -176,7 +182,7 @@
         </ol>
       </div>
     </div>
-  </el-drawer>
+  </DetailDrawer>
 
   <PortFormDialog
     :visible="dialogVisible"
@@ -196,6 +202,7 @@ import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
+import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
 import { usePagination } from "@/shared/composables/usePagination"
 import { useLogPorts } from "../composables/useLogPorts"
 import { useCustomPorts } from "../composables/useCustomPorts"

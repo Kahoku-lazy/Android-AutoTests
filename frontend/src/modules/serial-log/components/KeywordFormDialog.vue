@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from "vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import { validateKeywordForm } from "../helpers/keyword-form"
 import type { KeywordFormPayload } from "../helpers/keyword-form"
 import { SCOPE_GENERAL } from "../helpers/log-keyword-rows"
@@ -76,12 +76,14 @@ function onSubmit(): void {
 </script>
 
 <template>
-  <el-dialog
+  <FormDialog
     :model-value="visible"
     :title="editRow ? KEYWORD_FORM_TITLE_EDIT : KEYWORD_FORM_TITLE_ADD"
-    width="480px"
-    :close-on-click-modal="false"
+    :submit-text="saving ? KEYWORD_FORM_SAVING : KEYWORD_FORM_SAVE"
+    :submit-disabled="saving"
     @update:model-value="onVisibleChange"
+    @submit="onSubmit"
+    @cancel="emit('close')"
   >
     <div class="sketch-kit kf-body">
       <p class="kf-sub">{{ editRow ? KEYWORD_FORM_SUB_EDIT : KEYWORD_FORM_SUB_ADD }}</p>
@@ -147,16 +149,8 @@ function onSubmit(): void {
         </div>
       </div>
       <p class="kf-err" role="alert">{{ localError || error }}</p>
-      <div class="sketch-form__actions">
-        <DoodleBtn tone="paper" :disabled="saving" @click="emit('close')">
-          {{ KEYWORD_FORM_CANCEL }}
-        </DoodleBtn>
-        <DoodleBtn tone="teal" :disabled="saving" @click="onSubmit">
-          {{ saving ? KEYWORD_FORM_SAVING : KEYWORD_FORM_SAVE }}
-        </DoodleBtn>
-      </div>
     </div>
-  </el-dialog>
+  </FormDialog>
 </template>
 
 <style src="./KeywordFormDialog.style.css" scoped></style>

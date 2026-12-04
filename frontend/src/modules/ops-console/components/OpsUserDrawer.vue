@@ -1,7 +1,8 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed } from "vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
+import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
 import { identityClass, OPS_DISABLE_HINT, OPS_IDENTITY_LABELS, OPS_RESET_HINT } from "../constants"
 import type { OpsUser } from "../types"
 
@@ -33,11 +34,9 @@ const roleHint = computed(() => {
 </script>
 
 <template>
-  <el-drawer
+  <DetailDrawer
     :model-value="modelValue"
     title="账号详情"
-    size="min(460px, 92vw)"
-    class="ops-drawer"
     @update:model-value="emit('update:modelValue', $event)"
   >
     <EmptyState v-if="!user" icon="👤" text="没有选中账号" hint="请在列表里点一行" />
@@ -103,7 +102,7 @@ const roleHint = computed(() => {
 
       <p class="ops-hint">{{ OPS_DISABLE_HINT }}</p>
     </div>
-  </el-drawer>
+  </DetailDrawer>
 </template>
 
 <style scoped>
@@ -122,17 +121,19 @@ const roleHint = computed(() => {
 
 .ops-detail__name {
   margin: 0;
-  font-size: var(--app-size-lg);
+  font-size: var(--app-size-xl);
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-line-height-tight);
   color: var(--app-text-primary);
 }
 
 .ops-meta {
   display: grid;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: var(--ops-label-col) 1fr;
   gap: var(--app-space-xs) var(--app-space-sm);
   margin: 0;
   padding: var(--app-space-sm) var(--app-space-md);
-  border: 1px solid var(--app-border-light);
+  border: var(--ops-stroke) solid var(--app-border-light);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-subtle);
 }
@@ -151,7 +152,7 @@ const roleHint = computed(() => {
 
 .ops-secret {
   padding: var(--app-space-sm) var(--app-space-md);
-  border: 1px solid var(--ink);
+  border: var(--ops-stroke) solid var(--ink);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   box-shadow: var(--app-shadow-sm);
@@ -168,7 +169,7 @@ const roleHint = computed(() => {
   font-family: var(--app-font-mono);
   font-size: var(--app-size-md);
   color: var(--app-text-primary);
-  letter-spacing: 1px;
+  letter-spacing: var(--ops-letter-spacing);
 }
 
 .ops-secret__hint {
@@ -181,7 +182,7 @@ const roleHint = computed(() => {
   margin: 0;
   font-size: var(--app-size-xs);
   color: var(--app-text-secondary);
-  line-height: 1.6;
+  line-height: var(--ops-line-height-hint);
 }
 
 .ops-actions {
@@ -190,14 +191,59 @@ const roleHint = computed(() => {
   flex-wrap: wrap;
 }
 
+.ops-detail .ops-actions :deep(.doodle-btn) {
+  min-height: var(--size-control-sm);
+  padding: 0 var(--ops-chip-pad-x);
+  border: var(--ops-stroke-strong) solid var(--ink);
+  border-radius: var(--radius-rect);
+  background: var(--color-white);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
+  box-shadow: none;
+  transition: background-color var(--app-duration-fast) var(--app-ease);
+}
+
+.ops-detail .ops-actions :deep(.doodle-btn:hover:not(:disabled):not(.is-disabled)) {
+  transform: none;
+  box-shadow: none;
+  background: var(--app-highlight);
+}
+
+.ops-detail .ops-actions :deep(.doodle-btn:active:not(:disabled):not(.is-disabled)) {
+  transform: none;
+  box-shadow: none;
+  background: var(--app-bg-subtle);
+}
+
+.ops-detail .ops-actions :deep(.doodle-btn--danger) {
+  border-color: color-mix(in srgb, var(--app-status-danger-text) 72%, transparent);
+  color: var(--app-status-danger-text);
+}
+
+.ops-detail .ops-actions :deep(.doodle-btn--yellow) {
+  border-color: var(--ink);
+  background: var(--c-dashboard);
+  color: var(--app-text-primary);
+}
+
+.ops-detail .ops-actions :deep(.doodle-btn--yellow:hover:not(:disabled):not(.is-disabled)) {
+  background: var(--app-highlight);
+}
+
+.ops-detail .ops-actions :deep(.doodle-btn:disabled) {
+  border-color: var(--hairline-soft);
+  background: var(--color-white);
+  color: var(--app-text-secondary);
+}
+
 .ops-identity {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
-  border-radius: var(--app-radius-sm);
-  border: 1.5px solid var(--ink);
+  padding: var(--ops-chip-pad-y) var(--ops-chip-pad-x);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
+  border-radius: var(--radius-rect);
+  border: var(--ops-stroke-strong) solid var(--ink);
   background: color-mix(in srgb, var(--app-table-bg) 55%, var(--app-bg-card));
   color: var(--app-text-primary);
 }
@@ -212,17 +258,16 @@ const roleHint = computed(() => {
 
 .ops-identity--user {
   border-color: var(--app-border-strong);
-  font-weight: var(--app-font-weight-bold);
 }
 
 .ops-state {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
-  border-radius: var(--app-radius-sm);
-  border: 1.5px solid var(--ink);
+  padding: var(--ops-chip-pad-y) var(--ops-chip-pad-x);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
+  border-radius: var(--radius-rect);
+  border: var(--ops-stroke-strong) solid var(--ink);
 }
 
 .ops-state--on {

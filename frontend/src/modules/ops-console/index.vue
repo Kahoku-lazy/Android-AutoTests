@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { computed, nextTick, onMounted, ref } from "vue"
+import { ElMessage } from "element-plus"
+import { confirmDecision, confirmInput } from "@/shared/components/patterns/confirm"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import AppTable from "@/shared/components/AppTable.vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
@@ -65,9 +65,14 @@ const {
 const { isSuperuser } = useAuthUser()
 const columns = OPS_TABLE_COLUMNS
 
-const headerColumns = OPS_TABLE_COLUMNS.filter((column) => column.prop !== "_select")
+onMounted(() => {
+  void load()
+  void nextTick().then(refreshIcons)
+})
 
-onMounted(load)
+function refreshIcons(): void {
+  if (window.lucide) window.lucide.createIcons()
+}
 
 const drawerOpen = ref(false)
 const selected = ref<OpsUser | null>(null)
@@ -107,16 +112,11 @@ function applyRow(next: OpsUser): void {
 }
 
 async function confirm(action: string, hint: string): Promise<boolean> {
-  try {
-    await ElMessageBox.confirm(hint ? `${action}\n${hint}` : action, "请确认", {
-      confirmButtonText: "确认",
-      cancelButtonText: "取消",
-      type: "warning",
-    })
-    return true
-  } catch {
-    return false
-  }
+  return confirmDecision({
+    title: "请确认",
+    message: hint ? `${action}\n${hint}` : action,
+    severity: "warning",
+  })
 }
 
 async function toggleActive(user: OpsUser): Promise<void> {
@@ -181,21 +181,16 @@ async function batchPurge(): Promise<void> {
   const ids = [...selectedIds.value]
   if (!ids.length) return
   const phrase = purgePhrase(ids.length)
-  try {
-    const { value } = await ElMessageBox.prompt(
-      `${OPS_PURGE_HINT}\n请输入「${phrase}」以确认。`,
-      "注销账号",
-      {
-        confirmButtonText: "注销",
-        cancelButtonText: "取消",
-        inputPlaceholder: phrase,
-        inputValidator: (input) => input === phrase || `请原样输入「${phrase}」`,
-      },
-    )
-    if (value !== phrase) return
-  } catch {
-    return
-  }
+  const entered = await confirmInput({
+    title: "注销账号",
+    message: `${OPS_PURGE_HINT}\n请输入「${phrase}」以确认。`,
+    severity: "danger",
+    confirmText: "注销",
+    placeholder: phrase,
+    expected: phrase,
+    validate: () => true,
+  })
+  if (entered !== phrase) return
   busy.value = true
   try {
     const { data } = await purgeOpsUsers(ids)
@@ -237,47 +232,88 @@ async function resetPassword(user: OpsUser): Promise<void> {
 
     <div class="doc-body">
       <section class="ops-section" data-testid="ops-users-page">
-        <div class="ops-toolbar">
-          <DoodleBtn
-            tone="paper"
-            data-testid="ops-batch-disable"
-            :disabled="!selectedCount || busy"
-            @click="batchDisable"
-          >
-            批量停用{{ selectedCount ? `（${selectedCount}）` : "" }}
-          </DoodleBtn>
-          <DoodleBtn
-            v-if="isSuperuser"
-            tone="danger"
-            data-testid="ops-batch-purge"
-            :disabled="!selectedCount || busy"
-            @click="batchPurge"
-          >
-            批量注销{{ selectedCount ? `（${selectedCount}）` : "" }}
-          </DoodleBtn>
-        </div>
-
         <div class="ops-controls">
-          <span class="ops-page-info">第 {{ page }} / {{ totalPages }} 页 · 共 {{ total }} 条</span>
           <FilterTabs
+            variant="solid"
             :tabs="OPS_FILTER_TABS"
             :model-value="status"
             @update:model-value="setStatus"
           />
-          <el-input
-            v-model="keyword"
-            :placeholder="OPS_KEYWORD_PLACEHOLDER"
-            clearable
-            class="ops-search"
-            size="small"
-          />
+          <div class="control-search ops-search">
+            <el-input
+              v-model="keyword"
+              :placeholder="OPS_KEYWORD_PLACEHOLDER"
+              clearable
+              size="small"
+            />
+          </div>
+          <div class="ops-bulk">
+            <button
+              type="button"
+              class="control-key"
+              data-testid="ops-batch-disable"
+              :disabled="!selectedCount || busy"
+              @click="batchDisable"
+            >
+              批量停用{{ selectedCount ? `（${selectedCount}）` : "" }}
+            </button>
+            <button
+              v-if="isSuperuser"
+              type="button"
+              class="control-key control-key--danger"
+              data-testid="ops-batch-purge"
+              :disabled="!selectedCount || busy"
+              @click="batchPurge"
+            >
+              批量注销{{ selectedCount ? `（${selectedCount}）` : "" }}
+            </button>
+          </div>
           <div class="ops-page-nav">
-            <DoodleBtn tone="paper" :disabled="page <= 1" @click="goPage(page - 1)">
-              上一页
-            </DoodleBtn>
-            <DoodleBtn tone="paper" :disabled="page >= totalPages" @click="goPage(page + 1)">
-              下一页
-            </DoodleBtn>
+            <span class="ops-page-info"
+              >第 {{ page }} / {{ totalPages }} 页 · 共 {{ total }} 条</span
+            >
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="上一页"
+              title="上一页"
+              :disabled="page <= 1"
+              @click="goPage(page - 1)"
+            >
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 5 8 12l7 7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="control-key control-key--lg"
+              aria-label="下一页"
+              title="下一页"
+              :disabled="page >= totalPages"
+              @click="goPage(page + 1)"
+            >
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -287,100 +323,94 @@ async function resetPassword(user: OpsUser): Promise<void> {
         <template v-else>
           <ErrorState v-if="error" :message="error" @retry="load" />
 
-          <AppTable
-            :columns="columns"
-            :data-source="users"
-            row-key="id"
-            :loading="loading"
-            :empty-text="OPS_EMPTY_TEXT.noData"
-            table-layout="fixed"
-            accent="var(--c-ops)"
-            class="ops-table"
-            @row-click="openDrawer"
-          >
-            <template #header-_select>
-              <input
-                type="checkbox"
-                class="ops-check"
-                data-testid="ops-page-check"
-                :checked="allPageSelected"
-                :disabled="!manageableIds.length"
-                @click.stop
-                @change="togglePage(($event.target as HTMLInputElement).checked)"
-              />
-            </template>
-
-            <template
-              v-for="col in headerColumns"
-              :key="`head-${col.prop}`"
-              v-slot:[`header-${col.prop}`]
+          <div class="ops-table-wrap">
+            <AppTable
+              :columns="columns"
+              :data-source="users"
+              row-key="id"
+              :loading="loading"
+              :empty-text="OPS_EMPTY_TEXT.noData"
+              table-layout="fixed"
+              accent="var(--c-ops)"
+              class="ops-table"
+              @row-click="openDrawer"
             >
-              <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.label }}
-            </template>
+              <template #header-_select>
+                <input
+                  type="checkbox"
+                  class="ops-check"
+                  data-testid="ops-page-check"
+                  :checked="allPageSelected"
+                  :disabled="!manageableIds.length"
+                  @click.stop
+                  @change="togglePage(($event.target as HTMLInputElement).checked)"
+                />
+              </template>
 
-            <template #cell-_select="{ record }">
-              <input
-                type="checkbox"
-                class="ops-check"
-                data-testid="ops-row-check"
-                :checked="selectedIds.includes(record.id)"
-                :disabled="!canManage(record)"
-                @click.stop
-                @change="toggleSelected(record.id, ($event.target as HTMLInputElement).checked)"
-              />
-            </template>
+              <template #cell-_select="{ record }">
+                <input
+                  type="checkbox"
+                  class="ops-check"
+                  data-testid="ops-row-check"
+                  :checked="selectedIds.includes(record.id)"
+                  :disabled="!canManage(record)"
+                  @click.stop
+                  @change="toggleSelected(record.id, ($event.target as HTMLInputElement).checked)"
+                />
+              </template>
 
-            <template #cell-user="{ record }">
-              <OpsUserIdentityCell :user="record" />
-            </template>
+              <template #cell-user="{ record }">
+                <OpsUserIdentityCell :user="record" />
+              </template>
 
-            <template #cell-identity="{ record }">
-              <span :class="identityClass(record.identity)">
-                {{ OPS_IDENTITY_LABELS[record.identity as OpsUser["identity"]] }}
-              </span>
-            </template>
+              <template #cell-identity="{ record }">
+                <span :class="identityClass(record.identity)">
+                  {{ OPS_IDENTITY_LABELS[record.identity as OpsUser["identity"]] }}
+                </span>
+              </template>
 
-            <template #cell-is_active="{ record }">
-              <span
-                class="ops-state"
-                :class="record.is_active ? 'ops-state--on' : 'ops-state--off'"
-              >
-                {{ record.is_active ? "启用" : "停用" }}
-              </span>
-            </template>
+              <template #cell-is_active="{ record }">
+                <span
+                  class="ops-state"
+                  :class="record.is_active ? 'ops-state--on' : 'ops-state--off'"
+                >
+                  {{ record.is_active ? "启用" : "停用" }}
+                </span>
+              </template>
 
-            <template #cell-date_joined="{ record }">
-              <div class="ops-time">
-                <span class="ops-time__rel">{{ formatRelativeTime(record.date_joined) }}</span>
-                <span class="ops-time__abs">{{ formatDateTime(record.date_joined) }}</span>
-              </div>
-            </template>
+              <template #cell-date_joined="{ record }">
+                <div class="ops-time">
+                  <span class="ops-time__rel">{{ formatRelativeTime(record.date_joined) }}</span>
+                  <span class="ops-time__abs">{{ formatDateTime(record.date_joined) }}</span>
+                </div>
+              </template>
 
-            <template #cell-last_login="{ record }">
-              <div v-if="record.last_login" class="ops-time">
-                <span class="ops-time__rel">{{ formatRelativeTime(record.last_login) }}</span>
-                <span class="ops-time__abs">{{ formatDateTime(record.last_login) }}</span>
-              </div>
-              <span v-else class="ops-time__abs">从未登录</span>
-            </template>
+              <template #cell-last_login="{ record }">
+                <div v-if="record.last_login" class="ops-time">
+                  <span class="ops-time__rel">{{ formatRelativeTime(record.last_login) }}</span>
+                  <span class="ops-time__abs">{{ formatDateTime(record.last_login) }}</span>
+                </div>
+                <span v-else class="ops-time__abs">从未登录</span>
+              </template>
 
-            <template #cell-actions="{ record }">
-              <div class="ops-row-actions">
-                <button type="button" class="ops-action-pill" @click.stop="openDrawer(record)">
-                  管理
-                </button>
-              </div>
-            </template>
+              <template #cell-actions="{ record }">
+                <div class="ops-row-actions">
+                  <button type="button" class="control-key" @click.stop="openDrawer(record)">
+                    管理
+                  </button>
+                </div>
+              </template>
 
-            <template #empty>
-              <EmptyState
-                v-if="showEmpty"
-                icon="👤"
-                :text="OPS_EMPTY_TEXT.noData"
-                :hint="OPS_EMPTY_TEXT.hint"
-              />
-            </template>
-          </AppTable>
+              <template #empty>
+                <EmptyState
+                  v-if="showEmpty"
+                  icon="👤"
+                  :text="OPS_EMPTY_TEXT.noData"
+                  :hint="OPS_EMPTY_TEXT.hint"
+                />
+              </template>
+            </AppTable>
+          </div>
         </template>
       </section>
     </div>

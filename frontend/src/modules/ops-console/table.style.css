@@ -1,25 +1,27 @@
-﻿.ops-workbench :deep(.sketch-sheet) {
+.ops-workbench :deep(.sketch-sheet) {
   box-shadow: none;
+  background: var(--color-white);
 }
 
 .ops-workbench :deep(.el-table th.el-table__cell) {
   text-align: center;
-  padding: 13px 12px !important;
-  background: linear-gradient(
-    180deg,
-    var(--app-bg-subtle),
-    color-mix(in srgb, var(--app-bg-subtle) 40%, transparent)
-  ) !important;
+  padding: var(--space-cell-y) var(--space-cell-x) !important;
+  font-size: var(--app-size-sm);
+  font-weight: var(--app-font-weight-regular);
+  color: var(--app-text-primary);
+  white-space: nowrap;
+  background: var(--app-bg-card) !important;
+  border-bottom: var(--ops-stroke) solid var(--hairline-faint) !important;
 }
 
 .ops-workbench .th-ico {
-  margin-right: 4px;
+  margin-right: var(--app-space-xs);
   font-weight: var(--app-font-weight-heavy);
 }
 
 .ops-workbench :deep(.el-table td.el-table__cell) {
-  font-size: var(--app-size-sm);
-  padding: 13px 12px !important;
+  font-size: var(--app-size-xs);
+  padding: var(--space-cell-y) var(--space-cell-x) !important;
 }
 
 .ops-workbench :deep(.el-table__body tr:hover > td.el-table__cell) {
@@ -33,14 +35,14 @@
 .ops-time {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--ops-gap-hairline);
   line-height: var(--app-line-height-tight);
   white-space: nowrap;
 }
 
 .ops-time__rel {
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-primary);
 }
 
@@ -54,12 +56,12 @@
 .ops-kind {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
+  gap: var(--app-space-xs);
+  padding: var(--app-space-xs) var(--ops-chip-pad-x);
+  border: var(--ops-stroke-strong) solid var(--ink);
+  border-radius: var(--radius-rect);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-tight);
   white-space: nowrap;
 }
@@ -97,7 +99,6 @@
 .ops-identity--user {
   background: color-mix(in srgb, var(--app-table-bg) 55%, var(--app-bg-card));
   border-color: var(--app-border-strong);
-  font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
 }
 
@@ -115,63 +116,43 @@
   display: inline-flex;
   align-items: center;
   gap: var(--app-space-xs);
-  justify-content: flex-end;
-
-  padding-right: var(--app-space-xs);
+  justify-content: center;
 }
 
-.ops-action-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border: 2px solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  background: color-mix(in srgb, var(--c-ops) 24%, var(--app-bg-card));
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
-  color: var(--app-text-primary);
-  box-shadow: 2px 2px 0 0 var(--ink);
-  cursor: pointer;
-  transition:
-    transform var(--app-duration-fast) var(--app-ease),
-    box-shadow var(--app-duration-fast) var(--app-ease);
-}
-
-.ops-action-pill:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 0 var(--ink);
+.ops-workbench .ops-row-actions :deep(.doodle-btn:focus-visible) {
+  outline: 2px solid var(--c-dashboard);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ops-action-pill {
+  .ops-workbench .ops-row-actions :deep(.doodle-btn) {
     transition: none;
   }
 
-  .ops-action-pill:hover {
+  .ops-workbench .ops-row-actions :deep(.doodle-btn:hover:not(:disabled):not(.is-disabled)),
+  .ops-workbench .ops-row-actions :deep(.doodle-btn:active:not(:disabled):not(.is-disabled)) {
     transform: none;
   }
 }
 
 .ops-check {
+  flex: none;
   width: var(--app-size-sm);
   height: var(--app-size-sm);
+  margin: 0;
+  vertical-align: middle;
   accent-color: var(--c-ops);
 }
 
-.ops-more {
-  display: inline-flex;
+.ops-workbench :deep(.el-table th .cell) {
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  height: 30px;
-  padding: 0 var(--app-space-xs);
-  border: 2px solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg-card);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
-  color: var(--app-text-primary);
-  box-shadow: 2px 2px 0 0 var(--ink);
-  cursor: pointer;
+  gap: var(--app-space-xs);
+}
+
+.ops-workbench :deep(.el-table td .cell:has(.ops-check)) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

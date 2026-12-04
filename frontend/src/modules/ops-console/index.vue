@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from "vue"
 import { ElMessage } from "element-plus"
 import { confirmDecision, confirmInput } from "@/shared/components/patterns/confirm"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import AppTable from "@/shared/components/AppTable.vue"
@@ -272,48 +273,50 @@ async function resetPassword(user: OpsUser): Promise<void> {
             <span class="ops-page-info"
               >第 {{ page }} / {{ totalPages }} 页 · 共 {{ total }} 条</span
             >
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="上一页"
-              title="上一页"
-              :disabled="page <= 1"
-              @click="goPage(page - 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+            <AppTooltip content="上一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="上一页"
+                :disabled="page <= 1"
+                @click="goPage(page - 1)"
               >
-                <path d="M15 5 8 12l7 7" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="下一页"
-              title="下一页"
-              :disabled="page >= totalPages"
-              @click="goPage(page + 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 5 8 12l7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
+            <AppTooltip content="下一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="下一页"
+                :disabled="page >= totalPages"
+                @click="goPage(page + 1)"
               >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
           </div>
         </div>
 

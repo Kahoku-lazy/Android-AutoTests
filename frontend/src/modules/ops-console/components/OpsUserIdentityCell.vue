@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed } from "vue"
 import type { OpsUser } from "../types"
 
@@ -29,10 +29,10 @@ const initial = computed(() => (props.user.username || "?").slice(0, 1).toUpperC
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
+  width: var(--size-control);
+  height: var(--size-control);
+  border: var(--ops-stroke-strong) solid var(--ink);
+  border-radius: var(--ops-radius-round);
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-heavy);
   color: var(--app-text-primary);
@@ -53,20 +53,20 @@ const initial = computed(() => (props.user.username || "?").slice(0, 1).toUpperC
 .ops-identity-cell__text {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--ops-gap-hairline);
   min-width: 0;
 }
 
 .ops-identity-cell__name {
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  color: var(--app-text-primary);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-semibold);
+  color: var(--color-blue-53);
   line-height: var(--app-line-height-tight);
 }
 
 .ops-identity-cell__sub {
   font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -196,7 +197,9 @@ function pickScope(): void {
                   :aria-label="row.title"
                   @change="toggle(row.id)"
                 />
-                <span class="case-picker__row-title" :title="row.title">{{ row.title }}</span>
+                <AppTooltip :content="row.title">
+                  <span class="case-picker__row-title">{{ row.title }}</span>
+                </AppTooltip>
                 <code class="case-picker__row-id">{{ row.id }}</code>
               </label>
             </div>

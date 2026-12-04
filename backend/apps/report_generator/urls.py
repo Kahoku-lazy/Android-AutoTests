@@ -1,9 +1,11 @@
 from django.urls import path
 
-from .views import ReportListAPIView
+from .views import ReportDocumentView, ReportListAPIView, ReportMediaView
 
 app_name = "reports"
 
 urlpatterns = [
     path("", ReportListAPIView.as_view(), name="list"),
+    path("<str:run>/<str:name>/document/", ReportDocumentView.as_view(), name="document"),
+    path("<str:run>/<str:name>/media/<str:key>/", ReportMediaView.as_view(), name="media"),
 ]

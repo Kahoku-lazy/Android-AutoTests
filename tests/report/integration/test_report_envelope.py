@@ -127,3 +127,31 @@ def test_failed_task_with_report_locator_is_listed(auth_client):
     assert row["source"] == "sop"
     assert row["report_run"] == "20261125_170751"
     assert row["report_name"] == "20261125_170751_sop_bound.html"
+    assert row["view_kind"] == "legacy_html"
+
+
+def test_report_rows_carry_view_kind(auth_client):
+    _seed_one_report_of_each_source()
+    Task.objects.create(
+        title="文档报告任务",
+        task_kind=TaskKind.ASSISTANT_SOP,
+        status=TaskStatus.COMPLETED,
+        result=json.dumps(
+            {
+                "status": "success",
+                "report_run": "20261203_190000",
+                "report_name": "20261203_190000_sop_bound.report.json",
+            }
+        ),
+    )
+
+    items = json.loads(auth_client.get("/api/reports/").content)["data"]["items"]
+
+    document_row = next(
+        item for item in items if item.get("report_name", "").endswith(".report.json")
+    )
+    legacy_row = next(item for item in items if item.get("report_name", "").endswith(".html"))
+    agent_row = next(item for item in items if item["source"] == "agent")
+    assert document_row["view_kind"] == "document"
+    assert legacy_row["view_kind"] == "legacy_html"
+    assert agent_row["view_kind"] == "legacy_html"

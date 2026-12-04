@@ -1,11 +1,29 @@
+from django.http import FileResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from backend.apps.report_generator.report_documents import (
+    document_part,
+    media_file,
+    visible_report,
+)
 from backend.apps.report_generator.report_inventory import build_report_inventory
 
 REPORT_TAG = "reports"
+
+DOCUMENT_PARAMETERS = [
+    OpenApiParameter(
+        "part",
+        OpenApiTypes.STR,
+        OpenApiParameter.QUERY,
+        description="分段：meta / report / trace / events / raw（默认 meta）",
+    ),
+    OpenApiParameter("cursor", OpenApiTypes.STR, OpenApiParameter.QUERY, description="事件游标"),
+    OpenApiParameter("limit", OpenApiTypes.STR, OpenApiParameter.QUERY, description="事件单页条数"),
+]
 
 LIST_PARAMETERS = [
     OpenApiParameter(
@@ -42,3 +60,47 @@ class ReportListAPIView(APIView):
                 end_date=(query.get("end_date") or "").strip(),
             )
         )
+
+
+class ReportDocumentView(APIView):
+    @extend_schema(
+        tags=[REPORT_TAG],
+        operation_id="report_document",
+        parameters=DOCUMENT_PARAMETERS,
+        responses=OpenApiTypes.OBJECT,
+    )
+    def get(self, request, run: str, name: str):
+        if not visible_report(getattr(request, "user_id", None), run, name):
+            return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
+        query = request.query_params
+        try:
+            payload = document_part(
+                run,
+                name,
+                (query.get("part") or "meta").strip() or "meta",
+                cursor=(query.get("cursor") or "").strip(),
+                limit=(query.get("limit") or "").strip(),
+            )
+        except ValueError as exc:
+            return Response({"message": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        if payload is None:
+            return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
+        return Response(payload)
+
+
+class ReportMediaView(APIView):
+    @extend_schema(
+        tags=[REPORT_TAG],
+        operation_id="report_media",
+        responses={(200, "image/png"): OpenApiTypes.BINARY},
+    )
+    def get(self, request, run: str, name: str, key: str):
+        if not visible_report(getattr(request, "user_id", None), run, name):
+            return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
+        found = media_file(run, name, key)
+        if found is None:
+            return Response({"message": "媒体不存在"}, status=status.HTTP_404_NOT_FOUND)
+        path, media_type = found
+        response = FileResponse(path.open("rb"), content_type=media_type)
+        response["Cache-Control"] = "private, max-age=86400"
+        return response

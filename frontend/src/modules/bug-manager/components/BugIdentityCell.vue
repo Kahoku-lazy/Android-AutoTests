@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatBugTime } from "../constants"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import type { BugTicket } from "../types"
 
 defineProps<{
@@ -11,7 +12,9 @@ defineProps<{
   <div class="bug-id">
     <span class="bug-id__badge" aria-hidden="true">🐞</span>
     <div class="bug-id__text">
-      <code class="bug-id__no" :title="bug.bug_no">{{ bug.bug_no }}</code>
+      <AppTooltip :content="bug.bug_no">
+        <code class="bug-id__no">{{ bug.bug_no }}</code>
+      </AppTooltip>
       <span class="bug-id__time">{{ formatBugTime(bug.created_at) }}</span>
     </div>
   </div>

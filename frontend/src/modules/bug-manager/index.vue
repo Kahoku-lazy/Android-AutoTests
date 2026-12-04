@@ -5,6 +5,7 @@ import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import BugDetailDrawer from "./components/BugDetailDrawer.vue"
@@ -203,48 +204,50 @@ function errorMessage(error: unknown, fallback: string): string {
             第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ total }} 条
           </span>
           <div class="page-nav bug-page-nav">
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="上一页"
-              title="上一页"
-              :disabled="currentPage <= 1"
-              @click="goPage(currentPage - 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+            <AppTooltip content="上一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="上一页"
+                :disabled="currentPage <= 1"
+                @click="goPage(currentPage - 1)"
               >
-                <path d="M15 5 8 12l7 7" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="control-key control-key--lg"
-              aria-label="下一页"
-              title="下一页"
-              :disabled="currentPage >= totalPages"
-              @click="goPage(currentPage + 1)"
-            >
-              <svg
-                class="control-key__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 5 8 12l7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
+            <AppTooltip content="下一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="下一页"
+                :disabled="currentPage >= totalPages"
+                @click="goPage(currentPage + 1)"
               >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
           </div>
           <button type="button" class="control-key" :disabled="syncing" @click="sync">
             {{ syncing ? BUG_SYNC.running : "同步历史错误" }}

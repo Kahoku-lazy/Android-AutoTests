@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import { useRouter } from "vue-router"
 import { ElMessage } from "element-plus"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
+import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import { fetchTaskReport } from "@/modules/task-list/api/tasks"
+import { reportRoute, reportViewKind } from "@/shared/helpers/report-view"
 import {
   bugCategoryClass,
   bugKindLabel,
@@ -27,6 +30,8 @@ const emit = defineEmits<{
   "status-change": [status: BugStatus]
 }>()
 
+const router = useRouter()
+
 const steps = computed(() => props.bug?.failure_steps ?? [])
 const hasReport = computed(() => Boolean(props.bug?.report_run && props.bug?.report_name))
 const errorLines = computed(() =>
@@ -41,6 +46,10 @@ function attemptText(step: BugFailureStep): string {
 async function openReport() {
   const bug = props.bug
   if (!bug?.report_run || !bug.report_name) return
+  if (reportViewKind(bug.report_name, bug.view_kind) === "document") {
+    await router.push(reportRoute(bug.report_run, bug.report_name))
+    return
+  }
   try {
     const content = await fetchTaskReport(bug.report_run, bug.report_name)
     if (!content) {
@@ -57,11 +66,9 @@ async function openReport() {
 </script>
 
 <template>
-  <el-drawer
+  <DetailDrawer
     :model-value="modelValue"
     title="BUG 单详情"
-    size="min(520px, 92vw)"
-    class="bug-drawer"
     @update:model-value="emit('update:modelValue', $event)"
   >
     <SkeletonCard v-if="loading" variant="list" :lines="6" />
@@ -163,7 +170,7 @@ async function openReport() {
         </div>
       </section>
     </div>
-  </el-drawer>
+  </DetailDrawer>
 </template>
 
 <style src="./BugDetailDrawer.style.css" scoped></style>

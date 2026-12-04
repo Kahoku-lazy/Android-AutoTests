@@ -18,13 +18,6 @@ export async function listAssistants(): Promise<AssistantCard[]> {
   return data.data || []
 }
 
-export async function getAssistant(assistantId: string): Promise<AssistantCard | null> {
-  const { data } = await djangoClient.get<DjangoResponse<AssistantCard>>(
-    `/ai/assistants/${assistantId}/`,
-  )
-  return data.data || null
-}
-
 export async function listModelOptions(): Promise<ModelOption[]> {
   const { data } = await djangoClient.get<DjangoResponse<{ models: ModelOption[] }>>(
     "/ai/model-options/",
@@ -360,16 +353,17 @@ export async function deleteSopWorkflow(workflowId: number): Promise<void> {
   await djangoClient.delete(`/ai/sop-workflows/${workflowId}/`)
 }
 
-export async function listThreads(assistantId: string): Promise<AssistantThread[]> {
+export async function listSessions(includeClosed = false): Promise<AssistantThread[]> {
+  const suffix = includeClosed ? "?include_closed=1" : ""
   const { data } = await djangoClient.get<DjangoResponse<AssistantThread[]>>(
-    `/ai/assistants/${assistantId}/threads/`,
+    `/ai/assistants/sessions/${suffix}`,
   )
   return data.data || []
 }
 
-export async function createThread(assistantId: string): Promise<AssistantThread> {
+export async function createSession(): Promise<AssistantThread> {
   const { data } = await djangoClient.post<DjangoResponse<AssistantThread>>(
-    `/ai/assistants/${assistantId}/threads/`,
+    "/ai/assistants/sessions/",
   )
   if (!data.data) throw data
   return data.data
@@ -397,21 +391,58 @@ export function threadLogUrl(threadId: string, reportId: string, ticket = ""): s
 
 export async function pollThread(
   threadId: string,
-): Promise<{ status: string; messages: ThreadMessage[] }> {
+  options: { before?: number; limit?: number } = {},
+): Promise<{
+  status: string
+  messages: ThreadMessage[]
+  has_more: boolean
+  next_before: number
+}> {
+  const params = new URLSearchParams()
+  if (options.before) params.set("before", String(options.before))
+  if (options.limit) params.set("limit", String(options.limit))
+  const suffix = params.toString() ? `?${params.toString()}` : ""
   const { data } = await djangoClient.get<
-    DjangoResponse<{ status: string; messages: ThreadMessage[] }>
-  >(`/ai/assistants/threads/${threadId}/`)
-  return data.data || { status: "idle", messages: [] }
+    DjangoResponse<{
+      status: string
+      messages: ThreadMessage[]
+      has_more: boolean
+      next_before: number
+    }>
+  >(`/ai/assistants/threads/${threadId}/${suffix}`)
+  return data.data || { status: "idle", messages: [], has_more: false, next_before: 0 }
+}
+
+export interface ThreadStreamRow {
+  seq: number
+  t: string
+  text?: string
+  name?: string
+  state?: string
+  status?: string
+  message?: string
+}
+
+export async function streamThread(
+  threadId: string,
+  after = 0,
+): Promise<{ status: string; seq: number; rows: ThreadStreamRow[] }> {
+  const { data } = await djangoClient.get<
+    DjangoResponse<{ status: string; seq: number; rows: ThreadStreamRow[] }>
+  >(`/ai/assistants/threads/${threadId}/stream/`, { params: { after } })
+  return data.data || { status: "idle", seq: after, rows: [] }
 }
 
 export async function sendThread(
   threadId: string,
   content: string,
   attachmentIds: number[] = [],
+  assistantId = "",
 ): Promise<void> {
   await djangoClient.post(`/ai/assistants/threads/${threadId}/`, {
     content,
     attachment_ids: attachmentIds,
+    ...(assistantId ? { assistant_id: assistantId } : {}),
   })
 }
 

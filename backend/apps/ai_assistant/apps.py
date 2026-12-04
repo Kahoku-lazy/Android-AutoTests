@@ -17,3 +17,7 @@ class AiAssistantConfig(AppConfig):
             api.sweep_stale_threads()
         except (OperationalError, ProgrammingError):
             return
+
+        from backend.apps.ai_assistant.sweeper import start_sweeper
+
+        start_sweeper()

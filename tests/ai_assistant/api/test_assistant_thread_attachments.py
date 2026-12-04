@@ -3,12 +3,14 @@ from __future__ import annotations
 import shutil
 import uuid
 
+from io import BytesIO
 from pathlib import Path
 
 import pytest
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from backend.apps.ai_assistant.models import AIAssistant, AIAssistantAttachment, AIAssistantThread
@@ -17,6 +19,7 @@ from backend.apps.ai_assistant.services.assistant_attachments import (
     build_turn_input,
 )
 from backend.apps.ai_assistant.views_drf import (
+    AssistantAttachmentThumbView,
     AssistantThreadAttachmentView,
     AssistantThreadDeleteView,
     AssistantThreadDetailView,
@@ -51,10 +54,14 @@ def _card() -> AIAssistant:
     )
 
 
-def _thread(thread_id: str = "attach-lane") -> AIAssistantThread:
+def _thread(thread_id: str = "attach-lane", user=None) -> AIAssistantThread:
     card = _card()
+    owner = user or _user()
     return AIAssistantThread.objects.create(
-        thread_id=thread_id, assistant_id=card.assistant_id, title="附件栏"
+        thread_id=thread_id,
+        assistant_id=card.assistant_id,
+        title="附件栏",
+        user_id=str(owner.id),
     )
 
 
@@ -108,8 +115,8 @@ def media(settings):
 
 
 def test_document_attachment_roundtrip(media):
-    thread = _thread()
     user = _user()
+    thread = _thread(user=user)
 
     uploaded = _upload(user, thread, "开机需求.md", REQUIREMENT.encode("utf-8"))
     assert uploaded.status_code == 201
@@ -137,11 +144,14 @@ def test_document_attachment_roundtrip(media):
 
 
 def test_attachment_rejects_unsupported_and_foreign_files(media):
-    thread = _thread("attach-a")
-    other = AIAssistantThread.objects.create(
-        thread_id="attach-b", assistant_id=thread.assistant_id, title="另一栏"
-    )
     user = _user("attach-user-b")
+    thread = _thread("attach-a", user=user)
+    other = AIAssistantThread.objects.create(
+        thread_id="attach-b",
+        assistant_id=thread.assistant_id,
+        title="另一栏",
+        user_id=str(user.id),
+    )
 
     rejected = _upload(user, thread, "payload.exe", b"MZ")
     assert rejected.status_code == 400
@@ -158,8 +168,8 @@ def test_attachment_rejects_unsupported_and_foreign_files(media):
 
 
 def test_delete_thread_removes_attachment_files(media):
-    thread = _thread("attach-del")
     user = _user("attach-user-c")
+    thread = _thread("attach-del", user=user)
     uploaded = _upload(user, thread, "需求.md", REQUIREMENT.encode("utf-8"))
     row = AIAssistantAttachment.objects.get(pk=uploaded.data["attachment"]["id"])
     path = attachment_dir(thread.thread_id) / row.stored_name
@@ -171,3 +181,56 @@ def test_delete_thread_removes_attachment_files(media):
     assert response.status_code == 200
     assert not AIAssistantAttachment.objects.filter(pk=row.pk).exists()
     assert not path.exists()
+
+
+def test_foreign_user_cannot_upload_attachment(media):
+    owner = _user("attach-owner")
+    other = _user("attach-other")
+    thread = _thread("attach-owner-lane", user=owner)
+    response = _upload(other, thread, "需求.md", "内容".encode("utf-8"))
+    assert response.status_code == 404
+    assert AIAssistantAttachment.objects.count() == 0
+
+
+def _png() -> bytes:
+    buffer = BytesIO()
+    Image.new("RGB", (10, 10), (220, 40, 40)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def test_image_attachment_uses_signed_thumb_url(media):
+    user = _user("attach-image")
+    thread = _thread("image-lane", user=user)
+
+    uploaded = _upload(user, thread, "截图.png", _png())
+    assert uploaded.status_code == 201
+    attachment = uploaded.data["attachment"]
+    assert attachment["kind"] == "image"
+    assert attachment["thumb"]
+    assert attachment["thumb_url"].startswith(
+        f"/api/ai/assistants/threads/{thread.thread_id}/attachments/{attachment['id']}/thumb/"
+    )
+
+    sent = _send(user, thread, "看图", [attachment["id"]])
+    assert sent.status_code == 202
+    message = _detail(user, thread).data["messages"][0]
+    assert message["attachments"][0]["thumb"] == ""
+    thumb_url = message["attachments"][0]["thumb_url"]
+
+    request = _request(user, "get", thumb_url)
+    response = AssistantAttachmentThumbView.as_view()(
+        request,
+        thread_id=thread.thread_id,
+        attachment_id=attachment["id"],
+    )
+    assert response.status_code == 200
+    assert response["Content-Type"] == "image/jpeg"
+    assert response.content.startswith(b"\xff\xd8")
+
+    tampered = _request(user, "get", thumb_url.replace("sig=", "sig=x"))
+    denied = AssistantAttachmentThumbView.as_view()(
+        tampered,
+        thread_id=thread.thread_id,
+        attachment_id=attachment["id"],
+    )
+    assert denied.status_code == 401

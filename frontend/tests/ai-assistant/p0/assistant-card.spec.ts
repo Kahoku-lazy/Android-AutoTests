@@ -58,7 +58,7 @@ describe("助手颜料片", () => {
       props: { item: { kind: "assistant", card }, index: 0, canEdit: false },
     })
     expect(wrapper.find(".assistant-card__action--config").exists()).toBe(false)
-    expect(wrapper.text()).toContain("对话")
+    expect(wrapper.findAll(".assistant-card__action")).toHaveLength(0)
   })
 
   it("上边沿有笔色图钉，笔色圆排在名称之上", () => {
@@ -70,12 +70,9 @@ describe("助手颜料片", () => {
     )
   })
 
-  it("助手形体的第二个动作是对话，且没有便签卡的胶带", () => {
+  it("助手形体只有配置动作，且没有便签卡的胶带", () => {
     const wrapper = mount(AssistantCard, { props: { item: { kind: "assistant", card }, index: 0 } })
-    expect(wrapper.findAll(".assistant-card__action").map((node) => node.text())).toEqual([
-      "配置",
-      "对话",
-    ])
+    expect(wrapper.findAll(".assistant-card__action").map((node) => node.text())).toEqual(["配置"])
     expect(wrapper.find(".sop-card__tape").exists()).toBe(false)
   })
 
@@ -90,7 +87,6 @@ describe("助手颜料片", () => {
     const actions = draft.find(".assistant-card__actions")
     expect(actions.findAll(".assistant-card__action").map((node) => node.text())).toEqual([
       "配置",
-      "对话",
       "发布",
     ])
     expect(draft.findAll(".assistant-card__actions")).toHaveLength(1)
@@ -103,10 +99,7 @@ describe("助手颜料片", () => {
         canPublish: true,
       },
     })
-    expect(published.findAll(".assistant-card__action").map((node) => node.text())).toEqual([
-      "配置",
-      "对话",
-    ])
+    expect(published.findAll(".assistant-card__action").map((node) => node.text())).toEqual(["配置"])
   })
 
   it("草稿标识是独立胶囊，不写进名称", () => {

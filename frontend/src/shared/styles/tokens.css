@@ -113,6 +113,7 @@
   --font-size-xs: 16px;
   --font-size-sm: 20px;
   --font-size-md: 16px;
+  --font-size-14: 14px;
   --font-size-18: 18px;
   --font-size-lg: 20px;
   --font-size-xl: 24px;
@@ -183,6 +184,36 @@
   --comp-kpi-live-pulse-fade: var(--color-red-69-a05);
   --comp-kpi-pin-shadow: var(--color-ink-05-a10);
 
+  --comp-control-tabs-height: 34px;
+  --comp-control-tabs-pad-x: 14px;
+  --comp-control-tabs-active-bg: color-mix(in srgb, var(--color-blue-82) 45%, var(--color-white));
+  --comp-control-bg: var(--color-white);
+  --comp-control-bg-hover: var(--app-highlight);
+  --comp-control-bg-active: var(--app-bg-subtle);
+  --comp-control-bg-disabled: color-mix(in srgb, var(--ink) 4%, var(--color-white));
+  --comp-control-line: color-mix(in srgb, var(--ink) 22%, transparent);
+  --comp-control-line-hover: color-mix(in srgb, var(--ink) 38%, transparent);
+  --comp-control-line-strong: var(--ink);
+  --comp-control-line-disabled: color-mix(in srgb, var(--ink) 18%, transparent);
+  --comp-control-line-neutral: var(--color-ink-57);
+  --comp-control-stroke: 2px;
+  --comp-control-stroke-narrow: 2.5px;
+  --comp-control-stroke-action: 3px;
+  --comp-control-radius: 3px;
+  --comp-control-height: 30px;
+  --comp-control-height-nav: 34px;
+  --comp-control-icon: 17px;
+  --comp-control-icon-nav: 20px;
+  --comp-control-primary-bg: var(--color-blue-82);
+  --comp-control-primary-bg-hover: var(--color-blue-89);
+  --comp-control-primary-line: var(--color-teal-49);
+  --comp-control-primary-shadow-color: var(--color-ink-79);
+  --comp-control-primary-shadow: 3px 3px 0 0 var(--comp-control-primary-shadow-color);
+  --comp-control-primary-shadow-hover: 4px 4px 0 0 var(--comp-control-primary-shadow-color);
+  --comp-control-primary-shadow-press: 1px 1px 0 0 var(--comp-control-primary-shadow-color);
+  --comp-control-danger-text: var(--app-status-danger-text);
+  --comp-control-danger-line: color-mix(in srgb, var(--app-status-danger-text) 70%, transparent);
+  --comp-control-danger-bg: var(--app-status-danger-bg);
   --comp-ac-card-pin-shadow: var(--color-ink-05-a18);
   --comp-kpi-radius: 2px;
   --comp-kpi-shape-border: var(--color-lime-97);
@@ -237,6 +268,27 @@
   --comp-dialog-shadow: 4px 4px 0 0 var(--color-indigo-13);
   --comp-dialog-radius: 6px 10px 6px 10px;
   --comp-dialog-bg: var(--color-lime-97);
+
+  --comp-dialog-width-sm: 440px;
+  --comp-dialog-width-md: 520px;
+  --comp-dialog-width-lg: 960px;
+  --comp-drawer-width-md: 520px;
+  --comp-drawer-width-lg: 760px;
+
+  --comp-messagebox-width: var(--comp-dialog-width-sm);
+  --comp-messagebox-bg: var(--comp-dialog-bg);
+  --comp-messagebox-border: var(--comp-dialog-border);
+  --comp-messagebox-radius: var(--comp-dialog-radius);
+  --comp-messagebox-shadow: var(--comp-dialog-shadow);
+  --comp-messagebox-title-ink: var(--ink);
+  --comp-messagebox-body-ink: var(--color-ink-42);
+
+  --comp-btn-danger-bg: var(--color-red-46);
+  --comp-btn-danger-bg-hover: var(--color-red-29);
+  --comp-btn-danger-ink: var(--color-white);
+  --comp-btn-danger-border: var(--size-stroke-sketch) solid var(--ink);
+  --comp-btn-danger-shadow: 2px 2px 0 var(--color-ink-05-a06);
+  --comp-btn-danger-focus: var(--color-red-69);
 
   --comp-device-field-fill: linear-gradient(
     135deg,
@@ -384,6 +436,7 @@
   --app-size-xs: var(--font-size-xs);
   --app-size-sm: var(--font-size-sm);
   --app-size-md: var(--font-size-md);
+  --app-size-14: var(--font-size-14);
   --app-size-18: var(--font-size-18);
   --app-size-lg: var(--font-size-lg);
   --app-size-xl: var(--font-size-xl);

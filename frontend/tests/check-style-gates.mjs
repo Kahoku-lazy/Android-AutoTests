@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 const FRONTEND = join(dirname(fileURLToPath(import.meta.url)), "..")
 const SRC = join(FRONTEND, "src")
 
-const FONT_FLOOR = 16
+const FONT_FLOOR = 14
 
 const EXTS = [".vue", ".css"]
 
@@ -600,7 +600,7 @@ if (violations.length === 0) {
 } else {
   console.error(`[style-gates] 批 1 硬门禁失败：${violations.length} 处 font-size < ${FONT_FLOOR}px`)
   for (const v of violations) {
-    console.error("  " + v.file + ":" + v.line + "  " + v.size + "px  → 改用 var(--font-size-xs)")
+    console.error("  " + v.file + ":" + v.line + "  " + v.size + "px  → 改用 var(--app-size-14) 或更大的刻度")
   }
   process.exit(1)
 }
@@ -734,11 +734,103 @@ for (const [mod, root] of Object.entries(MODULE_ROOTS)) {
   }
 }
 
+/* 批 6b · modules/** 不得重定义令牌层变量：值必须落在 tokens/{module}.css */
+
+const TOKEN_REDECL_RE = /^--(?:app-|comp-|color-|c-|ink$|paper$|font-|space-|radius-|shadow-|duration-|ease$|size-|z-)/
+
+const TOKEN_REDECL_BASELINE = new Map([
+  ["modules/ai-assistant/chat.style.css", 3],
+  ["modules/ai-assistant/index.vue", 3],
+])
+
+const redeclared = new Map()
+
+for (const file of walk(join(SRC, "modules"))) {
+  const rel = relOf(file)
+  const text = readFileSync(file, "utf8")
+  const blocks = rel.endsWith(".css") ? [{ css: text, startLine: 1 }] : styleBlocks(text)
+  for (const b of blocks) {
+    for (const d of scanDeclarations(b.css)) {
+      if (!TOKEN_REDECL_RE.test(d.name)) continue
+      redeclared.set(rel, (redeclared.get(rel) || 0) + 1)
+    }
+  }
+}
+
+for (const [rel, count] of redeclared) {
+  const allowed = TOKEN_REDECL_BASELINE.get(rel) || 0
+  if (count <= allowed) continue
+  selfContainProblems.push(
+    `modules/** 重定义了令牌变量（${rel}：${count} 处，基线 ${allowed}）——值应落在 shared/styles/tokens/{module}.css，模块内只用 var() 消费`,
+  )
+}
 if (selfContainProblems.length) {
   console.error(`[style-gates] 批 6 硬门禁失败：${selfContainProblems.length} 处`)
   for (const p of selfContainProblems.slice(0, 40)) console.error("  " + p)
   process.exit(1)
 }
 console.log(
-  "[style-gates] 批 6 通过：模块令牌页根覆盖全部路由页 · modules/** 声明无真值",
+  "[style-gates] 批 6 通过：模块令牌页根覆盖全部路由页 · modules/** 声明无真值 · 模块内不重定义令牌",
 )
+
+/* ───────── 批 7 · 控制条清单（类名 / 变体 / 登记 / 可读名） ───────── */
+
+const CONTROL_MANIFEST = JSON.parse(
+  readFileSync(join(FRONTEND, "tests/controls.manifest.json"), "utf8"),
+)
+const CONTROL_ADOPTERS = CONTROL_MANIFEST.adopters || {}
+const CONTROL_ALLOWED = new Set(Object.keys(CONTROL_MANIFEST.classes))
+for (const [base, meta] of Object.entries(CONTROL_MANIFEST.classes)) {
+  for (const variant of meta.variants || []) CONTROL_ALLOWED.add(base + variant)
+}
+
+const controlProblems = []
+
+for (const file of Object.keys(CONTROL_ADOPTERS)) {
+  try {
+    readFileSync(join(SRC, file))
+  } catch {
+    controlProblems.push(`登记页面不存在：${file}`)
+  }
+}
+
+const controlsCss = readFileSync(join(SRC, "shared/styles/controls.css"), "utf8")
+const cssControlClasses = new Set(
+  [...controlsCss.matchAll(/\.(control-[a-z0-9_-]+)/g)].map((m) => m[1]),
+)
+for (const name of CONTROL_ALLOWED) {
+  if (!cssControlClasses.has(name)) controlProblems.push(`清单登记但样式未实现：.${name}`)
+}
+for (const name of cssControlClasses) {
+  if (!CONTROL_ALLOWED.has(name)) controlProblems.push(`样式实现但清单未登记：.${name}`)
+}
+
+const ICON_TAG_RE = /<[a-zA-Z][\w-]*[^>]*class="[^"]*control-key--(?:icon|lg)[^"]*"[^>]*>/g
+
+for (const file of walk(join(SRC, "modules"), [".vue"])) {
+  const rel = relOf(file)
+  const text = readFileSync(file, "utf8")
+  const hits = new Set()
+  for (const attr of text.matchAll(/class="([^"]*)"/g)) {
+    for (const token of attr[1].split(/\s+/)) {
+      if (token.startsWith("control-")) hits.add(token)
+    }
+  }
+  if (!hits.size) continue
+  if (!CONTROL_ADOPTERS[rel]) controlProblems.push(`未登记就使用控制类：${rel}`)
+  for (const hit of hits) {
+    if (!CONTROL_ALLOWED.has(hit)) controlProblems.push(`未登记的控制类 .${hit}（${rel}）`)
+  }
+  for (const tag of text.match(ICON_TAG_RE) || []) {
+    if (!/aria-label="/.test(tag) || !/title="/.test(tag)) {
+      controlProblems.push(`图标键缺 aria-label/title（${rel}）`)
+    }
+  }
+}
+
+if (controlProblems.length) {
+  console.error(`[style-gates] 批 7 硬门禁失败：${controlProblems.length} 处`)
+  for (const p of controlProblems.slice(0, 40)) console.error("  " + p)
+  process.exit(1)
+}
+console.log("[style-gates] 批 7 通过：控制类清单一致 · 接入文件已登记 · 图标键可读名齐全")

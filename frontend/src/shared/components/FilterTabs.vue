@@ -2,12 +2,13 @@
 defineProps({
   tabs: { type: Array, required: true },
   modelValue: { type: String, default: "all" },
+  variant: { type: String, default: "default" },
 })
 const emit = defineEmits(["update:modelValue"])
 </script>
 
 <template>
-  <div class="filter-tabs">
+  <div class="filter-tabs" :class="`filter-tabs--${variant}`">
     <button
       v-for="tab in tabs"
       :key="tab.key"
@@ -70,5 +71,34 @@ const emit = defineEmits(["update:modelValue"])
 .filter-tab.active .filter-tab-count {
   background: var(--app-bg-card);
   border-color: var(--ink);
+}
+
+.filter-tabs--solid .filter-tab {
+  min-height: var(--comp-control-tabs-height);
+  padding: 0 var(--comp-control-tabs-pad-x);
+  border: var(--comp-control-stroke) solid var(--comp-control-line);
+  border-radius: var(--comp-control-radius);
+  background: var(--comp-control-bg);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
+  color: var(--app-text-secondary);
+  transition:
+    border-color var(--app-duration-fast) var(--app-ease),
+    background-color var(--app-duration-fast) var(--app-ease);
+}
+.filter-tabs--solid .filter-tab:hover {
+  color: var(--app-text-primary);
+  border-color: var(--comp-control-line-hover);
+}
+.filter-tabs--solid .filter-tab.active {
+  color: var(--app-text-primary);
+  border-color: var(--comp-control-line-strong);
+  background: var(--comp-control-tabs-active-bg);
+}
+.filter-tabs--solid .filter-tab-count {
+  min-width: var(--comp-control-tabs-height);
+  height: var(--comp-control-tabs-height);
+  border-color: var(--comp-control-line);
+  background: var(--comp-control-tabs-active-bg);
 }
 </style>

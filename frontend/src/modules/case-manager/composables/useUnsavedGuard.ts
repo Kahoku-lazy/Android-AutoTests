@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted } from "vue"
 import { onBeforeRouteLeave } from "vue-router"
-import { ElMessageBox } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import { useUnsavedChanges } from "@/shared/composables/useUnsavedChanges"
 import {
   UNSAVED_GUARD_SKIP_PATHS,
@@ -11,16 +11,13 @@ import {
 } from "../constants"
 
 export async function confirmLeaveUnsaved(): Promise<boolean> {
-  try {
-    await ElMessageBox.confirm(UNSAVED_LEAVE_MESSAGE, UNSAVED_LEAVE_TITLE, {
-      confirmButtonText: UNSAVED_LEAVE_CONFIRM,
-      cancelButtonText: UNSAVED_LEAVE_CANCEL,
-      type: "warning",
-    })
-    return true
-  } catch {
-    return false
-  }
+  return confirmDecision({
+    title: UNSAVED_LEAVE_TITLE,
+    message: UNSAVED_LEAVE_MESSAGE,
+    severity: "danger",
+    confirmText: UNSAVED_LEAVE_CONFIRM,
+    cancelText: UNSAVED_LEAVE_CANCEL,
+  })
 }
 
 export function useUnsavedGuard(isDirty: () => boolean, isActive: () => boolean = () => true) {

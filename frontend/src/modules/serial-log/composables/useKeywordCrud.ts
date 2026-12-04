@@ -1,5 +1,6 @@
 import { ref } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import { createLogKeyword, deleteLogKeyword, updateLogKeyword } from "../api"
 import type { LogKeywordRow } from "../helpers/log-keyword-rows"
 import { validateKeywordForm } from "../helpers/keyword-form"
@@ -65,15 +66,13 @@ export function useKeywordCrud(reload: () => Promise<void>) {
   }
 
   async function remove(row: LogKeywordRow): Promise<void> {
-    try {
-      await ElMessageBox.confirm(KEYWORD_DELETE_WARNING, KEYWORD_DELETE_TITLE, {
-        type: "warning",
-        confirmButtonText: KEYWORD_DELETE_CONFIRM,
-        cancelButtonText: "取消",
-      })
-    } catch {
-      return
-    }
+    const confirmed = await confirmDecision({
+      title: KEYWORD_DELETE_TITLE,
+      message: KEYWORD_DELETE_WARNING,
+      severity: "danger",
+      confirmText: KEYWORD_DELETE_CONFIRM,
+    })
+    if (!confirmed) return
     try {
       const res = await deleteLogKeyword(row.rowId as number)
       if (res.status) {

@@ -55,18 +55,6 @@
   white-space: nowrap;
 }
 
-.action-bar-btn {
-  gap: 5px !important;
-  padding: 5px 14px !important;
-}
-
-.action-bar-btn--network {
-  background: var(--c-element) !important;
-}
-.action-bar-btn--primary {
-  background: var(--c-device) !important;
-}
-
 .device-workbench :deep(.el-button),
 .device-workbench :deep(.error-state__btn) {
   border: 2px solid var(--ink) !important;
@@ -79,30 +67,6 @@
     transform var(--app-duration-fast) var(--app-ease),
     box-shadow var(--app-duration-fast) var(--app-ease),
     background var(--app-duration-fast) var(--app-ease) !important;
-}
-
-.device-workbench :deep(.el-select__wrapper),
-.device-workbench :deep(.el-input__wrapper) {
-  border: 2px solid var(--ink) !important;
-  border-radius: var(--app-radius-sm) !important;
-  background: var(--comp-device-field-fill) !important;
-  box-shadow: none !important;
-  color: var(--app-text-primary) !important;
-  font-size: var(--app-size-sm) !important;
-  font-weight: var(--app-font-weight-regular) !important;
-  min-height: 32px;
-  padding: 2px 10px;
-  transition: border-color var(--app-duration-fast) var(--app-ease) !important;
-}
-.device-workbench :deep(.el-select__wrapper:hover),
-.device-workbench :deep(.el-input__wrapper:hover),
-.device-workbench :deep(.el-select__wrapper:focus-within),
-.device-workbench :deep(.el-input__wrapper:focus-within) {
-  border-color: var(--c-dashboard) !important;
-}
-.device-workbench :deep(.el-select__wrapper:focus-within),
-.device-workbench :deep(.el-input__wrapper:focus-within) {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-dashboard) 20%, transparent) !important;
 }
 
 .device-workbench :deep(.el-input__inner::placeholder) {
@@ -136,7 +100,7 @@
   flex-shrink: 0;
 }
 .page-info {
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-xs);
   color: var(--app-text-secondary);
   font-weight: var(--app-font-weight-semibold);
   white-space: nowrap;

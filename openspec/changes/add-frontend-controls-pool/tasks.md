@@ -1,0 +1,55 @@
+## 0. 方案与决策
+
+- [ ] 0.1 确认「类池 / 组件池」边界：无状态只给类，有状态/结构重复/a11y 契约才做组件
+- [ ] 0.2 确认 `ControlChip` 类型色由外层 `--comp-chip-accent` 注入，组件不接颜色 prop
+- [ ] 0.3 确认 `ControlPager` 不内置 page-size，用 `#lead` 插槽
+- [ ] 0.4 确认本变更排除 `ai-assistant`（并发重构中）
+
+## 1. 组件与单测
+
+- [ ] 1.1 `ControlPager.vue`：页码文案 + 两枚 34px 图标键 + `#lead` 插槽 + 单页禁用可见
+- [ ] 1.2 `ControlChip.vue`：tone 五档 + `--comp-chip-accent` 注入 + dot
+- [ ] 1.3 `ControlSearch.vue`：v-model + clearable + width 档 + `#prefix` 插槽
+- [ ] 1.4 `ControlSelect.vue`：v-model + options + width 档
+- [ ] 1.5 `ControlSeg.vue`：items + v-model
+- [ ] 1.6 5 个组件单测（渲染、事件、可读名、禁用态）
+- [ ] 1.7 组件内部不写几何字面量（只引用 `var(--comp-*)`）
+
+## 2. 看板与治理
+
+- [ ] 2.1 `views/dev-controls.vue` + 仅 dev 注册的路由，生产构建不含该路由
+- [ ] 2.2 `controls.manifest.json` 增 `components` 段（文件、classes、props、status）
+- [ ] 2.3 门禁批 7 增三条：未登记组件、组件内几何字面量、使用组件后再写私有类
+- [ ] 2.4 `report:controls` 增组件接入统计
+
+## 3. 批次 1：分页与分段
+
+- [ ] 3.1 `/ops/users`、`/ops/model-configs` 分页换 `ControlPager`
+- [ ] 3.2 `/bugs`、`/reports` 分页 + 「显示行数」换 `ControlPager` + `ControlSeg`
+- [ ] 3.3 `/devices`、`/tasks`、`/dashboard`、serial `WifiPortPanel` 分页换 `ControlPager`
+- [ ] 3.4 删除各页 `.page-nav` / `.page-nav-btn` / `.page-size-btn` 私有样式
+- [ ] 3.5 8 页 1440/1280 截图对照
+
+## 4. 批次 2：标签
+
+- [ ] 4.1 `bug/index.vue`、`BugDetailDrawer.vue` 的 status/badge 换 `ControlChip`
+- [ ] 4.2 `device/index.vue` 的 vis-chip 换 `ControlChip`
+- [ ] 4.3 ops `ops-kind` / `ops-identity` 换 `ControlChip` + `--comp-chip-accent`
+- [ ] 4.4 `evals.vue` 的 eval-chip 换 `ControlChip`
+- [ ] 4.5 删除对应 chip 私有 CSS（保留 `doc-tag`、`chat-composer__chip`）
+- [ ] 4.6 6 文件截图对照
+
+## 5. 批次 3：搜索与下拉
+
+- [ ] 5.1 5 页 `control-search` 用法换 `ControlSearch` 组件
+- [ ] 5.2 serial 日志搜索从 `sketch-kit` 面板中提出，改 `ControlSearch`
+- [ ] 5.3 `CasePicker` 自绘搜索换 `ControlSearch`
+- [ ] 5.4 7 处列表下拉换 `ControlSelect`（表单内 select 不动）
+- [ ] 5.5 删除对应私有搜索类
+
+## 6. 验收
+
+- [ ] 6.1 `lint:styles`（七批）、`lint:lines`、`typecheck`、`vitest`
+- [ ] 6.2 看板截图 + 8 页 × 1440/1280 截图
+- [ ] 6.3 manifest 全部 `stable` 且接入页面登记完整
+- [ ] 6.4 记录未迁移项（ai-assistant、doc-tag、附件 chip）与后续变更

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "classes": {
+    "control-search": { "kind": "input", "variants": [], "requires": [] },
+    "control-select": { "kind": "select", "variants": [], "requires": [] },
+    "control-key": {
+      "kind": "button",
+      "variants": ["--icon", "--lg", "--grey", "--danger", "--primary", "--save"],
+      "requires": []
+    },
+    "control-key__icon": { "kind": "icon", "variants": [], "requires": [] }
+  },
+  "adopters": {
+    "modules/ops-console/index.vue": { "owner": "ops", "accepted": "2026-12-03" },
+    "modules/ops-console/model-configs.vue": { "owner": "ops", "accepted": "2026-12-03" },
+    "modules/ops-console/components/ModelEditorDrawer.vue": {
+      "owner": "ops",
+      "accepted": "2026-12-03"
+    },
+    "modules/bug-manager/index.vue": { "owner": "bug", "accepted": "2026-12-04" },
+    "modules/device-pool/index.vue": { "owner": "device", "accepted": "2026-12-04" },
+    "modules/report-generator/index.vue": { "owner": "report", "accepted": "2026-12-04" },
+    "modules/task-list/components/TaskBoard.vue": { "owner": "task", "accepted": "2026-12-04" }
+  },
+  "deprecated": {}
+}

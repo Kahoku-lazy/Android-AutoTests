@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, nextTick, watch } from "vue"
 import { staggerReveal } from "@/shared/animations"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import NoticeDialog from "@/shared/components/patterns/NoticeDialog.vue"
 import ActivityStatusPill from "./ActivityStatusPill.vue"
 import { fetchRecentActivities } from "../api"
 import type { ActivityItem } from "@/shared/types/dashboard"
@@ -117,7 +118,7 @@ function loadMoreHistory() {
       </div>
     </div>
 
-    <el-dialog v-model="historyOpen" title="活动历史" width="560px" append-to-body destroy-on-close>
+    <NoticeDialog v-model="historyOpen" title="活动历史">
       <div v-if="historyError" class="timeline-history__error">{{ historyError }}</div>
       <div v-else-if="!historyItems.length && !historyLoading" class="timeline-history__empty">
         没有更多历史记录
@@ -148,7 +149,7 @@ function loadMoreHistory() {
         </DoodleBtn>
         <DoodleBtn tone="paper" type="button" @click="historyOpen = false">关闭</DoodleBtn>
       </template>
-    </el-dialog>
+    </NoticeDialog>
   </div>
 </template>
 

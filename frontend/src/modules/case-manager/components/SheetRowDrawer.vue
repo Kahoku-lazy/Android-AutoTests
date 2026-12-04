@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import { cloneRow, hasAnchor, hasDraftChanges, hasLog, validateDraft } from "../helpers/sheet"
 import {
@@ -45,16 +47,13 @@ watch(
 watch(hasEdits, (value) => emit("dirty-change", value), { immediate: true })
 
 async function confirmDiscardDraft(): Promise<boolean> {
-  try {
-    await ElMessageBox.confirm(DISCARD_DRAFT_MESSAGE, DISCARD_DRAFT_TITLE, {
-      confirmButtonText: DISCARD_DRAFT_CONFIRM,
-      cancelButtonText: DISCARD_DRAFT_CANCEL,
-      type: "warning",
-    })
-    return true
-  } catch {
-    return false
-  }
+  return confirmDecision({
+    title: DISCARD_DRAFT_TITLE,
+    message: DISCARD_DRAFT_MESSAGE,
+    severity: "danger",
+    confirmText: DISCARD_DRAFT_CONFIRM,
+    cancelText: DISCARD_DRAFT_CANCEL,
+  })
 }
 
 async function close() {
@@ -103,11 +102,10 @@ function applyChanges() {
 </script>
 
 <template>
-  <el-drawer
+  <DetailDrawer
     :model-value="modelValue"
     :title="'编辑用例 ' + (row?.id || '')"
-    size="min(520px, 92vw)"
-    class="case-row-drawer"
+    mode="edit"
     :before-close="handleBeforeClose"
     @update:model-value="emit('update:modelValue', $event)"
   >
@@ -244,7 +242,7 @@ function applyChanges() {
         <DoodleBtn tone="teal" @click="applyChanges">应用改动</DoodleBtn>
       </div>
     </template>
-  </el-drawer>
+  </DetailDrawer>
 </template>
 
 <style scoped>

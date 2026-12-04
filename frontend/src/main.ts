@@ -24,6 +24,7 @@ import "./shared/styles/workbench-theme.css"
 import "./shared/styles/motion.css"
 
 import "./shared/styles/sketched-kit.css"
+import "./shared/styles/controls.css"
 
 declare global {
   interface Window {

@@ -29,7 +29,7 @@ export const OPS_TABLE_COLUMNS = [
     label: "账号",
     prop: "user",
     icon: "👤",
-    minWidth: 260,
+    minWidth: 240,
     align: "left",
     headerAlign: "center",
     showOverflowTooltip: false,
@@ -38,7 +38,7 @@ export const OPS_TABLE_COLUMNS = [
     label: "身份",
     prop: "identity",
     icon: "🆔",
-    width: 130,
+    width: 122,
     align: "center",
     headerAlign: "center",
   },
@@ -46,7 +46,7 @@ export const OPS_TABLE_COLUMNS = [
     label: "状态",
     prop: "is_active",
     icon: "🔘",
-    width: 110,
+    width: 100,
     align: "center",
     headerAlign: "center",
   },
@@ -54,7 +54,7 @@ export const OPS_TABLE_COLUMNS = [
     label: "注册",
     prop: "date_joined",
     icon: "🕐",
-    width: 170,
+    minWidth: 150,
     align: "center",
     headerAlign: "center",
   },
@@ -62,11 +62,11 @@ export const OPS_TABLE_COLUMNS = [
     label: "最后登录",
     prop: "last_login",
     icon: "🕓",
-    width: 170,
+    minWidth: 150,
     align: "center",
     headerAlign: "center",
   },
-  { label: "操作", prop: "actions", icon: "⚙", width: 110, align: "right", headerAlign: "center" },
+  { label: "操作", prop: "actions", icon: "⚙", width: 110, align: "center", headerAlign: "center" },
 ]
 
 export const OPS_EMPTY_TEXT = {
@@ -92,8 +92,7 @@ export const OPS_MODEL_COLUMNS = [
   {
     label: "模型",
     prop: "model",
-    icon: "◇",
-    minWidth: 260,
+    minWidth: 270,
     align: "left",
     headerAlign: "center",
     showOverflowTooltip: false,
@@ -101,15 +100,13 @@ export const OPS_MODEL_COLUMNS = [
   {
     label: "类型",
     prop: "model_kind",
-    icon: "🏷",
-    width: 140,
+    width: 110,
     align: "center",
     headerAlign: "center",
   },
   {
     label: "密钥环境变量",
     prop: "api_key_env",
-    icon: "🔑",
     minWidth: 190,
     align: "center",
     headerAlign: "center",
@@ -117,12 +114,19 @@ export const OPS_MODEL_COLUMNS = [
   {
     label: "地址",
     prop: "base_url",
-    icon: "🌐",
-    minWidth: 220,
+    minWidth: 230,
     align: "center",
     headerAlign: "center",
   },
-  { label: "操作", prop: "actions", icon: "⚙", width: 150, align: "right", headerAlign: "center" },
+  { label: "操作", prop: "actions", width: 110, align: "center", headerAlign: "center" },
+]
+
+export const OPS_MODEL_KIND_TABS: { key: OpsModelKind | "all"; label: string }[] = [
+  { key: "all", label: "全部" },
+  { key: "chat", label: "聊天" },
+  { key: "tts", label: "语音合成" },
+  { key: "realtime", label: "实时语音" },
+  { key: "embedding", label: "向量" },
 ]
 
 export const OPS_DEFAULT_MODEL_KIND: OpsModelKind = "chat"

@@ -29,6 +29,8 @@ python run.py setup      # 首次/换机：安装项目内 adb（唯一会联网
 python run.py start      # 启动平台；status 查看状态；stop 停止
 ```
 
+> **用项目虚拟环境跑 Python**：仓库已有 `.venv`，命令写成 `.venv\Scripts\python.exe run.py check`（macOS/Linux：`.venv/bin/python run.py check`）。用系统 Python 时缺 `django` / `MySQLdb` / `yaml` / `ruff`，会把数据库误报成 `OFFLINE`、把门禁误报成 9 项失败。
+
 ## 开发流程（PR 是唯一入口）
 
 仓库单主干 **`Kahoku`**，已启用分支保护：**禁止直推主干、禁止强推，管理员同样生效**。所有改动必须走 PR：
@@ -36,8 +38,8 @@ python run.py start      # 启动平台；status 查看状态；stop 停止
 1. **开分支**：从最新 `Kahoku` 拉特性分支，如 `feat/xxx`、`fix/xxx`（外部贡献者在自己的 fork 上操作）。
 2. **大功能先立项**：涉及新功能 / 结构性改动，先走 OpenSpec 规范驱动流程（`openspec/changes/` 下 explore → propose → apply → archive），小修复可直接改。
 3. **本地门禁**：提交前必须跑 `python run.py check`（与 CI 同一批检查），阻塞项失败先修复。
-4. **逐文件暂存**：`git add <具体文件>`，**禁止 `git add -A`**（历史教训：曾把未申报的改动一起带进提交）。
-5. **提交规范**：Conventional Commits，`{type}({scope}): {描述}`；type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`；一次提交只做一件事。
+4. **按模块暂存**：`git add <模块路径>`，**禁止 `git add -A` / `git add .`**（历史教训：曾把未申报的改动一起带进提交）；添加后重读该路径的 `git status`，确认没夹带未申报文件。
+5. **提交规范**：Conventional Commits，`{type}({scope}): {描述}`；type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`；一次提交只含一个模块的最终状态，模块内多少轮迭代都不拆；共享层、`engines/`、`openspec/` 各单独提交并排在被消费模块之前。
 6. **提 PR**：`gh pr create --base Kahoku`（或网页端），按 PR 模板填写。
 7. **CI 全绿才可合并**：`ci-phase1.yml` 的 `python` 与 `frontend` 两个 job 是唯一质量闸门。
 8. **首次贡献者注意**：来自 fork 的 PR 需要维护者在 Actions 页批准一次才会运行 CI，请耐心等待。

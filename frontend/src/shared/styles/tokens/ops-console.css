@@ -1,7 +1,30 @@
-﻿.ops-workbench {
-  --app-bg-card: #f7f3e8;
-  --app-bg-subtle: #f3efe2;
-  --app-border-light: #f7f3e8;
+.ops-workbench {
+  --comp-dialog-bg: var(--color-white);
+  --comp-dialog-border: 1px solid var(--app-border-subtle);
+  --comp-dialog-radius: 0;
+  --comp-dialog-shadow: none;
+  --stroke-hairline: 1px;
+  --ops-line-gap: 1px;
+  --ops-chip-pad-x: 10px;
+  --ops-chip-pad-y: 2px;
+  --ops-drawer-width: min(460px, 92vw);
+  --ops-gap-hairline: 1px;
+  --ops-label-col: 84px;
+  --ops-letter-spacing: 1px;
+  --ops-line-height-hint: 1.6;
+  --ops-radius-round: 50%;
+  --ops-key-lift: 2px;
+  --ops-key-nudge: 1px;
+  --ops-stroke: 1px;
+  --ops-stroke-strong: 2px;
+  --stroke-control: 2px;
+  --app-bg-card: var(--color-white);
+  --app-bg-input: var(--color-white);
+  --el-bg-color: var(--color-white);
+  --el-bg-color-overlay: var(--color-white);
+  --el-font-size-base: var(--app-size-xs);
+  --app-bg-subtle: var(--color-white);
+  --app-border-light: var(--hairline-soft);
   --app-border-strong: color-mix(in srgb, #1e1e24 24%, transparent);
   --app-duration-fast: 0.12s;
   --app-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -10,8 +33,10 @@
   --app-font-weight-heavy: 800;
   --app-font-weight-semibold: 600;
   --app-line-height-tight: 1.25;
-  --app-radius-md: 6px 10px;
-  --app-radius-sm: 4px 8px;
+  --app-radius-md: 3px;
+  --app-radius-sm: 2px;
+  --app-table-bg: color-mix(in srgb, var(--ink) 6%, var(--color-white));
+  --paper: var(--color-white);
   --app-shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.04);
   --app-size-lg: 20px;
   --app-size-md: 16px;
@@ -32,5 +57,16 @@
   --c-element: #a78bfa;
   --c-ops: #b2710c;
   --c-runner: #ffb5a7;
+  --hairline-faint: color-mix(in srgb, var(--ink) 14%, transparent);
+  --hairline: color-mix(in srgb, var(--ink) 22%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--ink) 18%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--ink) 32%, transparent);
   --ink: #1e1e24;
+  --radius-control: 3px;
+  --radius-rect: 2px;
+  --size-control: 34px;
+  --size-control-sm: 30px;
+  --size-search: 248px;
+  --space-cell-x: 12px;
+  --space-cell-y: 13px;
 }

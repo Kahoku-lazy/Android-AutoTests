@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, watch } from "vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import { KS_MODULE_DIALOG_TITLE } from "../constants"
 import type { KnowledgeModuleRow, ModulePayload } from "../types"
 
@@ -24,7 +24,12 @@ function onSubmit() {
 </script>
 
 <template>
-  <el-dialog v-model="visible" :title="KS_MODULE_DIALOG_TITLE" width="520px" append-to-body>
+  <FormDialog
+    v-model="visible"
+    :title="KS_MODULE_DIALOG_TITLE"
+    submit-text="保存"
+    @submit="onSubmit"
+  >
     <el-form label-width="88px" label-position="left">
       <el-form-item label="库名" required>
         <el-input
@@ -48,11 +53,7 @@ function onSubmit() {
       </el-form-item>
     </el-form>
     <p class="ks-form__hint">只索引目录下的 .md / .txt 文件；目录只读，平台不会改动其中文件。</p>
-    <template #footer>
-      <DoodleBtn @click="visible = false">取消</DoodleBtn>
-      <DoodleBtn tone="teal" @click="onSubmit">保存</DoodleBtn>
-    </template>
-  </el-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>

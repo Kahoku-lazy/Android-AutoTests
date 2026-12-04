@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from "vue"
 import { useRouter, useRoute } from "vue-router"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import { animate } from "animejs"
 import { sidebarNavEnter } from "../animations"
 import { NAV_CATEGORIES, MOD_COLORS } from "./sidebarNavConfig"
@@ -18,6 +19,7 @@ import {
   runLogout,
 } from "@/shared/helpers/logout"
 import AnimatedMascot from "./AnimatedMascot.vue"
+import AppTooltip from "./AppTooltip.vue"
 
 const router = useRouter()
 const route = useRoute()
@@ -25,16 +27,13 @@ const route = useRoute()
 const activeAccount = getUsername()
 
 async function confirmLeaveOnLogout() {
-  try {
-    await ElMessageBox.confirm(LOGOUT_UNSAVED_MESSAGE, LOGOUT_UNSAVED_TITLE, {
-      confirmButtonText: LOGOUT_UNSAVED_CONFIRM,
-      cancelButtonText: LOGOUT_UNSAVED_CANCEL,
-      type: "warning",
-    })
-    return true
-  } catch {
-    return false
-  }
+  return confirmDecision({
+    title: LOGOUT_UNSAVED_TITLE,
+    message: LOGOUT_UNSAVED_MESSAGE,
+    severity: "danger",
+    confirmText: LOGOUT_UNSAVED_CONFIRM,
+    cancelText: LOGOUT_UNSAVED_CANCEL,
+  })
 }
 
 async function logout() {
@@ -159,12 +158,14 @@ onUnmounted(() => {
     :class="{ 'sidebar--resizing': isResizing, 'sidebar--collapsed': collapsed }"
   >
     <!-- 头部品牌（高度与主区 wb-header 底边对齐） -->
-    <router-link to="/dashboard" class="sidebar__header" :title="collapsed ? '智能化测试平台' : ''">
-      <img class="brand-mark" src="/brand/ai-mark.png" alt="" aria-hidden="true" />
-      <div v-show="!collapsed" class="sidebar__brand">
-        <span class="brand-title"><span class="brand-accent">智能化</span>测试平台</span>
-      </div>
-    </router-link>
+    <AppTooltip content="智能化测试平台" :disabled="!collapsed">
+      <router-link to="/dashboard" class="sidebar__header">
+        <img class="brand-mark" src="/brand/ai-mark.png" alt="" aria-hidden="true" />
+        <div v-show="!collapsed" class="sidebar__brand">
+          <span class="brand-title"><span class="brand-accent">智能化</span>测试平台</span>
+        </div>
+      </router-link>
+    </AppTooltip>
 
     <nav class="sidebar__nav">
       <div v-for="cat in categories" :key="cat.key" class="sidebar__group">
@@ -177,26 +178,27 @@ onUnmounted(() => {
         <div class="nav-section-items">
           <template v-for="item in cat.items" :key="item.path">
             <template v-if="item.children">
-              <button
-                type="button"
-                class="sidebar-menu__item sidebar-menu__item--group"
-                :class="{ active: isGroupActive(item) }"
-                :style="{ '--mod-color': MOD_COLORS[item.path] || 'var(--c-workflow)' }"
-                :aria-expanded="isGroupExpanded(item)"
-                :title="collapsed ? item.label : ''"
-                @click="onGroupClick(item)"
-              >
-                <span class="nav-ico"
-                  ><i :data-lucide="item.icon" class="nav-lucide-icon"></i
-                ></span>
-                <span v-show="!collapsed" class="sidebar-menu__label">{{ item.label }}</span>
-                <span
-                  v-show="!collapsed"
-                  class="sidebar-menu__chevron"
-                  :class="{ open: isGroupExpanded(item) }"
-                  >▾</span
+              <AppTooltip :content="item.label" :disabled="!collapsed">
+                <button
+                  type="button"
+                  class="sidebar-menu__item sidebar-menu__item--group"
+                  :class="{ active: isGroupActive(item) }"
+                  :style="{ '--mod-color': MOD_COLORS[item.path] || 'var(--c-workflow)' }"
+                  :aria-expanded="isGroupExpanded(item)"
+                  @click="onGroupClick(item)"
                 >
-              </button>
+                  <span class="nav-ico"
+                    ><i :data-lucide="item.icon" class="nav-lucide-icon"></i
+                  ></span>
+                  <span v-show="!collapsed" class="sidebar-menu__label">{{ item.label }}</span>
+                  <span
+                    v-show="!collapsed"
+                    class="sidebar-menu__chevron"
+                    :class="{ open: isGroupExpanded(item) }"
+                    >▾</span
+                  >
+                </button>
+              </AppTooltip>
               <div v-show="isGroupExpanded(item) && !collapsed" class="sidebar-menu__sub">
                 <router-link
                   v-for="sub in item.children"
@@ -220,21 +222,23 @@ onUnmounted(() => {
               </div>
             </template>
 
-            <router-link
-              v-else
-              :to="item.path"
-              :class="['sidebar-menu__item', { active: isActive(item.path) }]"
-              :style="{ '--mod-color': MOD_COLORS[item.path] || 'var(--c-workflow)' }"
-              :title="collapsed ? item.label : ''"
-            >
-              <span class="nav-ico"><i :data-lucide="item.icon" class="nav-lucide-icon"></i></span>
-              <span v-show="!collapsed" class="sidebar-menu__label">{{ item.label }}</span>
-              <span
-                v-if="(item.isDev || item.badge) && !collapsed"
-                :class="['sidebar-menu__badge', item.badgeClass || 'sidebar-menu__badge--dev']"
-                >{{ item.badge || "开发中" }}</span
+            <AppTooltip v-else :content="item.label" :disabled="!collapsed">
+              <router-link
+                :to="item.path"
+                :class="['sidebar-menu__item', { active: isActive(item.path) }]"
+                :style="{ '--mod-color': MOD_COLORS[item.path] || 'var(--c-workflow)' }"
               >
-            </router-link>
+                <span class="nav-ico"
+                  ><i :data-lucide="item.icon" class="nav-lucide-icon"></i
+                ></span>
+                <span v-show="!collapsed" class="sidebar-menu__label">{{ item.label }}</span>
+                <span
+                  v-if="(item.isDev || item.badge) && !collapsed"
+                  :class="['sidebar-menu__badge', item.badgeClass || 'sidebar-menu__badge--dev']"
+                  >{{ item.badge || "开发中" }}</span
+                >
+              </router-link>
+            </AppTooltip>
           </template>
         </div>
       </div>
@@ -242,15 +246,17 @@ onUnmounted(() => {
 
     <div class="sidebar__footer">
       <div class="sidebar__user-card">
-        <div class="sidebar__user-display" :title="collapsed ? activeAccount : ''">
-          <AnimatedMascot :size="18" />
-          <span
-            v-show="!collapsed"
-            class="sidebar__user-name"
-            data-testid="sidebar-active-account"
-            >{{ activeAccount }}</span
-          >
-        </div>
+        <AppTooltip :content="activeAccount" :disabled="!collapsed">
+          <div class="sidebar__user-display">
+            <AnimatedMascot :size="18" />
+            <span
+              v-show="!collapsed"
+              class="sidebar__user-name"
+              data-testid="sidebar-active-account"
+              >{{ activeAccount }}</span
+            >
+          </div>
+        </AppTooltip>
         <div v-show="!collapsed" class="sidebar__user-row">
           <div class="sidebar__user-status">● 在线</div>
           <el-button
@@ -264,34 +270,33 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <button
-        v-show="collapsed"
-        type="button"
-        class="sidebar__icon-logout"
-        title="退出登录"
-        @click.stop="logout"
-      >
-        ⎋
-      </button>
+      <AppTooltip content="退出登录">
+        <button
+          v-show="collapsed"
+          type="button"
+          class="sidebar__icon-logout"
+          aria-label="退出登录"
+          @click.stop="logout"
+        >
+          ⎋
+        </button>
+      </AppTooltip>
 
-      <button
-        type="button"
-        class="sidebar__toggle"
-        :title="collapsed ? '展开侧边栏' : '收起侧边栏'"
-        @click.stop="toggleCollapsed"
-      >
-        {{ collapsed ? "›" : "‹" }}
-      </button>
+      <AppTooltip :content="collapsed ? '展开侧边栏' : '收起侧边栏'">
+        <button type="button" class="sidebar__toggle" @click.stop="toggleCollapsed">
+          {{ collapsed ? "›" : "‹" }}
+        </button>
+      </AppTooltip>
     </div>
 
-    <div
-      v-if="!collapsed"
-      class="sidebar__resizer"
-      :class="{ 'is-dragging': isResizing }"
-      title="拖动调整宽度，双击恢复默认"
-      @mousedown="onSidebarResizeStart"
-      @dblclick="resetSidebarWidth"
-    />
+    <AppTooltip v-if="!collapsed" content="拖动调整宽度，双击恢复默认">
+      <div
+        class="sidebar__resizer"
+        :class="{ 'is-dragging': isResizing }"
+        @mousedown="onSidebarResizeStart"
+        @dblclick="resetSidebarWidth"
+      />
+    </AppTooltip>
   </aside>
 </template>
 

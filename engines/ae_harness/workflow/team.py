@@ -9,7 +9,12 @@ from typing import Any
 from agentscope.pipeline import TeamMember, TeamPipeline
 
 from engines.ae_harness.agents.messages import user_message
-from engines.ae_harness.event import AgentEventRecorder, HtmlReportRenderer, RunRecord
+from engines.ae_harness.event import (
+    AgentEventRecorder,
+    HtmlReportRenderer,
+    RunRecord,
+    write_run_document,
+)
 
 __all__ = ["TeamResult", "TeamRole", "run_team"]
 
@@ -63,4 +68,5 @@ async def run_team(
                 reply = str(content)
     record = recorder.finish(round(time.perf_counter() - begin, 2))
     (renderer or HtmlReportRenderer()).save(record)
+    write_run_document(record)
     return TeamResult(reply=reply, record=record)

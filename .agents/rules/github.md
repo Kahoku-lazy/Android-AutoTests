@@ -2,15 +2,16 @@
 
 仓库只有长期分支 `Kahoku`。改动走 `feature 分支 → PR → 合并进 Kahoku`，不直推主干。
 
-- 一次提交只做一件事。信息用 `{type}({scope}): {描述}`，type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`。
-- 逐文件 `git add`。不用 `git add -A`：它会把未申报的目录改动一并带入，已删除的包会因此复活。
-- 提交前跑 `python -m run check`。阻塞项失败即退出码 1，不另跑全量回归。
+- 按功能模块提交：一次提交只含一个模块的最终状态。模块内改过多少轮、被后一轮覆盖过多少，都不拆——提交的是净结果，不是过程。信息用 `{type}({scope}): {描述}`，type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`，scope 取模块名（`ai-assistant` / `ops-console` / `report-generator` / `task-list` …），描述写净变动；一个提交同时含 feat 与 fix 时取主导类型。
+- 共享层（`frontend/src/shared/**`、`frontend/src/style.css`、`tokens`、`patterns`）、`engines/**`、`openspec/**` 各单独成一提交，排在被消费模块之前；一个模块的提交不得夹带另一模块的文件。
+- 按路径 `git add <模块路径>`。不用 `git add -A`，也不用 `git add .`：添加后重读该路径的 `git status`，确认没夹带未申报文件（归档目录、迁移、临时产物）；`-A` 会让已删除的包复活。
+- 一个提交序列里只有最后一个必须 `python -m run check` 绿；中间提交允许暂时不绿。阻塞项失败即退出码 1，不另跑全量回归。
 - PR 以 `ci-phase1.yml` 的 `python` 与 `frontend` 两个 job 都绿为合并条件。首次贡献者的 PR 需维护者在 Actions 页批准运行 CI。
 - 不改写已推送的历史。要修正就追加提交，不对 `Kahoku` 使用 `--force`。
 
 ```bash
 python -m run check
-git add <具体文件>
+git add <模块路径>
 git commit -m "feat(scope): ..."
 git push origin <feature分支>
 gh pr create --base Kahoku

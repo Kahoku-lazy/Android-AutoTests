@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue"
 import { ElMessage } from "element-plus"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -26,6 +27,16 @@ const error = ref("")
 const editorOpen = ref(false)
 const editing = ref<SopWorkflow | null>(null)
 const publishError = ref<Record<string, string>>({})
+
+interface SopEditorHandle {
+  save: () => Promise<void>
+  remove: () => Promise<void>
+  saving: boolean
+  deleting: boolean
+  noCards: boolean
+}
+
+const editorRef = ref<SopEditorHandle | null>(null)
 
 const tiles = computed<SopWorkflowCard[]>(() => workflowCards(workflows.value, props.cards))
 
@@ -114,25 +125,60 @@ onMounted(load)
       </div>
     </template>
 
-    <el-dialog
+    <FormDialog
       v-model="editorOpen"
       :title="editing ? '配置工作流' : '新建工作流'"
-      width="min(520px, 92vw)"
-      destroy-on-close
-      @closed="editing = null"
+      :submit-text="editing ? '保存' : '创建'"
+      :submitting="editorRef?.saving"
+      :submit-disabled="editorRef?.saving || editorRef?.noCards"
+      @submit="editorRef?.save()"
+      @cancel="closeEditor"
     >
       <SopWorkflowEditor
+        ref="editorRef"
         :workflow="editing"
         :cards="cards"
         @close="closeEditor"
         @saved="onChanged"
         @deleted="onChanged"
       />
-    </el-dialog>
+      <template #footer>
+        <div class="sop-editor-actions">
+          <DoodleBtn
+            v-if="editing"
+            tone="danger"
+            :disabled="editorRef?.deleting"
+            @click="editorRef?.remove()"
+          >
+            删除
+          </DoodleBtn>
+          <span class="sop-editor-actions__spacer" />
+          <DoodleBtn tone="paper" @click="closeEditor">取消</DoodleBtn>
+          <DoodleBtn
+            tone="yellow"
+            :disabled="editorRef?.saving || editorRef?.noCards"
+            @click="editorRef?.save()"
+          >
+            {{ editing ? "保存" : "创建" }}
+          </DoodleBtn>
+        </div>
+      </template>
+    </FormDialog>
   </section>
 </template>
 
 <style scoped>
+.sop-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+  width: 100%;
+}
+
+.sop-editor-actions__spacer {
+  flex: 1;
+}
+
 .sop-section {
   display: grid;
   gap: var(--app-space-md);

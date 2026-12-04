@@ -19,12 +19,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/modules/ai-assistant/eval-cases.vue"),
     meta: { title: "评测题库" },
   },
-  {
-    path: "/ai-assistant/:assistantId/chat",
-    name: "ai-assistant-chat",
-    component: () => import("@/modules/ai-assistant/chat.vue"),
-    meta: { title: "助手对话" },
-  },
 ]
 
 export default routes

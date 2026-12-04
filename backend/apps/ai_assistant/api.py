@@ -39,16 +39,20 @@ from backend.apps.ai_assistant.services.assistant_cards import (
     update_assistant,
 )
 from backend.apps.ai_assistant.services.assistant_threads import (
+    ThreadBusyError,
     cancel_thread,
     delete_thread,
     finish_message,
     get_thread,
+    interrupt_if_stale,
     is_safe_report_id,
     list_messages,
+    list_sessions,
     list_thread_logs,
-    list_threads,
+    message_page,
     message_rows,
     new_thread_fields,
+    read_thread_stream,
     rename_thread,
     resolve_thread_report,
     send_message,
@@ -86,6 +90,7 @@ __all__ = [
     "list_eval_candidates",
     "publish_workflow",
     "AssistantRoleMissingError",
+    "ThreadBusyError",
     "AvatarRejectedError",
     "KIND_CASE",
     "KIND_REQUIREMENT",
@@ -99,6 +104,7 @@ __all__ = [
     "WorkflowPairError",
     "WorkflowRoleMissingError",
     "cancel_thread",
+    "interrupt_if_stale",
     "attachment_row",
     "create_assistant",
     "can_select_model",
@@ -123,9 +129,11 @@ __all__ = [
     "list_assistants",
     "list_messages",
     "list_thread_logs",
+    "list_sessions",
+    "message_page",
     "message_rows",
+    "read_thread_stream",
     "resolve_thread_report",
-    "list_threads",
     "list_sop_workflows",
     "rename_thread",
     "resolve_sop_release",
@@ -707,7 +715,7 @@ def publish_workflow(workflow: AISopWorkflow) -> AssistantRelease:
     return release
 
 
-def create_thread(assistant_id: str, user_id: str = ""):
-    if not AIAssistant.objects.filter(assistant_id=assistant_id).exists():
+def create_thread(assistant_id: str = "", user_id: str = ""):
+    if assistant_id and not AIAssistant.objects.filter(assistant_id=assistant_id).exists():
         raise AIAssistant.DoesNotExist(assistant_id)
     return AIAssistantThread.objects.create(**new_thread_fields(assistant_id, user_id=user_id))

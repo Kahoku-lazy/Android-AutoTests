@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import shutil
 import socket
 import threading
 
@@ -26,6 +27,7 @@ from backend.apps.ai_assistant.services.assistant_attachments import (
     remove_thread_files,
 )
 from backend.apps.ai_assistant.services.assistant_cards import AssistantRoleMissingError
+from backend.apps.ai_assistant.services.assistant_stream import TurnStream, read_stream
 from utils.logs import backend_log
 
 __all__ = [
@@ -33,19 +35,27 @@ __all__ = [
     "cancel_thread",
     "create_thread",
     "delete_thread",
+    "interrupt_if_stale",
     "get_thread",
     "is_safe_report_id",
     "list_messages",
-    "list_threads",
     "message_rows",
     "queue_turn",
+    "remove_thread_logs",
     "rename_thread",
     "send_message",
     "sweep_stale_running",
+    "ThreadBusyError",
 ]
 
 HEARTBEAT_SECONDS = 15
 STALE_SECONDS = HEARTBEAT_SECONDS * 3
+
+
+class ThreadBusyError(ValueError):
+    pass
+
+
 _INSTANCE_ID = f"{socket.gethostname()}:{os.getpid()}:{secrets.token_hex(3)}"
 _heartbeat_timers: dict[str, threading.Timer] = {}
 
@@ -59,7 +69,7 @@ def _local_iso(value) -> str:
     return value.astimezone(zone).isoformat()
 
 
-def new_thread_fields(assistant_id: str, user_id: str = "") -> dict:
+def new_thread_fields(assistant_id: str = "", user_id: str = "") -> dict:
     return {
         "thread_id": secrets.token_hex(8),
         "assistant_id": assistant_id,
@@ -68,10 +78,13 @@ def new_thread_fields(assistant_id: str, user_id: str = "") -> dict:
     }
 
 
-def list_threads(assistant_id: str):
-    return AIAssistantThread.objects.filter(assistant_id=assistant_id).order_by(
-        "-created_at", "-id"
-    )
+def list_sessions(user_id: str, *, include_closed: bool = False):
+    queryset = AIAssistantThread.objects.all()
+    if not include_closed:
+        queryset = queryset.filter(closed_at__isnull=True)
+    if user_id:
+        queryset = queryset.filter(user_id=str(user_id))
+    return queryset.order_by("-updated_at", "-id")
 
 
 def get_thread(thread_id: str) -> AIAssistantThread | None:
@@ -84,6 +97,16 @@ def thread_log_dir(assistant_id: str, thread_id: str):
     return ASSISTANT_LOG_ROOT / assistant_id / thread_id
 
 
+def remove_thread_logs(assistant_id: str, thread_id: str) -> None:
+    folder = thread_log_dir(assistant_id, thread_id)
+    if not folder.is_dir():
+        return
+    try:
+        shutil.rmtree(folder)
+    except OSError:
+        backend_log.warning("assistant log dir cleanup failed: %s", folder)
+
+
 def is_safe_report_id(report_id: str) -> bool:
     if not report_id:
         return False
@@ -91,11 +114,15 @@ def is_safe_report_id(report_id: str) -> bool:
     return bool(stamp) and stamp not in {".", ".."} and stamp == report_id
 
 
-def resolve_thread_report(thread: AIAssistantThread, report_id: str):
+def resolve_thread_report(thread: AIAssistantThread, report_id: str, assistant_id: str = ""):
     if not is_safe_report_id(report_id):
         return None
     stamp = Path(report_id).name
-    root = thread_log_dir(thread.assistant_id, thread.thread_id).resolve()
+    target = str(assistant_id or "")
+    if not target:
+        row = thread.messages.filter(report_id=report_id).first()
+        target = str(row.assistant_id if row is not None else thread.assistant_id)
+    root = thread_log_dir(target or thread.assistant_id, thread.thread_id).resolve()
     folder = (root / stamp).resolve()
     if root not in folder.parents:
         return None
@@ -112,6 +139,7 @@ def list_thread_logs(thread: AIAssistantThread) -> list[dict]:
         rows.append(
             {
                 "report_id": message.report_id,
+                "assistant_id": message.assistant_id or thread.assistant_id,
                 "summary": message.content[:80],
                 "created_at": _local_iso(message.created_at),
                 "writing": False,
@@ -126,18 +154,60 @@ def list_messages(thread: AIAssistantThread):
     return thread.messages.order_by("id")
 
 
+def history_rows(thread: AIAssistantThread, before_id: int, limit: int = 40) -> list[dict]:
+    rows = list(
+        thread.messages.filter(id__lt=before_id).exclude(role="system").order_by("-id")[:limit]
+    )
+    names = dict(
+        AIAssistant.objects.filter(
+            assistant_id__in={row.assistant_id for row in rows if row.assistant_id}
+        ).values_list("assistant_id", "display_name")
+    )
+    return [
+        {
+            "role": row.role,
+            "content": row.content,
+            "assistant_id": row.assistant_id or thread.assistant_id,
+            "assistant_name": names.get(row.assistant_id) or "assistant",
+        }
+        for row in reversed(rows)
+    ]
+
+
+def _message_row(thread: AIAssistantThread, item: AIAssistantMessage) -> dict:
+    return {
+        "id": item.id,
+        "role": item.role,
+        "content": item.content,
+        "assistant_id": item.assistant_id or thread.assistant_id,
+        "report_id": item.report_id,
+        "created_at": _local_iso(item.created_at),
+        "attachments": [
+            attachment_row(one, inline_thumb=False, thread_id=thread.thread_id)
+            for one in item.attachments.all()
+        ],
+    }
+
+
 def message_rows(thread: AIAssistantThread) -> list[dict]:
-    rows = []
-    for item in thread.messages.prefetch_related("attachments").order_by("id"):
-        rows.append(
-            {
-                "role": item.role,
-                "content": item.content,
-                "created_at": _local_iso(item.created_at),
-                "attachments": [attachment_row(one) for one in item.attachments.all()],
-            }
-        )
-    return rows
+    return [
+        _message_row(thread, item)
+        for item in thread.messages.prefetch_related("attachments").order_by("id")
+    ]
+
+
+def message_page(thread: AIAssistantThread, *, before: int = 0, limit: int = 50) -> dict:
+    queryset = thread.messages.prefetch_related("attachments").order_by("-id")
+    if before:
+        queryset = queryset.filter(id__lt=before)
+    rows = list(queryset[: limit + 1])
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    return {
+        "messages": [_message_row(thread, item) for item in reversed(rows)],
+        "has_more": has_more,
+        "next_before": rows[-1].id if rows else 0,
+    }
 
 
 def _snapshot_for(card: AIAssistant) -> dict:
@@ -233,33 +303,57 @@ def _run_turn(thread_id: str) -> None:
     )
     if last_user is not None:
         user_text = build_turn_input(last_user.content, list(last_user.attachments.all()))
-    snapshot = thread.snapshot if isinstance(thread.snapshot, dict) else {}
+    turn_assistant_id = (
+        (last_user.assistant_id if last_user is not None else "") or thread.assistant_id or ""
+    )
+    snapshot = (last_user.snapshot if last_user is not None else None) or thread.snapshot or {}
+    if not isinstance(snapshot, dict):
+        snapshot = {}
+    history = history_rows(thread, last_user.id) if last_user is not None else []
     report_title = (thread.title or "").strip()
     if not report_title:
-        report_title = (
-            AIAssistant.objects.filter(assistant_id=thread.assistant_id)
-            .values_list("display_name", flat=True)
-            .first()
-            or ""
-        )
+        report_title = str(snapshot.get("name") or "")
+    report_holder: dict[str, str] = {}
     try:
         reply, report_id, usages, model = run_in_loop(
             _turn(
                 thread.thread_id,
                 user_text,
-                assistant_id=thread.assistant_id,
+                assistant_id=turn_assistant_id,
                 snapshot=snapshot,
                 report_title=report_title,
+                report_holder=report_holder,
+                history=history,
             )
         )
         _record_chat_usages(thread.thread_id, usages, model)
-        finish_message(thread, reply, status=AIAssistantThread.STATUS_DONE, report_id=report_id)
+        finish_message(
+            thread,
+            reply,
+            status=AIAssistantThread.STATUS_DONE,
+            report_id=report_id,
+            assistant_id=turn_assistant_id,
+        )
     except RunCancelled:
-        finish_message(thread, "已取消", status=AIAssistantThread.STATUS_CANCELLED)
+        finish_message(
+            thread,
+            "已取消",
+            status=AIAssistantThread.STATUS_CANCELLED,
+            report_id=report_holder.get("report_id", ""),
+            assistant_id=turn_assistant_id,
+        )
     except Exception as exc:
-        finish_message(thread, f"执行异常: {exc}", status=AIAssistantThread.STATUS_INTERRUPTED)
+        finish_message(
+            thread,
+            f"执行异常: {exc}",
+            status=AIAssistantThread.STATUS_INTERRUPTED,
+            report_id=report_holder.get("report_id", ""),
+            assistant_id=turn_assistant_id,
+        )
     finally:
         stop_heartbeat(thread_id)
+        if not AIAssistantThread.objects.filter(thread_id=thread_id).exists():
+            remove_thread_logs(thread.assistant_id, thread_id)
         close_old_connections()
 
 
@@ -305,6 +399,8 @@ async def _turn(
     assistant_id: str,
     snapshot: dict,
     report_title: str = "",
+    report_holder: dict | None = None,
+    history: list[dict] | None = None,
 ) -> tuple[str, str, list, str]:
     from asgiref.sync import sync_to_async
 
@@ -316,6 +412,7 @@ async def _turn(
     agent = await thread_agent(
         thread_id,
         snapshot,
+        assistant_id=assistant_id,
         device_port=_DevicePort(user_id),
         is_admin=is_admin,
     )
@@ -327,6 +424,8 @@ async def _turn(
         snapshot=snapshot,
         observer=thread_observer(thread_id),
         report_title=report_title,
+        report_holder=report_holder,
+        history=history,
     )
 
 
@@ -375,6 +474,10 @@ def _dump_end(record: object, raw_path) -> dict:
     }
 
 
+def read_thread_stream(thread: AIAssistantThread, after: int = 0) -> tuple[list[dict], int]:
+    return read_stream(thread, after)
+
+
 async def _reply(
     agent: object,
     content: str,
@@ -384,6 +487,8 @@ async def _reply(
     snapshot: dict | None = None,
     observer: object | None = None,
     report_title: str = "",
+    report_holder: dict | None = None,
+    history: list[dict] | None = None,
 ) -> tuple[str, str, list, str]:
     import time
 
@@ -407,7 +512,24 @@ async def _reply(
         api_key_env=str(binding.get("api_key_env") or ""),
         role_models={role: model_name} if model_name else None,
     )
+    if history and hasattr(agent, "state"):
+        from agentscope.message import AssistantMsg, UserMsg
+
+        agent.state.context = [
+            UserMsg(name="user", content=row["content"])
+            if row["role"] == "user"
+            else AssistantMsg(name=row.get("assistant_name") or "assistant", content=row["content"])
+            for row in history
+        ]
     recorder.begin(content)
+    if report_holder is not None:
+        report_holder["report_id"] = recorder.html_path.parent.name
+    stream = TurnStream(recorder.html_path.parent / "stream.jsonl")
+    stream.emit(
+        "start",
+        assistant_id=assistant_id,
+        model=str(binding.get("model_name") or ""),
+    )
     meta = await _dump_meta(
         agent,
         content,
@@ -437,12 +559,36 @@ async def _reply(
     if observer is not None:
         observer.attach(aligned.observe)
     started = time.perf_counter()
+    error_text = ""
+    cancelled = False
     try:
         async for event in agent.reply_stream(UserMsg(name="user", content=content)):
+            kind = type(event).__name__
+            if kind == "TextBlockDeltaEvent":
+                stream.emit("delta", text=str(event.delta))
+            elif kind == "ThinkingBlockDeltaEvent":
+                stream.emit("thinking", text=str(event.delta))
+            elif kind == "ToolCallStartEvent":
+                stream.emit("tool", name=str(event.tool_call_name), state="start")
+            elif kind == "ToolResultEndEvent":
+                stream.emit(
+                    "tool",
+                    name=str(getattr(event, "tool_call_name", "") or ""),
+                    state=str(getattr(event, "state", "") or "success"),
+                )
             recorder.on_event(event)
             raw.feed(event)
             aligned.feed(event)
+    except BaseException as exc:
+        cancelled = type(exc).__name__ == "RunCancelled"
+        error_text = str(exc)
+        raise
     finally:
+        stream.finish(
+            "cancelled" if cancelled else ("interrupted" if error_text else "done"),
+            report_id=recorder.html_path.parent.name,
+            message=error_text,
+        )
         record = recorder.finish(round(time.perf_counter() - started, 2))
         raw.end(_dump_end(record, raw.path))
         raw.close()
@@ -464,24 +610,62 @@ async def _reply(
     return record.final_text or "", record.html_path.parent.name, usages, model
 
 
+def _assert_owner(thread: AIAssistantThread, user_id: str) -> None:
+    owner = str(thread.user_id or "")
+    if user_id and owner and owner != str(user_id):
+        raise PermissionError("对话栏不属于当前用户")
+
+
 def send_message(
-    thread: AIAssistantThread, content: str, attachment_ids: list[int] | None = None
+    thread: AIAssistantThread,
+    content: str,
+    attachment_ids: list[int] | None = None,
+    *,
+    user_id: str = "",
+    assistant_id: str = "",
 ) -> AIAssistantMessage:
-    if not thread.snapshot:
-        card = AIAssistant.objects.filter(assistant_id=thread.assistant_id).first()
-        if card is None:
-            raise AssistantRoleMissingError("助手不存在")
-        thread.snapshot = _snapshot_for(card)
-        thread.snapshot["user_id"] = thread.user_id
-    rows = claim_attachments(thread, attachment_ids or [])
-    message = thread.messages.create(role=AIAssistantMessage.ROLE_USER, content=content)
-    attach_to_message(rows, message)
-    thread.status = AIAssistantThread.STATUS_RUNNING
-    thread.owner_instance = _INSTANCE_ID
-    thread.heartbeat_at = timezone.now()
-    thread.save(
-        update_fields=["snapshot", "status", "owner_instance", "heartbeat_at", "updated_at"]
-    )
+    from django.db import transaction
+
+    from engines.backend_bridge.agents.thread_run import thread_cancel_token
+
+    _assert_owner(thread, user_id)
+    target_id = str(assistant_id or thread.assistant_id or "").strip()
+    if not target_id:
+        raise AssistantRoleMissingError("先选择一位助手")
+    card = AIAssistant.objects.filter(assistant_id=target_id).first()
+    if card is None:
+        raise AssistantRoleMissingError("助手不存在")
+    snapshot = _snapshot_for(card)
+    snapshot["user_id"] = str(user_id or thread.user_id or "")
+    moment = timezone.now()
+    with transaction.atomic():
+        claimed = (
+            AIAssistantThread.objects.filter(pk=thread.pk)
+            .exclude(status=AIAssistantThread.STATUS_RUNNING)
+            .update(
+                status=AIAssistantThread.STATUS_RUNNING,
+                owner_instance=_INSTANCE_ID,
+                heartbeat_at=moment,
+                updated_at=moment,
+            )
+        )
+        if not claimed:
+            raise ThreadBusyError("这一轮还在跑")
+        thread.status = AIAssistantThread.STATUS_RUNNING
+        thread.owner_instance = _INSTANCE_ID
+        thread.heartbeat_at = moment
+        thread.assistant_id = target_id
+        thread.snapshot = snapshot
+        rows = claim_attachments(thread, attachment_ids or [])
+        message = thread.messages.create(
+            role=AIAssistantMessage.ROLE_USER,
+            content=content,
+            assistant_id=target_id,
+            snapshot=snapshot,
+        )
+        attach_to_message(rows, message)
+        thread.save(update_fields=["assistant_id", "snapshot", "updated_at"])
+    thread_cancel_token(thread.thread_id).clear()
     queue_turn(thread)
     return message
 
@@ -492,6 +676,7 @@ def finish_message(
     *,
     status: str,
     report_id: str = "",
+    assistant_id: str = "",
 ) -> None:
     if not AIAssistantThread.objects.filter(pk=thread.pk).exists():
         return
@@ -499,6 +684,7 @@ def finish_message(
         role=AIAssistantMessage.ROLE_ASSISTANT,
         content=content,
         report_id=report_id,
+        assistant_id=str(assistant_id or thread.assistant_id or ""),
     )
     thread.status = status
     thread.save(update_fields=["status", "updated_at"])
@@ -511,16 +697,44 @@ def rename_thread(thread: AIAssistantThread, title: str) -> AIAssistantThread:
 
 
 def delete_thread(thread: AIAssistantThread) -> None:
+    from engines.backend_bridge.agents.thread_run import drop_thread
+
     thread_id = thread.thread_id
+    assistant_id = thread.assistant_id
     thread.delete()
     remove_thread_files(thread_id)
+    remove_thread_logs(assistant_id, thread_id)
+    drop_thread(thread_id)
+
+
+def interrupt_if_stale(thread: AIAssistantThread, now=None) -> bool:
+    if thread.status != AIAssistantThread.STATUS_RUNNING:
+        return False
+    moment = now or timezone.now()
+    cutoff = moment - timedelta(seconds=STALE_SECONDS)
+    heartbeat = thread.heartbeat_at
+    stale = (heartbeat is not None and heartbeat < cutoff) or (
+        heartbeat is None and thread.updated_at < cutoff
+    )
+    if not stale:
+        return False
+    updated = AIAssistantThread.objects.filter(
+        pk=thread.pk, status=AIAssistantThread.STATUS_RUNNING
+    ).update(status=AIAssistantThread.STATUS_INTERRUPTED, updated_at=moment)
+    if updated:
+        thread.status = AIAssistantThread.STATUS_INTERRUPTED
+        thread.updated_at = moment
+    return bool(updated)
 
 
 def cancel_thread(thread: AIAssistantThread) -> bool:
+    from engines.backend_bridge.agents.thread_run import thread_cancel_token
+
     if thread.status != AIAssistantThread.STATUS_RUNNING:
         return False
     thread.status = AIAssistantThread.STATUS_CANCELLED
     thread.save(update_fields=["status", "updated_at"])
+    thread_cancel_token(thread.thread_id).cancel("用户取消")
     return True
 
 

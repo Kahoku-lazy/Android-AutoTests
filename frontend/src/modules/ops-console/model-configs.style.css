@@ -2,34 +2,11 @@
   gap: var(--app-space-md);
 }
 
-.sketch-names {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-sm);
-}
-.sketch-names__row {
-  display: flex;
-  align-items: stretch;
-  gap: var(--app-space-sm);
-}
-.sketch-names__row :deep(.el-input) {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.sketch-names__row :deep(.doodle-btn) {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-.sketch-names__foot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--app-space-sm);
-  margin-bottom: var(--app-space-xs);
-}
-.sketch-names__hint {
-  margin: 0;
+.ops-hint {
   font-size: var(--app-size-xs);
   color: var(--app-text-secondary);
+}
+
+.mcfg-search {
+  width: 248px;
 }

@@ -185,15 +185,9 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 发布
-  /api/ai/assistants/{assistant_id}/threads/:
+  /api/ai/assistants/sessions/:
     get:
-      operationId: ai_assistant_threads_list
-      parameters:
-      - in: path
-        name: assistant_id
-        schema:
-          type: string
-        required: true
+      operationId: ai_assistant_sessions_list
       tags:
       - ai
       security:
@@ -208,13 +202,7 @@ paths:
           description: ''
       summary: 助手列表
     post:
-      operationId: ai_assistant_threads_create
-      parameters:
-      - in: path
-        name: assistant_id
-        schema:
-          type: string
-        required: true
+      operationId: ai_assistant_sessions_create
       tags:
       - ai
       security:
@@ -394,6 +382,34 @@ paths:
         '204':
           description: No response body
       summary: 删除对话栏
+  /api/ai/assistants/threads/{thread_id}/attachments/{attachment_id}/thumb/:
+    get:
+      operationId: ai_assistant_thread_attachment_thumb
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+      summary: 对话栏列表
   /api/ai/assistants/threads/{thread_id}/delete/:
     post:
       operationId: ai_assistants_threads_delete_create
@@ -514,6 +530,28 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 创建对话栏
+  /api/ai/assistants/threads/{thread_id}/stream/:
+    get:
+      operationId: ai_assistant_thread_stream
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 对话栏列表
   /api/ai/eval-candidates/:
     get:
       operationId: ai_eval_candidates_retrieve
@@ -2512,6 +2550,80 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 测试报告列表
+  /api/reports/{run}/{name}/document/:
+    get:
+      operationId: report_document
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+        description: 事件游标
+      - in: query
+        name: limit
+        schema:
+          type: string
+        description: 事件单页条数
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: part
+        schema:
+          type: string
+        description: 分段：meta / report / trace / events / raw（默认 meta）
+      - in: path
+        name: run
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 测试报告列表
+  /api/reports/{run}/{name}/media/{key}/:
+    get:
+      operationId: report_media
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: run
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+          description: ''
+      summary: 测试报告详情
   /api/schema/:
     get:
       operationId: schema_retrieve

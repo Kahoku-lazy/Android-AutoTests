@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue"
 import { useRoute } from "vue-router"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import WorkbenchCrumbs from "@/shared/components/WorkbenchCrumbs.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -169,15 +170,13 @@ function onApply(next: CaseRow) {
 }
 
 async function onRemove(row: CaseRow) {
-  try {
-    await ElMessageBox.confirm(
-      `删除用例「${row.title}」后不可恢复，其步骤会一并删除。`,
-      "确认删除用例",
-      { confirmButtonText: "删除", cancelButtonText: "取消", type: "warning" },
-    )
-  } catch {
-    return
-  }
+  const confirmed = await confirmDecision({
+    title: "确认删除用例",
+    message: `删除用例「${row.title}」后不可恢复，其步骤会一并删除。`,
+    severity: "danger",
+    confirmText: "删除",
+  })
+  if (!confirmed) return
   try {
     const { data } = await deleteRow(projectId.value, row.id)
     if (!data.status) throw data

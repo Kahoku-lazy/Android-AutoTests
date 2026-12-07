@@ -11,6 +11,7 @@ from agentscope.pipeline import TeamMember, TeamPipeline
 from engines.ae_harness.agents.messages import user_message
 from engines.ae_harness.event import (
     AgentEventRecorder,
+    HtmlReportRenderer,
     RunRecord,
     write_run_document,
 )
@@ -40,6 +41,7 @@ async def run_team(
     reset_members: bool = True,
     log_dir: Path | None = None,
     role: str = "team",
+    renderer: HtmlReportRenderer | None = None,
     api_key_env: str = "",
     observations: list | None = None,
 ) -> TeamResult:
@@ -65,5 +67,6 @@ async def run_team(
             if content:
                 reply = str(content)
     record = recorder.finish(round(time.perf_counter() - begin, 2))
+    (renderer or HtmlReportRenderer()).save(record)
     write_run_document(record)
     return TeamResult(reply=reply, record=record)

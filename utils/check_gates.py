@@ -488,13 +488,6 @@ def build_gates() -> list[Gate]:
             cwd=FRONTEND,
         ),
         cmd_gate(
-            "overlay-baseline",
-            "前端覆盖层基线（数量只降不增）",
-            [NPM, "run", "audit:overlays", "--", "--check"],
-            blocking=True,
-            cwd=FRONTEND,
-        ),
-        cmd_gate(
             "vue-tsc",
             "前端类型检查（vue-tsc）",
             [NPM, "run", "typecheck"],

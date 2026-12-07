@@ -317,63 +317,6 @@
   font-size: var(--app-size-xs);
 }
 
-.msg-tools-panel {
-  border: 1px solid var(--app-border-strong);
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--color-blue-53) 6%, var(--color-white));
-  font-size: var(--app-size-14);
-}
-
-.msg-tools-panel summary {
-  padding: var(--app-space-xs) var(--app-space-sm);
-  color: var(--app-text-secondary);
-  cursor: pointer;
-}
-
-.msg-tools-panel ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-xs);
-  margin: 0;
-  padding: 0 var(--app-space-sm) var(--app-space-sm);
-  list-style: none;
-}
-
-.msg-tools-panel li {
-  display: flex;
-  gap: var(--app-space-sm);
-  justify-content: space-between;
-}
-
-.msg-tools-panel em {
-  color: var(--app-text-secondary);
-  font-style: normal;
-}
-
-.msg-thinking-panel {
-  border: 1px solid var(--app-border-strong);
-  border-radius: 2px;
-  background: var(--app-bg-subtle);
-  font-size: var(--app-size-14);
-}
-
-.msg-thinking-panel summary {
-  padding: var(--app-space-xs) var(--app-space-sm);
-  color: var(--app-text-secondary);
-  cursor: pointer;
-}
-
-.msg-thinking-panel pre {
-  max-height: 240px;
-  margin: 0;
-  padding: 0 var(--app-space-sm) var(--app-space-sm);
-  overflow: auto;
-  color: var(--app-text-secondary);
-  font-family: var(--app-font-mono);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 .msg-thinking {
   padding: var(--app-space-xs) var(--app-space-sm);
   border: 1px solid var(--app-border-strong);

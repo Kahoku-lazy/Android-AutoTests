@@ -1,5 +1,4 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from "vue"
-import { useRouter } from "vue-router"
 import { ElMessage } from "element-plus"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
 import {
@@ -8,9 +7,8 @@ import {
   createSession,
   deleteThread,
   deleteThreadAttachment,
-  hasReportDocument,
   issueLogTicket,
-  listSessionPage,
+  listSessions,
   listThreadLogs,
   pollThread,
   renameThread,
@@ -19,7 +17,6 @@ import {
   threadLogUrl,
   uploadThreadAttachment,
 } from "../api/assistants"
-import { reportRoute } from "@/shared/helpers/report-view"
 import { attachmentRejectReason } from "../helpers/composer"
 import { markerVars } from "../helpers/marker"
 import type {
@@ -28,11 +25,9 @@ import type {
   ThreadAttachment,
   ThreadLog,
   ThreadMessage,
-  ThreadToolEvent,
 } from "../types"
 
 export function useSessionState(assistants: Ref<AssistantCard[]>) {
-  const router = useRouter()
   const sessions = ref<AssistantThread[]>([])
   const activeId = ref("")
   const messages = ref<ThreadMessage[]>([])
@@ -45,16 +40,10 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
   const streamRef = ref<HTMLElement | null>(null)
   const liveText = ref("")
   const liveThinking = ref("")
-  const liveTools = ref<ThreadToolEvent[]>([])
   const streamSeq = ref(0)
   const streamFinished = ref(false)
-  const search = ref("")
-  const hasMoreSessions = ref(false)
-  const loadingSessions = ref(false)
-  let searchTimer = 0
   let pollVersion = 0
-  let streamGeneration = 0
-  let streamActive = false
+  let streamTimer = 0
   let streamBusy = false
   let selectionEpoch = 0
   const uploading = ref(false)
@@ -127,7 +116,7 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
   }
 
   function statusSymbol(value: string): string {
-    if (value === "running") return ""
+    if (value === "running") return "▶"
     if (value === "done") return "✓"
     if (value === "interrupted") return "✕"
     if (value === "cancelled") return ""
@@ -244,93 +233,55 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
     }
   }
 
-  function toolStateLabel(state: string): string {
-    if (state === "start") return "调用中"
-    if (state === "success" || state === "done") return "已完成"
-    if (state === "failed" || state === "error") return "失败"
-    return state || "已返回"
-  }
-
-  function applyToolRow(name: string, state: string): void {
-    const label = name || "工具"
-    if (state === "start") {
-      liveTools.value.push({ name: label, state })
-      return
-    }
-    const open = [...liveTools.value]
-      .reverse()
-      .find((tool) => tool.name === label && tool.state === "start")
-    if (open) open.state = state
-    else liveTools.value.push({ name: label, state })
-  }
-
   function stopStreaming(clear = false): void {
-    streamGeneration += 1
-    streamActive = false
+    if (streamTimer) {
+      window.clearInterval(streamTimer)
+      streamTimer = 0
+    }
     if (clear) {
       liveText.value = ""
       liveThinking.value = ""
-      liveTools.value = []
       streamSeq.value = 0
       streamFinished.value = false
     }
   }
 
-  async function pullStream(): Promise<boolean> {
+  async function pullStream(): Promise<void> {
     const id = activeId.value
-    if (!id || streamBusy || streamFinished.value) return false
+    if (!id || streamBusy || streamFinished.value) return
     streamBusy = true
     try {
-      const page = await streamThread(id, streamSeq.value, 10)
-      if (id !== activeId.value) return false
+      const page = await streamThread(id, streamSeq.value)
+      if (id !== activeId.value) return
       for (const row of page.rows) {
         streamSeq.value = Math.max(streamSeq.value, row.seq)
         if (row.t === "delta") liveText.value += row.text || ""
         else if (row.t === "thinking") liveThinking.value += row.text || ""
-        else if (row.t === "tool") applyToolRow(row.name || "", row.state || "")
         else if (row.t === "done") {
           streamFinished.value = true
           stopStreaming()
           await refresh()
-          return true
+          return
         }
       }
-      return true
     } catch {
-      return false
+      // 流文件尚未生成或暂时不可读时继续轮询
     } finally {
       streamBusy = false
     }
   }
 
-  async function pumpStream(generation: number): Promise<void> {
-    while (generation === streamGeneration && activeId.value && !streamFinished.value) {
-      const before = streamSeq.value
-      const ok = await pullStream()
-      if (generation !== streamGeneration || streamFinished.value) return
-      if (!ok) {
-        await new Promise((resolve) => window.setTimeout(resolve, 500))
-      } else if (streamSeq.value === before) {
-        await new Promise((resolve) => window.setTimeout(resolve, 200))
-      }
-    }
-    if (generation === streamGeneration) streamActive = false
-  }
-
   function startStreaming(reset = false): void {
+    if (streamFinished.value) return
     if (reset) {
-      if (streamActive) return
       liveText.value = ""
       liveThinking.value = ""
-      liveTools.value = []
       streamSeq.value = 0
       streamFinished.value = false
-    } else if (streamFinished.value || streamActive) {
-      return
     }
-    streamActive = true
-    streamGeneration += 1
-    void pumpStream(streamGeneration)
+    if (streamTimer) return
+    streamTimer = window.setInterval(() => void pullStream(), 400)
+    void pullStream()
   }
 
   async function loadOlder(): Promise<void> {
@@ -360,30 +311,11 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
     }
   }
 
-  function queueSearch(): void {
-    window.clearTimeout(searchTimer)
-    searchTimer = window.setTimeout(() => void loadSessions(), 250)
-  }
-
-  async function loadSessions(initial = false, append = false): Promise<void> {
+  async function loadSessions(initial = false): Promise<void> {
     if (initial) loading.value = true
-    if (append) loadingSessions.value = true
     try {
-      const page = await listSessionPage({
-        query: search.value,
-        limit: append ? 50 : Math.max(50, sessions.value.length),
-        offset: append ? sessions.value.length : 0,
-      })
-      sessions.value = append ? [...sessions.value, ...page.sessions] : page.sessions
-      hasMoreSessions.value = page.has_more
+      sessions.value = await listSessions()
       if (!sessions.value.length) {
-        if (search.value.trim()) {
-          activeId.value = ""
-          messages.value = []
-          status.value = "idle"
-          stopStreaming(true)
-          return
-        }
         sessions.value = [await createSession()]
       }
       const activeMissing =
@@ -401,13 +333,7 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
       error.value = e instanceof Error ? e.message : "会话列表加载失败"
     } finally {
       if (initial) loading.value = false
-      if (append) loadingSessions.value = false
     }
-  }
-
-  async function loadMoreSessions(): Promise<void> {
-    if (!hasMoreSessions.value || loadingSessions.value) return
-    await loadSessions(false, true)
   }
 
   async function openSession(id: string): Promise<void> {
@@ -600,10 +526,6 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
 
   async function openReport(reportId: string): Promise<void> {
     if (!activeId.value || !reportId) return
-    if (await hasReportDocument(activeId.value, reportId)) {
-      await router.push(reportRoute(activeId.value, reportId))
-      return
-    }
     try {
       const ticket = await issueLogTicket(activeId.value, reportId)
       window.open(threadLogUrl(activeId.value, reportId, ticket), "_blank")
@@ -621,7 +543,6 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
   onUnmounted(() => {
     window.clearInterval(timer)
     window.clearInterval(listTimer)
-    window.clearTimeout(searchTimer)
     stopStreaming()
   })
   return {
@@ -635,10 +556,6 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
     streamRef,
     liveText,
     liveThinking,
-    liveTools,
-    search,
-    hasMoreSessions,
-    loadingSessions,
     uploading,
     loading,
     error,
@@ -663,7 +580,6 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
     statusLabel,
     statusSymbol,
     statusClass,
-    toolStateLabel,
     isRunning,
     attachmentSrc,
     markerVars,
@@ -679,8 +595,6 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
     pickFiles,
     removePending,
     loadOlder,
-    queueSearch,
-    loadMoreSessions,
     toggleReports,
     openReport,
   }

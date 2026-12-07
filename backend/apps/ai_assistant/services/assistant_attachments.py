@@ -3,14 +3,13 @@ from __future__ import annotations
 import base64
 import io
 import shutil
-import time
 import uuid
 
 from pathlib import Path
 from urllib.parse import quote
 
 from django.conf import settings
-from django.core.signing import Signer
+from django.core import signing
 from PIL import Image, UnidentifiedImageError
 
 from backend.apps.ai_assistant.models import (
@@ -193,8 +192,11 @@ def thumb_url(item: AIAssistantAttachment, thread_id: str = "") -> str:
     if not item.thumb:
         return ""
     key = thread_id or item.thread.thread_id
-    expires = int(time.time()) // THUMB_TTL_S * THUMB_TTL_S + THUMB_TTL_S
-    signature = Signer(salt=THUMB_SALT).sign(f"{key}:{item.pk}:{expires}")
+    signature = signing.dumps(
+        {"thread": key, "attachment": item.pk},
+        salt=THUMB_SALT,
+        compress=True,
+    )
     return f"/api/ai/assistants/threads/{key}/attachments/{item.pk}/thumb/?sig={quote(signature)}"
 
 

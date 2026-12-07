@@ -11,6 +11,7 @@ from agentscope.pipeline import GoalPipeline
 from engines.ae_harness.agents.messages import user_message
 from engines.ae_harness.event import (
     AgentEventRecorder,
+    HtmlReportRenderer,
     RunRecord,
     write_run_document,
 )
@@ -37,6 +38,7 @@ async def run_goal(
     max_retries: int = 3,
     log_dir: Path | None = None,
     role: str = "goal",
+    renderer: HtmlReportRenderer | None = None,
     api_key_env: str = "",
     observations: list | None = None,
 ) -> GoalResult:
@@ -62,5 +64,6 @@ async def run_goal(
             verdict = str(output["result"])
             message = str(output.get("message") or "")
     record = recorder.finish(round(time.perf_counter() - begin, 2))
+    (renderer or HtmlReportRenderer()).save(record)
     write_run_document(record)
     return GoalResult(passed=verdict == "pass", verdict=verdict, message=message, record=record)

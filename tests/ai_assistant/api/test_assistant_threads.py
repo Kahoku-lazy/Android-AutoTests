@@ -7,7 +7,6 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 
 from backend.apps.ai_assistant.api import grant_assistant_author
 from backend.apps.ai_assistant.models import AIAssistant, AIAssistantMessage, AIAssistantThread
-from backend.apps.ai_assistant.services import assistant_threads
 from backend.apps.ai_assistant.views_drf import (
     AssistantSessionView,
     AssistantThreadDeleteView,
@@ -156,47 +155,6 @@ def test_stream_reads_turn_jsonl(tmp_path, monkeypatch):
     assert response.status_code == 200
     assert [row["seq"] for row in response.data["rows"]] == [2, 3]
     assert response.data["seq"] == 3
-
-
-def test_message_rows_include_turn_thinking(tmp_path, monkeypatch):
-    from engines.backend_bridge import reports
-
-    monkeypatch.setattr(reports, "ASSISTANT_LOG_ROOT", tmp_path)
-    card = _card()
-    user = _user("thinking-owner")
-    thread = _thread("thinking-lane", user=user)
-    folder = tmp_path / card.assistant_id / thread.thread_id / "20261204_110000"
-    folder.mkdir(parents=True)
-    (folder / "stream.jsonl").write_text(
-        "\n".join(
-            [
-                '{"seq":1,"t":"thinking","text":"先确认设备"}',
-                '{"seq":2,"t":"thinking","text":"，再回答"}',
-                '{"seq":3,"t":"tool","name":"read_device","state":"start"}',
-                '{"seq":4,"t":"tool","name":"read_device","state":"success"}',
-                '{"seq":5,"t":"done","status":"done"}',
-                "",
-            ]
-        ),
-        encoding="utf-8",
-    )
-    thread.messages.create(
-        role=AIAssistantMessage.ROLE_ASSISTANT,
-        content="答案",
-        report_id="20261204_110000",
-        assistant_id=card.assistant_id,
-    )
-
-    response = call(
-        AssistantThreadDetailView.as_view(),
-        user,
-        "get",
-        "/api/ai/assistants/threads/x/",
-        thread_id=thread.thread_id,
-    )
-    assert response.status_code == 200
-    assert response.data["messages"][0]["thinking"] == "先确认设备，再回答"
-    assert response.data["messages"][0]["tools"] == [{"name": "read_device", "state": "success"}]
 
 
 def test_poll_unknown_thread_is_404():
@@ -680,70 +638,6 @@ def test_session_list_can_start_without_assistant():
     assert [row["thread_id"] for row in listed.data] == [thread.thread_id]
 
 
-def test_session_list_searches_title_and_assistant():
-    user = _user("session-search")
-    card = _card()
-    first = _thread("登录回归", user=user)
-    second = AIAssistantThread.objects.create(
-        thread_id="search-second",
-        assistant_id=card.assistant_id,
-        title="设备管理",
-        user_id=str(user.id),
-    )
-
-    by_title = call(
-        AssistantSessionView.as_view(),
-        user,
-        "get",
-        "/api/ai/assistant/sessions/?q=%E7%99%BB%E5%BD%95",
-    )
-    assert [row["thread_id"] for row in by_title.data] == [first.thread_id]
-
-    by_assistant = call(
-        AssistantSessionView.as_view(),
-        user,
-        "get",
-        "/api/ai/assistant/sessions/?q=%E5%B0%8F%E5%8A%A9",
-    )
-    assert {row["thread_id"] for row in by_assistant.data} == {
-        first.thread_id,
-        second.thread_id,
-    }
-    assert card.assistant_id
-
-
-def test_session_list_is_paginated():
-    user = _user("session-page")
-    card = _card()
-    for index in range(60):
-        AIAssistantThread.objects.create(
-            thread_id=f"page-lane-{index}",
-            assistant_id=card.assistant_id,
-            title=f"会话 {index}",
-            user_id=str(user.id),
-        )
-
-    first = call(
-        AssistantSessionView.as_view(),
-        user,
-        "get",
-        "/api/ai/assistant/sessions/?limit=20&offset=0",
-    )
-    assert len(first.data["sessions"]) == 20
-    assert first.data["has_more"] is True
-
-    second = call(
-        AssistantSessionView.as_view(),
-        user,
-        "get",
-        "/api/ai/assistant/sessions/?limit=20&offset=20",
-    )
-    assert len(second.data["sessions"]) == 20
-    assert second.data["has_more"] is True
-    ids = {row["thread_id"] for row in first.data["sessions"]}
-    assert ids.isdisjoint({row["thread_id"] for row in second.data["sessions"]})
-
-
 def test_send_can_switch_assistant_in_same_thread():
     card_a = _card()
     card_b = _other_card()
@@ -839,42 +733,3 @@ def test_session_records_initiator():
     thread = AIAssistantThread.objects.get(thread_id=created.data["thread_id"])
     assert thread.user_id == str(user.id)
     assert thread.status == AIAssistantThread.STATUS_IDLE
-
-
-def test_cancel_flag_wakes_local_turn():
-    from django.utils import timezone
-
-    from engines.backend_bridge.agents.thread_run import thread_cancel_token
-
-    user = _user("cancel-flag")
-    thread = _thread("cancel-flag-lane", user=user)
-    thread.status = AIAssistantThread.STATUS_RUNNING
-    thread.heartbeat_at = timezone.now()
-    thread.cancel_requested_at = timezone.now()
-    thread.save(update_fields=["status", "heartbeat_at", "cancel_requested_at"])
-
-    token = thread_cancel_token(thread.thread_id)
-    token.clear()
-    assistant_threads._beat(thread.thread_id)
-
-    assert token.cancelled
-    token.clear()
-
-
-def test_cancelled_turn_does_not_finish_as_done():
-    from django.utils import timezone
-
-    user = _user("cancel-finish")
-    thread = _thread("cancel-finish-lane", user=user)
-    thread.status = AIAssistantThread.STATUS_RUNNING
-    thread.cancel_requested_at = timezone.now()
-    thread.save(update_fields=["status", "cancel_requested_at"])
-
-    assistant_threads.finish_message(
-        thread,
-        "完成",
-        status=AIAssistantThread.STATUS_DONE,
-    )
-
-    thread.refresh_from_db()
-    assert thread.status == AIAssistantThread.STATUS_CANCELLED

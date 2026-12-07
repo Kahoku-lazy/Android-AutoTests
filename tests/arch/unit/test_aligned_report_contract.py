@@ -6,7 +6,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 ALIGNED = ROOT / "engines" / "ae_harness" / "event" / "aligned.py"
-RENDER = ROOT / "engines" / "ae_harness" / "event" / "render_aligned.py"
+MODEL = ROOT / "engines" / "ae_harness" / "event" / "report_model.py"
 
 pytestmark = [pytest.mark.unit, pytest.mark.arch]
 
@@ -33,24 +33,44 @@ class TestAlignedRecordContract:
         content = ALIGNED.read_text(encoding="utf-8")
         assert "save_media(dump, self.media_dir, as_url=True)" in content
 
+    def test_run_writes_document_and_event_copy(self):
+        content = ALIGNED.read_text(encoding="utf-8")
+        assert "write_report(build_aligned_report(" in content
+        assert "_write_events(" in content
+        assert ".html" not in content
 
-class TestAlignedReportContract:
-    def test_report_reads_reply_blocks_only(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert '"replies"' in content
-        assert "content" in content
-        assert "RunRecord" not in content
 
-    def test_five_block_types_are_mapped(self):
-        content = RENDER.read_text(encoding="utf-8")
-        for block in ("thinking", "text", "tool_call", "tool_result", "hint"):
-            assert f'"{block}"' in content, f"缺 {block} 块映射"
+class TestReportDocumentContract:
+    def test_schema_and_both_builders_are_declared(self):
+        content = MODEL.read_text(encoding="utf-8")
+        assert re.search(r'SCHEMA\s*=\s*"agent-report/1"', content)
+        assert "def build_run_report(" in content
+        assert "def build_aligned_report(" in content
 
-    def test_unknown_block_falls_back(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert "_misc_card" in content
-        assert "未识别的块类型" in content
+    def test_document_has_five_tab_sources(self):
+        content = MODEL.read_text(encoding="utf-8")
+        for key in ('"meta"', '"summary"', '"phases"', '"steps"', '"spans"', '"events_digest"'):
+            assert key in content, f"文档缺 {key}"
 
-    def test_empty_record_shows_no_content(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert "无内容" in content
+    def test_reply_blocks_are_normalized(self):
+        content = MODEL.read_text(encoding="utf-8")
+        for block in ('"tool_call"', '"tool_result"', '"thinking"', '"text"', '"hint"'):
+            assert block in content, f"缺 {block} 块归一"
+        assert '"misc"' in content
+
+    def test_document_never_carries_inline_media(self):
+        content = MODEL.read_text(encoding="utf-8")
+        assert "data:image" not in content
+        assert "file://" not in content
+        assert '"key": key' in content or "media" in content
+
+    def test_run_document_lands_on_report_json(self):
+        content = MODEL.read_text(encoding="utf-8")
+        assert '".report.json"' in content
+        assert "def write_run_document(" in content
+        assert "def write_report(" in content
+
+    def test_renderers_are_gone(self):
+        event_dir = ROOT / "engines" / "ae_harness" / "event"
+        for name in ("render.py", "render_aligned.py", "render_blocks.py"):
+            assert not (event_dir / name).exists(), f"{name} 应已删除"

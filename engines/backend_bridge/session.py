@@ -7,7 +7,6 @@ from pathlib import Path
 from engines.ae_harness.agents.messages import user_message
 from engines.ae_harness.event import (
     AgentEventRecorder,
-    AlignedReportRenderer,
     AlignedRun,
     RawEventDump,
     summarize,
@@ -155,7 +154,6 @@ class UiExecutorSession:
                 "aligned_path": aligned.path.as_posix(),
             }
         )
-        AlignedReportRenderer().save(aligned.document, record.html_path)
         totals = summarize(record.usages)
         summary = totals.as_dict()
         return UiRunResult(

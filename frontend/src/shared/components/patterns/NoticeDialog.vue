@@ -1,12 +1,20 @@
-<template>
+﻿<template>
   <el-dialog
     :model-value="modelValue"
     :title="title"
     width="var(--comp-dialog-width-sm)"
     :append-to-body="true"
     class="app-notice-dialog"
+    :data-overlay-id="overlay.id"
+    data-overlay-template="NoticeDialog"
     @update:model-value="onVisibleChange"
   >
+    <template #header>
+      <div class="app-overlay-head">
+        <span class="app-overlay-dot app-overlay-dot--info" aria-hidden="true" />
+        <span class="app-overlay-title el-dialog__title">{{ title }}</span>
+      </div>
+    </template>
     <div class="app-notice-dialog__body">
       <slot />
     </div>
@@ -22,8 +30,10 @@
 
 <script setup lang="ts">
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import type { OverlayCloseReason } from "./overlay-close"
+import { useOverlayGuard } from "@/shared/composables/useOverlayGuard"
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue: boolean
     title: string
@@ -35,17 +45,28 @@ withDefaults(
 const emit = defineEmits<{
   "update:modelValue": [value: boolean]
   "close": []
+  "close-request": [reason: OverlayCloseReason]
 }>()
 
+const overlay = useOverlayGuard("NoticeDialog", () => props.modelValue, requestClose)
+
+function requestClose(reason: OverlayCloseReason): void {
+  overlay.reportClose(reason)
+  emit("close-request", reason)
+  if (reason === "action") emit("close")
+  if (reason !== "programmatic") emit("update:modelValue", false)
+}
+
 function close(): void {
-  emit("update:modelValue", false)
-  emit("close")
+  requestClose("action")
 }
 
 function onVisibleChange(value: boolean): void {
-  emit("update:modelValue", value)
-  if (!value) emit("close")
+  if (!value) requestClose("dismiss")
+  else emit("update:modelValue", true)
 }
+
+defineExpose({ requestClose })
 </script>
 
 <style scoped>

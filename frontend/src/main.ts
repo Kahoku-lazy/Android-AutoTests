@@ -42,4 +42,7 @@ if (import.meta.env.DEV) {
   void import("./shared/dev/scroll-guard").then(({ installScrollGuard }) =>
     installScrollGuard({ router }),
   )
+  void import("./shared/dev/overlay-guard").then(({ installOverlayGuard }) =>
+    installOverlayGuard({ router }),
+  )
 }

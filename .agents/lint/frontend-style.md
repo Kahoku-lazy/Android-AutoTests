@@ -20,6 +20,8 @@
 | 带结构化正文的确认 | `ConfirmDialog` | 440 | 正文 |
 | 详情 / 逐行编辑 | `DetailDrawer` | 520 / 760 | 标题、内容、底部动作 |
 
+皮肤口径（`overlay-blue-theme`）：6 个壳与 popper / toast 统一为**蓝白清爽**——白面 `--comp-dialog-surface`、蓝线 `--comp-dialog-line`、12px 圆角 `--comp-dialog-radius`、柔和影 `--comp-overlay-shadow`、控件 8px 圆角 `--comp-control-radius`；主行动 `--comp-dialog-accent`（蓝）、危险 `--comp-btn-danger-bg`（红）。**每个 footer 至多一个实心按钮**；标题左侧的 8px 语义色点由壳自己给，模块不传色。阴影的唯一例外是 `--comp-overlay-shadow`（令牌层），组件内仍禁止字面量模糊阴影。
+
 两条边界：**模块不得直接写 `<el-dialog>` / `<el-drawer>` / `<el-tooltip>`**；**模块只提供标题、正文、字段与按钮文案，外壳、宽度、圆角、遮罩与关闭策略归平台**（`shared/styles` 的令牌 + `src/style.css` 的皮肤 + `shared/components/patterns/` 的模板）。
 
 ### 浮层层级
@@ -30,6 +32,26 @@
 | 非阻塞层 | tooltip / popover / dropdown / select 下拉 / toast | tooltip 只经 `AppTooltip`；popper 皮肤只在 `style.css`；toast 走 `ElMessage` 既有纸面 |
 
 非阻塞层 MUST NOT 加遮罩、MUST NOT 锁焦点、MUST NOT 承载决策与表单。
+
+### 关闭契约
+
+六个模板的关闭只允许四条路径，且都必须走壳的 `requestClose(reason)`：`action`（用户点底部按钮）、`dismiss`（ESC / 遮罩 / 右上角关闭）、`programmatic`（父组件在保存成功后关闭）、`route`（路由切换统一关闭）。
+
+| 模板 | 底部按钮 | ESC | 点遮罩 | 程序化 / 路由 |
+|---|---|---|---|---|
+| 窄表单 `FormDialog narrow` | 允许（`action`，触发 `cancel`） | 允许（`dismiss`） | **拦截**（`close-on-click-modal=false`） | 允许 |
+| 宽表单 `FormDialog wide` | 允许（同上） | 允许 | **拦截** | 允许 |
+| 提示 `NoticeDialog` | 允许（`action`，触发 `close`） | 允许 | 允许（`dismiss`） | 允许 |
+| 结构化确认 `ConfirmDialog` | 取消 = `action`；确认 = 父组件关闭 | 允许 | **拦截** | 允许 |
+| 纯文本确认 `confirm.ts` | 取消 = `action`；确认 = 父组件关闭 | 允许 | **拦截**（代码强制） | 允许 |
+| 侧滑 `DetailDrawer` 只读 | 允许 | 允许 | 允许 | 允许 |
+| 侧滑 `DetailDrawer` 编辑 | 允许 | 允许 | **拦截**（交给 `beforeClose`） | 允许 |
+
+三条附加要求：
+
+1. **关闭原因不能缺**：`close-request` 必须带 `action` / `dismiss` / `programmatic` / `route` 之一；开发环境由 `overlay-guard` 抓「关闭时没带原因」。
+2. **关闭后必须释放三样东西**：焦点回到触发元素、滚动锁解除、DOM 从 `body` 移除（表单与确认壳用 `destroy-on-close`；抽屉走 `before-close` 时由父组件负责）。
+3. **路由切换统一关闭**：`router.afterEach` 调 `closeAllOverlays("route")`，壳不得自行监听路由。
 
 `style-gates` 由 `npm run lint:styles` 跑，六批都要过：
 

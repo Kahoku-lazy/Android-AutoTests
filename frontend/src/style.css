@@ -55,6 +55,91 @@ body {
   box-shadow: var(--comp-dialog-shadow, 4px 4px 0 0 var(--ink)) !important;
 }
 
+.app-overlay-head {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+}
+
+.app-overlay-title {
+  color: var(--app-text-primary);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-heavy);
+}
+
+.app-overlay-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--comp-dialog-accent);
+}
+
+.app-overlay-dot--info {
+  background: var(--c-workflow);
+}
+
+.app-overlay-dot--danger {
+  background: var(--comp-btn-danger-bg);
+}
+
+.app-overlay-dot--case {
+  background: var(--c-case);
+}
+
+.el-dialog__header {
+  padding: var(--app-space-md);
+  border-bottom: 1px solid var(--comp-dialog-line);
+}
+
+.el-dialog__title {
+  color: var(--app-text-primary);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-heavy);
+}
+
+.el-dialog__headerbtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--app-radius-sm);
+}
+
+.el-dialog__headerbtn:hover {
+  background: var(--comp-dialog-foot);
+}
+
+.el-dialog__body {
+  padding: var(--app-space-md);
+  color: var(--app-text-primary);
+  font-size: var(--app-size-14);
+}
+
+.el-dialog__footer {
+  padding: var(--app-space-sm) var(--app-space-md);
+  background: var(--comp-dialog-foot);
+  border-top: 1px solid var(--comp-dialog-line);
+}
+
+.el-drawer__header {
+  margin-bottom: 0;
+  padding: var(--app-space-md);
+  border-bottom: 1px solid var(--comp-dialog-line);
+  color: var(--app-text-primary);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-heavy);
+}
+
+.el-drawer__body {
+  padding: var(--app-space-md);
+  font-size: var(--app-size-14);
+}
+
+.el-drawer__footer {
+  padding: var(--app-space-sm) var(--app-space-md);
+  background: var(--comp-dialog-foot);
+  border-top: 1px solid var(--comp-dialog-line);
+}
+
 .el-message-box {
   --el-messagebox-width: var(--comp-messagebox-width);
   width: var(--comp-messagebox-width) !important;
@@ -68,13 +153,13 @@ body {
 
 .el-message-box__title {
   color: var(--comp-messagebox-title-ink);
-  font-size: var(--app-size-lg);
+  font-size: var(--app-size-18);
   font-weight: var(--app-font-weight-heavy);
 }
 
 .el-message-box__content {
   color: var(--comp-messagebox-body-ink);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   line-height: var(--app-line-height-relaxed);
 }
 
@@ -84,31 +169,36 @@ body {
 
 .el-button {
   font-family: var(--app-font) !important;
-  border-radius: var(--app-radius-sm) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--comp-control-radius) !important;
+  box-shadow: none !important;
+  font-size: var(--app-size-14) !important;
+  font-weight: var(--app-font-weight-heavy) !important;
 }
+
 .el-button--primary {
-  background: var(--c-dashboard) !important;
-  border: 2.5px solid var(--ink) !important;
-  color: var(--app-text-primary) !important;
-  box-shadow: 2px 2px 0 var(--color-ink-05-a06);
-  font-weight: var(--app-font-weight-bold) !important;
+  background: var(--comp-dialog-accent) !important;
+  border-color: var(--comp-dialog-accent) !important;
+  color: var(--color-white) !important;
 }
-.el-button--primary:hover {
-  background: var(--app-highlight) !important;
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background: var(--color-blue-42) !important;
+  border-color: var(--color-blue-42) !important;
+  color: var(--color-white) !important;
 }
 
 .el-button--danger {
   background: var(--comp-btn-danger-bg) !important;
-  border: var(--comp-btn-danger-border) !important;
+  border-color: var(--comp-btn-danger-bg) !important;
   color: var(--comp-btn-danger-ink) !important;
-  box-shadow: var(--comp-btn-danger-shadow);
-  font-weight: var(--app-font-weight-heavy) !important;
 }
 
 .el-button--danger:hover,
 .el-button--danger:focus {
   background: var(--comp-btn-danger-bg-hover) !important;
-  border-color: var(--ink) !important;
+  border-color: var(--comp-btn-danger-bg-hover) !important;
   color: var(--comp-btn-danger-ink) !important;
 }
 
@@ -123,13 +213,167 @@ body {
 }
 
 .el-message-box .el-button {
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 var(--app-space-md);
-  border: var(--size-stroke-sketch) solid var(--ink) !important;
-  border-radius: var(--app-radius-sm) !important;
-  box-shadow: 2px 2px 0 var(--color-ink-05-a06);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-heavy);
+  border-color: var(--comp-dialog-line) !important;
+  background: var(--color-white) !important;
+  color: var(--color-blue-42) !important;
+}
+
+.el-message-box .el-button--primary,
+.el-message-box .el-button--danger {
+  border-color: transparent !important;
+  color: var(--color-white) !important;
+}
+
+.el-message-box .el-button--primary {
+  background: var(--comp-dialog-accent) !important;
+}
+
+.el-message-box .el-button--danger {
+  background: var(--comp-btn-danger-bg) !important;
+}
+
+.el-dialog .doodle-btn.doodle-btn,
+.el-drawer .doodle-btn.doodle-btn {
+  min-height: 34px;
+  padding: 0 var(--app-space-md);
+  border-width: 1px;
+  border-color: transparent;
+  border-radius: var(--comp-control-radius);
+  box-shadow: none;
+  font-size: var(--app-size-14);
+}
+
+.el-dialog .doodle-btn.doodle-btn:hover:not(:disabled),
+.el-drawer .doodle-btn.doodle-btn:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.el-dialog .doodle-btn.doodle-btn--yellow,
+.el-drawer .doodle-btn.doodle-btn--yellow {
+  background: var(--comp-dialog-accent);
+  color: var(--color-white);
+}
+
+.el-dialog .doodle-btn.doodle-btn--yellow:hover:not(:disabled),
+.el-drawer .doodle-btn.doodle-btn--yellow:hover:not(:disabled) {
+  background: var(--color-blue-42);
+}
+
+.el-dialog .doodle-btn.doodle-btn--paper,
+.el-drawer .doodle-btn.doodle-btn--paper {
+  border-color: var(--comp-dialog-line);
+  color: var(--color-blue-42);
+}
+
+.el-dialog .doodle-btn.doodle-btn--paper:hover:not(:disabled),
+.el-drawer .doodle-btn.doodle-btn--paper:hover:not(:disabled) {
+  background: var(--comp-dialog-foot);
+}
+
+.el-dialog .el-input__wrapper,
+.el-drawer .el-input__wrapper,
+.el-dialog .el-select__wrapper,
+.el-drawer .el-select__wrapper {
+  min-height: 36px;
+  border-radius: var(--comp-control-radius);
+  background: var(--color-white);
+  box-shadow: 0 0 0 1px var(--comp-dialog-line) inset;
+  font-size: var(--app-size-14);
+}
+
+.el-dialog .el-input__wrapper:hover,
+.el-drawer .el-input__wrapper:hover,
+.el-dialog .el-select__wrapper:hover,
+.el-drawer .el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--color-blue-68) inset;
+}
+
+.el-dialog .el-input__wrapper.is-focus,
+.el-drawer .el-input__wrapper.is-focus,
+.el-dialog .el-select__wrapper.is-focused,
+.el-drawer .el-select__wrapper.is-focused {
+  box-shadow:
+    0 0 0 1px var(--color-blue-68) inset,
+    0 0 0 3px var(--color-blue-89);
+}
+
+.el-dialog .el-textarea__inner,
+.el-drawer .el-textarea__inner {
+  border-radius: var(--comp-control-radius);
+  box-shadow: 0 0 0 1px var(--comp-dialog-line) inset;
+  font-size: var(--app-size-14);
+  padding: var(--app-space-sm);
+}
+
+.el-dialog .el-textarea__inner:focus,
+.el-drawer .el-textarea__inner:focus {
+  box-shadow:
+    0 0 0 1px var(--color-blue-68) inset,
+    0 0 0 3px var(--color-blue-89);
+}
+
+.el-dialog .el-form-item__label,
+.el-drawer .el-form-item__label {
+  color: var(--app-text-primary);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-bold);
+}
+
+.el-dialog .el-radio,
+.el-drawer .el-radio,
+.el-dialog .el-checkbox,
+.el-drawer .el-checkbox {
+  font-size: var(--app-size-14);
+}
+
+.el-dialog .el-radio__input.is-checked .el-radio__inner,
+.el-drawer .el-radio__input.is-checked .el-radio__inner,
+.el-dialog .el-checkbox__input.is-checked .el-checkbox__inner,
+.el-drawer .el-checkbox__input.is-checked .el-checkbox__inner {
+  background: var(--comp-dialog-accent);
+  border-color: var(--comp-dialog-accent);
+}
+
+.el-dialog .el-radio__input.is-checked + .el-radio__label,
+.el-drawer .el-radio__input.is-checked + .el-radio__label,
+.el-dialog .el-checkbox__input.is-checked + .el-checkbox__label,
+.el-drawer .el-checkbox__input.is-checked + .el-checkbox__label {
+  color: var(--comp-dialog-accent);
+}
+
+.el-dialog
+  input:not(.el-input__inner):not(.el-checkbox__original):not(.el-radio__original):not(
+    [type="file"]
+  ),
+.el-dialog select,
+.el-dialog textarea:not(.el-textarea__inner),
+.el-drawer
+  input:not(.el-input__inner):not(.el-checkbox__original):not(.el-radio__original):not(
+    [type="file"]
+  ),
+.el-drawer select,
+.el-drawer textarea:not(.el-textarea__inner) {
+  min-height: 36px;
+  padding: 0 var(--app-space-sm);
+  border: 1px solid var(--comp-dialog-line);
+  border-radius: var(--comp-control-radius);
+  background: var(--color-white);
+  color: var(--app-text-primary);
+  font-size: var(--app-size-14);
+}
+
+.el-dialog input:not(.el-input__inner):focus,
+.el-dialog select:focus,
+.el-dialog textarea:not(.el-textarea__inner):focus,
+.el-drawer input:not(.el-input__inner):focus,
+.el-drawer select:focus,
+.el-drawer textarea:not(.el-textarea__inner):focus {
+  outline: none;
+  border-color: var(--color-blue-68);
+  box-shadow: 0 0 0 3px var(--color-blue-89);
 }
 
 .el-popper.is-light,
@@ -173,8 +417,8 @@ body {
 .el-dropdown-menu__item:not(.is-disabled):focus,
 .el-select-dropdown__item.is-hovering,
 .el-select-dropdown__item:hover {
-  background: var(--app-highlight) !important;
-  color: var(--app-text-primary) !important;
+  background: var(--color-blue-89) !important;
+  color: var(--comp-dialog-accent) !important;
 }
 
 .el-dropdown-menu__item.is-disabled,
@@ -337,10 +581,10 @@ h4 {
 }
 
 .el-message {
-  background: var(--app-bg-card) !important;
-  border: 2.5px solid var(--ink) !important;
-  border-radius: var(--app-radius-sm) !important;
-  box-shadow: 3px 3px 0 0 var(--ink) !important;
+  background: var(--comp-dialog-surface) !important;
+  border: 1px solid var(--comp-dialog-line) !important;
+  border-radius: var(--comp-control-radius) !important;
+  box-shadow: var(--comp-overlay-shadow) !important;
   padding: var(--app-space-sm) var(--app-space-md) !important;
   gap: var(--app-space-sm) !important;
   font-family: var(--app-font) !important;

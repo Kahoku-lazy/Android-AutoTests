@@ -27,4 +27,39 @@
   --c-case: #4ecdc4;
   --c-report: #7c6f83;
   --ink: #1e1e24;
+
+  --rv-surface: var(--color-white);
+  --rv-surface-2: color-mix(in srgb, var(--color-blue-89) 28%, var(--color-white));
+  --rv-canvas: color-mix(in srgb, var(--color-blue-89) 42%, var(--color-white));
+  --rv-line: var(--color-blue-82);
+  --rv-line-soft: var(--color-blue-89);
+  --rv-brand: var(--color-blue-53);
+  --rv-brand-soft: var(--color-blue-89);
+  --rv-brand-hover: var(--color-blue-42);
+  --rv-text: var(--color-indigo-13);
+  --rv-text-2: var(--color-blue-42);
+  --rv-shadow: 4px 4px 0 var(--color-blue-89);
+  --rv-shadow-sm: 2px 2px 0 var(--color-blue-89);
+
+  --rv-border: 2.5px;
+  --rv-border-inner: 2px;
+  --rv-border-hair: 1px;
+  --rv-border-accent: 3px;
+  --rv-border-mark: 4px;
+  --rv-caret-w: 12px;
+  --rv-no-min: 26px;
+  --rv-phase-min-h: 160px;
+  --rv-track-h: 20px;
+  --rv-track-inset: 2px;
+  --rv-axis-h: 16px;
+  --rv-timeline-label-w: 44px;
+  --rv-event-time-w: 96px;
+  --rv-event-type-w: 140px;
+  --rv-drawer-w: 460px;
+  --rv-close-size: 28px;
+  --rv-raw-max-h: 480px;
+  --rv-shot-max-w: 200px;
+  --rv-search-w: 220px;
+  --rv-zoom-w: 92vw;
+  --rv-zoom-h: 92vh;
 }

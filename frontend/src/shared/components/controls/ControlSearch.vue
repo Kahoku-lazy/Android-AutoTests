@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ inheritAttrs: false })
+
 withDefaults(
   defineProps<{
     modelValue: string
@@ -18,6 +20,7 @@ const emit = defineEmits<{
 <template>
   <div class="control-search" :class="`control-search--${width}`">
     <el-input
+      v-bind="$attrs"
       :model-value="modelValue"
       :placeholder="placeholder"
       :clearable="clearable"

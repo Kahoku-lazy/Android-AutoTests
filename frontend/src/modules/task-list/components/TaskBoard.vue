@@ -33,6 +33,7 @@ import TaskCreateDialog from "./TaskCreateDialog.vue"
 import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import TaskStatsStrip from "./TaskStatsStrip.vue"
 import { reportRoute, reportViewKind } from "@/shared/helpers/report-view"
+import { openSandboxedReport } from "@/shared/helpers/report-html"
 import type { TaskRecord } from "@/shared/types/ai"
 
 const router = useRouter()
@@ -133,9 +134,7 @@ async function openReport(task: TaskRecord) {
       ElMessage.error("报告不存在")
       return
     }
-    const url = URL.createObjectURL(new Blob([content], { type: "text/html" }))
-    window.open(url, "_blank", "noopener")
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    openSandboxedReport(content)
   } catch {
     ElMessage.error("报告打开失败")
   }

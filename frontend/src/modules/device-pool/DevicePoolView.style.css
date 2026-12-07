@@ -250,16 +250,6 @@
   background: color-mix(in srgb, var(--c-device) 30%, var(--app-bg-card));
   color: var(--app-status-success-text);
 }
-.vis-chip--locked {
-  background: var(--app-status-purple-bg);
-  color: var(--app-status-purple-text);
-  border-color: var(--app-status-purple-border);
-}
-.vis-chip--open {
-  background: var(--app-bg-subtle);
-  color: var(--app-text-secondary);
-  border-color: var(--app-border-light);
-}
 
 .screen-cell {
   font-family: var(--app-font-mono);

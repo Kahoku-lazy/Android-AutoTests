@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { mount } from "@vue/test-utils"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 
 const AppTooltipStub = { name: "AppTooltip", template: "<span><slot /></span>" }
 
@@ -68,5 +69,27 @@ describe("[P0] ControlSeg", () => {
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([50])
     await buttons[0].trigger("click")
     expect(wrapper.emitted("update:modelValue")).toHaveLength(1)
+  })
+})
+
+describe("[P0] ControlChip", () => {
+  it("默认中性 tone 与文字", () => {
+    const wrapper = mount(ControlChip, { props: { label: "公开" } })
+    expect(wrapper.classes()).toContain("control-chip--neutral")
+    expect(wrapper.text()).toContain("公开")
+  })
+
+  it("tone 映射到修饰类，dot 渲染圆点", () => {
+    const wrapper = mount(ControlChip, { props: { label: "启用", tone: "success", dot: true } })
+    expect(wrapper.classes()).toContain("control-chip--success")
+    expect(wrapper.find(".control-chip__dot").exists()).toBe(true)
+  })
+
+  it("插槽可覆盖 label", () => {
+    const wrapper = mount(ControlChip, {
+      props: { label: "x" },
+      slots: { default: "自定义" },
+    })
+    expect(wrapper.text()).toContain("自定义")
   })
 })

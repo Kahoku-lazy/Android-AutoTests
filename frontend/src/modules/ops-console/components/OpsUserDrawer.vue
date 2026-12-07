@@ -3,7 +3,8 @@ import { computed } from "vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
-import { identityClass, OPS_DISABLE_HINT, OPS_IDENTITY_LABELS, OPS_RESET_HINT } from "../constants"
+import { identityTone, OPS_DISABLE_HINT, OPS_IDENTITY_LABELS, OPS_RESET_HINT } from "../constants"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import type { OpsUser } from "../types"
 
 const props = defineProps<{
@@ -44,7 +45,10 @@ const roleHint = computed(() => {
     <div v-else class="ops-detail">
       <div class="ops-detail__head">
         <h2 class="ops-detail__name">{{ user.username }}</h2>
-        <span :class="identityClass(user.identity)">{{ OPS_IDENTITY_LABELS[user.identity] }}</span>
+        <ControlChip
+          :label="OPS_IDENTITY_LABELS[user.identity]"
+          :tone="identityTone(user.identity)"
+        />
         <span class="ops-state" :class="user.is_active ? 'ops-state--on' : 'ops-state--off'">
           {{ user.is_active ? "启用中" : "已停用" }}
         </span>

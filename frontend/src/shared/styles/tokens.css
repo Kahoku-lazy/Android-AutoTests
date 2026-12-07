@@ -200,6 +200,8 @@
   --comp-control-stroke-narrow: 2.5px;
   --comp-control-stroke-action: 3px;
   --comp-control-radius: 3px;
+  --comp-chip-radius: 2px;
+  --comp-chip-dot: 6px;
   --comp-control-height: 30px;
   --comp-control-height-nav: 34px;
   --comp-control-icon: 17px;

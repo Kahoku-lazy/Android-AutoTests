@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import AppTable from "@/shared/components/AppTable.vue"
@@ -17,7 +18,7 @@ import OpsModelAddressCell from "./components/OpsModelAddressCell.vue"
 import OpsModelIdentityCell from "./components/OpsModelIdentityCell.vue"
 import { deleteModelConfig, listModelConfigs } from "./api"
 import {
-  modelKindClass,
+  modelKindTone,
   modelKindLabel,
   OPS_DEFAULT_MODEL_KIND,
   OPS_MODEL_COLUMNS,
@@ -176,9 +177,10 @@ function refreshIcons(): void {
             </template>
 
             <template #cell-model_kind="{ record }">
-              <span :class="modelKindClass(record.model_kind)">{{
-                modelKindLabel(record.model_kind)
-              }}</span>
+              <ControlChip
+                :label="modelKindLabel(record.model_kind)"
+                :tone="modelKindTone(record.model_kind)"
+              />
             </template>
 
             <template #cell-base_url="{ record }">

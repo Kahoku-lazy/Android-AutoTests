@@ -12,7 +12,13 @@
     "control-pager": { "kind": "layout", "variants": ["--grow"], "requires": [] },
     "control-pager__info": { "kind": "text", "variants": [], "requires": [] },
     "control-seg": { "kind": "segmented", "variants": [], "requires": [] },
-    "control-seg__item": { "kind": "segmented-item", "variants": [], "requires": [] }
+    "control-seg__item": { "kind": "segmented-item", "variants": [], "requires": [] },
+    "control-chip": {
+      "kind": "chip",
+      "variants": ["--neutral", "--success", "--warning", "--danger", "--info"],
+      "requires": []
+    },
+    "control-chip__dot": { "kind": "chip-dot", "variants": [], "requires": [] }
   },
   "components": {
     "ControlPager": {
@@ -20,6 +26,13 @@
       "classes": ["control-pager", "control-pager--grow", "control-pager__info", "control-key--lg"],
       "props": ["page", "totalPages", "count", "unit"],
       "replaces": ["page-nav", "page-info", "lp-pager"],
+      "status": "stable"
+    },
+    "ControlChip": {
+      "file": "shared/components/controls/ControlChip.vue",
+      "classes": ["control-chip", "control-chip--neutral", "control-chip__dot"],
+      "props": ["label", "tone", "dot"],
+      "replaces": ["bug-status", "bug-badge", "vis-chip", "eval-chip"],
       "status": "stable"
     },
     "ControlSeg": {

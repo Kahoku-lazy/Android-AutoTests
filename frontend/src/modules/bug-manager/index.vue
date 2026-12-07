@@ -3,6 +3,7 @@ import { computed, ref } from "vue"
 import { ElMessage } from "element-plus"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
@@ -23,11 +24,21 @@ import {
   BUG_STATUS_PLACEHOLDER,
   BUG_SYNC,
   BUG_TABLE_COLUMNS,
-  bugCategoryClass,
-  bugStatusClass,
   bugTaskLabel,
 } from "./constants"
 import type { BugStatus, BugTicket } from "./types"
+
+type ChipTone = "neutral" | "success" | "warning" | "danger" | "info"
+
+function statusTone(status: string): ChipTone {
+  if (status === "open") return "danger"
+  if (status === "resolved") return "success"
+  return "neutral"
+}
+
+function categoryTone(category: string): ChipTone {
+  return category === "ui_automation" ? "info" : "warning"
+}
 
 const {
   summary,
@@ -238,9 +249,7 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-category="{ record }">
-            <span class="bug-badge" :class="bugCategoryClass(record.category)">
-              {{ record.category_label }}
-            </span>
+            <ControlChip :label="record.category_label" :tone="categoryTone(record.category)" />
           </template>
 
           <template #cell-title="{ record }">
@@ -252,9 +261,7 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-status="{ record }">
-            <span class="bug-status" :class="bugStatusClass(record.status)">
-              {{ record.status_label }}
-            </span>
+            <ControlChip :label="record.status_label" :tone="statusTone(record.status)" />
           </template>
 
           <template #cell-actions="{ record }">

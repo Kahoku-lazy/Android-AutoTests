@@ -7,8 +7,7 @@ import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
-import { fetchTaskReport } from "@/modules/task-list/api/tasks"
-import { reportRoute, reportViewKind } from "@/shared/helpers/report-view"
+import { openBugReport } from "../helpers/openBugReport"
 import { bugKindLabel, bugTaskStatusLabel, formatBugTime } from "../constants"
 import type { BugFailureStep, BugStatus, BugTicket } from "../types"
 import { splitErrorDetail } from "../helpers/errorDetail"
@@ -52,23 +51,10 @@ function attemptText(step: BugFailureStep): string {
 
 async function openReport() {
   const bug = props.bug
-  if (!bug?.report_run || !bug.report_name) return
-  if (reportViewKind(bug.report_name, bug.view_kind) === "document") {
-    await router.push(reportRoute(bug.report_run, bug.report_name))
-    return
-  }
-  try {
-    const content = await fetchTaskReport(bug.report_run, bug.report_name)
-    if (!content) {
-      ElMessage.error("报告不存在")
-      return
-    }
-    const url = URL.createObjectURL(new Blob([content], { type: "text/html" }))
-    window.open(url, "_blank", "noopener")
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
-  } catch {
-    ElMessage.error("报告打开失败")
-  }
+  if (!bug) return
+  const result = await openBugReport(bug, router)
+  if (result === "missing") ElMessage.error("报告不存在")
+  else if (result === "error") ElMessage.error("报告打开失败")
 }
 </script>
 

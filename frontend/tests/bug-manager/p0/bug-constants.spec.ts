@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   BUG_CATEGORY_LABELS,
-  BUG_CATEGORY_TABS,
+  BUG_CATEGORY_OPTIONS,
   BUG_STATUS_LABELS,
   BUG_TABLE_COLUMNS,
   bugCategoryClass,
@@ -13,13 +13,15 @@ import {
 } from "@/modules/bug-manager/constants"
 
 describe("[P0] BUG 单分类与状态", () => {
-  it("分类固定为 UI 自动化与测试用例编写", () => {
+  it("分类固定为 UI 自动化、测试用例编写与需求拆解", () => {
     expect(BUG_CATEGORY_LABELS.ui_automation).toBe("UI 自动化")
     expect(BUG_CATEGORY_LABELS.case_authoring).toBe("测试用例编写")
-    expect(BUG_CATEGORY_TABS.map((tab) => tab.key)).toEqual([
+    expect(BUG_CATEGORY_LABELS.requirement_breakdown).toBe("需求拆解")
+    expect(BUG_CATEGORY_OPTIONS.map((option) => option.value)).toEqual([
       "all",
       "ui_automation",
       "case_authoring",
+      "requirement_breakdown",
     ])
   })
 

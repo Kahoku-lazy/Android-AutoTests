@@ -24,6 +24,18 @@ export function updateBugStatus(
   return client.patch(`/bugs/${bugId}/`, { status })
 }
 
+export interface BugBatchStatusResult {
+  updated: number
+  status: BugStatus
+}
+
+export function batchUpdateBugStatus(
+  ids: number[],
+  status: BugStatus,
+): Promise<{ data: DjangoResponse<BugBatchStatusResult> }> {
+  return client.post("/bugs/batch-status/", { ids, status })
+}
+
 export function syncBugs(): Promise<{ data: DjangoResponse<BugSyncResult> }> {
   return client.post("/bugs/sync/")
 }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { ElMessage } from "element-plus"
+import { useRouter } from "vue-router"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
-import FilterTabs from "@/shared/components/FilterTabs.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
@@ -16,9 +16,11 @@ import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import BugDetailDrawer from "./components/BugDetailDrawer.vue"
 import BugDistributionChart from "./components/BugDistributionChart.vue"
 import BugIdentityCell from "./components/BugIdentityCell.vue"
-import { getBug, updateBugStatus } from "./api"
+import { batchUpdateBugStatus, getBug, updateBugStatus } from "./api"
+import { openBugReport } from "./helpers/openBugReport"
 import { useBugList } from "./composables/useBugList"
 import {
+  BUG_CATEGORY_OPTIONS,
   BUG_EMPTY_TEXT,
   BUG_KEYWORD_PLACEHOLDER,
   BUG_PAGE_HEADER,
@@ -39,11 +41,15 @@ function statusTone(status: string): ChipTone {
 }
 
 function categoryTone(category: string): ChipTone {
-  return category === "ui_automation" ? "info" : "warning"
+  if (category === "ui_automation") return "info"
+  if (category === "requirement_breakdown") return "neutral"
+  return "warning"
 }
 
 const {
   summary,
+  distribution,
+  owners,
   total,
   loading,
   syncing,
@@ -51,7 +57,6 @@ const {
   category,
   status,
   keyword,
-  categoryTabs,
   PAGE_SIZE_OPTIONS,
   pageSize,
   currentPage,
@@ -66,13 +71,63 @@ const pageSizeItems = computed(() =>
   PAGE_SIZE_OPTIONS.map((size) => ({ label: String(size), value: size })),
 )
 
-const columns = BUG_TABLE_COLUMNS
+const columns = computed(() => [
+  { type: "selection", width: 44, align: "center" },
+  ...BUG_TABLE_COLUMNS,
+])
 const drawerOpen = ref(false)
 const selected = ref<BugTicket | null>(null)
 const detailLoading = ref(false)
 const updating = ref(false)
+const router = useRouter()
+const tableRef = ref()
+const selectedIds = ref<number[]>([])
+const batching = ref(false)
 
-async function openDetail(row: BugTicket) {
+const TASK_STATUS_TONE: Record<string, string> = {
+  completed: "is-pass",
+  failed: "is-fail",
+}
+
+function taskTone(status: string): string {
+  return TASK_STATUS_TONE[status] || "is-muted"
+}
+
+function onSelectionChange(rows: BugTicket[]) {
+  selectedIds.value = rows.map((row) => row.id)
+}
+
+function clearSelection() {
+  tableRef.value?.tableRef?.clearSelection?.()
+  selectedIds.value = []
+}
+
+async function batchStatus(next: BugStatus) {
+  if (!selectedIds.value.length) return
+  batching.value = true
+  try {
+    const { data } = await batchUpdateBugStatus(selectedIds.value, next)
+    if (!data.status) throw new Error(data.message || "批量更新失败")
+    await load()
+    clearSelection()
+    ElMessage.success(`已更新 ${data.data?.updated ?? 0} 条`)
+  } catch (e) {
+    ElMessage.error(errorMessage(e, "批量更新失败"))
+  } finally {
+    batching.value = false
+  }
+}
+
+async function openTaskReport(row: BugTicket) {
+  const result = await openBugReport(row, router)
+  if (result === "running") ElMessage.info("任务进行中，报告未生成")
+  else if (result === "missing") ElMessage.warning("报告不存在")
+  else if (result === "error") ElMessage.error("报告打开失败")
+}
+
+async function openDetail(row: BugTicket, column?: { type?: string }, event?: Event) {
+  const target = event?.target as HTMLElement | null
+  if (column?.type === "selection" || target?.closest?.(".el-checkbox")) return
   selected.value = row
   drawerOpen.value = true
   detailLoading.value = true
@@ -126,8 +181,7 @@ function errorMessage(error: unknown, fallback: string): string {
     <div class="doc-body">
       <section class="doc-section bug-stats">
         <div class="doc-section__header">
-          <h3 class="doc-section__title">BUG 概览 <span class="doc-tag">Overview</span></h3>
-          <span class="doc-section__label">按任务类型分开统计，处理状态实时更新</span>
+          <h3 class="doc-section__title">BUG 概览</h3>
         </div>
         <div class="kpi-row">
           <KpiCard
@@ -135,6 +189,7 @@ function errorMessage(error: unknown, fallback: string): string {
             label="全部 BUG"
             color="var(--c-report)"
             shape="diamond"
+            skin="flat"
             :clickable="false"
           />
           <KpiCard
@@ -142,6 +197,7 @@ function errorMessage(error: unknown, fallback: string): string {
             label="UI 自动化"
             color="var(--c-ai)"
             shape="square"
+            skin="flat"
             :clickable="false"
           />
           <KpiCard
@@ -149,6 +205,7 @@ function errorMessage(error: unknown, fallback: string): string {
             label="测试用例编写"
             color="var(--c-case)"
             shape="triangle"
+            skin="flat"
             :clickable="false"
           />
           <KpiCard
@@ -156,28 +213,25 @@ function errorMessage(error: unknown, fallback: string): string {
             label="待处理"
             color="var(--c-runner)"
             shape="circle"
+            skin="flat"
             :clickable="false"
           />
         </div>
       </section>
 
       <section class="doc-section bug-distribution">
-        <div class="doc-section__header">
-          <h3 class="doc-section__title">BUG 分布 <span class="doc-tag">Distribution</span></h3>
-          <span class="doc-section__label">处理状态与任务类型拆分，随筛选结果同步</span>
+        <div class="bug-distribution__heads">
+          <h3 class="doc-section__title">BUG 分布</h3>
+          <h3 class="doc-section__title bug-distribution__head">任务分类</h3>
+          <h3 class="doc-section__title bug-distribution__head">BUG 归属</h3>
         </div>
-        <BugDistributionChart :summary="summary" />
+        <BugDistributionChart :distribution="distribution" :owners="owners" />
       </section>
 
       <section class="doc-section bug-table-section">
         <div class="filter-bar">
-          <FilterTabs
-            class="bug-category-tabs"
-            variant="solid"
-            :tabs="categoryTabs"
-            v-model="category"
-          />
-          <ControlSearch v-model="keyword" width="md" :placeholder="BUG_KEYWORD_PLACEHOLDER" />
+          <ControlSelect v-model="category" :options="BUG_CATEGORY_OPTIONS" width="sm" />
+          <ControlSearch v-model="keyword" width="sm" :placeholder="BUG_KEYWORD_PLACEHOLDER" />
           <ControlSelect
             v-model="status"
             width="sm"
@@ -185,6 +239,9 @@ function errorMessage(error: unknown, fallback: string): string {
             :options="BUG_STATUS_OPTIONS"
             :placeholder="BUG_STATUS_PLACEHOLDER"
           />
+          <button type="button" class="control-key" :disabled="syncing" @click="sync">
+            {{ syncing ? BUG_SYNC.running : "同步历史错误" }}
+          </button>
         </div>
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />
@@ -207,12 +264,41 @@ function errorMessage(error: unknown, fallback: string): string {
               />
             </template>
           </ControlPager>
-          <button type="button" class="control-key" :disabled="syncing" @click="sync">
-            {{ syncing ? BUG_SYNC.running : "同步历史错误" }}
+        </div>
+
+        <div v-if="selectedIds.length" class="batch-bar">
+          <span class="batch-bar__count">已选 {{ selectedIds.length }} 项</span>
+          <button
+            type="button"
+            class="control-key"
+            :disabled="batching"
+            @click="batchStatus('resolved')"
+          >
+            标记已解决
+          </button>
+          <button
+            type="button"
+            class="control-key"
+            :disabled="batching"
+            @click="batchStatus('ignored')"
+          >
+            标记已忽略
+          </button>
+          <button
+            type="button"
+            class="control-key"
+            :disabled="batching"
+            @click="batchStatus('open')"
+          >
+            重新打开
+          </button>
+          <button type="button" class="control-key" :disabled="batching" @click="clearSelection">
+            取消选择
           </button>
         </div>
 
         <AppTable
+          ref="tableRef"
           :columns="columns"
           :data-source="pagedItems"
           row-key="id"
@@ -220,17 +306,11 @@ function errorMessage(error: unknown, fallback: string): string {
           table-layout="fixed"
           :empty-text="BUG_EMPTY_TEXT.noData"
           accent="var(--c-runner)"
+          skin="flat"
           class="bug-table"
           @row-click="openDetail"
+          @selection-change="onSelectionChange"
         >
-          <template
-            v-for="col in columns"
-            :key="`head-${col.dataIndex}`"
-            v-slot:[`header-${col.dataIndex}`]
-          >
-            <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.title }}
-          </template>
-
           <template #cell-bug_no="{ record }">
             <BugIdentityCell :bug="record" />
           </template>
@@ -244,7 +324,18 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-task_id="{ record }">
-            <span class="bug-task-id">{{ bugTaskLabel(record.task_id) }}</span>
+            <button
+              type="button"
+              class="bug-task-id"
+              :class="taskTone(record.task_status)"
+              @click.stop="openTaskReport(record)"
+            >
+              {{ bugTaskLabel(record.task_id) }}
+            </button>
+          </template>
+
+          <template #cell-created_by_name="{ record }">
+            <span class="bug-owner">{{ record.created_by_name || record.created_by || "—" }}</span>
           </template>
 
           <template #cell-status="{ record }">

@@ -1,10 +1,11 @@
-export type BugCategory = "ui_automation" | "case_authoring"
+export type BugCategory = "ui_automation" | "case_authoring" | "requirement_breakdown"
 export type BugStatus = "open" | "resolved" | "ignored"
 
 export interface BugSummary {
   total: number
   ui_automation: number
   case_authoring: number
+  requirement_breakdown: number
   open: number
   resolved: number
   ignored: number
@@ -35,6 +36,7 @@ export interface BugTicket {
   task_status: string
   agent_id: number
   created_by: string
+  created_by_name?: string
   created_at: string
   updated_at: string
   resolved_at: string
@@ -46,8 +48,15 @@ export interface BugTicket {
   view_kind?: string
 }
 
+export interface BugOwner {
+  name: string
+  count: number
+}
+
 export interface BugListData {
   summary: BugSummary
+  distribution: BugSummary
+  owners: BugOwner[]
   total: number
   items: BugTicket[]
   truncated: boolean

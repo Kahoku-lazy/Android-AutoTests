@@ -34,62 +34,6 @@
   white-space: nowrap;
 }
 
-.case-picker__search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.case-picker__search-icon {
-  position: absolute;
-  left: var(--app-space-sm);
-  color: var(--app-text-tertiary);
-  font-size: var(--app-size-sm);
-  pointer-events: none;
-}
-
-.case-picker__input {
-  width: 100%;
-  min-height: 34px;
-  padding: 0 var(--app-space-xl) 0 var(--app-space-lg);
-  border: 2px solid var(--ink);
-  border-radius: 2px;
-  background: var(--app-bg-card);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--app-size-sm);
-}
-
-.case-picker__input::placeholder {
-  color: var(--app-text-muted);
-}
-
-.case-picker__input:focus-visible {
-  outline: 2px solid var(--c-dashboard);
-  outline-offset: 2px;
-}
-
-.case-picker__input::-webkit-search-cancel-button,
-.case-picker__input::-webkit-search-decoration {
-  appearance: none;
-  display: none;
-}
-
-.case-picker__clear-search {
-  position: absolute;
-  right: var(--app-space-xs);
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--app-bg-subtle);
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-xs);
-  cursor: pointer;
-}
-
 .case-picker__hit {
   display: flex;
   align-items: center;

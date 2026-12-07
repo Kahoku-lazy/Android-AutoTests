@@ -42,9 +42,9 @@
 ## 5. 批次 3：搜索与下拉
 
 - [x] 5.1 5 页 `control-search` 用法换 `ControlSearch` 组件（ops×2、bug、report、device）
-- [ ] 5.2 serial 日志搜索改 `ControlSearch`（该面板用 data-testid 驱动测试，需先补组件属性透传，下一批处理）
-- [ ] 5.3 `CasePicker` 自绘搜索换 `ControlSearch`（弹层内，下一批处理）
-- [ ] 5.4 已换 4 处列表下拉（device 筛选、bug 状态、task 工作流/执行状态）；case 工具栏 2 处、serial 作用域 1 处待迁移
+- [x] 5.2 serial 日志搜索改 `ControlSearch`（组件增 `inheritAttrs: false` + `$attrs` 透传，`data-testid` 仍落在原生 input 上）
+- [x] 5.3 `CasePicker` 自绘搜索换 `ControlSearch`（width=full，删除自绘 input 与清除键）
+- [ ] 5.4 已换 4 处列表下拉；serial 作用域下拉保留原生（测试用 setValue 驱动），case 工具栏 2 处待迁移
 - [x] 5.5 删除 11 条私有宽度规则（ops-search / mcfg-search / bug-field / report-field / device-search / filter-select / task-*-filter）
 
 ## 6. 验收

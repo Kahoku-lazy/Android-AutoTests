@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -108,25 +109,12 @@ function pickScope(): void {
       <span class="case-picker__picked">已选 {{ modelValue.length }} 条</span>
     </header>
 
-    <div class="case-picker__search">
-      <span class="case-picker__search-icon" aria-hidden="true">⌕</span>
-      <input
-        v-model="query"
-        type="search"
-        class="case-picker__input"
-        placeholder="搜索用例名或编号，如 H6810"
-        aria-label="搜索用例"
-      />
-      <button
-        v-if="query"
-        type="button"
-        class="case-picker__clear-search"
-        aria-label="清空搜索"
-        @click="query = ''"
-      >
-        ✕
-      </button>
-    </div>
+    <ControlSearch
+      v-model="query"
+      width="full"
+      placeholder="搜索用例名或编号，如 H6810"
+      aria-label="搜索用例"
+    />
 
     <p v-if="hitbar" class="case-picker__hit" role="status">
       <span>{{ hitbar }}</span>

@@ -25,29 +25,6 @@
   font-size: var(--app-size-xs);
 }
 
-.session-search {
-  width: 100%;
-  height: 30px;
-  padding: 0 var(--app-space-sm);
-  border: 1.5px solid var(--color-indigo-13-a18);
-  border-radius: 2px;
-  background: var(--color-white);
-  color: var(--app-text-primary);
-  font-family: inherit;
-  font-size: var(--app-size-14);
-}
-
-.session-more {
-  min-height: 30px;
-  border: 1.5px solid var(--color-indigo-13-a18);
-  border-radius: 2px;
-  background: var(--color-white);
-  color: var(--app-text-secondary);
-  font-family: inherit;
-  font-size: var(--app-size-14);
-  cursor: pointer;
-}
-
 .session-new,
 .session-report {
   min-height: 30px;
@@ -193,10 +170,8 @@
 }
 
 .session-status--running {
-  color: var(--color-white);
-  border-color: var(--color-blue-27);
-  border-radius: 50%;
-  background: var(--color-blue-27);
+  color: var(--assistant-marker-amber);
+  background: color-mix(in srgb, var(--assistant-marker-amber) 14%, var(--color-white));
 }
 
 .session-status__glyph {
@@ -204,25 +179,7 @@
 }
 
 .session-status--running .session-status__glyph {
-  width: 10px;
-  height: 10px;
-  border: 2px solid color-mix(in srgb, var(--color-white) 32%, transparent);
-  border-top-color: var(--color-white);
-  border-radius: 50%;
-  font-size: 0;
-  animation: session-spin var(--assistant-spin-duration) linear infinite;
-}
-
-@keyframes session-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .session-status--running .session-status__glyph {
-    animation: none;
-  }
+  transform: scale(0.62);
 }
 
 .session-status--done {

@@ -71,7 +71,7 @@
 - [x] 9.3 翻页改 `control-key--lg` 图标键；删除 `.page-nav-btn` 私有样式
 - [x] 9.4 行内「关闭 / 重新执行 / 报告」→ `control-key--danger` / `--primary` / 中性；移除 `DoodleBtn` 依赖
 - [x] 9.5 登记 manifest（owner: task）；实测 1440/1280 下拉 2px+3px、翻页 34px
-- [ ] 9.6 遗留：`CasePicker` 的 `⌕` 自定义搜索仍是私有实现（弹层内，未纳入本阶段）；「调试·清空」保留共享 `ConfirmButton`（危险实心，属调试例外）
+- [x] 9.6 遗留：`CasePicker` 的 `⌕` 自定义搜索仍是私有实现（弹层内，未纳入本阶段）；「调试·清空」保留共享 `ConfirmButton`（危险实心，属调试例外）
 
 ## 10. CI 验证与共享层补齐
 

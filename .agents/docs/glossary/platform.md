@@ -14,7 +14,7 @@
 6. dashboard 是 仪表盘模块
 7. device_pool 是 设备管理模块
 8. ops_console 是 运营后台模块
-9. report_generator 是 测试报告模块
+9. report_generator 是 测试报告模块（报告台账与报告文档/媒体读取接口；正文由前端查看页渲染，旧版 HTML 报告只读归档）
 10. serial_log 是 串口日志模块
 11. task_list 是 任务清单模块
 12. usage_ledger 是 模型用量账本模块

@@ -76,13 +76,28 @@
 
 ## 变体 / 状态
 
-- **普通行**：底 `#f7f3e8`，与整块表体同色
-- **斑马纹行（`el-table__row--striped`）**：底 `color-mix(in srgb, #d8d2c4 25%, #f7f3e8)`；**只在 `.wb-shell` 主题壳内生效**，并排除选中行（`:not(.is-selected)`）
+- **普通行**：底 `#f7f3e8`，与整块表体同色- **斑马纹行（`el-table__row--striped`）**：底 `color-mix(in srgb, #d8d2c4 25%, #f7f3e8)`；**只在 `.wb-shell` 主题壳内生效**，并排除选中行（`:not(.is-selected)`）
 - **hover 行**：底 `#f3efe2`，与表头同色；优先级低于选中行，悬停在选中行上仍是选中色
 - **选中行**：`is-selected`（兼容 `current-row`），底 `color-mix(in srgb, #a78bfa 18%, #f7f3e8)`
 - **空表**：`emptyText` / `#empty` 插槽接管整块表体，皮肤不参与
 - **加载中**：`loading` 接管，表体铺遮罩，不换成骨架
 - **带表纸**：`AppTable` 传 `accent` 时外壳换成 `.sketch-sheet`，见 [table-sheet.md](table-sheet.md)
+
+## 变体：flat 平面白底（试点）
+
+`AppTable` 传 `skin="flat"` 时切到这套皮肤，来源是 `ops-console/table.style.css`；当前只有 `bug-manager` 试点，其余页面不传即维持基础皮肤。
+
+| 维度 | 基础皮肤 | flat |
+| --- | --- | --- |
+| 表纸底 / 影 | `#f7f3e8` + 4px 硬影 | 纯白 + 无影 |
+| 表头下框 | `2px` 墨 | `1px` 墨 14% |
+| 表头字重 / 对齐 | `700` / 跟随列 | `400` / 统一居中 |
+| 表头字号 | `16px` | `20px` |
+| 单元格字号 | `20px` | `16px` |
+| 单元格 padding | 由页面给 | `13px 12px` |
+| hover 底 | 表头色 `#f3efe2` | accent 混 `12%` 白 |
+
+注意：flat 的字号档与基础皮肤**相反**（表头 20 / 值 16）。全站推广前必须先裁决以哪套为准，见 `openspec/changes/pilot-flat-table-skin/tasks.md` 4.3。
 
 ## 使用约束
 

@@ -1195,6 +1195,34 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 更新bug 单
+  /api/bugs/batch-status/:
+    post:
+      operationId: bug_ticket_batch_status
+      tags:
+      - bugs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BugBatchStatusInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BugBatchStatusInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BugBatchStatusInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建bug 单
   /api/bugs/sync/:
     post:
       operationId: bug_ticket_sync
@@ -3522,6 +3550,29 @@ components:
       - skills
       - system_prompt
       - tools
+    BugBatchStatusInput:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 500
+        status:
+          enum:
+          - open
+          - resolved
+          - ignored
+          type: string
+          description: |-
+            * `open` - open
+            * `resolved` - resolved
+            * `ignored` - ignored
+          x-spec-enum-id: 4f1e5cf622b4b8df
+      required:
+      - ids
+      - status
     CaseBreakdownItem:
       type: object
       properties:

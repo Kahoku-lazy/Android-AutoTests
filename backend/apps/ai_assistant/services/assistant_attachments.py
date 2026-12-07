@@ -6,8 +6,10 @@ import shutil
 import uuid
 
 from pathlib import Path
+from urllib.parse import quote
 
 from django.conf import settings
+from django.core import signing
 from PIL import Image, UnidentifiedImageError
 
 from backend.apps.ai_assistant.models import (
@@ -182,13 +184,38 @@ def remove_thread_files(thread_id: str) -> None:
         backend_log.warning("assistant attachment dir cleanup failed: %s", folder)
 
 
-def attachment_row(item: AIAssistantAttachment) -> dict:
+THUMB_SALT = "assistant-attachment-thumb"
+THUMB_TTL_S = 3600
+
+
+def thumb_url(item: AIAssistantAttachment, thread_id: str = "") -> str:
+    if not item.thumb:
+        return ""
+    key = thread_id or item.thread.thread_id
+    signature = signing.dumps(
+        {"thread": key, "attachment": item.pk},
+        salt=THUMB_SALT,
+        compress=True,
+    )
+    return f"/api/ai/assistants/threads/{key}/attachments/{item.pk}/thumb/?sig={quote(signature)}"
+
+
+def find_thread_attachment(
+    thread: AIAssistantThread, attachment_id: int
+) -> AIAssistantAttachment | None:
+    return thread.attachments.filter(pk=attachment_id).first()
+
+
+def attachment_row(
+    item: AIAssistantAttachment, *, inline_thumb: bool = True, thread_id: str = ""
+) -> dict:
     return {
         "id": item.pk,
         "name": item.name,
         "kind": item.kind,
         "size": item.size,
-        "thumb": item.thumb,
+        "thumb": item.thumb if inline_thumb else "",
+        "thumb_url": thumb_url(item, thread_id),
     }
 
 

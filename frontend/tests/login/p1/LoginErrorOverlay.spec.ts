@@ -61,7 +61,7 @@ describe("[P1] LoginErrorOverlay", () => {
 
   it("点「知道了」：触发 close", async () => {
     const wrapper = mountOverlay({ visible: true, message: "失败" })
-    await wrapper.find('[data-testid="login-error-dismiss"]').trigger("click")
+    await wrapper.find(".el-dialog__footer button").trigger("click")
     expect(wrapper.emitted("close")).toHaveLength(1)
   })
 

@@ -18,6 +18,25 @@ _SUMMARY_LIMIT = 80
 
 _EMPTY_SUMMARY = {"total_reports": 0, "sop_reports": 0, "agent_reports": 0}
 
+_VIEW_DOCUMENT = "document"
+_VIEW_LEGACY = "legacy_html"
+
+
+def _view_kind(name: str) -> str:
+    return _VIEW_DOCUMENT if str(name or "").endswith(".report.json") else _VIEW_LEGACY
+
+
+def _agent_view_kind(assistant_id: str, thread_id: str, report_id: str) -> str:
+    parts = (assistant_id, thread_id, report_id)
+    if any(not part or part in {".", ".."} or "/" in part or "\\" in part for part in parts):
+        return _VIEW_LEGACY
+    from engines.backend_bridge.reports import ASSISTANT_LOG_ROOT
+
+    base = ASSISTANT_LOG_ROOT / assistant_id / thread_id / report_id
+    for _path in base.glob("*.report.json"):
+        return _VIEW_DOCUMENT
+    return _VIEW_LEGACY
+
 
 def build_report_inventory(
     user_id: str | None,
@@ -166,6 +185,7 @@ def _sop_item(row: dict) -> dict | None:
         "source": "sop",
         "report_run": run,
         "report_name": name,
+        "view_kind": _view_kind(name),
         "task_id": row.get("task_id"),
         "task_title": row.get("title") or "",
         "case_label": ""
@@ -196,6 +216,7 @@ def _agent_item(row: dict, assistant_names: dict[str, str]) -> dict | None:
         "assistant_name": assistant_names.get(assistant_id, ""),
         "thread_id": str(row.get("thread_id") or ""),
         "report_id": report_id,
+        "view_kind": _agent_view_kind(assistant_id, str(row.get("thread_id") or ""), report_id),
         "summary": content[:_SUMMARY_LIMIT],
         "created_at": _iso(row.get("created_at")),
         "_moment": row.get("created_at"),

@@ -61,8 +61,8 @@ function onClick(e: MouseEvent) {
 }
 
 .doodle-btn--danger {
-  background: var(--app-marker-red);
-  color: var(--color-white);
+  background: var(--comp-btn-danger-bg);
+  color: var(--comp-btn-danger-ink);
 }
 
 .doodle-btn--teal {

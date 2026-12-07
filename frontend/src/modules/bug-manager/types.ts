@@ -43,6 +43,7 @@ export interface BugTicket {
   failure_steps?: BugFailureStep[]
   report_run?: string
   report_name?: string
+  view_kind?: string
 }
 
 export interface BugListData {

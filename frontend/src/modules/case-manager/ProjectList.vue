@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue"
 import { useRouter } from "vue-router"
-import { ElMessageBox, type FormInstance } from "element-plus"
+import type { FormInstance } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import SketchCard from "@/shared/components/SketchCard.vue"
 import SectionDivider from "@/shared/components/SectionDivider.vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -56,15 +57,13 @@ function enterProject(id: number) {
 }
 
 async function onDeleteProject(id: number, name: string) {
-  try {
-    await ElMessageBox.confirm(
-      `删除项目「${name}」将同时删除其下全部目录与用例，此操作不可恢复。`,
-      "确认删除项目",
-      { confirmButtonText: "删除", cancelButtonText: "取消", type: "warning" },
-    )
-  } catch {
-    return
-  }
+  const confirmed = await confirmDecision({
+    title: "确认删除项目",
+    message: `删除项目「${name}」将同时删除其下全部目录与用例，此操作不可恢复。`,
+    severity: "danger",
+    confirmText: "删除",
+  })
+  if (!confirmed) return
   await removeProject(id)
 }
 </script>
@@ -115,11 +114,12 @@ async function onDeleteProject(id: number, name: string) {
       </div>
     </div>
 
-    <el-dialog
+    <FormDialog
       v-model="createDialogVisible"
       title="新建项目"
-      width="440px"
-      :close-on-click-modal="false"
+      submit-text="创建"
+      :submitting="creating"
+      @submit="confirmCreate"
     >
       <el-form
         ref="createFormRef"
@@ -152,15 +152,7 @@ async function onDeleteProject(id: number, name: string) {
           />
         </el-form-item>
       </el-form>
-      <template #footer>
-        <div class="create-dialog__actions">
-          <DoodleBtn tone="paper" @click="createDialogVisible = false">取消</DoodleBtn>
-          <DoodleBtn tone="yellow" :disabled="creating" @click="confirmCreate">
-            {{ creating ? "创建中…" : "创建" }}
-          </DoodleBtn>
-        </div>
-      </template>
-    </el-dialog>
+    </FormDialog>
   </div>
 </template>
 
@@ -173,12 +165,6 @@ async function onDeleteProject(id: number, name: string) {
   display: flex;
   justify-content: flex-end;
   margin-bottom: var(--app-space-sm);
-}
-
-.create-dialog__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--app-space-sm);
 }
 
 .project-divider {

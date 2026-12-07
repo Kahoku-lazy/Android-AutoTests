@@ -155,6 +155,8 @@ function close(): void {
   emit("close")
 }
 
+defineExpose({ run, close, running, canRun })
+
 function goAssistant(): void {
   close()
   void router.push("/ai-assistant")
@@ -340,10 +342,6 @@ async function run(): Promise<void> {
           <template v-else-if="isUi">里程碑已就绪 · 可以开始</template>
           <template v-else>材料已就绪 · 可以开始</template>
         </p>
-        <div class="task-create__btns">
-          <DoodleBtn tone="paper" @click="close">取消</DoodleBtn>
-          <DoodleBtn tone="teal" :disabled="!canRun" @click="run">开始运行</DoodleBtn>
-        </div>
       </div>
     </template>
   </div>

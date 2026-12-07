@@ -7,38 +7,40 @@
   </el-button>
 </template>
 
-<script setup>
-import { ElMessageBox } from "element-plus"
+<script setup lang="ts">
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import { confirmDecision, type ConfirmSeverity, type DecisionOptions } from "./confirm"
 
 defineOptions({ inheritAttrs: false })
 
-const props = defineProps({
-  message: { type: String, required: true },
+const props = withDefaults(
+  defineProps<{
+    message: string
+    title?: string
+    confirmText?: string
+    severity?: ConfirmSeverity
+    doodle?: boolean
+    disabled?: boolean
+  }>(),
+  { title: "确认操作", confirmText: "确认", severity: "danger", doodle: false, disabled: false },
+)
 
-  title: { type: String, default: "确认操作" },
+const emit = defineEmits<{
+  confirm: []
+  cancel: []
+}>()
 
-  confirmText: { type: String, default: "确定" },
+function buildOptions(): DecisionOptions {
+  const base = { title: props.title, message: props.message, confirmText: props.confirmText }
+  return props.severity === "danger"
+    ? { ...base, severity: "danger" }
+    : { ...base, severity: props.severity }
+}
 
-  type: { type: String, default: "warning" },
-
-  doodle: { type: Boolean, default: false },
-  disabled: { type: Boolean, default: false },
-})
-
-const emit = defineEmits(["confirm", "cancel"])
-
-async function handleClick() {
+async function handleClick(): Promise<void> {
   if (props.disabled) return
-  try {
-    await ElMessageBox.confirm(props.message, props.title, {
-      confirmButtonText: props.confirmText,
-      cancelButtonText: "取消",
-      type: props.type,
-    })
-    emit("confirm")
-  } catch {
-    emit("cancel")
-  }
+  const confirmed = await confirmDecision(buildOptions())
+  if (confirmed) emit("confirm")
+  else emit("cancel")
 }
 </script>

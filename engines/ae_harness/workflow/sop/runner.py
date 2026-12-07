@@ -13,6 +13,7 @@ from engines.ae_harness.event import (
     AgentEventRecorder,
     HtmlReportRenderer,
     RunRecord,
+    write_run_document,
 )
 
 from .spec import SopSpec
@@ -144,6 +145,7 @@ async def run_sop(
     if render_report:
         painter = renderer or HtmlReportRenderer()
         painter.save(record)
+        write_run_document(record)
 
     outcomes: list[StepOutcome] = []
     for step, state in zip(spec.steps, engine.state.steps):

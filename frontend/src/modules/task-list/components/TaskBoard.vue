@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
+import { useRouter } from "vue-router"
 import { ElMessage } from "element-plus"
 import AppTable from "@/shared/components/AppTable.vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import ConfirmButton from "@/shared/components/patterns/ConfirmButton.vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import { usePagination } from "@/shared/composables/usePagination"
 import {
   TASK_DEFAULT_PAGE_SIZE,
@@ -27,8 +28,12 @@ import {
 import { fetchTaskReport } from "../api/tasks"
 import { useTaskList } from "../composables/useTaskList"
 import TaskCreateDialog from "./TaskCreateDialog.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import TaskStatsStrip from "./TaskStatsStrip.vue"
+import { reportRoute, reportViewKind } from "@/shared/helpers/report-view"
 import type { TaskRecord } from "@/shared/types/ai"
+
+const router = useRouter()
 
 const STATUS_OPTIONS = ["pending", "running", "success", "failed", "interrupted", "cancelled"]
 const COLUMNS = [
@@ -50,6 +55,15 @@ const COLUMNS = [
 const workflowId = ref("all")
 const statusFilter = ref("")
 const createOpen = ref(false)
+
+interface TaskCreateHandle {
+  run: () => Promise<void>
+  close: () => void
+  running: boolean
+  canRun: boolean
+}
+
+const createRef = ref<TaskCreateHandle | null>(null)
 const {
   tasks,
   workflows,
@@ -99,6 +113,10 @@ async function onCreated(): Promise<void> {
 
 async function openReport(task: TaskRecord) {
   if (!task.report_run || !task.report_name) return
+  if (reportViewKind(task.report_name, task.view_kind) === "document") {
+    await router.push(reportRoute(task.report_run, task.report_name))
+    return
+  }
   try {
     const content = await fetchTaskReport(task.report_run, task.report_name)
     if (!content) {
@@ -121,21 +139,32 @@ async function openReport(task: TaskRecord) {
 
   <section class="doc-section task-table-section">
     <div class="task-toolbar">
-      <DoodleBtn tone="teal" @click="createOpen = true">新建任务</DoodleBtn>
-      <el-select v-model="workflowId" placeholder="工作流" class="task-workflow-filter">
-        <el-option v-for="tab in workflowTabs" :key="tab.key" :label="tab.label" :value="tab.key" />
-      </el-select>
-      <el-select v-model="statusFilter" clearable placeholder="执行状态" class="task-status-filter">
-        <el-option
-          v-for="key in STATUS_OPTIONS"
-          :key="key"
-          :label="TASK_STATUS_LABELS[key]"
-          :value="key"
-        />
-      </el-select>
+      <button type="button" class="control-key control-key--primary" @click="createOpen = true">
+        新建任务
+      </button>
+      <div class="control-select task-workflow-filter">
+        <el-select v-model="workflowId" placeholder="工作流">
+          <el-option
+            v-for="tab in workflowTabs"
+            :key="tab.key"
+            :label="tab.label"
+            :value="tab.key"
+          />
+        </el-select>
+      </div>
+      <div class="control-select task-status-filter">
+        <el-select v-model="statusFilter" clearable placeholder="执行状态">
+          <el-option
+            v-for="key in STATUS_OPTIONS"
+            :key="key"
+            :label="TASK_STATUS_LABELS[key]"
+            :value="key"
+          />
+        </el-select>
+      </div>
       <ConfirmButton
-        type="warning"
-        danger
+        severity="danger"
+        type="danger"
         plain
         message="将删除全部任务记录，且不可恢复。确认清空？"
         title="调试 · 清空任务"
@@ -153,22 +182,50 @@ async function openReport(task: TaskRecord) {
         >第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ visibleTasks.length }} 条</span
       >
       <div class="page-nav">
-        <button
-          type="button"
-          class="page-nav-btn"
-          :disabled="currentPage <= 1"
-          @click="goPage(currentPage - 1)"
-        >
-          上一页
-        </button>
-        <button
-          type="button"
-          class="page-nav-btn"
-          :disabled="currentPage >= totalPages"
-          @click="goPage(currentPage + 1)"
-        >
-          下一页
-        </button>
+        <AppTooltip content="上一页">
+          <button
+            type="button"
+            class="control-key control-key--lg"
+            aria-label="上一页"
+            :disabled="currentPage <= 1"
+            @click="goPage(currentPage - 1)"
+          >
+            <svg
+              class="control-key__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 5 8 12l7 7" />
+            </svg>
+          </button>
+        </AppTooltip>
+        <AppTooltip content="下一页">
+          <button
+            type="button"
+            class="control-key control-key--lg"
+            aria-label="下一页"
+            :disabled="currentPage >= totalPages"
+            @click="goPage(currentPage + 1)"
+          >
+            <svg
+              class="control-key__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </AppTooltip>
       </div>
     </div>
 
@@ -195,9 +252,9 @@ async function openReport(task: TaskRecord) {
         </span>
       </template>
       <template #cell-case_label="{ record }">
-        <span class="case-label" :title="caseHover(record.case_rows)">{{
-          record.case_label || "—"
-        }}</span>
+        <AppTooltip :content="caseHover(record.case_rows)">
+          <span class="case-label">{{ record.case_label || "—" }}</span>
+        </AppTooltip>
       </template>
       <template #cell-orchestration="{ record }">{{
         orchestrationLabel(record.orchestration || "")
@@ -211,15 +268,12 @@ async function openReport(task: TaskRecord) {
       <template #cell-device="{ record }">{{ deviceDisplay(record) }}</template>
       <template #cell-attachment="{ record }">{{ record.attachment_filename || "—" }}</template>
       <template #cell-created_by_name="{ record }">
-        <span
-          v-if="record.created_by_name"
-          class="creator-tag"
-          :style="creatorPenVars(record.created_by_name)"
-          :title="record.created_by_name"
-        >
-          <i class="creator-tag__dot" aria-hidden="true" />
-          <span class="creator-tag__name">{{ record.created_by_name }}</span>
-        </span>
+        <AppTooltip v-if="record.created_by_name" :content="record.created_by_name">
+          <span class="creator-tag" :style="creatorPenVars(record.created_by_name)">
+            <i class="creator-tag__dot" aria-hidden="true" />
+            <span class="creator-tag__name">{{ record.created_by_name }}</span>
+          </span>
+        </AppTooltip>
         <span v-else>{{ formatTaskCreator(record.created_by_name) }}</span>
       </template>
       <template #cell-duration="{ record }">{{
@@ -227,26 +281,32 @@ async function openReport(task: TaskRecord) {
       }}</template>
       <template #cell-cost="{ record }">{{ formatTaskCost(record.deepseek_cost) }}</template>
       <template #cell-actions="{ record }">
-        <DoodleBtn
+        <button
           v-if="taskStatusTone(record.status) === 'running'"
-          tone="danger"
+          type="button"
+          class="control-key control-key--danger"
           :disabled="cancellingId === record.id"
           @click="cancel(record)"
-          >关闭</DoodleBtn
         >
-        <DoodleBtn
+          关闭
+        </button>
+        <button
           v-if="canRerun(record)"
-          tone="yellow"
+          type="button"
+          class="control-key control-key--primary"
           :disabled="rerunningId === record.id"
           @click="rerun(record)"
-          >重新执行</DoodleBtn
         >
-        <DoodleBtn
+          重新执行
+        </button>
+        <button
           v-if="record.report_run && record.report_name"
-          tone="teal"
+          type="button"
+          class="control-key"
           @click="openReport(record)"
-          >报告</DoodleBtn
         >
+          报告
+        </button>
       </template>
       <template #empty>
         <EmptyState icon="☰" :text="emptyCopy.text" :hint="emptyCopy.hint" />
@@ -254,9 +314,23 @@ async function openReport(task: TaskRecord) {
     </AppTable>
   </section>
 
-  <el-dialog v-model="createOpen" title="新建任务" width="min(960px, 92vw)" destroy-on-close>
-    <TaskCreateDialog v-if="createOpen" @close="createOpen = false" @submitted="onCreated" />
-  </el-dialog>
+  <FormDialog
+    v-model="createOpen"
+    title="新建任务"
+    size="wide"
+    submit-text="开始运行"
+    :submitting="createRef?.running"
+    :submit-disabled="!createRef?.canRun"
+    @submit="createRef?.run()"
+    @cancel="createOpen = false"
+  >
+    <TaskCreateDialog
+      v-if="createOpen"
+      ref="createRef"
+      @close="createOpen = false"
+      @submitted="onCreated"
+    />
+  </FormDialog>
 </template>
 
 <style scoped>
@@ -306,26 +380,6 @@ async function openReport(task: TaskRecord) {
   display: flex;
   gap: var(--app-space-sm);
   margin-left: auto;
-}
-.page-nav-btn {
-  min-width: 36px;
-  padding: var(--app-space-xs) 10px;
-  border: 2px solid var(--ink);
-  border-radius: 2px;
-  background: var(--c-workflow);
-  color: var(--app-text-primary);
-  font-family: var(--app-font);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  box-shadow: 2px 2px 0 0 var(--ink);
-}
-
-.page-nav-btn:disabled {
-  background: var(--app-bg-subtle);
-  border-color: var(--app-border-strong);
-  color: var(--app-text-secondary);
-  box-shadow: none;
-  cursor: not-allowed;
 }
 .page-info {
   color: var(--app-text-secondary);

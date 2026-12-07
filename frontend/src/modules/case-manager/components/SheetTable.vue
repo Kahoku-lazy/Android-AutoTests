@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppTable from "@/shared/components/AppTable.vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import SheetGroupCell from "./SheetGroupCell.vue"
 import CaseChip from "./CaseChip.vue"
@@ -43,7 +44,9 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
   >
     <template #cell-id="{ row }">
       <SheetGroupCell v-if="isGroupHeader(row)" :name="row.__group" :count="row.__count" />
-      <code v-else class="case-id" :title="row.id">{{ row.id }}</code>
+      <AppTooltip v-else :content="row.id"
+        ><code class="case-id">{{ row.id }}</code></AppTooltip
+      >
     </template>
     <template #cell-priority="{ row }">
       <SheetGroupCell v-if="isGroupHeader(row)" :name="row.__group" :count="row.__count" />
@@ -68,7 +71,9 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
     </template>
     <template #cell-title="{ row }">
       <SheetGroupCell v-if="isGroupHeader(row)" :name="row.__group" :count="row.__count" />
-      <span v-else class="case-title" :title="row.title">{{ row.title }}</span>
+      <AppTooltip v-else :content="row.title">
+        <span class="case-title">{{ row.title }}</span>
+      </AppTooltip>
     </template>
     <template #cell-steps="{ row }">
       <SheetGroupCell v-if="isGroupHeader(row)" :name="row.__group" :count="row.__count" />
@@ -76,9 +81,11 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
     </template>
     <template #cell-updated_at="{ row }">
       <SheetGroupCell v-if="isGroupHeader(row)" :name="row.__group" :count="row.__count" />
-      <span v-else class="case-time" :title="formatDateTime(row.updated_at)">
-        {{ formatRelativeTime(row.updated_at) }}
-      </span>
+      <AppTooltip v-else :content="formatDateTime(row.updated_at)">
+        <span class="case-time">
+          {{ formatRelativeTime(row.updated_at) }}
+        </span>
+      </AppTooltip>
     </template>
     <template #cell-actions="{ row }">
       <DoodleBtn tone="paper" @click.stop="emit('open', row)">编辑</DoodleBtn>

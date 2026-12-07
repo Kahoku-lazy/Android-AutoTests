@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppTooltip from "@/shared/components/AppTooltip.vue"
+
 withDefaults(
   defineProps<{
     tone: string
@@ -11,7 +13,9 @@ withDefaults(
 </script>
 
 <template>
-  <span class="case-chip" :class="`case-chip--${tone}`" :title="hint || undefined">{{ text }}</span>
+  <AppTooltip :content="hint || ''" :disabled="!hint">
+    <span class="case-chip" :class="`case-chip--${tone}`">{{ text }}</span>
+  </AppTooltip>
 </template>
 
 <style scoped>

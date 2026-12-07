@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import type { DeviceRecord } from "@/shared/types/device"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import { isRunnerOccupied } from "@/shared/helpers/deviceOccupancy"
 
 const props = defineProps<{
@@ -40,7 +41,9 @@ function onCommand(command: string) {
       {{ device.locked ? "已锁定" : "公开" }}
     </button>
     <el-dropdown v-if="hasSecondary" trigger="click" placement="bottom-end" @command="onCommand">
-      <button type="button" class="act-more" aria-label="更多操作" title="更多操作">⋯</button>
+      <AppTooltip content="更多操作">
+        <button type="button" class="act-more" aria-label="更多操作">⋯</button>
+      </AppTooltip>
       <template #dropdown>
         <el-dropdown-menu>
           <el-dropdown-item v-if="canRelease" command="release">强制释放</el-dropdown-item>

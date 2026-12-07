@@ -14,6 +14,7 @@ const sopRow: SopReportRow = {
   source: "sop",
   report_run: "20261118_102159",
   report_name: "20261118_102159_sop_bound.html",
+  view_kind: "legacy_html",
   task_id: 173,
   task_title: "H6810 全功能测试",
   case_label: "定时 · 共 2 条",
@@ -30,6 +31,7 @@ const agentRow: AgentReportRow = {
   assistant_name: "涂鸦小助手",
   thread_id: "53c17538d163aeb4",
   report_id: "20261116_180702",
+  view_kind: "legacy_html",
   summary: "已完成回到桌面",
   created_at: "2026-11-16T18:07:02+08:00",
 }

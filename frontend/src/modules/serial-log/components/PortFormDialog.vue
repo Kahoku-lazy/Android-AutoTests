@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from "vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import { validatePortForm } from "../helpers/port-form"
 import type { PortFormPayload } from "../helpers/port-form"
 import type { LogPortRow } from "../api"
@@ -82,12 +82,14 @@ function onSubmit(): void {
 </script>
 
 <template>
-  <el-dialog
+  <FormDialog
     :model-value="visible"
     :title="editRow ? PORT_FORM_TITLE_EDIT : PORT_FORM_TITLE_ADD"
-    width="480px"
-    :close-on-click-modal="false"
+    :submit-text="saving ? PORT_FORM_SAVING : PORT_FORM_SAVE"
+    :submit-disabled="saving"
     @update:model-value="onVisibleChange"
+    @submit="onSubmit"
+    @cancel="emit('close')"
   >
     <div class="sketch-kit pf-body">
       <p class="pf-sub">{{ editRow ? PORT_FORM_SUB_EDIT : PORT_FORM_SUB_ADD }}</p>
@@ -129,16 +131,8 @@ function onSubmit(): void {
         </div>
       </div>
       <p class="pf-err" role="alert">{{ localError || error }}</p>
-      <div class="sketch-form__actions">
-        <DoodleBtn tone="paper" :disabled="saving" @click="emit('close')">
-          {{ PORT_FORM_CANCEL }}
-        </DoodleBtn>
-        <DoodleBtn tone="teal" :disabled="saving" @click="onSubmit">
-          {{ saving ? PORT_FORM_SAVING : PORT_FORM_SAVE }}
-        </DoodleBtn>
-      </div>
     </div>
-  </el-dialog>
+  </FormDialog>
 </template>
 
 <style src="./PortFormDialog.style.css" scoped></style>

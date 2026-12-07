@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { statusTag } from "../helpers"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import { isExecutionOccupied } from "@/shared/helpers/deviceOccupancy"
 import type { DeviceRecord } from "@/shared/types/device"
 
@@ -13,12 +14,12 @@ defineProps<{
     <el-tag :type="statusTag(device.status).type" size="small" effect="dark" round>{{
       statusTag(device.status).text
     }}</el-tag>
-    <el-tooltip v-if="isExecutionOccupied(device)" :content="device.occupied_by" placement="top">
+    <AppTooltip v-if="isExecutionOccupied(device)" :content="device.occupied_by">
       <span class="badge badge-exec">执行中</span>
-    </el-tooltip>
-    <el-tooltip v-else-if="device.occupied_by" :content="device.occupied_by" placement="top">
+    </AppTooltip>
+    <AppTooltip v-else-if="device.occupied_by" :content="device.occupied_by">
       <span class="badge badge-process">占用中: {{ device.occupied_by }}</span>
-    </el-tooltip>
+    </AppTooltip>
     <span v-else-if="device.locked_by" class="badge badge-locked">
       已绑定: {{ device.locked_by }}
     </span>

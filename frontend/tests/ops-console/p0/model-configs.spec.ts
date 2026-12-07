@@ -24,7 +24,7 @@ import ModelConfigs from "@/modules/ops-console/model-configs.vue"
 
 const ElDrawerStub = {
   props: ["modelValue", "title"],
-  template: `<div v-if="modelValue" class="stub-drawer"><slot /></div>`,
+  template: `<div v-if="modelValue" class="stub-drawer"><slot /><slot name="footer" /></div>`,
 }
 
 const ElSelectStub = {

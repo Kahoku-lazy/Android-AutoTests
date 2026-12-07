@@ -1,5 +1,6 @@
 import { onBeforeUnmount, ref } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import { fetchLogPortLines, fetchLogPorts, toggleLogPort } from "../api"
 import type { LogPortLine, LogPortRow } from "../api"
 import {
@@ -50,15 +51,13 @@ export function useLogPorts() {
   async function setEnabled(row: LogPortRow, enabled: boolean): Promise<void> {
     if (togglingPort.value === row.port) return
     if (!enabled) {
-      try {
-        await ElMessageBox.confirm(LOG_DISABLE_WARNING, "关闭监听", {
-          type: "warning",
-          confirmButtonText: "关闭监听",
-          cancelButtonText: "取消",
-        })
-      } catch {
-        return
-      }
+      const confirmed = await confirmDecision({
+        title: "关闭监听",
+        message: LOG_DISABLE_WARNING,
+        severity: "warning",
+        confirmText: "关闭监听",
+      })
+      if (!confirmed) return
     }
     togglingPort.value = row.port
     try {

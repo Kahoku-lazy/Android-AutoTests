@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import AssistantSkillsPicker from "./AssistantSkillsPicker.vue"
 import { formatApiError } from "@/shared/api-client"
@@ -52,6 +53,8 @@ const pickedUrl = ref("")
 const saving = ref(false)
 const deleting = ref(false)
 const error = ref("")
+
+defineExpose({ save, remove, saving, deleting })
 
 const editing = computed(() => Boolean(props.card))
 const preview = computed(() => pickedUrl.value || (clearAvatar.value ? "" : existingAvatar.value))
@@ -123,19 +126,13 @@ async function remove(): Promise<void> {
     ElMessage.warning(error.value)
     return
   }
-  try {
-    await ElMessageBox.confirm(
-      `删除「${props.card.display_name}」？名片从列表消失，已有的对话记录与历史任务不受影响。`,
-      "删除助手",
-      {
-        type: "warning",
-        confirmButtonText: "删除",
-        cancelButtonText: "取消",
-      },
-    )
-  } catch {
-    return
-  }
+  const confirmed = await confirmDecision({
+    title: "删除助手",
+    message: `删除「${props.card.display_name}」？名片从列表消失，已有的对话记录与历史任务不受影响。`,
+    severity: "danger",
+    confirmText: "删除",
+  })
+  if (!confirmed) return
   deleting.value = true
   try {
     await deleteAssistant(props.card.assistant_id)
@@ -293,15 +290,6 @@ async function save(): Promise<void> {
     <AssistantSkillsPicker v-model="form.skills" :catalog="skillCatalog" />
 
     <p v-if="error" class="assistant-editor__error">{{ error }}</p>
-
-    <div class="assistant-editor__actions">
-      <DoodleBtn v-if="editing" tone="danger" :disabled="deleting" @click="remove">删除</DoodleBtn>
-      <span class="assistant-editor__spacer" />
-      <DoodleBtn tone="paper" @click="emit('close')">取消</DoodleBtn>
-      <DoodleBtn tone="yellow" :disabled="saving" @click="save">{{
-        editing ? "保存" : "创建"
-      }}</DoodleBtn>
-    </div>
   </div>
 </template>
 

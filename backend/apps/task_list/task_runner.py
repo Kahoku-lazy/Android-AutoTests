@@ -174,6 +174,9 @@ def _report_locator(report_path) -> dict:
         "report_run": parts[0] if parts else "",
         "report_name": parts[-1] if parts else "",
         "report_path": path.as_posix(),
+        "view_kind": ("document" if str(parts[-1]).endswith(".report.json") else "legacy_html")
+        if parts
+        else "legacy_html",
     }
 
 

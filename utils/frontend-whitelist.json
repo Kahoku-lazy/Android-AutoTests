@@ -78,6 +78,12 @@
       "lines": 527,
       "plan": "待拆分",
       "added": "2026-10-20"
+    },
+    {
+      "file": "frontend/src/modules/report-generator/viewer/index.vue",
+      "lines": 502,
+      "plan": "超 500 仅 2 行，模板与样式之间的空行被 prettier 固定，无法再压；下次改该页时把一个区块拆成子组件",
+      "added": "2026-12-04"
     }
   ]
 }

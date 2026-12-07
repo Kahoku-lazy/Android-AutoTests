@@ -1,3 +1,7 @@
+import base64
+
+from django.core import signing
+from django.http import HttpResponse
 from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -41,7 +45,14 @@ def _visible_thread(thread_id: str, user_id: str):
     thread = api.get_thread(thread_id)
     if thread is None:
         return None
-    _visible_card(thread.assistant_id, user_id)
+    if thread.assistant_id:
+        _visible_card(thread.assistant_id, user_id)
+    owner = str(thread.user_id or "")
+    if owner:
+        if owner != str(user_id):
+            return None
+    elif not is_assistant_author(user_id):
+        return None
     return thread
 
 
@@ -152,32 +163,6 @@ class AssistantViewSet(viewsets.ModelViewSet):
             raise PermissionDenied("Forbidden")
 
 
-class AssistantThreadView(APIView):
-    @extend_schema(operation_id="ai_assistant_threads_list", responses=OpenApiTypes.OBJECT)
-    def get(self, request, assistant_id: str):
-        card = _visible_card(assistant_id, _user_id(request))
-        return Response(
-            [
-                {
-                    "thread_id": item.thread_id,
-                    "status": item.status,
-                    "title": item.title,
-                }
-                for item in api.list_threads(card.assistant_id)
-            ]
-        )
-
-    @extend_schema(
-        operation_id="ai_assistant_threads_create", request=None, responses=OpenApiTypes.OBJECT
-    )
-    def post(self, request, assistant_id: str):
-        card = _visible_card(assistant_id, _user_id(request))
-        thread = api.create_thread(card.assistant_id, _user_id(request))
-        return Response(
-            {"thread_id": thread.thread_id, "status": thread.status}, status=status.HTTP_201_CREATED
-        )
-
-
 class AssistantThreadLogView(APIView):
     def get_permissions(self):
         if self.kwargs.get("report_id"):
@@ -240,17 +225,65 @@ class AssistantThreadLogFileView(APIView):
         return Response({"ticket": issue_log_ticket(thread_id, report_id)})
 
 
+class AssistantThreadStreamView(APIView):
+    @extend_schema(operation_id="ai_assistant_thread_stream", responses=OpenApiTypes.OBJECT)
+    def get(self, request, thread_id: str):
+        thread = _visible_thread(thread_id, _user_id(request))
+        if thread is None:
+            return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            after = max(0, int(request.query_params.get("after") or 0))
+        except (TypeError, ValueError):
+            after = 0
+        rows, seq = api.read_thread_stream(thread, after)
+        return Response(
+            {
+                "thread_id": thread.thread_id,
+                "status": thread.status,
+                "seq": seq,
+                "rows": rows,
+            }
+        )
+
+
 class AssistantThreadDetailView(APIView):
     @extend_schema(operation_id="ai_assistant_thread_detail", responses=OpenApiTypes.OBJECT)
     def get(self, request, thread_id: str):
         thread = _visible_thread(thread_id, _user_id(request))
         if thread is None:
             return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
+        if api.interrupt_if_stale(thread):
+            thread.refresh_from_db(fields=["status", "updated_at"])
+        limit_raw = request.query_params.get("limit")
+        if limit_raw:
+            try:
+                limit = max(1, min(100, int(limit_raw)))
+            except (TypeError, ValueError):
+                limit = 50
+            before_raw = request.query_params.get("before") or "0"
+            try:
+                before = max(0, int(before_raw))
+            except (TypeError, ValueError):
+                before = 0
+            page = api.message_page(thread, before=before, limit=limit)
+            return Response(
+                {
+                    "thread_id": thread.thread_id,
+                    "status": thread.status,
+                    "closed_at": thread.closed_at,
+                    "messages": page["messages"],
+                    "has_more": page["has_more"],
+                    "next_before": page["next_before"],
+                }
+            )
         return Response(
             {
                 "thread_id": thread.thread_id,
                 "status": thread.status,
+                "closed_at": thread.closed_at,
                 "messages": api.message_rows(thread),
+                "has_more": False,
+                "next_before": 0,
             }
         )
 
@@ -285,7 +318,15 @@ class AssistantThreadDetailView(APIView):
         if thread.status == "running":
             return Response({"message": "这一轮还在跑"}, status=status.HTTP_409_CONFLICT)
         try:
-            api.send_message(thread, content, attachment_ids)
+            api.send_message(
+                thread,
+                content,
+                attachment_ids,
+                user_id=_user_id(request),
+                assistant_id=str(request.data.get("assistant_id") or "").strip(),
+            )
+        except api.ThreadBusyError as exc:
+            return Response({"message": str(exc)}, status=status.HTTP_409_CONFLICT)
         except api.AttachmentRejectedError as exc:
             return Response({"message": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except api.AssistantRoleMissingError as exc:
@@ -299,11 +340,41 @@ class AssistantThreadDetailView(APIView):
         thread = _visible_thread(thread_id, _user_id(request))
         if thread is None:
             return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
-        from engines.backend_bridge.agents.thread_run import request_thread_cancel
-
-        request_thread_cancel(thread_id)
         api.cancel_thread(thread)
         return Response({"thread_id": thread_id, "status": thread.status})
+
+
+class AssistantSessionView(APIView):
+    @extend_schema(operation_id="ai_assistant_sessions_list", responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        user_id = _user_id(request)
+        include_closed = str(request.query_params.get("include_closed") or "").lower() in {
+            "1",
+            "true",
+        }
+        return Response(
+            [
+                {
+                    "thread_id": item.thread_id,
+                    "status": item.status,
+                    "title": item.title,
+                    "assistant_id": item.assistant_id,
+                    "closed_at": item.closed_at,
+                    "updated_at": item.updated_at,
+                }
+                for item in api.list_sessions(user_id, include_closed=include_closed)
+            ]
+        )
+
+    @extend_schema(
+        operation_id="ai_assistant_sessions_create", request=None, responses=OpenApiTypes.OBJECT
+    )
+    def post(self, request):
+        thread = api.create_thread("", _user_id(request))
+        return Response(
+            {"thread_id": thread.thread_id, "status": thread.status},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class AssistantThreadAttachmentView(APIView):
@@ -323,7 +394,41 @@ class AssistantThreadAttachmentView(APIView):
             row = api.save_thread_attachment(thread, upload.name, upload.read())
         except api.AttachmentRejectedError as exc:
             return Response({"message": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response({"attachment": api.attachment_row(row)}, status=status.HTTP_201_CREATED)
+        return Response(
+            {"attachment": api.attachment_row(row, thread_id=thread.thread_id)},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AssistantAttachmentThumbView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="ai_assistant_thread_attachment_thumb", responses=OpenApiTypes.BINARY
+    )
+    def get(self, request, thread_id: str, attachment_id: int):
+        from backend.apps.ai_assistant.services.assistant_attachments import (
+            THUMB_SALT,
+            THUMB_TTL_S,
+        )
+
+        try:
+            payload = signing.loads(
+                str(request.query_params.get("sig") or ""),
+                salt=THUMB_SALT,
+                max_age=THUMB_TTL_S,
+            )
+        except signing.BadSignature:
+            return Response({"message": "凭证无效"}, status=status.HTTP_401_UNAUTHORIZED)
+        if payload.get("thread") != thread_id or payload.get("attachment") != attachment_id:
+            return Response({"message": "凭证无效"}, status=status.HTTP_401_UNAUTHORIZED)
+        thread = api.get_thread(thread_id)
+        if thread is None:
+            return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
+        row = api.find_thread_attachment(thread, attachment_id)
+        if row is None or not row.thumb:
+            return Response({"message": "缩略图不存在"}, status=status.HTTP_404_NOT_FOUND)
+        return HttpResponse(base64.b64decode(row.thumb), content_type="image/jpeg")
 
 
 class AssistantThreadAttachmentDeleteView(APIView):
@@ -343,9 +448,7 @@ class AssistantThreadDeleteView(APIView):
         thread = _visible_thread(thread_id, _user_id(request))
         if thread is None:
             return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
-        from engines.backend_bridge.agents.thread_run import request_thread_cancel
-
-        request_thread_cancel(thread_id)
+        api.cancel_thread(thread)
         api.delete_thread(thread)
         return Response({"thread_id": thread_id, "deleted": True})
 

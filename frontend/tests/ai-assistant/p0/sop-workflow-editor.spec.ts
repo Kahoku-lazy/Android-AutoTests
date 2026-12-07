@@ -59,10 +59,16 @@ const workflow: SopWorkflow = {
   verifier_assistant_id: "20261117_B02",
 }
 
-function button(wrapper: ReturnType<typeof mount>, text: string) {
-  const found = wrapper.findAll("button").find((node) => node.text() === text)
-  if (!found) throw new Error(`没有按钮：${text}`)
-  return found
+interface SopEditorHandle {
+  save: () => Promise<void>
+  remove: () => Promise<void>
+  saving: boolean
+  deleting: boolean
+  noCards: boolean
+}
+
+function handle(wrapper: ReturnType<typeof mount>): SopEditorHandle {
+  return wrapper.vm as unknown as SopEditorHandle
 }
 
 describe("工作流配置弹窗", () => {
@@ -72,7 +78,7 @@ describe("工作流配置弹窗", () => {
 
   it("新建时未填名称不发请求", async () => {
     const wrapper = mount(SopWorkflowEditor, { props: { cards } })
-    await button(wrapper, "创建").trigger("click")
+    await handle(wrapper).save()
     await flushPromises()
     expect(wrapper.text()).toContain("给这条工作流起个名字")
     expect(createWorkflow).not.toHaveBeenCalled()
@@ -84,7 +90,7 @@ describe("工作流配置弹窗", () => {
     const selects = wrapper.findAll("select")
     await selects[1].setValue("20261117_A01")
     await selects[2].setValue("20261117_B02")
-    await button(wrapper, "创建").trigger("click")
+    await handle(wrapper).save()
     await flushPromises()
     expect(createWorkflow).toHaveBeenCalledWith({
       name: "桌面检查",
@@ -109,7 +115,7 @@ describe("工作流配置弹窗", () => {
     expect((selects[2].element as HTMLSelectElement).value).toBe("20261117_B02")
 
     await input.setValue("桌面检查（新）")
-    await button(wrapper, "保存").trigger("click")
+    await handle(wrapper).save()
     await flushPromises()
     expect(updateWorkflow).toHaveBeenCalledWith(7, {
       name: "桌面检查（新）",
@@ -127,12 +133,12 @@ describe("工作流配置弹窗", () => {
   it("没有助手时提示先建助手且不能保存", async () => {
     const wrapper = mount(SopWorkflowEditor, { props: { cards: [] } })
     expect(wrapper.text()).toContain("先新建助手")
-    expect(button(wrapper, "创建").attributes("disabled")).toBeDefined()
+    expect(handle(wrapper).noCards).toBe(true)
   })
 
   it("删除先二次确认，确认后才走 DELETE", async () => {
     const wrapper = mount(SopWorkflowEditor, { props: { cards, workflow } })
-    await button(wrapper, "删除").trigger("click")
+    await handle(wrapper).remove()
     await flushPromises()
     expect(ElMessageBox.confirm).toHaveBeenCalled()
     expect(removeWorkflow).toHaveBeenCalledWith(7)

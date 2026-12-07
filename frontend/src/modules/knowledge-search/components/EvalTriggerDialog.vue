@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from "vue"
-import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import { fetchEvalModelConfigs } from "../api"
 import {
   KS_EVAL_DIALOG_TITLE,
@@ -57,7 +57,13 @@ function onSubmit() {
 </script>
 
 <template>
-  <el-dialog v-model="visible" :title="KS_EVAL_DIALOG_TITLE" width="520px" append-to-body>
+  <FormDialog
+    v-model="visible"
+    :title="KS_EVAL_DIALOG_TITLE"
+    submit-text="发起"
+    :submit-disabled="!canSubmit"
+    @submit="onSubmit"
+  >
     <el-form label-width="88px" label-position="left">
       <el-form-item label="模块" required>
         <el-select v-model="form.module_id" placeholder="选择要评测的模块">
@@ -93,11 +99,7 @@ function onSubmit() {
       {{ estimate.chat_output_tokens }} tokens · 检索嵌入 ≈ {{ estimate.embedding_tokens }} tokens
     </p>
     <p class="ks-trigger__note">{{ KS_EVAL_ESTIMATE_NOTE }}</p>
-    <template #footer>
-      <DoodleBtn @click="visible = false">取消</DoodleBtn>
-      <DoodleBtn tone="teal" :disabled="!canSubmit" @click="onSubmit">发起</DoodleBtn>
-    </template>
-  </el-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>

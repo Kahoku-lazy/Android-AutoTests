@@ -113,6 +113,7 @@ class AgentEventRecorder:
         self._failed = 0
         self._screens = 0
         self._final = ""
+        self._final_parts: list[str] = []
         self._note = ""
         self._phase = ""
         self._task = ""
@@ -217,6 +218,7 @@ class AgentEventRecorder:
         self._failed = 0
         self._screens = 0
         self._final = ""
+        self._final_parts = []
         self._note = ""
         self._phase = ""
         self._task = task
@@ -394,13 +396,15 @@ class AgentEventRecorder:
                 if not remainder:
                     return
                 row["text"] = _shrink(remainder, None if self._full else _MAX_TEXT)
-                self._final = remainder
+                self._final_parts.append(remainder)
+                self._final = "\n\n".join(self._final_parts)
                 self._note = remainder
                 self._write(row)
                 return
             row["text"] = _shrink(text, None if self._full else _MAX_TEXT)
             if text:
-                self._final = text
+                self._final_parts.append(text)
+                self._final = "\n\n".join(self._final_parts)
                 self._note = text
 
         elif kind == "HintBlockEvent":

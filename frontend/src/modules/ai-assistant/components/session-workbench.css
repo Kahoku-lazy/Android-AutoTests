@@ -1,0 +1,40 @@
+.session-workbench {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  min-height: 560px;
+  height: calc(100vh - 180px);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: var(--color-white);
+  box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--c-ai) 25%, transparent);
+  overflow: hidden;
+}
+
+.session-workbench.is-reports-open {
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(260px, 300px);
+}
+
+.session-workbench.is-rail-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.session-workbench.is-rail-collapsed.is-reports-open {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+}
+@media (max-width: 1100px) {
+  .session-workbench,
+  .session-workbench.is-reports-open {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .session-rail {
+    border-right: 0;
+    border-bottom: 1.5px solid var(--app-border-strong);
+  }
+
+  .session-reports {
+    border-left: 0;
+    border-top: 1.5px solid var(--app-border-strong);
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppTable from "@/shared/components/AppTable.vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DeviceIdentityCell from "./components/DeviceIdentityCell.vue"
 import DeviceStatusCell from "./components/DeviceStatusCell.vue"
 import DeviceActionsCell from "./components/DeviceActionsCell.vue"
@@ -70,25 +71,23 @@ const {
       <section class="device-section--list">
         <div class="device-toolbar">
           <div class="device-toolbar__right">
-            <div class="dev-mock-toggle" title="开发调试：注入 60 条模拟设备">
-              <span class="dev-mock-toggle__label">开发调试</span>
-              <el-switch :model-value="devMockEnabled" size="small" @change="toggleDevMock" />
-            </div>
-            <el-button
-              class="action-bar-btn action-bar-btn--network"
-              size="small"
-              @click="openNetworkDialog"
-            >
-              <IconWifi :size="14" /> 局域网
-            </el-button>
-            <el-button
-              class="action-bar-btn action-bar-btn--primary"
-              size="small"
-              :loading="scanning || loading"
+            <AppTooltip content="开发调试：注入 60 条模拟设备">
+              <div class="dev-mock-toggle">
+                <span class="dev-mock-toggle__label">开发调试</span>
+                <el-switch :model-value="devMockEnabled" size="small" @change="toggleDevMock" />
+              </div>
+            </AppTooltip>
+            <button type="button" class="control-key" @click="openNetworkDialog">
+              <IconWifi :size="16" /> 局域网
+            </button>
+            <button
+              type="button"
+              class="control-key control-key--primary"
+              :disabled="scanning || loading"
               @click="handleRefresh"
             >
-              <IconRefresh :size="14" /> 刷新
-            </el-button>
+              <IconRefresh :size="16" /> {{ scanning || loading ? "刷新中" : "刷新" }}
+            </button>
           </div>
         </div>
 
@@ -96,40 +95,68 @@ const {
           <span class="page-info"
             >第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ filteredDevices.length }} 台</span
           >
-          <el-select v-model="activeFilter" class="filter-select" size="small">
-            <el-option
-              v-for="tab in filterTabs"
-              :key="tab.key"
-              :value="tab.key"
-              :label="`${tab.label} · ${tab.count}`"
-            />
-          </el-select>
-          <el-input
-            v-model="searchKey"
-            class="device-search"
-            size="small"
-            clearable
-            :placeholder="SEARCH_PLACEHOLDER"
-          >
-            <template #prefix>
-              <IconSearch :size="14" />
-            </template>
-          </el-input>
+          <div class="control-select filter-select">
+            <el-select v-model="activeFilter" size="small">
+              <el-option
+                v-for="tab in filterTabs"
+                :key="tab.key"
+                :value="tab.key"
+                :label="`${tab.label} · ${tab.count}`"
+              />
+            </el-select>
+          </div>
+          <div class="control-search device-search">
+            <el-input v-model="searchKey" size="small" clearable :placeholder="SEARCH_PLACEHOLDER">
+              <template #prefix>
+                <IconSearch :size="14" />
+              </template>
+            </el-input>
+          </div>
           <div class="page-nav">
-            <el-button
-              class="wb-btn"
-              size="small"
-              :disabled="currentPage <= 1"
-              @click="goPage(currentPage - 1)"
-              >上一页</el-button
-            >
-            <el-button
-              class="wb-btn"
-              size="small"
-              :disabled="currentPage >= totalPages"
-              @click="goPage(currentPage + 1)"
-              >下一页</el-button
-            >
+            <AppTooltip content="上一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="上一页"
+                :disabled="currentPage <= 1"
+                @click="goPage(currentPage - 1)"
+              >
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 5 8 12l7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
+            <AppTooltip content="下一页">
+              <button
+                type="button"
+                class="control-key control-key--lg"
+                aria-label="下一页"
+                :disabled="currentPage >= totalPages"
+                @click="goPage(currentPage + 1)"
+              >
+                <svg
+                  class="control-key__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </AppTooltip>
           </div>
         </div>
 
@@ -176,12 +203,9 @@ const {
               >
             </template>
             <template #cell-lock_status="{ record }">
-              <span
-                v-if="record.locked_by"
-                class="vis-chip vis-chip--locked"
-                :title="`锁定者: ${record.locked_by}`"
-                >🔒 {{ record.locked_by }}</span
-              >
+              <AppTooltip v-if="record.locked_by" :content="`锁定者: ${record.locked_by}`">
+                <span class="vis-chip vis-chip--locked">🔒 {{ record.locked_by }}</span>
+              </AppTooltip>
               <span v-else class="vis-chip vis-chip--open">公开</span>
             </template>
             <template #cell-screen="{ record }">

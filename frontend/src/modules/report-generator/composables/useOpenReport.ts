@@ -1,14 +1,22 @@
 import { ElMessage } from "element-plus"
+import { useRouter, type Router } from "vue-router"
 import { issueLogTicket, threadLogUrl } from "@/modules/ai-assistant/api/assistants"
 import { fetchTaskReport } from "@/modules/task-list/api/tasks"
+import { reportRoute } from "@/shared/helpers/report-view"
 import { REPORT_MESSAGES } from "../constants"
 import type { ReportRow } from "../types"
 
 const BLOB_REVOKE_MS = 60_000
 
 export function useOpenReport() {
+  const router = useRouter()
+
   async function openReport(row: ReportRow) {
     try {
+      if (row.view_kind === "document") {
+        openDocument(row, router)
+        return
+      }
       if (row.source === "sop") {
         await openSopReport(row.report_run, row.report_name)
       } else {
@@ -20,6 +28,14 @@ export function useOpenReport() {
   }
 
   return { openReport }
+}
+
+function openDocument(row: ReportRow, router: Router) {
+  const target =
+    row.source === "sop"
+      ? reportRoute(row.report_run, row.report_name)
+      : reportRoute(row.thread_id, row.report_id)
+  void router.push(target)
 }
 
 async function openSopReport(run: string, name: string) {

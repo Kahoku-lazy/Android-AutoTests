@@ -86,6 +86,8 @@ export interface AssistantThread {
   thread_id: string
   status: string
   title: string
+  assistant_id?: string
+  closed_at?: string
 }
 
 export interface ThreadAttachment {
@@ -94,10 +96,14 @@ export interface ThreadAttachment {
   kind: "image" | "document"
   size: number
   thumb: string
+  thumb_url?: string
 }
 
 export interface ThreadMessage {
+  id?: number
   role: "user" | "assistant"
+  assistant_id?: string
+  report_id?: string
   content: string
   attachments?: ThreadAttachment[]
   created_at: string
@@ -105,6 +111,7 @@ export interface ThreadMessage {
 
 export interface ThreadLog {
   report_id: string
+  assistant_id?: string
   summary: string
 
   created_at: string

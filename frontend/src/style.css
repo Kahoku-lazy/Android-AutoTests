@@ -55,6 +55,33 @@ body {
   box-shadow: var(--comp-dialog-shadow, 4px 4px 0 0 var(--ink)) !important;
 }
 
+.el-message-box {
+  --el-messagebox-width: var(--comp-messagebox-width);
+  width: var(--comp-messagebox-width) !important;
+  background: var(--comp-messagebox-bg) !important;
+  border: var(--comp-messagebox-border) !important;
+  border-radius: var(--comp-messagebox-radius) !important;
+  box-shadow: var(--comp-messagebox-shadow) !important;
+  padding: var(--app-space-lg);
+  font-family: var(--app-font);
+}
+
+.el-message-box__title {
+  color: var(--comp-messagebox-title-ink);
+  font-size: var(--app-size-lg);
+  font-weight: var(--app-font-weight-heavy);
+}
+
+.el-message-box__content {
+  color: var(--comp-messagebox-body-ink);
+  font-size: var(--app-size-sm);
+  line-height: var(--app-line-height-relaxed);
+}
+
+.el-message-box__btns {
+  gap: var(--app-space-sm);
+}
+
 .el-button {
   font-family: var(--app-font) !important;
   border-radius: var(--app-radius-sm) !important;
@@ -68,6 +95,96 @@ body {
 }
 .el-button--primary:hover {
   background: var(--app-highlight) !important;
+}
+
+.el-button--danger {
+  background: var(--comp-btn-danger-bg) !important;
+  border: var(--comp-btn-danger-border) !important;
+  color: var(--comp-btn-danger-ink) !important;
+  box-shadow: var(--comp-btn-danger-shadow);
+  font-weight: var(--app-font-weight-heavy) !important;
+}
+
+.el-button--danger:hover,
+.el-button--danger:focus {
+  background: var(--comp-btn-danger-bg-hover) !important;
+  border-color: var(--ink) !important;
+  color: var(--comp-btn-danger-ink) !important;
+}
+
+.el-button--danger:focus-visible {
+  outline: 2px solid var(--comp-btn-danger-focus);
+  outline-offset: 2px;
+}
+
+.el-button--danger.is-disabled,
+.el-button--danger:disabled {
+  opacity: 0.55;
+}
+
+.el-message-box .el-button {
+  min-height: 36px;
+  padding: 0 var(--app-space-md);
+  border: var(--size-stroke-sketch) solid var(--ink) !important;
+  border-radius: var(--app-radius-sm) !important;
+  box-shadow: 2px 2px 0 var(--color-ink-05-a06);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-heavy);
+}
+
+.el-popper.is-light,
+.el-popper.is-dark {
+  background: var(--comp-popper-bg) !important;
+  border: var(--comp-popper-border) !important;
+  border-radius: var(--comp-popper-radius) !important;
+  box-shadow: var(--comp-popper-shadow) !important;
+  font-family: var(--app-font);
+  color: var(--app-text-primary) !important;
+}
+
+.el-popper.is-dark {
+  padding: var(--comp-popper-pad);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-semibold);
+}
+
+.el-popper__arrow {
+  display: none;
+}
+
+.el-select-dropdown,
+.el-dropdown-menu,
+.el-popover.el-popper {
+  background: var(--comp-popper-bg) !important;
+}
+
+.el-dropdown-menu {
+  padding: var(--app-space-xs);
+}
+
+.el-dropdown-menu__item,
+.el-select-dropdown__item {
+  border-radius: var(--app-radius-sm);
+  color: var(--app-text-primary);
+  font-size: var(--app-size-xs);
+}
+
+.el-dropdown-menu__item:not(.is-disabled):hover,
+.el-dropdown-menu__item:not(.is-disabled):focus,
+.el-select-dropdown__item.is-hovering,
+.el-select-dropdown__item:hover {
+  background: var(--app-highlight) !important;
+  color: var(--app-text-primary) !important;
+}
+
+.el-dropdown-menu__item.is-disabled,
+.el-select-dropdown__item.is-disabled {
+  color: var(--app-text-disabled) !important;
+}
+
+.el-select-dropdown__item.is-selected {
+  color: var(--app-text-primary);
+  font-weight: var(--app-font-weight-heavy);
 }
 
 .el-table {

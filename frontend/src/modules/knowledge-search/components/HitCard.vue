@@ -1,4 +1,5 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import type { KnowledgeHit } from "../types"
 import { formatScore } from "../helpers/hits"
 
@@ -9,7 +10,9 @@ defineProps<{ hit: KnowledgeHit }>()
   <article class="ks-hit">
     <header class="ks-hit__head">
       <span class="ks-hit__base">{{ hit.base }}</span>
-      <span class="ks-hit__source" :title="hit.source">{{ hit.source }}</span>
+      <AppTooltip :content="hit.source">
+        <span class="ks-hit__source">{{ hit.source }}</span>
+      </AppTooltip>
       <span class="ks-hit__chunk">片段 {{ hit.chunk_index + 1 }}</span>
       <span class="ks-hit__score">相似度 {{ formatScore(hit.score) }}</span>
     </header>

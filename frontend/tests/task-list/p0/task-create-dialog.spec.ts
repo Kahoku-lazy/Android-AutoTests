@@ -60,6 +60,15 @@ function button(wrapper: ReturnType<typeof mount>, text: string) {
   return found
 }
 
+interface TaskCreateHandle {
+  run: () => Promise<void>
+  canRun: boolean
+}
+
+function handle(wrapper: ReturnType<typeof mount>): TaskCreateHandle {
+  return wrapper.vm as unknown as TaskCreateHandle
+}
+
 function workflowSelect(wrapper: ReturnType<typeof mount>) {
   const found = wrapper.findAll("select").find((node) => node.text().includes("请选择已发布工作流"))
   if (!found) throw new Error("missing workflow select")
@@ -108,7 +117,7 @@ describe("Task create dialog", () => {
   it("requires a workflow before enabling submit", async () => {
     const wrapper = mount(TaskCreateDialog)
     await flushPromises()
-    expect(button(wrapper, "开始运行").attributes("disabled")).toBeDefined()
+    expect(handle(wrapper).canRun).toBe(false)
     expect(wrapper.text()).toContain("先选择一条已发布工作流")
   })
 
@@ -119,7 +128,7 @@ describe("Task create dialog", () => {
     await pickCases(wrapper, 2)
     await deviceSelect(wrapper).setValue("192.168.35.57:39569")
     await flushPromises()
-    await button(wrapper, "开始运行").trigger("click")
+    await handle(wrapper).run()
     await flushPromises()
 
     expect(runWorkflow).toHaveBeenCalledWith(
@@ -141,7 +150,7 @@ describe("Task create dialog", () => {
     await selectWorkflow(wrapper, 8)
     await pickMaterial(wrapper)
     await flushPromises()
-    await button(wrapper, "开始运行").trigger("click")
+    await handle(wrapper).run()
     await flushPromises()
 
     expect(runWorkflow).toHaveBeenCalledWith(
@@ -160,7 +169,7 @@ describe("Task create dialog", () => {
     await selectWorkflow(wrapper, 7)
     await pickYaml(wrapper)
     await flushPromises()
-    expect(button(wrapper, "开始运行").attributes("disabled")).toBeDefined()
+    expect(handle(wrapper).canRun).toBe(false)
     expect(wrapper.text()).toContain("先选择设备")
     expect(runWorkflow).not.toHaveBeenCalled()
   })

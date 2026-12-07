@@ -25,13 +25,7 @@ function toggle(key: string, checked: boolean) {
 <template>
   <div class="sketch-field sheet-field sheet-field--columns">
     <span class="sketch-field__label">显示列</span>
-    <el-popover
-      :teleported="false"
-      placement="bottom-end"
-      trigger="click"
-      :width="196"
-      popper-class="case-col-pop"
-    >
+    <el-popover :teleported="false" placement="bottom-end" trigger="click" :width="196">
       <template #reference>
         <DoodleBtn tone="paper"> 列 {{ visibleCount }}/{{ columns.length }} </DoodleBtn>
       </template>
@@ -69,12 +63,5 @@ function toggle(key: string, checked: boolean) {
   margin-right: 0;
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
-}
-
-:global(.el-popover.case-col-pop) {
-  border: 1.5px solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  box-shadow: 4px 4px 0 0 var(--c-case);
-  background: var(--app-bg-card);
 }
 </style>

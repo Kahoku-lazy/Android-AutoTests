@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import type { DeviceRecord } from "@/shared/types/device"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import { IconDevice } from "@/shared/icons/index"
 import { displayModel, deviceAddress } from "../helpers"
 
@@ -28,8 +29,12 @@ const address = computed(() => deviceAddress(props.device))
     <div class="dev-id__text">
       <p class="dev-id__model">{{ displayModel(device) }}</p>
       <div class="dev-id__meta">
-        <code :title="device.serial">{{ device.serial }}</code>
-        <span :title="address">{{ address }}</span>
+        <AppTooltip :content="device.serial">
+          <code>{{ device.serial }}</code>
+        </AppTooltip>
+        <AppTooltip :content="address">
+          <span>{{ address }}</span>
+        </AppTooltip>
       </div>
     </div>
   </div>

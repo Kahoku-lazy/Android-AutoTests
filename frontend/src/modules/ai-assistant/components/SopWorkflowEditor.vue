@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import { formatApiError } from "@/shared/api-client"
 import { createSopWorkflow, deleteSopWorkflow, updateSopWorkflow } from "../api/assistants"
@@ -37,6 +38,8 @@ const editing = computed(() => Boolean(props.workflow))
 const orchestration = computed(() => pairKey.value.split(":")[0] as "sop" | "goal" | "team")
 const kind = computed(() => pairKey.value.split(":")[1])
 const noCards = computed(() => props.cards.length === 0)
+
+defineExpose({ save, remove, saving, deleting, noCards })
 const options = computed(() =>
   props.cards.map((card) => ({ id: card.assistant_id, label: card.display_name })),
 )
@@ -88,19 +91,13 @@ async function save(): Promise<void> {
 
 async function remove(): Promise<void> {
   if (!props.workflow) return
-  try {
-    await ElMessageBox.confirm(
-      "删除后这条工作流不再出现在卡片里，已提交的任务不受影响。",
-      "删除工作流",
-      {
-        type: "warning",
-        confirmButtonText: "删除",
-        cancelButtonText: "取消",
-      },
-    )
-  } catch {
-    return
-  }
+  const confirmed = await confirmDecision({
+    title: "删除工作流",
+    message: "删除后这条工作流不再出现在卡片里，已提交的任务不受影响。",
+    severity: "danger",
+    confirmText: "删除",
+  })
+  if (!confirmed) return
   deleting.value = true
   try {
     await deleteSopWorkflow(props.workflow.id)
@@ -201,15 +198,6 @@ async function remove(): Promise<void> {
     </label>
 
     <p v-if="error" class="sop-editor__error">{{ error }}</p>
-
-    <div class="sop-editor__actions">
-      <DoodleBtn v-if="editing" tone="danger" :disabled="deleting" @click="remove">删除</DoodleBtn>
-      <span class="sop-editor__spacer" />
-      <DoodleBtn tone="paper" @click="emit('close')">取消</DoodleBtn>
-      <DoodleBtn tone="yellow" :disabled="saving || noCards" @click="save">{{
-        editing ? "保存" : "创建"
-      }}</DoodleBtn>
-    </div>
   </div>
 </template>
 

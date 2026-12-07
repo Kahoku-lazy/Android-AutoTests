@@ -1,4 +1,17 @@
+<template>
+  <NoticeDialog
+    :model-value="visible"
+    title="提示"
+    dismiss-text="知道了"
+    @update:model-value="onVisibleChange"
+  >
+    <p class="error-message" data-testid="login-error-message">{{ message }}</p>
+  </NoticeDialog>
+</template>
+
 <script setup lang="ts">
+import NoticeDialog from "@/shared/components/patterns/NoticeDialog.vue"
+
 defineProps<{
   message: string
   visible: boolean
@@ -7,28 +20,11 @@ defineProps<{
 const emit = defineEmits<{
   close: []
 }>()
-</script>
 
-<template>
-  <el-dialog
-    :model-value="visible"
-    title="提示"
-    width="420px"
-    append-to-body
-    @update:model-value="
-      (v: boolean) => {
-        if (!v) emit('close')
-      }
-    "
-  >
-    <p class="error-message" data-testid="login-error-message">{{ message }}</p>
-    <template #footer>
-      <el-button type="primary" data-testid="login-error-dismiss" @click="emit('close')">
-        知道了
-      </el-button>
-    </template>
-  </el-dialog>
-</template>
+function onVisibleChange(value: boolean): void {
+  if (!value) emit("close")
+}
+</script>
 
 <style scoped>
 .error-message {

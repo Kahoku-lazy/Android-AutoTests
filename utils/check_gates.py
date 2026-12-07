@@ -474,6 +474,20 @@ def build_gates() -> list[Gate]:
             cwd=FRONTEND,
         ),
         cmd_gate(
+            "overlay-usage",
+            "前端覆盖层（模板与确认单点实现）",
+            [NPM, "run", "lint:overlay"],
+            blocking=True,
+            cwd=FRONTEND,
+        ),
+        cmd_gate(
+            "float-usage",
+            "前端浮层（tooltip / popper 单点实现）",
+            [NPM, "run", "lint:float"],
+            blocking=True,
+            cwd=FRONTEND,
+        ),
+        cmd_gate(
             "vue-tsc",
             "前端类型检查（vue-tsc）",
             [NPM, "run", "typecheck"],

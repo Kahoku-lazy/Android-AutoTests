@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue"
 import { ElMessage } from "element-plus"
 import { useRouter } from "vue-router"
 import AppTable from "@/shared/components/AppTable.vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import WorkbenchCrumbs from "@/shared/components/WorkbenchCrumbs.vue"
@@ -44,6 +45,7 @@ import {
   trendPoints,
 } from "./helpers/eval-view"
 import type { AssistantCard, SopWorkflow } from "./types"
+import "./evals.style.css"
 import {
   EVAL_CASE_COLUMNS,
   EVAL_CRUMBS,
@@ -434,13 +436,16 @@ onMounted(load)
             </div>
 
             <div v-if="trend.length > 1" class="eval-trend" aria-hidden="true">
-              <span
+              <AppTooltip
                 v-for="point in trend"
                 :key="point.id"
-                class="eval-trend__bar"
-                :style="{ height: `${Math.round(point.score * 100)}%` }"
-                :title="`${point.label} ${scoreText(point.score)}`"
-              />
+                :content="`${point.label} ${scoreText(point.score)}`"
+              >
+                <span
+                  class="eval-trend__bar"
+                  :style="{ height: `${Math.round(point.score * 100)}%` }"
+                />
+              </AppTooltip>
             </div>
 
             <AppTable
@@ -493,5 +498,3 @@ onMounted(load)
     </div>
   </div>
 </template>
-
-<style src="./evals.style.css" scoped></style>

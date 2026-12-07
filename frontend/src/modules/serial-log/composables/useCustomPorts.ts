@@ -1,6 +1,7 @@
 import { ref } from "vue"
 import type { Ref } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import { createLogPort, deleteLogPort, updateLogPort } from "../api"
 import type { LogPortRow } from "../api"
 import { validatePortForm } from "../helpers/port-form"
@@ -79,15 +80,13 @@ export function useCustomPorts(ports: Ref<LogPortRow[]>, reload: () => Promise<v
   }
 
   async function remove(row: LogPortRow): Promise<void> {
-    try {
-      await ElMessageBox.confirm(PORT_DELETE_WARNING, PORT_DELETE_TITLE, {
-        type: "warning",
-        confirmButtonText: PORT_DELETE_CONFIRM,
-        cancelButtonText: "取消",
-      })
-    } catch {
-      return
-    }
+    const confirmed = await confirmDecision({
+      title: PORT_DELETE_TITLE,
+      message: PORT_DELETE_WARNING,
+      severity: "danger",
+      confirmText: PORT_DELETE_CONFIRM,
+    })
+    if (!confirmed) return
     try {
       const res = await deleteLogPort(row.port)
       if (res.status) {

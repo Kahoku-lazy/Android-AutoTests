@@ -22,10 +22,15 @@ vi.mock("element-plus", () => ({
   ElMessage: { error: vi.fn(), success: vi.fn() },
 }))
 
+const routerMock = vi.hoisted(() => ({ push: vi.fn() }))
+
+vi.mock("vue-router", () => ({ useRouter: () => routerMock }))
+
 const sopRow: SopReportRow = {
   source: "sop",
   report_run: "20261118_102159",
   report_name: "20261118_102159_sop_bound.html",
+  view_kind: "legacy_html",
   task_id: 173,
   task_title: "H6810 全功能测试",
   case_label: "定时",
@@ -42,6 +47,7 @@ const agentRow: AgentReportRow = {
   assistant_name: "涂鸦小助手",
   thread_id: "53c17538d163aeb4",
   report_id: "20261116_180702",
+  view_kind: "legacy_html",
   summary: "已完成回到桌面",
   created_at: "",
 }
@@ -49,6 +55,7 @@ const agentRow: AgentReportRow = {
 describe("[P0] useOpenReport", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    routerMock.push.mockClear()
     vi.stubGlobal("open", vi.fn())
     vi.stubGlobal("URL", {
       createObjectURL: vi.fn(() => "blob:report"),
@@ -98,6 +105,24 @@ describe("[P0] useOpenReport", () => {
     await openReport(agentRow)
 
     expect(ElMessage.error).toHaveBeenCalledWith("还在写")
+    expect(window.open).not.toHaveBeenCalled()
+  })
+
+  it("document row routes to the platform viewer", async () => {
+    const documentRow: SopReportRow = {
+      ...sopRow,
+      view_kind: "document",
+      report_name: "20261118_102159_sop_bound.report.json",
+    }
+
+    const { openReport } = useOpenReport()
+    await openReport(documentRow)
+
+    expect(routerMock.push).toHaveBeenCalledWith({
+      name: "report-viewer",
+      params: { run: documentRow.report_run, name: documentRow.report_name },
+    })
+    expect(taskApi.fetchTaskReport).not.toHaveBeenCalled()
     expect(window.open).not.toHaveBeenCalled()
   })
 })

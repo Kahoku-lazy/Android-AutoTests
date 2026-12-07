@@ -6,6 +6,7 @@ import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import WorkbenchCrumbs from "@/shared/components/WorkbenchCrumbs.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import ConfirmButton from "@/shared/components/patterns/ConfirmButton.vue"
+import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -99,6 +100,12 @@ function openEdit(caseId: number): void {
 
 function closeEditor(): void {
   editorOpen.value = false
+  editing.value = null
+  saveError.value = ""
+}
+
+function onEditorVisible(value: boolean): void {
+  if (value) return
   editing.value = null
   saveError.value = ""
 }
@@ -204,12 +211,15 @@ onMounted(load)
       </section>
     </div>
 
-    <el-dialog
+    <FormDialog
       v-model="editorOpen"
       :title="dialogTitle"
-      width="min(760px, 92vw)"
-      destroy-on-close
-      @closed="editing = null"
+      size="wide"
+      submit-text="保存"
+      :submitting="saving"
+      :submit-disabled="saving || !draftTitle.trim()"
+      @submit="save"
+      @update:model-value="onEditorVisible"
     >
       <div class="bank-form">
         <label class="bank-form__field">
@@ -261,7 +271,7 @@ onMounted(load)
           </DoodleBtn>
         </div>
       </template>
-    </el-dialog>
+    </FormDialog>
   </div>
 </template>
 

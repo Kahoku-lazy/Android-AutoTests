@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const props = withDefaults(
+import ConfirmDialog from "@/shared/components/patterns/ConfirmDialog.vue"
+
+withDefaults(
   defineProps<{
     visible?: boolean
     serial?: string
@@ -16,23 +18,16 @@ const emit = defineEmits<{
   confirm: []
   cancel: []
 }>()
-
-function handleConfirm() {
-  emit("confirm")
-}
-
-function handleCancel() {
-  emit("cancel")
-}
 </script>
 
 <template>
-  <el-dialog
+  <ConfirmDialog
     :model-value="visible"
     title="删除设备"
-    width="460px"
-    :close-on-click-modal="false"
-    @close="handleCancel"
+    severity="danger"
+    confirm-text="删除"
+    @confirm="emit('confirm')"
+    @cancel="emit('cancel')"
   >
     <div class="disconnect-body">
       <p>
@@ -43,12 +38,7 @@ function handleCancel() {
       </p>
       <p class="disconnect-warning">删除后该设备将从设备池移除。</p>
     </div>
-
-    <template #footer>
-      <el-button @click="handleCancel">取消</el-button>
-      <el-button type="danger" @click="handleConfirm">删除</el-button>
-    </template>
-  </el-dialog>
+  </ConfirmDialog>
 </template>
 
 <style scoped>

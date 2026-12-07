@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import {
   ATTACHMENT_ACCEPT,
   COMPOSER_MAX_HEIGHT,
@@ -42,7 +43,8 @@ const submitable = computed(() =>
 
 function resize(el: HTMLTextAreaElement): void {
   el.style.height = "auto"
-  el.style.height = `${Math.min(el.scrollHeight, COMPOSER_MAX_HEIGHT)}px`
+  const border = el.offsetHeight - el.clientHeight
+  el.style.height = `${Math.min(el.scrollHeight + border, COMPOSER_MAX_HEIGHT)}px`
 }
 
 function onInput(event: Event): void {
@@ -107,14 +109,17 @@ watch(
     </ul>
 
     <div class="chat-composer__main">
-      <button
-        type="button"
-        class="chat-composer__attach"
-        :disabled="running || locked || uploading"
-        @click="openPicker"
-      >
-        ＋ 附件
-      </button>
+      <AppTooltip content="添加附件">
+        <button
+          type="button"
+          class="chat-composer__attach"
+          aria-label="添加附件"
+          :disabled="running || locked || uploading"
+          @click="openPicker"
+        >
+          +
+        </button>
+      </AppTooltip>
       <textarea
         ref="input"
         class="chat-composer__input"
@@ -126,12 +131,35 @@ watch(
         @input="onInput"
         @keydown="onKeydown"
       />
-      <button type="button" class="chat-composer__send" :disabled="!submitable" @click="submit">
-        发送
-      </button>
-      <button v-if="running" type="button" class="chat-composer__cancel" @click="emit('cancel')">
-        取消
-      </button>
+      <slot name="before-send" />
+      <AppTooltip content="发送（Ctrl+Enter）">
+        <button
+          type="button"
+          class="chat-composer__send"
+          :disabled="!submitable"
+          aria-label="发送消息"
+          @click="submit"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3.2 11.4 20.6 3.4c.6-.3 1.2.3.9.9l-8 17.4c-.3.6-1.1.6-1.4 0l-2.2-5.6-5.7-2.2c-.7-.3-.7-1.2 0-1.5Z"
+            />
+            <path class="fold" d="m10.1 16.2 8.9-10.9" />
+          </svg>
+        </button>
+      </AppTooltip>
+      <AppTooltip v-if="running" content="停止本轮">
+        <button
+          type="button"
+          class="chat-composer__cancel"
+          aria-label="停止本轮"
+          @click="emit('cancel')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="13" height="13" rx="1.5" />
+          </svg>
+        </button>
+      </AppTooltip>
       <input
         ref="picker"
         class="chat-composer__file"
@@ -227,14 +255,18 @@ watch(
 
 .chat-composer__attach {
   flex: none;
-  min-height: 36px;
-  padding: 0 var(--app-space-md);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
   border: 2px solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--ink);
   font-family: inherit;
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-lg);
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -254,7 +286,9 @@ watch(
 
 .chat-composer__input {
   flex: 1;
+  box-sizing: border-box;
   min-width: 0;
+  height: 36px;
   min-height: 36px;
   padding: var(--app-space-xs) var(--app-space-sm);
   border: 2px solid var(--ink);
@@ -262,7 +296,7 @@ watch(
   background: var(--app-bg-card);
   color: var(--ink);
   font-family: inherit;
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-xs);
   line-height: var(--app-line-height-normal);
   resize: none;
   overflow-y: auto;
@@ -275,20 +309,33 @@ watch(
 
 .chat-composer__send {
   flex: none;
-  min-height: 36px;
-  padding: 0 var(--app-space-lg);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
   border: 2.5px solid var(--ink);
   border-radius: 2px;
-  background: var(--assistant-marker-gradient);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
+  background: var(--color-blue-53);
+  color: var(--color-white);
   box-shadow: 3px 3px 0 0 var(--ink);
   cursor: pointer;
   transition:
     transform var(--app-duration-fast) var(--app-ease),
     box-shadow var(--app-duration-fast) var(--app-ease);
+}
+
+.chat-composer__send svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.chat-composer__send .fold {
+  fill: none;
+  stroke: var(--color-blue-53);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 .chat-composer__send:hover:not(:disabled) {
@@ -313,17 +360,28 @@ watch(
   cursor: not-allowed;
 }
 
+.chat-composer__send:disabled .fold {
+  stroke: var(--app-bg-subtle);
+}
+
 .chat-composer__cancel {
   flex: none;
-  min-height: 36px;
-  padding: 0 var(--app-space-md);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
   border: 2px solid var(--app-status-danger-text);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--app-status-danger-text);
-  font-family: inherit;
-  font-size: var(--app-size-sm);
   cursor: pointer;
+}
+
+.chat-composer__cancel svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 .chat-composer__cancel:focus-visible {

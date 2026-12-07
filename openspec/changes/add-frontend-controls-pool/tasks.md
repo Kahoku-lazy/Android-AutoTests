@@ -9,10 +9,10 @@
 
 - [x] 1.1 `ControlPager.vue`：页码文案 + 两枚 34px 图标键 + `#lead` 插槽 + 单页禁用可见
 - [ ] 1.2 `ControlChip.vue`：tone 五档 + `--comp-chip-accent` 注入 + dot
-- [ ] 1.3 `ControlSearch.vue`：v-model + clearable + width 档 + `#prefix` 插槽
-- [ ] 1.4 `ControlSelect.vue`：v-model + options + width 档
+- [x] 1.3 `ControlSearch.vue`：v-model + clearable + width 档 + `#prefix` 插槽
+- [x] 1.4 `ControlSelect.vue`：v-model + options + width 档
 - [x] 1.5 `ControlSeg.vue`：items + v-model
-- [ ] 1.6 5 个组件单测（Pager / Seg 已覆盖 6 用例，其余待补）（渲染、事件、可读名、禁用态）
+- [x] 1.6 5 个组件单测：Pager / Seg / Chip / Search / Select 共 12 用例（渲染、事件、可读名、禁用态）
 - [ ] 1.7 组件内部不写几何字面量（只引用 `var(--comp-*)`）
 
 ## 2. 看板与治理
@@ -49,7 +49,7 @@
 
 ## 6. 验收
 
-- [ ] 6.1 `lint:styles`（七批）、`lint:lines`、`typecheck`、`vitest`
-- [ ] 6.2 看板截图 + 8 页 × 1440/1280 截图
-- [ ] 6.3 manifest 全部 `stable` 且接入页面登记完整
-- [ ] 6.4 记录未迁移项（ai-assistant、doc-tag、附件 chip）与后续变更
+- [x] 6.1 `lint:styles` 七批、`lint:lines`、`typecheck`、全量 `vitest` 697/697
+- [x] 6.2 看板截图 + 9 页 × 1440/1280 截图（`temps/pool-shots/`）
+- [x] 6.3 manifest 5 个组件 `stable`，7 个页面登记（新增 dashboard / serial 两处 / CasePicker）
+- [x] 6.4 未迁项已记：evals 标签、serial 作用域下拉、case 工具栏下拉、doc-tag 与附件 chip

@@ -5,6 +5,7 @@ import { confirmDecision } from "@/shared/components/patterns/confirm"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
@@ -143,14 +144,7 @@ function refreshIcons(): void {
             :model-value="kindFilter"
             @update:model-value="setKindFilter"
           />
-          <div class="control-search mcfg-search">
-            <el-input
-              v-model="keyword"
-              placeholder="搜索厂商 / 模型名 / 地址"
-              clearable
-              size="small"
-            />
-          </div>
+          <ControlSearch v-model="keyword" width="sm" placeholder="搜索厂商 / 模型名 / 地址" />
           <ControlPager
             class="control-pager--grow"
             :page="currentPage"

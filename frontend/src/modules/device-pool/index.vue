@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
+import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
+
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DeviceIdentityCell from "./components/DeviceIdentityCell.vue"
 import DeviceStatusCell from "./components/DeviceStatusCell.vue"
@@ -13,6 +17,10 @@ import NetworkConnectDialog from "./components/NetworkConnectDialog.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import { IconWifi, IconRefresh, IconSearch } from "@/shared/icons/index"
 import { useDevicePoolView } from "./DevicePoolView.logic"
+
+const filterOptions = computed(() =>
+  filterTabs.value.map((tab) => ({ label: `${tab.label} · ${tab.count}`, value: tab.key })),
+)
 
 const {
   scanning,
@@ -94,23 +102,17 @@ const {
         </div>
 
         <div class="list-controls">
-          <div class="control-select filter-select">
-            <el-select v-model="activeFilter" size="small">
-              <el-option
-                v-for="tab in filterTabs"
-                :key="tab.key"
-                :value="tab.key"
-                :label="`${tab.label} · ${tab.count}`"
-              />
-            </el-select>
-          </div>
-          <div class="control-search device-search">
-            <el-input v-model="searchKey" size="small" clearable :placeholder="SEARCH_PLACEHOLDER">
-              <template #prefix>
-                <IconSearch :size="14" />
-              </template>
-            </el-input>
-          </div>
+          <ControlSelect
+            v-model="activeFilter"
+            width="sm"
+            :options="filterOptions"
+            placeholder="全部设备"
+          />
+          <ControlSearch v-model="searchKey" width="sm" :placeholder="SEARCH_PLACEHOLDER">
+            <template #prefix>
+              <IconSearch :size="14" />
+            </template>
+          </ControlSearch>
           <ControlPager
             class="control-pager--grow"
             :page="currentPage"

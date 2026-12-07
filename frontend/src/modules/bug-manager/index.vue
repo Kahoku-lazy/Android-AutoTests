@@ -6,6 +6,8 @@ import FilterTabs from "@/shared/components/FilterTabs.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
+import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
@@ -175,29 +177,14 @@ function errorMessage(error: unknown, fallback: string): string {
             :tabs="categoryTabs"
             v-model="category"
           />
-          <div class="control-search bug-field">
-            <el-input
-              v-model="keyword"
-              :placeholder="BUG_KEYWORD_PLACEHOLDER"
-              clearable
-              class="bug-filter-input"
-            />
-          </div>
-          <div class="control-select bug-field--status">
-            <el-select
-              v-model="status"
-              :placeholder="BUG_STATUS_PLACEHOLDER"
-              clearable
-              class="bug-filter-status"
-            >
-              <el-option
-                v-for="option in BUG_STATUS_OPTIONS"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </div>
+          <ControlSearch v-model="keyword" width="md" :placeholder="BUG_KEYWORD_PLACEHOLDER" />
+          <ControlSelect
+            v-model="status"
+            width="sm"
+            clearable
+            :options="BUG_STATUS_OPTIONS"
+            :placeholder="BUG_STATUS_PLACEHOLDER"
+          />
         </div>
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />

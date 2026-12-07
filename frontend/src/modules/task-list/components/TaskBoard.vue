@@ -4,6 +4,7 @@ import { useRouter } from "vue-router"
 import { ElMessage } from "element-plus"
 import AppTable from "@/shared/components/AppTable.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
@@ -86,6 +87,14 @@ const workflowTabs = computed(() => [
   ...workflows.value.map((workflow) => ({ key: String(workflow.id), label: workflow.name })),
 ])
 
+const workflowOptions = computed(() =>
+  workflowTabs.value.map((tab) => ({ label: tab.label, value: tab.key })),
+)
+
+const statusOptions = computed(() =>
+  STATUS_OPTIONS.map((key) => ({ label: TASK_STATUS_LABELS[key], value: key })),
+)
+
 const visibleTasks = computed(() =>
   filteredItems.value.filter((task) => {
     const workflowOk =
@@ -143,26 +152,19 @@ async function openReport(task: TaskRecord) {
       <button type="button" class="control-key control-key--primary" @click="createOpen = true">
         新建任务
       </button>
-      <div class="control-select task-workflow-filter">
-        <el-select v-model="workflowId" placeholder="工作流">
-          <el-option
-            v-for="tab in workflowTabs"
-            :key="tab.key"
-            :label="tab.label"
-            :value="tab.key"
-          />
-        </el-select>
-      </div>
-      <div class="control-select task-status-filter">
-        <el-select v-model="statusFilter" clearable placeholder="执行状态">
-          <el-option
-            v-for="key in STATUS_OPTIONS"
-            :key="key"
-            :label="TASK_STATUS_LABELS[key]"
-            :value="key"
-          />
-        </el-select>
-      </div>
+      <ControlSelect
+        v-model="workflowId"
+        width="sm"
+        :options="workflowOptions"
+        placeholder="工作流"
+      />
+      <ControlSelect
+        v-model="statusFilter"
+        width="sm"
+        clearable
+        :options="statusOptions"
+        placeholder="执行状态"
+      />
       <ConfirmButton
         severity="danger"
         type="danger"
@@ -327,13 +329,6 @@ async function openReport(task: TaskRecord) {
   flex: none;
   color: var(--app-text-tertiary);
   font-size: var(--app-size-xs);
-}
-
-.task-workflow-filter {
-  width: 200px;
-}
-.task-status-filter {
-  width: 160px;
 }
 .th-ico {
   margin-right: 4px;

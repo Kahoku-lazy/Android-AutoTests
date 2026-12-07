@@ -32,10 +32,6 @@
   padding: var(--app-space-md) 0;
 }
 
-.report-field {
-  width: 300px;
-}
-
 .report-field--date {
   width: 280px;
 }

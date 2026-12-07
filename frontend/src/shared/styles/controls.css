@@ -285,3 +285,18 @@
   border-radius: 50%;
   background: var(--comp-chip-accent, var(--ink));
 }
+
+.control-search--sm,
+.control-select--sm {
+  width: var(--comp-control-width-sm);
+}
+
+.control-search--md,
+.control-select--md {
+  width: var(--comp-control-width-md);
+}
+
+.control-search--full,
+.control-select--full {
+  width: 100%;
+}

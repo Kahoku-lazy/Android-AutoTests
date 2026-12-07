@@ -3,6 +3,8 @@ import { mount } from "@vue/test-utils"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
+import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
 
 const AppTooltipStub = { name: "AppTooltip", template: "<span><slot /></span>" }
 
@@ -91,5 +93,61 @@ describe("[P0] ControlChip", () => {
       slots: { default: "自定义" },
     })
     expect(wrapper.text()).toContain("自定义")
+  })
+})
+
+const ElInputStub = {
+  name: "ElInput",
+  props: ["modelValue", "placeholder", "clearable"],
+  emits: ["update:modelValue"],
+  template: '<div class="input-stub"><slot name="prefix" /></div>',
+}
+
+const ElSelectStub = {
+  name: "ElSelect",
+  props: ["modelValue", "placeholder", "clearable"],
+  emits: ["update:modelValue"],
+  template: '<div class="select-stub"><slot /></div>',
+}
+
+describe("[P0] ControlSearch", () => {
+  it("宽度档与插槽透传", () => {
+    const wrapper = mount(ControlSearch, {
+      props: { modelValue: "", width: "sm" },
+      slots: { prefix: '<span class="pre">⌕</span>' },
+      global: { stubs: { "el-input": ElInputStub } },
+    })
+    expect(wrapper.classes()).toContain("control-search--sm")
+    expect(wrapper.find(".pre").exists()).toBe(true)
+  })
+
+  it("输入与回车事件", async () => {
+    const wrapper = mount(ControlSearch, {
+      props: { modelValue: "" },
+      global: { stubs: { "el-input": ElInputStub } },
+    })
+    wrapper.findComponent(ElInputStub).vm.$emit("update:modelValue", "abc")
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["abc"])
+    await wrapper.find(".input-stub").trigger("keyup.enter")
+    expect(wrapper.emitted("enter")?.[0]).toEqual([""])
+  })
+})
+
+describe("[P0] ControlSelect", () => {
+  it("选项渲染与更新事件", () => {
+    const wrapper = mount(ControlSelect, {
+      props: {
+        modelValue: "all",
+        width: "md",
+        options: [
+          { label: "全部", value: "all" },
+          { label: "启用", value: "active" },
+        ],
+      },
+      global: { stubs: { "el-select": ElSelectStub, "el-option": { template: "<span />" } } },
+    })
+    expect(wrapper.classes()).toContain("control-select--md")
+    wrapper.findComponent(ElSelectStub).vm.$emit("update:modelValue", "active")
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["active"])
   })
 })

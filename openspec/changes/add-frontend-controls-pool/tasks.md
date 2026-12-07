@@ -41,11 +41,11 @@
 
 ## 5. 批次 3：搜索与下拉
 
-- [ ] 5.1 5 页 `control-search` 用法换 `ControlSearch` 组件
-- [ ] 5.2 serial 日志搜索从 `sketch-kit` 面板中提出，改 `ControlSearch`
-- [ ] 5.3 `CasePicker` 自绘搜索换 `ControlSearch`
-- [ ] 5.4 7 处列表下拉换 `ControlSelect`（表单内 select 不动）
-- [ ] 5.5 删除对应私有搜索类
+- [x] 5.1 5 页 `control-search` 用法换 `ControlSearch` 组件（ops×2、bug、report、device）
+- [ ] 5.2 serial 日志搜索改 `ControlSearch`（该面板用 data-testid 驱动测试，需先补组件属性透传，下一批处理）
+- [ ] 5.3 `CasePicker` 自绘搜索换 `ControlSearch`（弹层内，下一批处理）
+- [ ] 5.4 已换 4 处列表下拉（device 筛选、bug 状态、task 工作流/执行状态）；case 工具栏 2 处、serial 作用域 1 处待迁移
+- [x] 5.5 删除 11 条私有宽度规则（ops-search / mcfg-search / bug-field / report-field / device-search / filter-select / task-*-filter）
 
 ## 6. 验收
 

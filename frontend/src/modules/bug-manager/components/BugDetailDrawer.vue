@@ -5,18 +5,25 @@ import { ElMessage } from "element-plus"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import { fetchTaskReport } from "@/modules/task-list/api/tasks"
 import { reportRoute, reportViewKind } from "@/shared/helpers/report-view"
-import {
-  bugCategoryClass,
-  bugKindLabel,
-  bugStatusClass,
-  bugTaskStatusLabel,
-  formatBugTime,
-} from "../constants"
+import { bugKindLabel, bugTaskStatusLabel, formatBugTime } from "../constants"
 import type { BugFailureStep, BugStatus, BugTicket } from "../types"
 import { splitErrorDetail } from "../helpers/errorDetail"
+
+type ChipTone = "neutral" | "success" | "warning" | "danger" | "info"
+
+function statusTone(status: string): ChipTone {
+  if (status === "open") return "danger"
+  if (status === "resolved") return "success"
+  return "neutral"
+}
+
+function categoryTone(category: string): ChipTone {
+  return category === "ui_automation" ? "info" : "warning"
+}
 
 const props = defineProps<{
   modelValue: boolean
@@ -78,12 +85,8 @@ async function openReport() {
     <div v-else class="bug-detail">
       <div class="bug-detail__head">
         <code class="bug-detail__no">{{ bug.bug_no }}</code>
-        <span class="bug-badge" :class="bugCategoryClass(bug.category)">
-          {{ bug.category_label }}
-        </span>
-        <span class="bug-status" :class="bugStatusClass(bug.status)">
-          {{ bug.status_label }}
-        </span>
+        <ControlChip :label="bug.category_label" :tone="categoryTone(bug.category)" />
+        <ControlChip :label="bug.status_label" :tone="statusTone(bug.status)" />
       </div>
 
       <h2 class="bug-detail__title">{{ bug.title }}</h2>

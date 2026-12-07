@@ -359,9 +359,11 @@ def touch_heartbeat(task_id: int) -> None:
 
 
 def start_task(task: Task) -> Task:
+    now = timezone.now()
     task.status = TaskStatus.RUNNING
-    task.started_at = timezone.now()
-    task.save(update_fields=["status", "started_at"])
+    task.started_at = now
+    task.heartbeat_at = now
+    task.save(update_fields=["status", "started_at", "heartbeat_at"])
     return task
 
 

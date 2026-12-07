@@ -3,6 +3,8 @@ import { computed, ref } from "vue"
 import { useRouter } from "vue-router"
 import { ElMessage } from "element-plus"
 import AppTable from "@/shared/components/AppTable.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
@@ -85,6 +87,14 @@ const workflowTabs = computed(() => [
   ...workflows.value.map((workflow) => ({ key: String(workflow.id), label: workflow.name })),
 ])
 
+const workflowOptions = computed(() =>
+  workflowTabs.value.map((tab) => ({ label: tab.label, value: tab.key })),
+)
+
+const statusOptions = computed(() =>
+  STATUS_OPTIONS.map((key) => ({ label: TASK_STATUS_LABELS[key], value: key })),
+)
+
 const visibleTasks = computed(() =>
   filteredItems.value.filter((task) => {
     const workflowOk =
@@ -142,26 +152,19 @@ async function openReport(task: TaskRecord) {
       <button type="button" class="control-key control-key--primary" @click="createOpen = true">
         新建任务
       </button>
-      <div class="control-select task-workflow-filter">
-        <el-select v-model="workflowId" placeholder="工作流">
-          <el-option
-            v-for="tab in workflowTabs"
-            :key="tab.key"
-            :label="tab.label"
-            :value="tab.key"
-          />
-        </el-select>
-      </div>
-      <div class="control-select task-status-filter">
-        <el-select v-model="statusFilter" clearable placeholder="执行状态">
-          <el-option
-            v-for="key in STATUS_OPTIONS"
-            :key="key"
-            :label="TASK_STATUS_LABELS[key]"
-            :value="key"
-          />
-        </el-select>
-      </div>
+      <ControlSelect
+        v-model="workflowId"
+        width="sm"
+        :options="workflowOptions"
+        placeholder="工作流"
+      />
+      <ControlSelect
+        v-model="statusFilter"
+        width="sm"
+        clearable
+        :options="statusOptions"
+        placeholder="执行状态"
+      />
       <ConfirmButton
         severity="danger"
         type="danger"
@@ -178,55 +181,13 @@ async function openReport(task: TaskRecord) {
     <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
     <div class="table-toolbar">
-      <span class="page-info"
-        >第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ visibleTasks.length }} 条</span
-      >
-      <div class="page-nav">
-        <AppTooltip content="上一页">
-          <button
-            type="button"
-            class="control-key control-key--lg"
-            aria-label="上一页"
-            :disabled="currentPage <= 1"
-            @click="goPage(currentPage - 1)"
-          >
-            <svg
-              class="control-key__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M15 5 8 12l7 7" />
-            </svg>
-          </button>
-        </AppTooltip>
-        <AppTooltip content="下一页">
-          <button
-            type="button"
-            class="control-key control-key--lg"
-            aria-label="下一页"
-            :disabled="currentPage >= totalPages"
-            @click="goPage(currentPage + 1)"
-          >
-            <svg
-              class="control-key__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </AppTooltip>
-      </div>
+      <ControlPager
+        class="control-pager--grow"
+        :page="currentPage"
+        :total-pages="totalPages"
+        :count="visibleTasks.length"
+        @change="goPage"
+      />
     </div>
 
     <AppTable
@@ -368,22 +329,6 @@ async function openReport(task: TaskRecord) {
   flex: none;
   color: var(--app-text-tertiary);
   font-size: var(--app-size-xs);
-}
-
-.task-workflow-filter {
-  width: 200px;
-}
-.task-status-filter {
-  width: 160px;
-}
-.page-nav {
-  display: flex;
-  gap: var(--app-space-sm);
-  margin-left: auto;
-}
-.page-info {
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
 }
 .th-ico {
   margin-right: 4px;

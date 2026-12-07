@@ -33,12 +33,16 @@ for (const mod of modules) {
   const dir = join(SRC, "modules", mod)
   const files = walk(dir, [".vue"])
   const controls = new Set()
+  const components = new Set()
   let privateKeys = 0
   let textPager = 0
   let dashedKit = 0
 
   for (const file of files) {
     const text = readFileSync(file, "utf8")
+    for (const hit of text.matchAll(/@\/shared\/components\/controls\/([A-Za-z0-9_]+)/g)) {
+      components.add(hit[1])
+    }
     for (const attr of text.matchAll(/class="([^"]*)"/g)) {
       for (const token of attr[1].split(/\s+/)) {
         if (token.startsWith("control-")) controls.add(token)
@@ -55,6 +59,7 @@ for (const mod of modules) {
     pages: files.length,
     adopted: adoptedFiles.length,
     controls: [...controls].sort(),
+    components: [...components].sort(),
     privateKeys,
     textPager,
     dashedKit,
@@ -68,13 +73,15 @@ const lines = [
   "",
   `生成时间：${new Date().toISOString()}`,
   "",
-  "| 模块 | Vue 文件 | 已登记 | 控制类 | 私有键类 | 文字翻页 | sketch-kit |",
-  "| --- | --- | --- | --- | --- | --- | --- |",
+  "| 模块 | Vue 文件 | 已登记 | 池组件 | 控制类 | 私有键类 | 文字翻页 | sketch-kit |",
+  "| --- | --- | --- | --- | --- | --- | --- | --- |",
 ]
 
 for (const row of rows) {
   lines.push(
     `| ${row.mod} | ${row.pages} | ${row.adopted} | ${
+      row.components.length ? row.components.join("<br>") : "—"
+    } | ${
       row.controls.length ? row.controls.join("<br>") : "—"
     } | ${row.privateKeys} | ${row.textPager} | ${row.dashedKit} |`,
   )

@@ -31,11 +31,10 @@
     />
     <template v-else>
       <div class="lk-bar">
-        <el-input
+        <ControlSearch
           v-model="query"
-          class="lk-search"
+          width="md"
           :placeholder="LOG_KEYWORD_SEARCH_PLACEHOLDER"
-          clearable
           data-testid="log-keyword-search"
         />
         <el-select
@@ -153,6 +152,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue"
 import AppTable from "@/shared/components/AppTable.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"

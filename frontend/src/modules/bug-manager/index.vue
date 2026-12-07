@@ -1,8 +1,13 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import { ElMessage } from "element-plus"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
+import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
@@ -21,11 +26,21 @@ import {
   BUG_STATUS_PLACEHOLDER,
   BUG_SYNC,
   BUG_TABLE_COLUMNS,
-  bugCategoryClass,
-  bugStatusClass,
   bugTaskLabel,
 } from "./constants"
 import type { BugStatus, BugTicket } from "./types"
+
+type ChipTone = "neutral" | "success" | "warning" | "danger" | "info"
+
+function statusTone(status: string): ChipTone {
+  if (status === "open") return "danger"
+  if (status === "resolved") return "success"
+  return "neutral"
+}
+
+function categoryTone(category: string): ChipTone {
+  return category === "ui_automation" ? "info" : "warning"
+}
 
 const {
   summary,
@@ -47,6 +62,9 @@ const {
   load,
   sync,
 } = useBugList()
+const pageSizeItems = computed(() =>
+  PAGE_SIZE_OPTIONS.map((size) => ({ label: String(size), value: size })),
+)
 
 const columns = BUG_TABLE_COLUMNS
 const drawerOpen = ref(false)
@@ -159,96 +177,36 @@ function errorMessage(error: unknown, fallback: string): string {
             :tabs="categoryTabs"
             v-model="category"
           />
-          <div class="control-search bug-field">
-            <el-input
-              v-model="keyword"
-              :placeholder="BUG_KEYWORD_PLACEHOLDER"
-              clearable
-              class="bug-filter-input"
-            />
-          </div>
-          <div class="control-select bug-field--status">
-            <el-select
-              v-model="status"
-              :placeholder="BUG_STATUS_PLACEHOLDER"
-              clearable
-              class="bug-filter-status"
-            >
-              <el-option
-                v-for="option in BUG_STATUS_OPTIONS"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </div>
+          <ControlSearch v-model="keyword" width="md" :placeholder="BUG_KEYWORD_PLACEHOLDER" />
+          <ControlSelect
+            v-model="status"
+            width="sm"
+            clearable
+            :options="BUG_STATUS_OPTIONS"
+            :placeholder="BUG_STATUS_PLACEHOLDER"
+          />
         </div>
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
         <div class="table-toolbar">
-          <span class="toolbar-label">显示行数</span>
-          <div class="page-size-btns">
-            <button
-              v-for="size in PAGE_SIZE_OPTIONS"
-              :key="size"
-              type="button"
-              class="page-size-btn"
-              :class="{ active: pageSize === size }"
-              @click="setPageSize(size)"
-            >
-              {{ size }}
-            </button>
-          </div>
-          <span class="page-info">
-            第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ total }} 条
-          </span>
-          <div class="page-nav bug-page-nav">
-            <AppTooltip content="上一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="上一页"
-                :disabled="currentPage <= 1"
-                @click="goPage(currentPage - 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 5 8 12l7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-            <AppTooltip content="下一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="下一页"
-                :disabled="currentPage >= totalPages"
-                @click="goPage(currentPage + 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-          </div>
+          <ControlPager
+            class="control-pager--grow"
+            :page="currentPage"
+            :total-pages="totalPages"
+            :count="total"
+            @change="goPage"
+          >
+            <template #lead>
+              <span class="toolbar-label">显示行数</span>
+              <ControlSeg
+                :model-value="pageSize"
+                :items="pageSizeItems"
+                aria-label="每页条数"
+                @update:model-value="(value) => setPageSize(Number(value))"
+              />
+            </template>
+          </ControlPager>
           <button type="button" class="control-key" :disabled="syncing" @click="sync">
             {{ syncing ? BUG_SYNC.running : "同步历史错误" }}
           </button>
@@ -278,9 +236,7 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-category="{ record }">
-            <span class="bug-badge" :class="bugCategoryClass(record.category)">
-              {{ record.category_label }}
-            </span>
+            <ControlChip :label="record.category_label" :tone="categoryTone(record.category)" />
           </template>
 
           <template #cell-title="{ record }">
@@ -292,9 +248,7 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-status="{ record }">
-            <span class="bug-status" :class="bugStatusClass(record.status)">
-              {{ record.status_label }}
-            </span>
+            <ControlChip :label="record.status_label" :tone="statusTone(record.status)" />
           </template>
 
           <template #cell-actions="{ record }">

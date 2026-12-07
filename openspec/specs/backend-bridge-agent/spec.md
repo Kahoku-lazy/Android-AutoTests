@@ -4,7 +4,6 @@
 让平台能直接调用一个「UI 执行」智能体：用 `engines/ae_harness/` 的原语装配角色、跑一次任务、把 HTML 报告落到平台目录，并把 token 用量作为结构化数据交回，全程不打印、不交互、不依赖后端。
 
 ## Requirements
-
 ### Requirement: 平台角色只经 ae_harness 原语装配
 
 平台侧角色 MUST 经 `ae_harness.agents.create_agent` 创建，MUST NOT 直接构造 `Agent`，MUST NOT 导入 `ae_harness.assistant` 下的任何模块。
@@ -50,16 +49,18 @@
 - **THEN** 该函数不向标准输出写任何内容
 
 ### Requirement: 报告落在平台目录
-
 报告 MUST 输出到 `仓库根/logs/agents/backend_bridge/`，每次运行一个独立子目录，文件名含时间戳与角色键。
+
+报告 MUST 以报告文档 `*.report.json` 落盘，媒体落在同名 `*.report.media/` 目录；本层 MUST NOT 再写报告 HTML。
 
 路径 MUST 只在一处定义，其它模块 MUST NOT 自行拼接该路径常量。
 
 #### Scenario: 报告路径符合约定
 
 - **WHEN** 一次运行结束
-- **THEN** 报告文件位于 `logs/agents/backend_bridge/<时间戳>/` 下
-- **AND** 同一次运行的 JSONL 与 HTML 在同一子目录
+- **THEN** 报告文档位于 `logs/agents/backend_bridge/<时间戳>/` 下
+- **AND** 同一次运行的 JSONL 与报告文档在同一子目录
+- **AND** 该目录不出现报告 HTML
 
 #### Scenario: 目录按需创建
 

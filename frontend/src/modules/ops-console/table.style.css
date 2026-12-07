@@ -51,9 +51,7 @@
   color: var(--app-text-secondary);
 }
 
-.ops-identity,
-.ops-state,
-.ops-kind {
+.ops-state {
   display: inline-flex;
   align-items: center;
   gap: var(--app-space-xs);
@@ -64,42 +62,6 @@
   font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-tight);
   white-space: nowrap;
-}
-
-.ops-kind--chat {
-  background: color-mix(in srgb, var(--c-device) 28%, var(--app-bg-card));
-  color: var(--app-text-primary);
-}
-
-.ops-kind--tts {
-  background: color-mix(in srgb, var(--c-runner) 45%, var(--app-bg-card));
-  color: var(--app-text-primary);
-}
-
-.ops-kind--realtime {
-  background: color-mix(in srgb, var(--c-ai) 28%, var(--app-bg-card));
-  color: var(--app-text-primary);
-}
-
-.ops-kind--embedding {
-  background: color-mix(in srgb, var(--c-element) 28%, var(--app-bg-card));
-  color: var(--app-text-primary);
-}
-
-.ops-identity--superuser {
-  background: color-mix(in srgb, var(--c-element) 32%, var(--app-bg-card));
-  color: var(--app-text-primary);
-}
-
-.ops-identity--operator {
-  background: color-mix(in srgb, var(--c-ops) 30%, var(--app-bg-card));
-  color: var(--app-text-primary);
-}
-
-.ops-identity--user {
-  background: color-mix(in srgb, var(--app-table-bg) 55%, var(--app-bg-card));
-  border-color: var(--app-border-strong);
-  color: var(--app-text-primary);
 }
 
 .ops-state--on {

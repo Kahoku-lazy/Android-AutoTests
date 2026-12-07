@@ -4,7 +4,6 @@
 把 AI 任务卡片从「平台小助手」看板拆成独立的「任务清单」页，并在侧栏 AI任务 分组提供稳定入口；任务创建、筛选、重跑、关闭与详情沿用既有契约。
 
 ## Requirements
-
 ### Requirement: Task list page hosts the task board
 
 系统 SHALL 在 `/tasks` 提供「任务清单」页，页头标题 MUST 为「任务清单」。该页 MUST 承载任务卡片区块，包含筛选标签、按状态分组、新建任务、调试清空、任务卡列表与详情入口。平台小助手页 MUST NOT 再渲染任务卡片区块，只保留小助手线路与身份看板。任务提交、重跑、关闭与清空的接口契约 MUST 保持不变。
@@ -111,15 +110,17 @@
 - **AND** 不可见「重新执行」
 
 ### Requirement: 失败任务可打开本次运行的报告
+任务行状态为 `failed` 且结果里带 `report_run` 与 `report_name` 时，任务清单 MUST 在该行提供「报告」入口，点击 MUST 直接打开本次运行生成的报告，MUST NOT 要求先进入任务详情页。
 
-任务行状态为 `failed` 且结果里带 `report_run` 与 `report_name` 时，任务清单 MUST 在该行提供「报告」入口，点击 MUST 直接打开本次运行的 HTML 报告，MUST NOT 要求先进入任务详情页。
+打开方式 MUST 与报告形态一致：结果定位到报告文档时 MUST 在 `/reports` 内以 `run`、`name` 查询参数打开报告视图；定位到旧版 HTML 归档时 MUST 以只读方式打开归档。
 
 结果里缺少任一定位时，该行 MUST NOT 显示「报告」入口，MUST NOT 报错，也 MUST NOT 留下点击无反应的空白操作。
 
 #### Scenario: 异常中断的失败任务可打开报告
 
 - **WHEN** 一条任务因运行中异常中断进入 `failed`，结果里带 `report_run` 与 `report_name`
-- **THEN** 该行显示「报告」入口，点击打开本次运行的 HTML 报告
+- **THEN** 该行显示「报告」入口
+- **AND** 点击后进入该次运行的报告（新报告进查看页，旧报告以归档打开）
 
 #### Scenario: 没有报告的失败任务不显示入口
 

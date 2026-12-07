@@ -99,26 +99,6 @@
   padding: 0 0 10px;
   flex-shrink: 0;
 }
-.page-info {
-  font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
-  font-weight: var(--app-font-weight-semibold);
-  white-space: nowrap;
-}
-.filter-select {
-  width: 168px;
-  flex-shrink: 0;
-}
-.device-search {
-  width: 248px;
-  flex-shrink: 0;
-}
-
-.page-nav {
-  display: flex;
-  gap: var(--app-space-sm);
-  margin-left: auto;
-}
 
 .table-card {
   flex-shrink: 0;
@@ -261,16 +241,6 @@
 .conn-chip--usb {
   background: color-mix(in srgb, var(--c-device) 30%, var(--app-bg-card));
   color: var(--app-status-success-text);
-}
-.vis-chip--locked {
-  background: var(--app-status-purple-bg);
-  color: var(--app-status-purple-text);
-  border-color: var(--app-status-purple-border);
-}
-.vis-chip--open {
-  background: var(--app-bg-subtle);
-  color: var(--app-text-secondary);
-  border-color: var(--app-border-light);
 }
 
 .screen-cell {

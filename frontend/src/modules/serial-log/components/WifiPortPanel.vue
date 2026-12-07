@@ -112,19 +112,7 @@
         </template>
       </AppTable>
 
-      <div class="lp-pager">
-        <span class="lp-count">第 {{ currentPage }} / {{ totalPages }} 页</span>
-        <DoodleBtn tone="paper" :disabled="currentPage <= 1" @click="goPage(currentPage - 1)">
-          上一页
-        </DoodleBtn>
-        <DoodleBtn
-          tone="paper"
-          :disabled="currentPage >= totalPages"
-          @click="goPage(currentPage + 1)"
-        >
-          下一页
-        </DoodleBtn>
-      </div>
+      <ControlPager :page="currentPage" :total-pages="totalPages" @change="goPage" />
 
       <div class="lp-hintbar">
         <span aria-hidden="true">ℹ️</span>
@@ -198,6 +186,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue"
 import AppTable from "@/shared/components/AppTable.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"

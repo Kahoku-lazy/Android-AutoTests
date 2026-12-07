@@ -5,6 +5,9 @@ import { confirmDecision, confirmInput } from "@/shared/components/patterns/conf
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
@@ -23,7 +26,7 @@ import {
 import { useOpsUsers } from "./composables/useOpsUsers"
 import { formatDateTime, formatRelativeTime } from "./helpers/datetime"
 import {
-  identityClass,
+  identityTone,
   OPS_BATCH_DISABLE_HINT,
   OPS_BATCH_OUTCOME_LABELS,
   OPS_DISABLE_HINT,
@@ -240,14 +243,7 @@ async function resetPassword(user: OpsUser): Promise<void> {
             :model-value="status"
             @update:model-value="setStatus"
           />
-          <div class="control-search ops-search">
-            <el-input
-              v-model="keyword"
-              :placeholder="OPS_KEYWORD_PLACEHOLDER"
-              clearable
-              size="small"
-            />
-          </div>
+          <ControlSearch v-model="keyword" width="sm" :placeholder="OPS_KEYWORD_PLACEHOLDER" />
           <div class="ops-bulk">
             <button
               type="button"
@@ -269,55 +265,13 @@ async function resetPassword(user: OpsUser): Promise<void> {
               批量注销{{ selectedCount ? `（${selectedCount}）` : "" }}
             </button>
           </div>
-          <div class="ops-page-nav">
-            <span class="ops-page-info"
-              >第 {{ page }} / {{ totalPages }} 页 · 共 {{ total }} 条</span
-            >
-            <AppTooltip content="上一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="上一页"
-                :disabled="page <= 1"
-                @click="goPage(page - 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 5 8 12l7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-            <AppTooltip content="下一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="下一页"
-                :disabled="page >= totalPages"
-                @click="goPage(page + 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-          </div>
+          <ControlPager
+            class="control-pager--grow"
+            :page="page"
+            :total-pages="totalPages"
+            :count="total"
+            @change="goPage"
+          />
         </div>
 
         <ErrorState v-if="error && !loaded" :message="error" @retry="load" />
@@ -367,9 +321,10 @@ async function resetPassword(user: OpsUser): Promise<void> {
               </template>
 
               <template #cell-identity="{ record }">
-                <span :class="identityClass(record.identity)">
-                  {{ OPS_IDENTITY_LABELS[record.identity as OpsUser["identity"]] }}
-                </span>
+                <ControlChip
+                  :label="OPS_IDENTITY_LABELS[record.identity as OpsUser['identity']]"
+                  :tone="identityTone(record.identity)"
+                />
               </template>
 
               <template #cell-is_active="{ record }">

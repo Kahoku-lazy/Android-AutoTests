@@ -26,8 +26,8 @@ withDefaults(
   border: 1.5px solid var(--ink);
   border-radius: var(--app-radius-sm);
   color: var(--ink);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   line-height: 1.4;
   white-space: nowrap;
 }

@@ -3,6 +3,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  font-weight: var(--app-font-weight-regular);
 }
 
 .device-workbench .doc-body {
@@ -183,36 +184,6 @@
   background: var(--app-bg-subtle);
 }
 
-.device-workbench :deep(.sketch-sheet) {
-  border-style: solid;
-  box-shadow: none;
-}
-
-.device-workbench .th-ico {
-  margin-right: 4px;
-  font-weight: var(--app-font-weight-heavy);
-}
-
-.device-table-wrapper :deep(.el-table th.el-table__cell) {
-  background: linear-gradient(
-    180deg,
-    var(--app-bg-subtle),
-    color-mix(in srgb, var(--app-bg-subtle) 40%, transparent)
-  ) !important;
-  color: var(--app-text-primary) !important;
-  padding: 14px 12px !important;
-}
-
-.device-table-wrapper :deep(.el-table td.el-table__cell) {
-  color: var(--app-text-primary);
-  font-size: var(--app-size-sm);
-  padding: 14px 12px !important;
-  position: relative;
-}
-.device-table-wrapper :deep(.el-table__body tr:hover > td.el-table__cell) {
-  background: color-mix(in srgb, var(--c-device) 12%, var(--app-bg-card)) !important;
-}
-
 .device-table-wrapper :deep(.el-table td:last-child .cell) {
   display: flex;
   align-items: center;
@@ -229,8 +200,8 @@
   padding: 3px 9px;
   border: 1.5px solid var(--ink);
   border-radius: var(--app-radius-sm);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-tight);
   white-space: nowrap;
 }
@@ -245,8 +216,8 @@
 
 .screen-cell {
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-nav-text);
 }
 .time-cell {
@@ -256,17 +227,17 @@
   gap: 2px;
 }
 .time-rel {
-  font-weight: var(--app-font-weight-heavy);
-  font-size: var(--app-size-sm);
+  font-weight: var(--app-font-weight-regular);
+  font-size: var(--app-size-md);
   color: var(--app-text-primary);
 }
 .time-abs {
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-semibold);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
 }
 
 .text-muted {
   color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-md);
 }

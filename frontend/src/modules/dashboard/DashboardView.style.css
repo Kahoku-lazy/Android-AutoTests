@@ -154,7 +154,6 @@
 .block-head__count {
   margin-right: var(--app-space-xs);
 }
-
 .pager-txt {
   font-family: var(--app-font-card-title);
   font-size: var(--app-size-md);

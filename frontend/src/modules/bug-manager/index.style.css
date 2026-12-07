@@ -181,40 +181,6 @@
   font-weight: var(--app-font-weight-heavy);
 }
 
-.bug-badge,
-.bug-status {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--app-space-sm);
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  color: var(--ink);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.bug-badge.is-ui {
-  background: color-mix(in srgb, var(--c-ai) 26%, var(--color-lime-97));
-}
-
-.bug-badge.is-case {
-  background: color-mix(in srgb, var(--c-case) 34%, var(--color-lime-97));
-}
-
-.bug-status.is-open {
-  background: var(--color-yellow-63);
-}
-
-.bug-status.is-resolved {
-  background: var(--color-green-61);
-}
-
-.bug-status.is-ignored {
-  background: var(--app-offline);
-}
-
 .bug-task-link {
   color: var(--app-text-primary);
   font-family: var(--app-font-mono);

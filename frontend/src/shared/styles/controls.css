@@ -243,3 +243,45 @@
 .control-pager--grow .control-pager__info {
   margin-left: auto;
 }
+
+.control-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-xs);
+  padding: var(--app-space-xs) var(--app-space-sm);
+  border: var(--comp-control-stroke) solid
+    color-mix(in srgb, var(--comp-chip-accent, var(--ink)) 55%, var(--ink));
+  border-radius: var(--comp-chip-radius);
+  background: color-mix(in srgb, var(--comp-chip-accent, var(--ink)) 14%, var(--color-white));
+  color: var(--app-text-primary);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
+  white-space: nowrap;
+}
+
+.control-chip--neutral {
+  --comp-chip-accent: var(--ink);
+}
+
+.control-chip--success {
+  --comp-chip-accent: var(--color-green-49);
+}
+
+.control-chip--warning {
+  --comp-chip-accent: var(--color-yellow-63);
+}
+
+.control-chip--danger {
+  --comp-chip-accent: var(--color-red-46);
+}
+
+.control-chip--info {
+  --comp-chip-accent: var(--color-blue-53);
+}
+
+.control-chip__dot {
+  width: var(--comp-chip-dot);
+  height: var(--comp-chip-dot);
+  border-radius: 50%;
+  background: var(--comp-chip-accent, var(--ink));
+}

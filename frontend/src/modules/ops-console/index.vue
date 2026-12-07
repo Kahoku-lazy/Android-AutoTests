@@ -5,6 +5,7 @@ import { confirmDecision, confirmInput } from "@/shared/components/patterns/conf
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -24,7 +25,7 @@ import {
 import { useOpsUsers } from "./composables/useOpsUsers"
 import { formatDateTime, formatRelativeTime } from "./helpers/datetime"
 import {
-  identityClass,
+  identityTone,
   OPS_BATCH_DISABLE_HINT,
   OPS_BATCH_OUTCOME_LABELS,
   OPS_DISABLE_HINT,
@@ -326,9 +327,10 @@ async function resetPassword(user: OpsUser): Promise<void> {
               </template>
 
               <template #cell-identity="{ record }">
-                <span :class="identityClass(record.identity)">
-                  {{ OPS_IDENTITY_LABELS[record.identity as OpsUser["identity"]] }}
-                </span>
+                <ControlChip
+                  :label="OPS_IDENTITY_LABELS[record.identity as OpsUser['identity']]"
+                  :tone="identityTone(record.identity)"
+                />
               </template>
 
               <template #cell-is_active="{ record }">

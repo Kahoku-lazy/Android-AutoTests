@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 
@@ -27,26 +29,33 @@ const sizeItems = [
           <button type="button" class="control-key control-key--primary">主操作</button>
           <button type="button" class="control-key control-key--danger">危险</button>
           <button type="button" class="control-key control-key--grey">次要</button>
-          <button
-            type="button"
-            class="control-key control-key--icon"
-            aria-label="编辑"
-            title="编辑"
-          >
-            <svg
-              class="control-key__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="M4 20h16M6 16l10-10 4 4L10 20H6z" />
-            </svg>
-          </button>
+          <AppTooltip content="编辑">
+            <button type="button" class="control-key control-key--icon" aria-label="编辑">
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M4 20h16M6 16l10-10 4 4L10 20H6z" />
+              </svg>
+            </button>
+          </AppTooltip>
         </div>
       </section>
 
+      <section class="control-block">
+        <h3>标签 / Chip</h3>
+        <div class="row">
+          <ControlChip label="中性" />
+          <ControlChip label="成功" tone="success" dot />
+          <ControlChip label="警告" tone="warning" dot />
+          <ControlChip label="危险" tone="danger" dot />
+          <ControlChip label="信息" tone="info" dot />
+        </div>
+      </section>
       <section class="control-block">
         <h3>输入 / Search · Select</h3>
         <div class="row">

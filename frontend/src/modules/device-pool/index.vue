@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppTable from "@/shared/components/AppTable.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DeviceIdentityCell from "./components/DeviceIdentityCell.vue"
@@ -164,9 +165,9 @@ const {
             </template>
             <template #cell-lock_status="{ record }">
               <AppTooltip v-if="record.locked_by" :content="`锁定者: ${record.locked_by}`">
-                <span class="vis-chip vis-chip--locked">🔒 {{ record.locked_by }}</span>
+                <ControlChip :label="record.locked_by" tone="warning" dot />
               </AppTooltip>
-              <span v-else class="vis-chip vis-chip--open">公开</span>
+              <ControlChip v-else label="公开" tone="success" dot />
             </template>
             <template #cell-screen="{ record }">
               <span v-if="record.screen" class="screen-cell">{{ record.screen }}</span>

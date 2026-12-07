@@ -45,7 +45,7 @@ props: {
 slots: { default?: void }   // 覆盖 label，用于图标 + 文本
 ```
 
-皮肤：`control-chip`（2px 描边 / 2px 直角 / 16px / 常规字重）。类型色（ops 的聊天/语音/实时/向量）由外层类设置 `--comp-chip-accent`，组件不接收颜色 props。
+皮肤：`control-chip`（2px 描边 / 2px 直角 / 16px / 常规字重）。语义色只来自 tone 五档；业务类型色通过模块内的 tone 映射函数（如 `modelKindTone`）落到五档，组件不接收颜色 props。
 
 ### ControlSearch
 

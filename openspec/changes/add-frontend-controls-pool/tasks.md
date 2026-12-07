@@ -32,12 +32,12 @@
 
 ## 4. 批次 2：标签
 
-- [ ] 4.1 `bug/index.vue`、`BugDetailDrawer.vue` 的 status/badge 换 `ControlChip`
-- [ ] 4.2 `device/index.vue` 的 vis-chip 换 `ControlChip`
-- [ ] 4.3 ops `ops-kind` / `ops-identity` 换 `ControlChip` + `--comp-chip-accent`
-- [ ] 4.4 `evals.vue` 的 eval-chip 换 `ControlChip`
-- [ ] 4.5 删除对应 chip 私有 CSS（保留 `doc-tag`、`chat-composer__chip`）
-- [ ] 4.6 6 文件截图对照
+- [x] 4.1 `bug/index.vue`、`BugDetailDrawer.vue` 的 status/badge 换 `ControlChip`
+- [x] 4.2 `device/index.vue` 的 vis-chip 换 `ControlChip`
+- [x] 4.3 ops `ops-kind` / `ops-identity` 换 `ControlChip`（tone 映射：聊天中性 / 语音警告 / 实时信息 / 向量成功；超级管理员信息 / 运营成功 / 普通中性）
+- [ ] 4.4 `evals.vue` 的 eval-chip 换 `ControlChip`（ai-assistant 并发 WIP，本批排除）
+- [x] 4.5 删除 bug / device / ops 的 chip 私有 CSS（保留 `doc-tag`、`chat-composer__chip`、`eval-chip`）
+- [x] 4.6 截图对照：bugs / devices / ops 两页 / 看板（`temps/pool-shots/`）
 
 ## 5. 批次 3：搜索与下拉
 

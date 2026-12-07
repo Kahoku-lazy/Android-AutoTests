@@ -25,7 +25,6 @@ export const COLUMNS: ColumnConfig[] = [
   {
     dataIndex: "device",
     title: "设备",
-    icon: "🖥",
     minWidth: 220,
     align: "left",
     headerAlign: "center",
@@ -34,7 +33,6 @@ export const COLUMNS: ColumnConfig[] = [
   {
     dataIndex: "status",
     title: "状态",
-    icon: "🟢",
     minWidth: 120,
     align: "center",
     headerAlign: "center",
@@ -43,7 +41,6 @@ export const COLUMNS: ColumnConfig[] = [
   {
     dataIndex: "connection_type",
     title: "连接",
-    icon: "🔌",
     minWidth: 90,
     align: "center",
     headerAlign: "center",
@@ -52,7 +49,6 @@ export const COLUMNS: ColumnConfig[] = [
   {
     dataIndex: "lock_status",
     title: "可见性",
-    icon: "👁",
     minWidth: 110,
     align: "center",
     headerAlign: "center",
@@ -61,7 +57,6 @@ export const COLUMNS: ColumnConfig[] = [
   {
     dataIndex: "screen",
     title: "分辨率",
-    icon: "🖼",
     minWidth: 120,
     align: "center",
     headerAlign: "center",
@@ -69,7 +64,6 @@ export const COLUMNS: ColumnConfig[] = [
   {
     dataIndex: "last_seen",
     title: "活跃",
-    icon: "⏱",
     minWidth: 140,
     align: "center",
     headerAlign: "center",
@@ -78,7 +72,6 @@ export const COLUMNS: ColumnConfig[] = [
   {
     dataIndex: "actions",
     title: "操作",
-    icon: "💬",
     minWidth: 180,
     align: "center",
     headerAlign: "center",

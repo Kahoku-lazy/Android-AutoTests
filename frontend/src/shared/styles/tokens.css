@@ -183,6 +183,12 @@
   --comp-kpi-live-pulse: var(--color-red-69-a30);
   --comp-kpi-live-pulse-fade: var(--color-red-69-a05);
   --comp-kpi-pin-shadow: var(--color-ink-05-a10);
+  --comp-kpi-flat-bg: var(--color-white);
+  --comp-kpi-flat-shadow-x: 3px;
+  --comp-kpi-flat-shadow-y: 3px;
+  --comp-kpi-flat-shadow-mix: 38%;
+  --comp-kpi-flat-hover-x: 4px;
+  --comp-kpi-flat-hover-y: 4px;
 
   --comp-control-tabs-height: 34px;
   --comp-control-tabs-pad-x: 14px;
@@ -267,6 +273,17 @@
   );
 
   --comp-table-row-striped-bg: color-mix(in srgb, var(--color-orange-76) 25%, var(--app-bg-card));
+
+  --comp-table-flat-sheet-bg: var(--color-white);
+  --comp-table-flat-header-bg: var(--color-white);
+  --comp-table-flat-header-rule: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  --comp-table-flat-row-rule: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  --comp-table-flat-header-size: var(--app-size-18);
+  --comp-table-flat-header-weight: var(--app-font-weight-semibold);
+  --comp-table-flat-cell-size: var(--app-size-xs);
+  --comp-table-flat-cell-pad-y: 13px;
+  --comp-table-flat-cell-pad-x: 12px;
+  --comp-table-flat-hover-strength: 12%;
 
   --comp-dialog-surface: var(--color-white);
   --comp-dialog-line: var(--color-blue-82);

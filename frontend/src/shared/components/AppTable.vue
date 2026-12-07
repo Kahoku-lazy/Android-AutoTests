@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, ref, useSlots } from "vue"
+import type { PropType } from "vue"
 import { ElTableColumn } from "element-plus"
 import type { TableInstance } from "element-plus"
 
@@ -19,6 +20,8 @@ const props = defineProps({
   rowClassName: { type: [Function, String], default: undefined },
 
   accent: { type: String, default: "" },
+
+  skin: { type: String as PropType<"paper" | "flat">, default: "paper" },
 })
 
 const sheetStyle = computed(() =>
@@ -61,6 +64,7 @@ function buildColumns(cols: any[]): any[] {
     const width = normalizeSize(col.width)
     const geometry = {
       key: col.key ?? prop ?? `col-${index}`,
+      ...(col.type ? { type: col.type } : {}),
       label: col.label || col.title,
       align: col.align,
       headerAlign: col.headerAlign || col.align,
@@ -69,6 +73,8 @@ function buildColumns(cols: any[]): any[] {
       minWidth: normalizeSize(col.minWidth) ?? (width || children ? undefined : 120),
     }
     if (children) return h(ElTableColumn, geometry, () => children)
+
+    if (col.type) return h(ElTableColumn, { ...geometry, prop })
 
     const cellSlot = prop ? slots[`cell-${prop}`] : undefined
     const headerSlot = prop ? slots[`header-${prop}`] : undefined
@@ -101,7 +107,11 @@ const elColumns = computed(() => buildColumns(props.columns))
 </script>
 
 <template>
-  <div class="ac-table-wrap" :class="{ 'sketch-sheet': !!accent }" :style="sheetStyle">
+  <div
+    class="ac-table-wrap"
+    :class="[{ 'sketch-sheet': !!accent }, skin !== 'paper' && `ac-table-wrap--${skin}`]"
+    :style="sheetStyle"
+  >
     <el-table
       ref="tableRef"
       v-bind="$attrs"

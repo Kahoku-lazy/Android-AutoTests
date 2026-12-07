@@ -55,22 +55,11 @@ const emit = defineEmits(["update:modelValue"])
   border-color: var(--ink);
 }
 .filter-tab-count {
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font-card-number);
   font-size: var(--app-size-xs);
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-bg-subtle);
-  border: 1px solid var(--app-border-light);
-  display: inline-grid;
-  place-items: center;
-  color: var(--app-text-primary);
+  font-weight: var(--app-font-weight-bold);
   line-height: 1;
-}
-.filter-tab.active .filter-tab-count {
-  background: var(--app-bg-card);
-  border-color: var(--ink);
+  color: var(--app-text-primary);
 }
 
 .filter-tabs--solid .filter-tab {
@@ -93,12 +82,6 @@ const emit = defineEmits(["update:modelValue"])
 .filter-tabs--solid .filter-tab.active {
   color: var(--app-text-primary);
   border-color: var(--comp-control-line-strong);
-  background: var(--comp-control-tabs-active-bg);
-}
-.filter-tabs--solid .filter-tab-count {
-  min-width: var(--comp-control-tabs-height);
-  height: var(--comp-control-tabs-height);
-  border-color: var(--comp-control-line);
   background: var(--comp-control-tabs-active-bg);
 }
 </style>

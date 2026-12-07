@@ -1,14 +1,61 @@
 {
   "version": 1,
   "classes": {
-    "control-search": { "kind": "input", "variants": [], "requires": [] },
-    "control-select": { "kind": "select", "variants": [], "requires": [] },
+    "control-search": { "kind": "input", "variants": ["--sm", "--md", "--full"], "requires": [] },
+    "control-select": { "kind": "select", "variants": ["--sm", "--md", "--full"], "requires": [] },
     "control-key": {
       "kind": "button",
       "variants": ["--icon", "--lg", "--grey", "--danger", "--primary", "--save"],
       "requires": []
     },
-    "control-key__icon": { "kind": "icon", "variants": [], "requires": [] }
+    "control-key__icon": { "kind": "icon", "variants": [], "requires": [] },
+    "control-pager": { "kind": "layout", "variants": ["--grow"], "requires": [] },
+    "control-pager__info": { "kind": "text", "variants": [], "requires": [] },
+    "control-seg": { "kind": "segmented", "variants": [], "requires": [] },
+    "control-seg__item": { "kind": "segmented-item", "variants": [], "requires": [] },
+    "control-chip": {
+      "kind": "chip",
+      "variants": ["--neutral", "--success", "--warning", "--danger", "--info"],
+      "requires": []
+    },
+    "control-chip__dot": { "kind": "chip-dot", "variants": [], "requires": [] }
+  },
+  "components": {
+    "ControlPager": {
+      "file": "shared/components/controls/ControlPager.vue",
+      "classes": ["control-pager", "control-pager--grow", "control-pager__info", "control-key--lg"],
+      "props": ["page", "totalPages", "count", "unit"],
+      "replaces": ["page-nav", "page-info", "lp-pager"],
+      "status": "stable"
+    },
+    "ControlSearch": {
+      "file": "shared/components/controls/ControlSearch.vue",
+      "classes": ["control-search", "control-search--sm", "control-search--md"],
+      "props": ["modelValue", "placeholder", "clearable", "width"],
+      "replaces": ["lk-search"],
+      "status": "stable"
+    },
+    "ControlSelect": {
+      "file": "shared/components/controls/ControlSelect.vue",
+      "classes": ["control-select", "control-select--sm", "control-select--md"],
+      "props": ["modelValue", "options", "placeholder", "clearable", "width"],
+      "replaces": ["filter-select", "lk-scope"],
+      "status": "stable"
+    },
+    "ControlChip": {
+      "file": "shared/components/controls/ControlChip.vue",
+      "classes": ["control-chip", "control-chip--neutral", "control-chip__dot"],
+      "props": ["label", "tone", "dot"],
+      "replaces": ["bug-status", "bug-badge", "vis-chip", "eval-chip"],
+      "status": "stable"
+    },
+    "ControlSeg": {
+      "file": "shared/components/controls/ControlSeg.vue",
+      "classes": ["control-seg", "control-seg__item"],
+      "props": ["modelValue", "items", "ariaLabel"],
+      "replaces": ["page-size-btns", "page-size-btn"],
+      "status": "stable"
+    }
   },
   "adopters": {
     "modules/ops-console/index.vue": { "owner": "ops", "accepted": "2026-12-03" },
@@ -20,7 +67,20 @@
     "modules/bug-manager/index.vue": { "owner": "bug", "accepted": "2026-12-04" },
     "modules/device-pool/index.vue": { "owner": "device", "accepted": "2026-12-04" },
     "modules/report-generator/index.vue": { "owner": "report", "accepted": "2026-12-04" },
-    "modules/task-list/components/TaskBoard.vue": { "owner": "task", "accepted": "2026-12-04" }
+    "modules/task-list/components/TaskBoard.vue": { "owner": "task", "accepted": "2026-12-04" },
+    "modules/dashboard/index.vue": { "owner": "dashboard", "accepted": "2026-12-07" },
+    "modules/serial-log/components/WifiPortPanel.vue": {
+      "owner": "serial",
+      "accepted": "2026-12-07"
+    },
+    "modules/serial-log/components/LogKeywordPanel.vue": {
+      "owner": "serial",
+      "accepted": "2026-12-07"
+    },
+    "modules/task-list/components/CasePicker.vue": {
+      "owner": "task",
+      "accepted": "2026-12-07"
+    }
   },
   "deprecated": {}
 }

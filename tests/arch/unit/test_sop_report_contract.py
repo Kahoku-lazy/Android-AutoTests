@@ -1,5 +1,3 @@
-import re
-
 from pathlib import Path
 
 import pytest
@@ -12,7 +10,7 @@ SESSION = ENGINES / "backend_bridge" / "session.py"
 RUN_PARAMS = ENGINES / "backend_bridge" / "agents" / "run_params.py"
 RUNNER = ENGINES / "ae_harness" / "workflow" / "sop" / "runner.py"
 ALIGNED = ENGINES / "ae_harness" / "event" / "aligned.py"
-RENDER = ENGINES / "ae_harness" / "event" / "render_aligned.py"
+MODEL = ENGINES / "ae_harness" / "event" / "report_model.py"
 TASK_RUNNER = ROOT / "backend" / "apps" / "task_list" / "task_runner.py"
 
 pytestmark = [pytest.mark.unit, pytest.mark.arch]
@@ -55,7 +53,7 @@ class TestSopObservationContract:
 
 
 class TestSopRunnerOutlets:
-    def test_runner_exposes_outlets_and_render_switch(self):
+    def test_runner_exposes_outlets_and_report_switch(self):
         content = RUNNER.read_text(encoding="utf-8")
         for name in ("on_begin", "on_event", "on_observation", "render_report"):
             assert f"{name}:" in content, f"run_sop 缺 {name}"
@@ -75,53 +73,42 @@ class TestSopReportContract:
         assert "bind_step_reply" in content
         assert 'row["role"] = role' in content
 
-    def test_report_splits_stage_by_step(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert "_stage_steps" in content
-        assert "_reply_rounds" in content
-        assert "第 {position} 步" in content
+    def test_document_groups_phases_by_step_and_role(self):
+        content = MODEL.read_text(encoding="utf-8")
+        assert "def _step_of(" in content
+        assert "def _aligned_phases(" in content
+        assert "role_of" in content
+        assert '"phases"' in content
 
-    def test_report_marks_failed_step(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert "未通过" in content
-        assert "步骤结论" in content
+    def test_failed_tool_result_marks_the_report(self):
+        content = MODEL.read_text(encoding="utf-8")
+        assert "def _result_ok(" in content
+        assert '"failed"' in content
+        assert "失败" in content
 
     def test_single_role_still_groups_by_round(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert re.search(r'if parts\["steps"\]\s*:\s*\n\s*return self\._stage_steps', content)
-        assert "按轮次分阶段" in content
+        content = MODEL.read_text(encoding="utf-8")
+        assert "def _run_phases(" in content
+        assert "step.phase" in content
 
 
 class TestReportTitleContract:
-    def test_heading_reads_report_title(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert '["run"].get("report_title")' in content
-        assert "_report_heading" in content
-
-    def test_brand_label_and_title_share_one_heading(self):
-        content = (ENGINES / "ae_harness" / "event" / "render.py").read_text(encoding="utf-8")
-        assert "def _report_heading(" in content
-        assert "wb-brand" in content
-        assert "text-overflow: ellipsis" in content
-
-    def test_step_title_is_the_goal_without_index_prefix(self):
-        content = RENDER.read_text(encoding="utf-8")
-        assert "_step_goal" in content
-        assert "_stage_step_title(" in content
-        assert "第 {position} 步 · {step.get" not in content
+    def test_title_is_carried_into_meta(self):
+        content = MODEL.read_text(encoding="utf-8")
+        assert 'run.get("report_title")' in content
 
     def test_goal_marker_line_is_stripped(self):
-        content = RENDER.read_text(encoding="utf-8")
+        content = MODEL.read_text(encoding="utf-8")
         assert "_GOAL_LINE" in content
         assert "_GOAL_LINE.sub(" in content
 
 
 class TestFailureReportContract:
-    def test_bound_sop_renders_abort_report(self):
+    def test_bound_sop_writes_abort_report(self):
         content = BOUND_SOP.read_text(encoding="utf-8")
-        assert "on_abort" in content
         assert "def abort(" in content
         assert "运行中断" in content
+        assert "build_aligned_report(" in content
 
     def test_runner_links_failure_report(self):
         content = TASK_RUNNER.read_text(encoding="utf-8")

@@ -37,32 +37,9 @@
   padding-bottom: var(--app-space-xs);
 }
 
-.ops-page-info {
-  font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
-  font-weight: var(--app-font-weight-semibold);
-  white-space: nowrap;
-}
-
 .ops-controls :deep(.el-input__wrapper),
 .ops-controls :deep(.el-input__inner) {
   font-size: var(--app-size-xs);
-}
-
-.ops-search {
-  width: var(--size-search);
-  flex-shrink: 0;
-}
-
-.ops-page-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  margin-left: auto;
-}
-
-.ops-page-nav .ops-page-info {
-  margin-right: var(--app-space-xs);
 }
 
 .ops-controls__push {

@@ -166,7 +166,11 @@ def read_handover(report_path: str) -> str:
     if not report_path:
         return ""
     path = Path(report_path)
-    aligned = path.with_name(path.name.replace(".html", ".aligned.json"))
+    name = path.name
+    if name.endswith(".report.json"):
+        aligned = path.with_name(f"{name[: -len('.report.json')]}.aligned.json")
+    else:
+        aligned = path.with_name(name.replace(".html", ".aligned.json"))
     if not aligned.is_file():
         return ""
     try:

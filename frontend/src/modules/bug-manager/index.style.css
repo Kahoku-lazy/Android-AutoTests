@@ -35,19 +35,6 @@
   padding: var(--app-space-md) 0;
 }
 
-.bug-field {
-  width: 280px;
-}
-
-.bug-field--status {
-  width: 168px;
-}
-
-.bug-filter-input,
-.bug-filter-status {
-  width: 100%;
-}
-
 .table-toolbar {
   display: flex;
   align-items: center;
@@ -62,69 +49,6 @@
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-secondary);
-}
-
-.page-size-btns {
-  display: flex;
-  gap: var(--app-space-xs);
-}
-
-.page-size-btn {
-  padding: var(--app-space-xs) var(--app-space-sm);
-  font-family: inherit;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  color: var(--app-text-secondary);
-  background: var(--app-bg-card);
-  border: 2px solid var(--app-border-light);
-  border-radius: var(--app-radius-sm);
-  cursor: pointer;
-  transition:
-    color var(--app-duration-fast),
-    border-color var(--app-duration-fast),
-    background var(--app-duration-fast);
-}
-
-.page-size-btn:hover,
-.page-size-btn.active {
-  color: var(--app-text-primary);
-  border-color: var(--ink);
-  background: var(--app-bg-subtle);
-}
-
-.page-info {
-  margin-left: auto;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-semibold);
-  color: var(--app-text-secondary);
-  white-space: nowrap;
-}
-
-.page-nav {
-  display: flex;
-  gap: var(--app-space-sm);
-}
-
-.bug-page-nav :deep(.doodle-btn.doodle-btn) {
-  border: 2px solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-status-success-bg);
-  color: var(--app-text-primary);
-  box-shadow: 2px 2px 0 0 var(--ink);
-}
-
-.bug-page-nav :deep(.doodle-btn.doodle-btn:not(:disabled):hover) {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 0 var(--ink);
-}
-
-.bug-page-nav :deep(.doodle-btn.doodle-btn:disabled),
-.bug-page-nav :deep(.doodle-btn.doodle-btn.is-disabled) {
-  background: var(--app-bg-subtle);
-  border: 2px solid var(--app-border-strong);
-  color: var(--app-text-secondary);
-  box-shadow: none;
-  transform: none;
 }
 
 .table-toolbar :deep(.doodle-btn.bug-sync-btn) {
@@ -244,40 +168,6 @@
   font-weight: var(--app-font-weight-heavy);
 }
 
-.bug-badge,
-.bug-status {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--app-space-sm);
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  color: var(--ink);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.bug-badge.is-ui {
-  background: color-mix(in srgb, var(--c-ai) 26%, var(--color-lime-97));
-}
-
-.bug-badge.is-case {
-  background: color-mix(in srgb, var(--c-case) 34%, var(--color-lime-97));
-}
-
-.bug-status.is-open {
-  background: var(--color-yellow-63);
-}
-
-.bug-status.is-resolved {
-  background: var(--color-green-61);
-}
-
-.bug-status.is-ignored {
-  background: var(--app-offline);
-}
-
 .bug-task-link {
   color: var(--app-text-primary);
   font-family: var(--app-font-mono);
@@ -298,9 +188,5 @@
 @media (max-width: 900px) {
   .kpi-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .bug-filter-input {
-    width: 100%;
   }
 }

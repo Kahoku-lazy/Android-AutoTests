@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import AppTable from "@/shared/components/AppTable.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
+import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
+
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DeviceIdentityCell from "./components/DeviceIdentityCell.vue"
 import DeviceStatusCell from "./components/DeviceStatusCell.vue"
@@ -11,6 +17,10 @@ import NetworkConnectDialog from "./components/NetworkConnectDialog.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import { IconWifi, IconRefresh, IconSearch } from "@/shared/icons/index"
 import { useDevicePoolView } from "./DevicePoolView.logic"
+
+const filterOptions = computed(() =>
+  filterTabs.value.map((tab) => ({ label: `${tab.label} · ${tab.count}`, value: tab.key })),
+)
 
 const {
   scanning,
@@ -92,72 +102,25 @@ const {
         </div>
 
         <div class="list-controls">
-          <span class="page-info"
-            >第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ filteredDevices.length }} 台</span
-          >
-          <div class="control-select filter-select">
-            <el-select v-model="activeFilter" size="small">
-              <el-option
-                v-for="tab in filterTabs"
-                :key="tab.key"
-                :value="tab.key"
-                :label="`${tab.label} · ${tab.count}`"
-              />
-            </el-select>
-          </div>
-          <div class="control-search device-search">
-            <el-input v-model="searchKey" size="small" clearable :placeholder="SEARCH_PLACEHOLDER">
-              <template #prefix>
-                <IconSearch :size="14" />
-              </template>
-            </el-input>
-          </div>
-          <div class="page-nav">
-            <AppTooltip content="上一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="上一页"
-                :disabled="currentPage <= 1"
-                @click="goPage(currentPage - 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 5 8 12l7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-            <AppTooltip content="下一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="下一页"
-                :disabled="currentPage >= totalPages"
-                @click="goPage(currentPage + 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-          </div>
+          <ControlSelect
+            v-model="activeFilter"
+            width="sm"
+            :options="filterOptions"
+            placeholder="全部设备"
+          />
+          <ControlSearch v-model="searchKey" width="sm" :placeholder="SEARCH_PLACEHOLDER">
+            <template #prefix>
+              <IconSearch :size="14" />
+            </template>
+          </ControlSearch>
+          <ControlPager
+            class="control-pager--grow"
+            :page="currentPage"
+            :total-pages="totalPages"
+            :count="filteredDevices.length"
+            unit="台"
+            @change="goPage"
+          />
         </div>
 
         <div
@@ -204,9 +167,9 @@ const {
             </template>
             <template #cell-lock_status="{ record }">
               <AppTooltip v-if="record.locked_by" :content="`锁定者: ${record.locked_by}`">
-                <span class="vis-chip vis-chip--locked">🔒 {{ record.locked_by }}</span>
+                <ControlChip :label="record.locked_by" tone="warning" dot />
               </AppTooltip>
-              <span v-else class="vis-chip vis-chip--open">公开</span>
+              <ControlChip v-else label="公开" tone="success" dot />
             </template>
             <template #cell-screen="{ record }">
               <span v-if="record.screen" class="screen-cell">{{ record.screen }}</span>

@@ -165,12 +165,6 @@
   color: var(--app-text-primary);
 }
 
-.lp-count {
-  margin-left: auto;
-  font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
-}
-
 .lp-log-body {
   flex: 1 1 0;
   min-height: 0;
@@ -243,12 +237,6 @@
   gap: var(--app-space-md);
   margin-bottom: var(--app-space-md);
 }
-.lp-count {
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-semibold);
-  color: var(--app-text-secondary);
-  white-space: nowrap;
-}
 
 .lp-id {
   display: flex;
@@ -309,17 +297,6 @@
 }
 .lp-st.is-off {
   --sp-color: var(--c-report);
-}
-
-.lp-pager {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  margin-top: var(--app-space-md);
-  justify-content: flex-end;
-}
-.lp-pager .lp-count {
-  margin-right: auto;
 }
 
 .lp-hintbar {

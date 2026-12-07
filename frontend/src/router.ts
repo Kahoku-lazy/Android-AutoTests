@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router"
 import { getToken } from "@/shared/auth/token-storage"
 import { resetAuthUser, useAuthUser } from "@/shared/composables/useAuthUser"
+import { closeAllOverlays } from "@/shared/composables/overlay-stack"
 import dbRoutes from "@/modules/dashboard/routes"
 import dpRoutes from "@/modules/device-pool/routes"
 import cmRoutes from "@/modules/case-manager/routes"
@@ -25,6 +26,16 @@ const routes = [
   ...bugRoutes,
   ...reportRoutes,
   ...opsRoutes,
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: "/dev/controls",
+          name: "dev-controls",
+          component: () => import("@/views/DevControls.vue"),
+          meta: { title: "控件看板" },
+        },
+      ]
+    : []),
   { path: "/", redirect: "/dashboard" },
   {
     path: "/:pathMatch(.*)*",
@@ -37,6 +48,7 @@ const routes = [
 const router = createRouter({ history: createWebHistory(), routes })
 
 router.afterEach((to) => {
+  closeAllOverlays("route")
   const base = "Android-AutoTests"
   document.title = to.meta?.title ? `${to.meta.title} — ${base}` : base
 })

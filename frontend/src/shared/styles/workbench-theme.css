@@ -180,3 +180,46 @@
   --el-table-border-color: transparent;
   background: transparent;
 }
+
+.wb-shell .ac-table .el-table__empty-block {
+  background: var(--app-bg-card);
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table,
+.wb-shell .ac-table-wrap--flat .el-table__inner-wrapper,
+.wb-shell .ac-table-wrap--flat .el-table__empty-block {
+  background: var(--comp-table-flat-sheet-bg) !important;
+}
+
+.wb-shell .sketch-sheet.ac-table-wrap--flat {
+  background: var(--comp-table-flat-sheet-bg);
+  box-shadow: none;
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table .cell {
+  padding: 0;
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table th.el-table__cell {
+  background: var(--comp-table-flat-header-bg) !important;
+  color: var(--app-text-primary) !important;
+  font-size: var(--comp-table-flat-header-size) !important;
+  font-weight: var(--comp-table-flat-header-weight) !important;
+  padding: var(--comp-table-flat-cell-pad-y) var(--comp-table-flat-cell-pad-x) !important;
+  border-bottom: var(--comp-table-flat-header-rule) !important;
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table td.el-table__cell {
+  background: var(--comp-table-flat-sheet-bg) !important;
+  font-size: var(--comp-table-flat-cell-size) !important;
+  padding: var(--comp-table-flat-cell-pad-y) var(--comp-table-flat-cell-pad-x) !important;
+  border-bottom: var(--comp-table-flat-row-rule) !important;
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table .el-table__body tr:hover > td.el-table__cell {
+  background: color-mix(
+    in srgb,
+    var(--sketch-accent, var(--comp-sheet-accent-fallback)) var(--comp-table-flat-hover-strength),
+    var(--comp-table-flat-sheet-bg)
+  ) !important;
+}

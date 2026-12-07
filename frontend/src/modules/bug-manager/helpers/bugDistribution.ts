@@ -1,4 +1,4 @@
-import type { BugSummary } from "../types"
+import type { BugOwner, BugSummary } from "../types"
 
 export const BUG_STATUS_SLICES = [
   { key: "open", label: "待处理", color: "#e0a72e" },
@@ -9,9 +9,48 @@ export const BUG_STATUS_SLICES = [
 export const BUG_CATEGORY_BARS = [
   { key: "ui_automation", label: "UI 自动化", color: "#a97cf0" },
   { key: "case_authoring", label: "用例编写", color: "#4ecdc4" },
+  { key: "requirement_breakdown", label: "需求拆解", color: "#e08e45" },
 ] as const
 
-export const BUG_DISTRIBUTION_HEIGHT = 260
+export const BUG_STATUS_CENTER = ["17%", "50%"] as const
+
+export const BUG_CATEGORY_CENTER = ["50%", "50%"] as const
+
+export const BUG_PIE_RADIUS = "58%"
+
+const PIE_LABEL = {
+  show: true,
+  position: "inside",
+  formatter: "{d}%",
+  color: "#1e1e24",
+  fontSize: 14,
+  fontWeight: 600,
+} as const
+
+const PIE_OUTSIDE_LABEL = {
+  show: true,
+  position: "outside",
+  formatter: "{b}",
+  color: "#1e1e24",
+  fontSize: 14,
+  fontWeight: 600,
+} as const
+
+const PIE_LINE = {
+  show: true,
+  length: 12,
+  length2: 12,
+  lineStyle: { color: "rgba(30,30,36,0.35)", width: 1 },
+} as const
+
+const PIE_ITEM = {
+  borderColor: "#ffffff",
+  borderWidth: 2,
+  shadowBlur: 10,
+  shadowColor: "rgba(30,30,36,0.16)",
+  shadowOffsetX: 2,
+  shadowOffsetY: 3,
+} as const
 
 export function statusSeriesData(summary: BugSummary) {
   return BUG_STATUS_SLICES.map((slice) => ({
@@ -23,21 +62,53 @@ export function statusSeriesData(summary: BugSummary) {
 
 export function categorySeriesData(summary: BugSummary) {
   return BUG_CATEGORY_BARS.map((bar) => ({
+    name: bar.label,
     value: summary[bar.key],
     itemStyle: { color: bar.color },
   }))
 }
 
-export const BUG_RING_CENTER = { x: "26%", y: "50%" } as const
+function pieSeries(name: string, center: readonly string[], data: unknown[]) {
+  return [
+    {
+      name,
+      type: "pie",
+      radius: BUG_PIE_RADIUS,
+      center: [...center],
+      startAngle: 0,
+      minAngle: 8,
+      avoidLabelOverlap: true,
+      label: PIE_LABEL,
+      labelLine: { show: false },
+      labelLayout: { hideOverlap: true },
+      emphasis: { scale: true, scaleSize: 4 },
+      itemStyle: PIE_ITEM,
+      data,
+    },
+    {
+      name,
+      type: "pie",
+      radius: BUG_PIE_RADIUS,
+      center: [...center],
+      startAngle: 0,
+      minAngle: 8,
+      avoidLabelOverlap: true,
+      silent: true,
+      legendHoverLink: false,
+      emphasis: { scale: false },
+      itemStyle: { color: "transparent", borderWidth: 0, shadowBlur: 0 },
+      label: PIE_OUTSIDE_LABEL,
+      labelLine: PIE_LINE,
+      data,
+    },
+  ]
+}
 
-export const BUG_RING_TEXT_TOP = {
-  number: BUG_DISTRIBUTION_HEIGHT / 2 - 9,
-  label: BUG_DISTRIBUTION_HEIGHT / 2 + 12,
-} as const
-
-export function buildDistributionOption(summary: BugSummary) {
-  const statusData = statusSeriesData(summary)
-  const categoryData = categorySeriesData(summary)
+export function buildDistributionOption(summary: BugSummary, owners: BugOwner[] = []) {
+  const statusPie = statusSeriesData(summary).filter((item) => Number(item.value) > 0)
+  const categoryPie = categorySeriesData(summary).filter((item) => Number(item.value) > 0)
+  const ownerNames = owners.map((owner) => owner.name)
+  const ownerCounts = owners.map((owner) => owner.count)
 
   return {
     animationDuration: 500,
@@ -45,75 +116,46 @@ export function buildDistributionOption(summary: BugSummary) {
       trigger: "item",
       textStyle: {},
     },
-    legend: {
-      bottom: 0,
-      left: 8,
-      data: BUG_STATUS_SLICES.map((slice) => slice.label),
-      itemWidth: 10,
-      itemHeight: 10,
-      itemGap: 14,
-      textStyle: { color: "#1e1e24", fontWeight: 600 },
-    },
-    grid: { left: "54%", right: 20, top: 18, bottom: 30, containLabel: true },
+    grid: { left: "68%", right: 16, top: 40, bottom: 12, containLabel: true },
     xAxis: {
-      type: "value",
-      minInterval: 1,
-      axisLabel: { color: "#6b6b74" },
-      splitLine: { lineStyle: { color: "rgba(30,30,36,0.08)" } },
+      type: "category",
+      data: ownerNames,
+      axisTick: { show: false },
+      axisLine: { lineStyle: { color: "rgba(30,30,36,0.15)" } },
+      axisLabel: {
+        color: "#1e1e24",
+        fontSize: 14,
+        interval: 0,
+        rotate: ownerNames.length > 4 ? 30 : 0,
+      },
     },
     yAxis: {
-      type: "category",
-      inverse: true,
-      data: BUG_CATEGORY_BARS.map((bar) => bar.label),
-      axisLine: { lineStyle: { color: "rgba(30,30,36,0.15)" } },
-      axisTick: { show: false },
-      axisLabel: { color: "#1e1e24", fontWeight: 600 },
+      type: "value",
+      minInterval: 1,
+      axisLabel: { color: "#6b6b74", fontSize: 14 },
+      splitLine: { lineStyle: { color: "rgba(30,30,36,0.08)" } },
     },
-
-    graphic: [
-      {
-        type: "text",
-        left: BUG_RING_CENTER.x,
-        top: BUG_RING_TEXT_TOP.number,
-        style: {
-          text: String(summary.total),
-          fill: "#1e1e24",
-          fontSize: 24,
-          fontWeight: 800,
-          textAlign: "center",
-          textVerticalAlign: "middle",
-        },
-      },
-      {
-        type: "text",
-        left: BUG_RING_CENTER.x,
-        top: BUG_RING_TEXT_TOP.label,
-        style: {
-          text: "BUG 总数",
-          fill: "#6b6b74",
-          textAlign: "center",
-          textVerticalAlign: "middle",
-        },
-      },
-    ],
     series: [
+      ...pieSeries("处理状态", BUG_STATUS_CENTER, statusPie),
+      ...pieSeries("任务类型", BUG_CATEGORY_CENTER, categoryPie),
       {
-        name: "处理状态",
-        type: "pie",
-        radius: ["46%", "70%"],
-        center: ["26%", "50%"],
-        avoidLabelOverlap: true,
-        label: { show: false },
-        labelLine: { show: false },
-        emphasis: { scale: true, scaleSize: 4 },
-        data: statusData,
-      },
-      {
-        name: "任务类型",
+        name: "BUG 归属",
         type: "bar",
-        barMaxWidth: 18,
-        itemStyle: { borderRadius: 6, borderWidth: 1.5, borderColor: "#1e1e24" },
-        data: categoryData,
+        barMaxWidth: 34,
+        itemStyle: {
+          color: "#6b7fd7",
+          borderWidth: 1.5,
+          borderColor: "#1e1e24",
+          borderRadius: [4, 4, 0, 0],
+        },
+        label: {
+          show: true,
+          position: "top",
+          color: "#1e1e24",
+          fontSize: 14,
+          fontWeight: 600,
+        },
+        data: ownerCounts,
       },
     ],
   }

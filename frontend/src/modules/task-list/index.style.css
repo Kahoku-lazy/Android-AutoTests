@@ -3,6 +3,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  font-weight: var(--app-font-weight-regular);
 }
 
 .task-workbench .doc-body {
@@ -13,9 +14,4 @@
   gap: var(--app-space-sm);
   overflow: auto;
   padding-bottom: 12px;
-}
-
-.task-workbench :deep(.sketch-sheet) {
-  border-style: solid;
-  box-shadow: none;
 }

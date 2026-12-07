@@ -3,6 +3,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  font-weight: var(--app-font-weight-regular);
 }
 
 .serial-log-workbench .doc-body {

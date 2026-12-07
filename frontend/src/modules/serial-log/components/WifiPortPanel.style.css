@@ -223,12 +223,7 @@
   white-space: nowrap;
 }
 .sl-cat-body :deep(.el-table__body td.el-table__cell) {
-  font-size: var(--app-size-sm) !important;
-  padding: 12px 14px !important;
-}
-
-.th-ico {
-  margin-right: 4px;
+  font-size: var(--app-size-md) !important;
 }
 
 .lp-bar {

@@ -137,21 +137,14 @@ const {
             :columns="COLUMNS"
             :data-source="pagedDevices"
             row-key="serial"
-            :striped="true"
             :loading="loading"
             table-layout="fixed"
             empty-text="还没有可用设备"
             accent="var(--c-device)"
+            skin="flat"
             :row-class-name="rowClassName"
             @row-click="handleRowClick"
           >
-            <template
-              v-for="col in COLUMNS"
-              :key="`head-${col.dataIndex}`"
-              v-slot:[`header-${col.dataIndex}`]
-            >
-              <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.title }}
-            </template>
             <template #cell-device="{ record }">
               <DeviceIdentityCell :device="record" :selected="isRowSelected(record)" />
             </template>

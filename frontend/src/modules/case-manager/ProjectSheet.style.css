@@ -1,3 +1,7 @@
+.case-workbench {
+  font-weight: var(--app-font-weight-regular);
+}
+
 .case-sheet-page :deep(.ac-table td.el-table__cell) {
   padding: var(--app-space-sm) 0;
 }

@@ -353,32 +353,12 @@ export async function deleteSopWorkflow(workflowId: number): Promise<void> {
   await djangoClient.delete(`/ai/sop-workflows/${workflowId}/`)
 }
 
-export async function listSessions(includeClosed = false, query = ""): Promise<AssistantThread[]> {
-  const params = new URLSearchParams()
-  if (includeClosed) params.set("include_closed", "1")
-  if (query.trim()) params.set("q", query.trim())
-  const suffix = params.toString() ? `?${params.toString()}` : ""
+export async function listSessions(includeClosed = false): Promise<AssistantThread[]> {
+  const suffix = includeClosed ? "?include_closed=1" : ""
   const { data } = await djangoClient.get<DjangoResponse<AssistantThread[]>>(
     `/ai/assistants/sessions/${suffix}`,
   )
   return data.data || []
-}
-
-export async function listSessionPage(options: {
-  query?: string
-  limit?: number
-  offset?: number
-  includeClosed?: boolean
-}): Promise<{ sessions: AssistantThread[]; has_more: boolean }> {
-  const params = new URLSearchParams()
-  if (options.query?.trim()) params.set("q", options.query.trim())
-  params.set("limit", String(options.limit ?? 50))
-  params.set("offset", String(options.offset ?? 0))
-  if (options.includeClosed) params.set("include_closed", "1")
-  const { data } = await djangoClient.get<
-    DjangoResponse<{ sessions: AssistantThread[]; has_more: boolean }>
-  >(`/ai/assistants/sessions/?${params.toString()}`)
-  return data.data || { sessions: [], has_more: false }
 }
 
 export async function createSession(): Promise<AssistantThread> {
@@ -407,18 +387,6 @@ export async function issueLogTicket(threadId: string, reportId: string): Promis
 export function threadLogUrl(threadId: string, reportId: string, ticket = ""): string {
   const base = `/api/ai/assistants/threads/${threadId}/logs/${reportId}/`
   return ticket ? `${base}?ticket=${encodeURIComponent(ticket)}` : base
-}
-
-export async function hasReportDocument(threadId: string, reportId: string): Promise<boolean> {
-  try {
-    const { data } = await djangoClient.get<DjangoResponse<{ schema?: string }>>(
-      `/reports/${encodeURIComponent(threadId)}/${encodeURIComponent(reportId)}/document/`,
-      { params: { part: "meta" } },
-    )
-    return Boolean(data.status && data.data?.schema)
-  } catch {
-    return false
-  }
 }
 
 export async function pollThread(
@@ -458,11 +426,10 @@ export interface ThreadStreamRow {
 export async function streamThread(
   threadId: string,
   after = 0,
-  wait = 0,
 ): Promise<{ status: string; seq: number; rows: ThreadStreamRow[] }> {
   const { data } = await djangoClient.get<
     DjangoResponse<{ status: string; seq: number; rows: ThreadStreamRow[] }>
-  >(`/ai/assistants/threads/${threadId}/stream/`, { params: { after, wait } })
+  >(`/ai/assistants/threads/${threadId}/stream/`, { params: { after } })
   return data.data || { status: "idle", seq: after, rows: [] }
 }
 

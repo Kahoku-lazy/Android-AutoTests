@@ -22,10 +22,6 @@ const {
   pending,
   liveText,
   liveThinking,
-  liveTools,
-  search,
-  hasMoreSessions,
-  loadingSessions,
   uploading,
   loading,
   error,
@@ -35,7 +31,7 @@ const {
   logsLoading,
   logsError,
   avatars,
-  hasMore,
+  hasMore: moreMessages,
   loadingOlder,
   railCollapsed,
   renameId,
@@ -49,7 +45,6 @@ const {
   statusLabel,
   statusSymbol,
   statusClass,
-  toolStateLabel,
   isRunning,
   attachmentSrc,
   markerVars,
@@ -65,8 +60,6 @@ const {
   pickFiles,
   removePending,
   loadOlder,
-  queueSearch,
-  loadMoreSessions,
   toggleReports,
   openReport,
 } = useSessionState(toRef(props, "assistants"))
@@ -91,12 +84,6 @@ const {
       :status-symbol="statusSymbol"
       :status-class="statusClass"
       :marker-vars="markerVars"
-      :search="search"
-      :has-more-sessions="hasMoreSessions"
-      :loading-sessions="loadingSessions"
-      @update:search="search = $event"
-      @search="queueSearch"
-      @load-more="loadMoreSessions"
       @update:rename-draft="renameDraft = $event"
       @collapse="railCollapsed = true"
       @toggle-reports="toggleReports"
@@ -113,15 +100,13 @@ const {
       :active-title="activeTitle"
       :rail-collapsed="railCollapsed"
       :messages="messages"
-      :has-more="hasMore"
+      :has-more="moreMessages"
       :loading-older="loadingOlder"
       :loading="loading"
       :error="error"
       :avatars="avatars"
       :live-text="liveText"
       :live-thinking="liveThinking"
-      :live-tools="liveTools"
-      :tool-state-label="toolStateLabel"
       :running="isRunning()"
       :current-assistant="currentAssistant"
       :current-assistant-id="currentAssistantId"

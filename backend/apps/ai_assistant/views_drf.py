@@ -1,7 +1,6 @@
 import base64
-import time
 
-from django.core.signing import BadSignature, Signer
+from django.core import signing
 from django.http import HttpResponse
 from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import status, viewsets
@@ -236,27 +235,7 @@ class AssistantThreadStreamView(APIView):
             after = max(0, int(request.query_params.get("after") or 0))
         except (TypeError, ValueError):
             after = 0
-        try:
-            wait = max(0, min(20, int(request.query_params.get("wait") or 0)))
-        except (TypeError, ValueError):
-            wait = 0
-        deadline = time.monotonic() + wait
-        while True:
-            rows, seq = api.read_thread_stream(thread, after)
-            if rows or wait == 0:
-                break
-            from backend.apps.ai_assistant.models import AIAssistantThread
-
-            try:
-                thread.refresh_from_db(fields=["status"])
-            except AIAssistantThread.DoesNotExist:
-                break
-            if thread.status != "running":
-                rows, seq = api.read_thread_stream(thread, after)
-                break
-            if time.monotonic() >= deadline:
-                break
-            time.sleep(0.2)
+        rows, seq = api.read_thread_stream(thread, after)
         return Response(
             {
                 "thread_id": thread.thread_id,
@@ -373,56 +352,18 @@ class AssistantSessionView(APIView):
             "1",
             "true",
         }
-        query = str(request.query_params.get("q") or "").strip()
-        limit_raw = request.query_params.get("limit")
-        if not limit_raw:
-            return Response(
-                [
-                    {
-                        "thread_id": item.thread_id,
-                        "status": item.status,
-                        "title": item.title,
-                        "assistant_id": item.assistant_id,
-                        "closed_at": item.closed_at,
-                        "updated_at": item.updated_at,
-                    }
-                    for item in api.list_sessions(
-                        user_id, include_closed=include_closed, query=query
-                    )
-                ]
-            )
-        try:
-            limit = max(1, min(100, int(limit_raw)))
-            offset = max(0, int(request.query_params.get("offset") or 0))
-        except (TypeError, ValueError):
-            limit = 50
-            offset = 0
-        rows = list(
-            api.list_sessions(
-                user_id,
-                include_closed=include_closed,
-                query=query,
-                limit=limit + 1,
-                offset=offset,
-            )
-        )
-        has_more = len(rows) > limit
-        rows = rows[:limit]
         return Response(
-            {
-                "sessions": [
-                    {
-                        "thread_id": item.thread_id,
-                        "status": item.status,
-                        "title": item.title,
-                        "assistant_id": item.assistant_id,
-                        "closed_at": item.closed_at,
-                        "updated_at": item.updated_at,
-                    }
-                    for item in rows
-                ],
-                "has_more": has_more,
-            }
+            [
+                {
+                    "thread_id": item.thread_id,
+                    "status": item.status,
+                    "title": item.title,
+                    "assistant_id": item.assistant_id,
+                    "closed_at": item.closed_at,
+                    "updated_at": item.updated_at,
+                }
+                for item in api.list_sessions(user_id, include_closed=include_closed)
+            ]
         )
 
     @extend_schema(
@@ -466,16 +407,20 @@ class AssistantAttachmentThumbView(APIView):
         operation_id="ai_assistant_thread_attachment_thumb", responses=OpenApiTypes.BINARY
     )
     def get(self, request, thread_id: str, attachment_id: int):
-        from backend.apps.ai_assistant.services.assistant_attachments import THUMB_SALT
+        from backend.apps.ai_assistant.services.assistant_attachments import (
+            THUMB_SALT,
+            THUMB_TTL_S,
+        )
 
         try:
-            value = Signer(salt=THUMB_SALT).unsign(str(request.query_params.get("sig") or ""))
-            bound_thread, bound_attachment, expires = value.split(":")
-            valid = bound_thread == thread_id and int(bound_attachment) == attachment_id
-            valid = valid and int(expires) >= int(time.time())
-        except (BadSignature, ValueError):
-            valid = False
-        if not valid:
+            payload = signing.loads(
+                str(request.query_params.get("sig") or ""),
+                salt=THUMB_SALT,
+                max_age=THUMB_TTL_S,
+            )
+        except signing.BadSignature:
+            return Response({"message": "凭证无效"}, status=status.HTTP_401_UNAUTHORIZED)
+        if payload.get("thread") != thread_id or payload.get("attachment") != attachment_id:
             return Response({"message": "凭证无效"}, status=status.HTTP_401_UNAUTHORIZED)
         thread = api.get_thread(thread_id)
         if thread is None:

@@ -55,8 +55,7 @@ def test_turn_writes_report_artifacts(monkeypatch, tmp_path):
     assert report_id
     assert model == "fake-model"
     assert usages == []
-    assert any(name.endswith(".report.json") for name in names), names
-    assert not any(name.endswith(".html") for name in names), names
+    assert any(name.endswith(".html") for name in names), names
     assert any(name.endswith(".raw.jsonl") for name in names), names
     assert any(name.endswith(".aligned.json") for name in names), names
     assert any(name.endswith(".jsonl") and not name.endswith(".raw.jsonl") for name in names), names

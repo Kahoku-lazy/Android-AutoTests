@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import { clockLabel } from "../helpers/time-label"
-import { renderMarkdown } from "@/shared/helpers/markdown"
+import { renderMarkdown } from "../helpers/markdown"
 import ChatComposer from "./ChatComposer.vue"
-import type { AssistantCard, ThreadAttachment, ThreadMessage, ThreadToolEvent } from "../types"
+import type { AssistantCard, ThreadAttachment, ThreadMessage } from "../types"
 
 defineProps<{
   assistants: AssistantCard[]
@@ -17,8 +17,6 @@ defineProps<{
   avatars: Record<string, string>
   liveText: string
   liveThinking: string
-  liveTools: ThreadToolEvent[]
-  toolStateLabel: (state: string) => string
   running: boolean
   currentAssistant: AssistantCard | null
   currentAssistantId: string
@@ -99,19 +97,6 @@ const emit = defineEmits<{
             <strong>{{ assistantName(item.assistant_id || "") }}</strong>
             <time>{{ clockLabel(item.created_at) }}</time>
           </div>
-          <details v-if="item.role === 'assistant' && item.tools?.length" class="msg-tools-panel">
-            <summary>工具调用 · {{ item.tools.length }}</summary>
-            <ul>
-              <li v-for="(tool, toolIndex) in item.tools" :key="toolIndex">
-                <span>{{ tool.name || "工具" }}</span>
-                <em>{{ toolStateLabel(tool.state) }}</em>
-              </li>
-            </ul>
-          </details>
-          <details v-if="item.role === 'assistant' && item.thinking" class="msg-thinking-panel">
-            <summary>思考过程</summary>
-            <pre>{{ item.thinking }}</pre>
-          </details>
           <div
             v-if="item.role === 'assistant'"
             class="msg-bubble msg-bubble--md"
@@ -143,7 +128,7 @@ const emit = defineEmits<{
         </div>
       </div>
       <div
-        v-if="liveText || liveThinking || liveTools.length"
+        v-if="liveText || liveThinking"
         class="msg msg--assistant msg--live"
         :style="markerVars(currentAssistant?.marker || 'teal')"
       >
@@ -160,15 +145,6 @@ const emit = defineEmits<{
             <span class="msg-live">正在输出</span>
             <time>{{ clockLabel(new Date().toISOString()) }}</time>
           </div>
-          <details v-if="liveTools.length" class="msg-tools-panel">
-            <summary>工具调用 · {{ liveTools.length }}</summary>
-            <ul>
-              <li v-for="(tool, toolIndex) in liveTools" :key="toolIndex">
-                <span>{{ tool.name || "工具" }}</span>
-                <em>{{ toolStateLabel(tool.state) }}</em>
-              </li>
-            </ul>
-          </details>
           <div v-if="liveThinking" class="msg-thinking">{{ liveThinking }}</div>
           <div
             v-if="liveText"

@@ -531,8 +531,6 @@ def _aligned_meta(document: dict, run: dict, replies: list[dict]) -> dict:
         "cost_s": round(float(summary.get("cost_s") or 0.0), 2),
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "source": "aligned",
-        "aborted": bool(run.get("aborted") or run.get("运行中断")),
-        "abort_reason": str(run.get("abort_reason") or run.get("运行中断") or ""),
     }
 
 
@@ -575,12 +573,10 @@ def build_aligned_report(document: dict, *, media_dir: Path) -> dict:
     }
 
 
-def write_run_document(record: RunRecord, path: Path | None = None) -> Path:
-    target = Path(path) if path is not None else Path(record.html_path)
-    if not target.name.endswith(".report.json"):
-        target = target.with_suffix(".report.json")
-    media_dir = target.with_name(f"{target.name[: -len('.report.json')]}.media")
-    return write_report(build_run_report(record, media_dir=media_dir), target)
+def write_run_document(record: RunRecord, html_path: Path | None = None) -> Path:
+    base = Path(html_path) if html_path is not None else record.html_path
+    target = base.with_suffix(".report.json")
+    return write_report(build_run_report(record, media_dir=base.with_suffix(".media")), target)
 
 
 def write_report(document: dict, path: Path) -> Path:

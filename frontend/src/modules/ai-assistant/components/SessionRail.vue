@@ -16,16 +16,10 @@ const props = defineProps<{
   statusSymbol: (value: string) => string
   statusClass: (value: string) => string
   markerVars: (marker: string) => Record<string, string>
-  search: string
-  hasMoreSessions: boolean
-  loadingSessions: boolean
 }>()
 
 const emit = defineEmits<{
   "update:renameDraft": [value: string]
-  "update:search": [value: string]
-  "search": []
-  "loadMore": []
   "collapse": []
   "toggleReports": []
   "create": []
@@ -52,11 +46,6 @@ watch(
 function displayTitle(session: AssistantThread, index: number): string {
   return session.title || `对话 ${index + 1}`
 }
-
-function onSearch(event: Event): void {
-  emit("update:search", (event.target as HTMLInputElement).value)
-  emit("search")
-}
 </script>
 
 <template>
@@ -72,15 +61,6 @@ function onSearch(event: Event): void {
         </AppTooltip>
       </div>
     </div>
-
-    <input
-      :value="search"
-      class="session-search"
-      type="search"
-      placeholder="搜索对话或助手"
-      aria-label="搜索对话或助手"
-      @input="onSearch"
-    />
 
     <button
       type="button"
@@ -164,15 +144,6 @@ function onSearch(event: Event): void {
           </button>
         </AppTooltip>
       </div>
-      <button
-        v-if="hasMoreSessions"
-        type="button"
-        class="session-more"
-        :disabled="loadingSessions"
-        @click="emit('loadMore')"
-      >
-        {{ loadingSessions ? "加载中…" : "加载更多会话" }}
-      </button>
     </div>
   </aside>
 </template>

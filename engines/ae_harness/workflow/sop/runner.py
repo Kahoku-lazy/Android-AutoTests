@@ -11,6 +11,7 @@ from agentscope.sop import SOP, SOPEngine, SOPStep
 
 from engines.ae_harness.event import (
     AgentEventRecorder,
+    HtmlReportRenderer,
     RunRecord,
     write_run_document,
 )
@@ -96,6 +97,7 @@ async def run_sop(
     *,
     log_dir: Path | None = None,
     role: str = "sop",
+    renderer: HtmlReportRenderer | None = None,
     render_report: bool = True,
     on_begin: Callable[[AgentEventRecorder], None] | None = None,
     on_event: Callable[[Any], None] | None = None,
@@ -141,6 +143,8 @@ async def run_sop(
     record = recorder.finish(cost_s)
 
     if render_report:
+        painter = renderer or HtmlReportRenderer()
+        painter.save(record)
         write_run_document(record)
 
     outcomes: list[StepOutcome] = []

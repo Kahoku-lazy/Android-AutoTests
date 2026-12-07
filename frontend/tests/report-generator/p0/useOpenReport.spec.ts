@@ -119,8 +119,8 @@ describe("[P0] useOpenReport", () => {
     await openReport(documentRow)
 
     expect(routerMock.push).toHaveBeenCalledWith({
-      name: "report-generator",
-      query: { run: documentRow.report_run, name: documentRow.report_name },
+      name: "report-viewer",
+      params: { run: documentRow.report_run, name: documentRow.report_name },
     })
     expect(taskApi.fetchTaskReport).not.toHaveBeenCalled()
     expect(window.open).not.toHaveBeenCalled()

@@ -25,22 +25,6 @@ def _report_path(path: Path) -> Path:
     return path.with_name(f"{path.stem}.report.json")
 
 
-def _events_path(path: Path) -> Path:
-    name = path.name
-    if name.endswith(".aligned.json"):
-        return path.with_name(f"{name[: -len('.aligned.json')]}.events.jsonl")
-    return path.with_name(f"{path.stem}.events.jsonl")
-
-
-def _write_events(events: list, path: Path) -> Path | None:
-    if not events:
-        return None
-    with path.open("w", encoding="utf-8") as handle:
-        for event in events:
-            handle.write(json.dumps(event, ensure_ascii=False, default=str) + "\n")
-    return path
-
-
 class AlignedRun:
     def __init__(
         self,
@@ -52,7 +36,6 @@ class AlignedRun:
         self.path = path
         self.media_dir = media_dir if media_dir is not None else path.parent / f"{path.stem}.media"
         self.report_path = _report_path(path)
-        self.events_path = _events_path(path)
         self.include_events = bool(include_events)
         self._run: dict = {}
         self._inputs: dict = {}
@@ -113,8 +96,6 @@ class AlignedRun:
         self.path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
         )
-        events = payload["events"]
-        _write_events(events, self.events_path)
         write_report(build_aligned_report(payload, media_dir=self.media_dir), self.report_path)
         self.document = payload
         return self.path

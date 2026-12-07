@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from django.core import signing
+import secrets
+import time
 
 TICKET_TTL_S = 60
-SALT = "assistant-log-ticket"
+_TICKETS: dict[str, tuple[str, str, float]] = {}
 
 
 class LogTicketError(Exception):
@@ -11,17 +12,15 @@ class LogTicketError(Exception):
 
 
 def issue_log_ticket(thread_id: str, report_id: str) -> str:
-    return signing.dumps(
-        {"thread": thread_id, "report": report_id},
-        salt=SALT,
-        compress=True,
-    )
+    ticket = secrets.token_urlsafe(24)
+    _TICKETS[ticket] = (thread_id, report_id, time.monotonic() + TICKET_TTL_S)
+    return ticket
 
 
 def consume_log_ticket(ticket: str, thread_id: str, report_id: str) -> None:
-    try:
-        payload = signing.loads(ticket, salt=SALT, max_age=TICKET_TTL_S)
-    except signing.BadSignature as exc:
-        raise LogTicketError("凭证无效") from exc
-    if payload.get("thread") != thread_id or payload.get("report") != report_id:
+    row = _TICKETS.pop(ticket, None)
+    if row is None:
+        raise LogTicketError("凭证无效")
+    bound_thread, bound_report, expires_at = row
+    if time.monotonic() > expires_at or bound_thread != thread_id or bound_report != report_id:
         raise LogTicketError("凭证无效")

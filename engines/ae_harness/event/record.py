@@ -99,7 +99,7 @@ class AgentEventRecorder:
         self._full = bool(full)
         self.directory = out_dir
         self.log_path = out_dir / "run.jsonl"
-        self.html_path = out_dir / "report.json"
+        self.html_path = out_dir / "report.html"
         self._handle = None
         self._begin = 0.0
         self._buf: dict[str, str] = {}
@@ -144,7 +144,7 @@ class AgentEventRecorder:
         target.mkdir(parents=True)
         self.directory = target
         self.log_path = target / f"{target.name}_{self.role}.jsonl"
-        self.html_path = target / f"{target.name}_{self.role}.report.json"
+        self.html_path = target / f"{target.name}_{self.role}.html"
 
     def _write(self, row: dict) -> None:
         self._events.append(row)

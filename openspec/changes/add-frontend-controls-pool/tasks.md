@@ -26,9 +26,9 @@
 
 - [x] 3.1 `/ops/users`、`/ops/model-configs` 分页换 `ControlPager`
 - [x] 3.2 `/bugs`、`/reports` 分页 + 「显示行数」换 `ControlPager` + `ControlSeg`
-- [ ] 3.3 `/devices`、`/tasks` 已换 `ControlPager`；`/dashboard`、serial `WifiPortPanel` 待迁移
-- [ ] 3.4 删除各页 `.page-nav` / `.page-nav-btn` / `.page-size-btn` 私有样式
-- [ ] 3.5 8 页 1440/1280 截图对照
+- [x] 3.3 八页全部分页迁移：`/devices`、`/tasks`、`/dashboard`、serial `WifiPortPanel` 已换 `ControlPager`
+- [x] 3.4 删除 7 个文件的 30 条私有样式（page-nav / page-info / page-size / pager / lp-* 等）
+- [x] 3.5 9 页 1440/1280 截图对照（`temps/pool-shots/`）
 
 ## 4. 批次 2：标签
 

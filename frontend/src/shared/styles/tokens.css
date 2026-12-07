@@ -264,10 +264,16 @@
 
   --comp-table-row-striped-bg: color-mix(in srgb, var(--color-orange-76) 25%, var(--app-bg-card));
 
-  --comp-dialog-border: 1px solid var(--color-ink-79);
-  --comp-dialog-shadow: 4px 4px 0 0 var(--color-indigo-13);
-  --comp-dialog-radius: 6px 10px 6px 10px;
-  --comp-dialog-bg: var(--color-lime-97);
+  --comp-dialog-surface: var(--color-white);
+  --comp-dialog-line: var(--color-blue-82);
+  --comp-dialog-accent: var(--color-blue-53);
+  --comp-dialog-foot: color-mix(in srgb, var(--color-blue-89) 25%, var(--color-white));
+  --comp-overlay-shadow: 0 14px 36px rgba(70, 96, 198, 0.16);
+
+  --comp-dialog-border: 1px solid var(--comp-dialog-line);
+  --comp-dialog-shadow: var(--comp-overlay-shadow);
+  --comp-dialog-radius: 12px;
+  --comp-dialog-bg: var(--comp-dialog-surface);
 
   --comp-dialog-width-sm: 440px;
   --comp-dialog-width-md: 520px;
@@ -290,10 +296,10 @@
   --comp-btn-danger-shadow: 2px 2px 0 var(--color-ink-05-a06);
   --comp-btn-danger-focus: var(--color-red-69);
 
-  --comp-popper-bg: var(--app-bg-card);
-  --comp-popper-border: 1px solid var(--color-ink-79);
-  --comp-popper-radius: var(--app-radius-sm);
-  --comp-popper-shadow: 4px 4px 0 0 var(--color-indigo-13);
+  --comp-popper-bg: var(--comp-dialog-surface);
+  --comp-popper-border: 1px solid var(--comp-dialog-line);
+  --comp-popper-radius: 8px;
+  --comp-popper-shadow: var(--comp-overlay-shadow);
   --comp-popper-pad: var(--app-space-xs) var(--app-space-sm);
 
   --comp-device-field-fill: linear-gradient(

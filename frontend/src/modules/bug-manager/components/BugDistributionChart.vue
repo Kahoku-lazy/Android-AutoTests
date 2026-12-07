@@ -19,23 +19,32 @@ const { container } = useECharts(
 </script>
 
 <template>
-  <div v-if="isEmpty" class="bug-distribution-chart bug-distribution-chart--empty">暂无数据</div>
-  <div
-    v-else
-    ref="container"
-    class="bug-distribution-chart"
-    role="img"
-    aria-label="BUG 状态与类型分布图"
-  ></div>
+  <div class="bug-distribution-chart">
+    <div
+      ref="container"
+      class="bug-distribution-chart__canvas"
+      role="img"
+      aria-label="BUG 状态与类型分布图"
+    ></div>
+    <div v-if="isEmpty" class="bug-distribution-chart__empty">暂无数据</div>
+  </div>
 </template>
 
 <style scoped>
 .bug-distribution-chart {
+  position: relative;
   width: 100%;
-  height: 320px;
+  height: var(--bug-chart-height);
 }
 
-.bug-distribution-chart--empty {
+.bug-distribution-chart__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.bug-distribution-chart__empty {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
   color: var(--app-text-secondary);

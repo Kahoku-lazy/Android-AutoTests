@@ -25,6 +25,16 @@ const routes = [
   ...bugRoutes,
   ...reportRoutes,
   ...opsRoutes,
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: "/dev/controls",
+          name: "dev-controls",
+          component: () => import("@/views/DevControls.vue"),
+          meta: { title: "控件看板" },
+        },
+      ]
+    : []),
   { path: "/", redirect: "/dashboard" },
   {
     path: "/:pathMatch(.*)*",

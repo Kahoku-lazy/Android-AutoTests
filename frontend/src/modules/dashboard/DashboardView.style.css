@@ -155,6 +155,36 @@
   margin-right: var(--app-space-xs);
 }
 
+.pager-txt {
+  font-family: var(--app-font-card-title);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-bold);
+  color: var(--app-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--app-border-strong);
+  border-radius: var(--comp-kpi-radius);
+  background: var(--app-bg-card);
+  font-size: var(--app-size-md);
+  color: var(--app-text-secondary);
+  cursor: pointer;
+}
+
+.pager:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--app-text-primary);
+}
+
+.pager:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .chart-panel {
   min-height: 240px;
   border: 1.5px solid var(--app-border-subtle);

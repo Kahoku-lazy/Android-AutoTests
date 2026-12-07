@@ -7,7 +7,7 @@ import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
-import { openBugReport } from "../helpers/openBugReport"
+import { openBugReport, bugReportAvailability } from "../helpers/openBugReport"
 import { bugKindLabel, bugTaskStatusLabel, formatBugTime } from "../constants"
 import type { BugFailureStep, BugStatus, BugTicket } from "../types"
 import { splitErrorDetail } from "../helpers/errorDetail"
@@ -39,7 +39,9 @@ const emit = defineEmits<{
 const router = useRouter()
 
 const steps = computed(() => props.bug?.failure_steps ?? [])
-const hasReport = computed(() => Boolean(props.bug?.report_run && props.bug?.report_name))
+const hasReport = computed(() =>
+  Boolean(props.bug && bugReportAvailability(props.bug) === "available"),
+)
 const errorLines = computed(() =>
   splitErrorDetail(props.bug?.detail || props.bug?.detail_preview || ""),
 )

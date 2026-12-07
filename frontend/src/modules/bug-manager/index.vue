@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { useRouter } from "vue-router"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
@@ -13,6 +13,7 @@ import AppTable from "@/shared/components/AppTable.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import BugDetailDrawer from "./components/BugDetailDrawer.vue"
 import BugDistributionChart from "./components/BugDistributionChart.vue"
 import BugIdentityCell from "./components/BugIdentityCell.vue"
@@ -72,7 +73,7 @@ const pageSizeItems = computed(() =>
 )
 
 const columns = computed(() => [
-  { type: "selection", width: 44, align: "center" },
+  { type: "selection", width: 44, align: "center", reserveSelection: true },
   ...BUG_TABLE_COLUMNS,
 ])
 const drawerOpen = ref(false)
@@ -80,9 +81,15 @@ const selected = ref<BugTicket | null>(null)
 const detailLoading = ref(false)
 const updating = ref(false)
 const router = useRouter()
-const tableRef = ref()
+const tableRef = ref<InstanceType<typeof AppTable> | null>(null)
 const selectedIds = ref<number[]>([])
 const batching = ref(false)
+
+const BATCH_ACTIONS: Record<BugStatus, string> = {
+  resolved: "标记为已解决",
+  ignored: "标记为已忽略",
+  open: "重新打开",
+}
 
 const TASK_STATUS_TONE: Record<string, string> = {
   completed: "is-pass",
@@ -102,11 +109,20 @@ function clearSelection() {
   selectedIds.value = []
 }
 
+watch([category, status, keyword], clearSelection)
+
 async function batchStatus(next: BugStatus) {
-  if (!selectedIds.value.length) return
+  const ids = [...selectedIds.value]
+  if (!ids.length || batching.value) return
+  const ok = await confirmDecision({
+    title: "请确认",
+    message: `将已勾选的 ${ids.length} 条 BUG ${BATCH_ACTIONS[next]}？`,
+    severity: "warning",
+  })
+  if (!ok) return
   batching.value = true
   try {
-    const { data } = await batchUpdateBugStatus(selectedIds.value, next)
+    const { data } = await batchUpdateBugStatus(ids, next)
     if (!data.status) throw new Error(data.message || "批量更新失败")
     await load()
     clearSelection()
@@ -205,6 +221,14 @@ function errorMessage(error: unknown, fallback: string): string {
             label="测试用例编写"
             color="var(--c-case)"
             shape="triangle"
+            skin="flat"
+            :clickable="false"
+          />
+          <KpiCard
+            :value="summary.requirement_breakdown"
+            label="需求拆解"
+            color="var(--c-element)"
+            shape="diamond"
             skin="flat"
             :clickable="false"
           />

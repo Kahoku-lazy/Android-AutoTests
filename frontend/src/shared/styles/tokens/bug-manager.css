@@ -39,5 +39,6 @@
     color-mix(in srgb, #f56b6a 18%, transparent),
     color-mix(in srgb, #f56b6a 6%, transparent)
   );
+  --bug-chart-height: 320px;
   --ink: #1e1e24;
 }

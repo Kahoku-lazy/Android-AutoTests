@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppTable from "@/shared/components/AppTable.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import DeviceIdentityCell from "./components/DeviceIdentityCell.vue"
 import DeviceStatusCell from "./components/DeviceStatusCell.vue"
@@ -92,9 +93,6 @@ const {
         </div>
 
         <div class="list-controls">
-          <span class="page-info"
-            >第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ filteredDevices.length }} 台</span
-          >
           <div class="control-select filter-select">
             <el-select v-model="activeFilter" size="small">
               <el-option
@@ -112,52 +110,14 @@ const {
               </template>
             </el-input>
           </div>
-          <div class="page-nav">
-            <AppTooltip content="上一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="上一页"
-                :disabled="currentPage <= 1"
-                @click="goPage(currentPage - 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 5 8 12l7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-            <AppTooltip content="下一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="下一页"
-                :disabled="currentPage >= totalPages"
-                @click="goPage(currentPage + 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-          </div>
+          <ControlPager
+            class="control-pager--grow"
+            :page="currentPage"
+            :total-pages="totalPages"
+            :count="filteredDevices.length"
+            unit="台"
+            @change="goPage"
+          />
         </div>
 
         <div

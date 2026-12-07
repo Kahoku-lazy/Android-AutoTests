@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest"
+import { mount } from "@vue/test-utils"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
+
+const AppTooltipStub = { name: "AppTooltip", template: "<span><slot /></span>" }
+
+function mountPager(props: { page: number; totalPages: number; count?: number }) {
+  return mount(ControlPager, {
+    props,
+    global: { stubs: { AppTooltip: AppTooltipStub } },
+  })
+}
+
+describe("[P0] ControlPager", () => {
+  it("显示页码与总条数", () => {
+    const wrapper = mountPager({ page: 2, totalPages: 3, count: 45 })
+    expect(wrapper.find(".control-pager__info").text()).toContain("第 2 / 3 页")
+    expect(wrapper.find(".control-pager__info").text()).toContain("共 45 条")
+  })
+
+  it("翻页键有可读名且按边界禁用", async () => {
+    const wrapper = mountPager({ page: 1, totalPages: 3 })
+    const buttons = wrapper.findAll("button")
+    expect(buttons[0].attributes("aria-label")).toBe("上一页")
+    expect(buttons[1].attributes("aria-label")).toBe("下一页")
+    expect(buttons[0].attributes("disabled")).toBeDefined()
+    await buttons[1].trigger("click")
+    expect(wrapper.emitted("change")?.[0]).toEqual([2])
+  })
+
+  it("只有一页时两键都禁用且仍可见", () => {
+    const wrapper = mountPager({ page: 1, totalPages: 1 })
+    const buttons = wrapper.findAll("button")
+    expect(buttons).toHaveLength(2)
+    expect(buttons.every((b) => b.attributes("disabled") !== undefined)).toBe(true)
+  })
+
+  it("lead 插槽渲染在页码之前", () => {
+    const wrapper = mount(ControlPager, {
+      props: { page: 1, totalPages: 2 },
+      slots: { lead: '<span class="lead">10</span>' },
+      global: { stubs: { AppTooltip: AppTooltipStub } },
+    })
+    expect(wrapper.find(".lead").exists()).toBe(true)
+  })
+})
+
+describe("[P0] ControlSeg", () => {
+  const items = [
+    { label: "10", value: 10 },
+    { label: "20", value: 20 },
+    { label: "50", value: 50 },
+  ]
+
+  it("选中项带 aria-pressed", () => {
+    const wrapper = mount(ControlSeg, { props: { modelValue: 10, items } })
+    const buttons = wrapper.findAll("button")
+    expect(buttons[0].classes()).toContain("is-active")
+    expect(buttons[0].attributes("aria-pressed")).toBe("true")
+    expect(buttons[1].attributes("aria-pressed")).toBe("false")
+  })
+
+  it("点击未选项发出更新，点击选中项不发", async () => {
+    const wrapper = mount(ControlSeg, { props: { modelValue: 10, items } })
+    const buttons = wrapper.findAll("button")
+    await buttons[2].trigger("click")
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([50])
+    await buttons[0].trigger("click")
+    expect(wrapper.emitted("update:modelValue")).toHaveLength(1)
+  })
+})

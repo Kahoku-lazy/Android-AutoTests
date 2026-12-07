@@ -3,10 +3,9 @@ import { useRouter, type Router } from "vue-router"
 import { issueLogTicket, threadLogUrl } from "@/modules/ai-assistant/api/assistants"
 import { fetchTaskReport } from "@/modules/task-list/api/tasks"
 import { reportRoute } from "@/shared/helpers/report-view"
+import { openSandboxedReport } from "@/shared/helpers/report-html"
 import { REPORT_MESSAGES } from "../constants"
 import type { ReportRow } from "../types"
-
-const BLOB_REVOKE_MS = 60_000
 
 export function useOpenReport() {
   const router = useRouter()
@@ -44,9 +43,7 @@ async function openSopReport(run: string, name: string) {
     ElMessage.error(REPORT_MESSAGES.missing)
     return
   }
-  const url = URL.createObjectURL(new Blob([content], { type: "text/html" }))
-  window.open(url, "_blank", "noopener")
-  window.setTimeout(() => URL.revokeObjectURL(url), BLOB_REVOKE_MS)
+  openSandboxedReport(content)
 }
 
 async function openAgentReport(threadId: string, reportId: string) {

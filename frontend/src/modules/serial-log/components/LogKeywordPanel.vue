@@ -61,17 +61,11 @@
         :data-source="filteredRows"
         row-key="key"
         accent="var(--c-device)"
+        skin="flat"
         table-layout="fixed"
         :empty-text="LOG_KEYWORD_NO_MATCH_TEXT"
         data-testid="log-keyword-table"
       >
-        <template
-          v-for="col in COLUMNS"
-          :key="`h-${col.dataIndex}`"
-          v-slot:[`header-${col.dataIndex}`]
-        >
-          <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.title }}
-        </template>
         <template #cell-keyword="{ record }">
           <div class="lk-id">
             <span class="lk-badge" :style="{ '--mod-color': moduleColorToken(record.module) }"
@@ -185,13 +179,13 @@ const props = withDefaults(defineProps<{ canManage?: boolean }>(), { canManage: 
 
 const COLUMNS = computed(() => {
   const base = [
-    { dataIndex: "feature", title: LOG_KEYWORD_COL_FEATURE, icon: "◈", minWidth: 240 },
-    { dataIndex: "module", title: LOG_KEYWORD_COL_MODULE, icon: "▣", width: 180 },
-    { dataIndex: "keyword", title: LOG_KEYWORD_COL_KEYWORD, icon: "🔑", minWidth: 300 },
-    { dataIndex: "scope", title: LOG_KEYWORD_COL_SCOPE, icon: "◎", width: 140 },
+    { dataIndex: "feature", title: LOG_KEYWORD_COL_FEATURE, minWidth: 240 },
+    { dataIndex: "module", title: LOG_KEYWORD_COL_MODULE, width: 180 },
+    { dataIndex: "keyword", title: LOG_KEYWORD_COL_KEYWORD, minWidth: 300 },
+    { dataIndex: "scope", title: LOG_KEYWORD_COL_SCOPE, width: 140 },
   ]
   return props.canManage
-    ? [...base, { dataIndex: "actions", title: LOG_KEYWORD_COL_ACTIONS, icon: "✎", width: 150 }]
+    ? [...base, { dataIndex: "actions", title: LOG_KEYWORD_COL_ACTIONS, width: 150 }]
     : base
 })
 

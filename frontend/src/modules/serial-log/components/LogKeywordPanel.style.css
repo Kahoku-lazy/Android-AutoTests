@@ -107,13 +107,8 @@
   }
 }
 
-.th-ico {
-  margin-right: 4px;
-}
-
 .sl-cat-body :deep(.el-table__body td.el-table__cell) {
-  font-size: var(--app-size-sm) !important;
-  padding: 12px 14px !important;
+  font-size: var(--app-size-md) !important;
 }
 
 .lk-id {

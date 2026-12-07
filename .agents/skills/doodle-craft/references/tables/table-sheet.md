@@ -48,6 +48,7 @@
 
 - **有影（默认）**：硬影取 `accent`，缺省墨色 `#1e1e24`；斑马纹与表纸皮肤只在本主题壳内出现
 - **无影变体**：`box-shadow: none`，描边、圆角、底色一概不变，只让它「陷进纸面」而不是浮起来
+- **flat 变体（`skin="flat"`）**：无影 + 纯白底 + 细线表头，见 [el-table.md](el-table.md) 的 flat 小节
 - **去影不波及表内按钮**：`el-button` 的 `2px` 位移硬影保留
 - **斑马纹 / hover / 选中行**：由表格皮肤负责，见 [el-table.md](el-table.md)
 - **空态 / 加载**：外壳不参与，走 `emptyText` / `#empty` 与 `loading`

@@ -6,10 +6,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 from engines.ae_harness.event import (
-    AlignedReportRenderer,
     AlignedRun,
     RawEventDump,
+    build_aligned_report,
     summarize,
+    write_report,
 )
 from engines.ae_harness.middleware.control import BudgetExceeded, RunCancelled
 from engines.ae_harness.workflow.sop import SopSpec, run_sop
@@ -178,7 +179,6 @@ class _SopCapture:
                 **paths,
             }
         )
-        AlignedReportRenderer().save(self._aligned.document, record.html_path)
         return aligned_path
 
     def abort(self, exc: Exception) -> tuple[Path | None, dict]:
@@ -236,7 +236,10 @@ class _SopCapture:
                 }
             )
             self._aligned.document["run"]["运行中断"] = reason
-            AlignedReportRenderer().save(self._aligned.document, record.html_path)
+            write_report(
+                build_aligned_report(self._aligned.document, media_dir=self._aligned.media_dir),
+                self._aligned.report_path,
+            )
         except Exception:
             agent_event_log.exception("SOP 中断报告生成失败")
             return None, snapshot

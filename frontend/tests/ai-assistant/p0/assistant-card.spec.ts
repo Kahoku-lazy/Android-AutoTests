@@ -99,7 +99,9 @@ describe("助手颜料片", () => {
         canPublish: true,
       },
     })
-    expect(published.findAll(".assistant-card__action").map((node) => node.text())).toEqual(["配置"])
+    expect(published.findAll(".assistant-card__action").map((node) => node.text())).toEqual([
+      "配置",
+    ])
   })
 
   it("草稿标识是独立胶囊，不写进名称", () => {

@@ -47,6 +47,61 @@ def latest_stream(thread) -> Path | None:
     return max(paths, key=lambda item: item.stat().st_mtime)
 
 
+def read_turn_thinking(thread, assistant_id: str, report_id: str) -> str:
+    from engines.backend_bridge.reports import ASSISTANT_LOG_ROOT
+
+    if not report_id:
+        return ""
+    path = ASSISTANT_LOG_ROOT / assistant_id / thread.thread_id / report_id / "stream.jsonl"
+    if not path.is_file():
+        return ""
+    parts: list[str] = []
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.endswith("\n"):
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if row.get("t") == "thinking" and row.get("text"):
+                parts.append(str(row["text"]))
+    return "".join(parts).strip()
+
+
+def read_turn_tools(thread, assistant_id: str, report_id: str) -> list[dict]:
+    from engines.backend_bridge.reports import ASSISTANT_LOG_ROOT
+
+    if not report_id:
+        return []
+    path = ASSISTANT_LOG_ROOT / assistant_id / thread.thread_id / report_id / "stream.jsonl"
+    if not path.is_file():
+        return []
+    tools: list[dict] = []
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.endswith("\n"):
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if row.get("t") != "tool":
+                continue
+            name = str(row.get("name") or "")
+            state = str(row.get("state") or "")
+            if state == "start":
+                tools.append({"name": name, "state": "start"})
+                continue
+            for tool in reversed(tools):
+                if tool["name"] == name and tool["state"] == "start":
+                    tool["state"] = state
+                    break
+            else:
+                tools.append({"name": name, "state": state})
+    return tools
+
+
 def read_stream(thread, after: int = 0) -> tuple[list[dict], int]:
     path = latest_stream(thread)
     if path is None:

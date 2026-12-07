@@ -19,6 +19,7 @@ from backend.apps.ai_assistant.models import (
 from backend.apps.ai_assistant.services.assistant_attachments import (
     AttachmentRejectedError,
     attachment_row,
+    find_thread_attachment,
 )
 from backend.apps.ai_assistant.services.assistant_attachments import (
     delete_pending_attachment as delete_thread_attachment,
@@ -106,6 +107,7 @@ __all__ = [
     "cancel_thread",
     "interrupt_if_stale",
     "attachment_row",
+    "find_thread_attachment",
     "create_assistant",
     "can_select_model",
     "grant_assistant_author",

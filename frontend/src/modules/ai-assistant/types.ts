@@ -99,11 +99,18 @@ export interface ThreadAttachment {
   thumb_url?: string
 }
 
+export interface ThreadToolEvent {
+  name: string
+  state: string
+}
+
 export interface ThreadMessage {
   id?: number
   role: "user" | "assistant"
   assistant_id?: string
   report_id?: string
+  thinking?: string
+  tools?: ThreadToolEvent[]
   content: string
   attachments?: ThreadAttachment[]
   created_at: string

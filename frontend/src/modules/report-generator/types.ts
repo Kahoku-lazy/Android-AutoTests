@@ -157,11 +157,16 @@ export interface ReportEventsPart {
   limit: number
 }
 
+export interface ReportRawSection {
+  key: string
+  text: string
+  chars: number
+  truncated: boolean
+}
+
 export interface ReportRawPart {
-  document: string
-  record?: string
-  aligned?: string
-  legacy?: string
+  files: Record<string, string>
+  sections: ReportRawSection[]
 }
 
 export type ReportDocumentData =

@@ -7,6 +7,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
 
+from backend.apps.ai_assistant.models import AIAssistantThread
 from backend.apps.task_list.models import Task
 from backend.models.constants import TaskKind, TaskStatus
 from backend.shared.auth.jwt_auth import create_access_token
@@ -132,7 +133,17 @@ def test_document_report_and_trace_parts(auth_client, report_root):
     assert report["steps"][0]["tool"] == "adb_tap"
     assert "phases" not in trace
     assert trace["spans"][0]["name"] == "adb_tap"
-    assert raw == {"document": _NAME, "record": f"{_STEM}.jsonl"}
+    assert raw["files"] == {"document": _NAME, "record": f"{_STEM}.jsonl"}
+    assert {section["key"] for section in raw["sections"]} == {
+        "schema",
+        "meta",
+        "summary",
+        "checks",
+        "phases",
+        "steps",
+        "spans",
+        "events_digest",
+    }
 
 
 def test_document_events_page_by_cursor(auth_client, report_root):
@@ -147,6 +158,22 @@ def test_document_events_page_by_cursor(auth_client, report_root):
     )
     assert [row["event"] for row in second["items"]] == ["ToolResultEndEvent"]
     assert second["cursor"] == ""
+
+
+def test_events_prefer_full_event_copy(auth_client, report_root):
+    events_path = report_root / _RUN / f"{_STEM}.events.jsonl"
+    events_path.write_text(
+        "\n".join(json.dumps({"type": f"Event{index}"}) for index in range(3)) + "\n",
+        encoding="utf-8",
+    )
+
+    rows = _data(auth_client.get(f"/api/reports/{_RUN}/{_NAME}/document/?part=events&limit=2"))[
+        "items"
+    ]
+
+    assert [row["type"] for row in rows] == ["Event0", "Event1"]
+    raw = _data(auth_client.get(f"/api/reports/{_RUN}/{_NAME}/document/?part=raw"))
+    assert raw["files"]["events"] == f"{_STEM}.events.jsonl"
 
 
 def test_document_rejects_unknown_part_and_missing_report(auth_client, report_root):
@@ -173,3 +200,36 @@ def test_media_rejects_traversal_and_missing_key(auth_client, report_root):
 
     assert traversal.status_code in {400, 404}
     assert missing.status_code == 404
+
+
+def test_agent_report_document_is_served(db, tmp_path, monkeypatch):
+    monkeypatch.setattr("engines.backend_bridge.reports.ASSISTANT_LOG_ROOT", tmp_path)
+    user = get_user_model().objects.create_user(username="agent-owner", password="x")
+    client = Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(user.pk)))
+    thread = AIAssistantThread.objects.create(
+        thread_id="t-20261203",
+        assistant_id="a-20261203",
+        user_id=str(user.pk),
+        status=AIAssistantThread.STATUS_DONE,
+    )
+    folder = tmp_path / thread.assistant_id / thread.thread_id / "20261203_191500"
+    folder.mkdir(parents=True)
+    document = {
+        "schema": "agent-report/1",
+        "meta": {"task": "助手任务", "verdict": "通过", "ok": True, "cost_s": 1.0},
+        "summary": {"tool_calls": 0, "failed": 0, "screenshots": 0, "tokens": {"total": 0}},
+        "checks": [],
+        "media": {"dir": "media"},
+        "phases": [],
+        "steps": [],
+        "spans": [],
+        "events_digest": {"total": 0, "by_type": {}},
+    }
+    (folder / "20261203_191500_assistant.report.json").write_text(
+        json.dumps(document, ensure_ascii=False), encoding="utf-8"
+    )
+
+    response = client.get("/api/reports/t-20261203/20261203_191500/document/")
+
+    assert response.status_code == 200
+    assert json.loads(response.content)["data"]["meta"]["task"] == "助手任务"

@@ -52,6 +52,11 @@ watch(
 function displayTitle(session: AssistantThread, index: number): string {
   return session.title || `对话 ${index + 1}`
 }
+
+function onSearch(event: Event): void {
+  emit("update:search", (event.target as HTMLInputElement).value)
+  emit("search")
+}
 </script>
 
 <template>
@@ -74,10 +79,7 @@ function displayTitle(session: AssistantThread, index: number): string {
       type="search"
       placeholder="搜索对话或助手"
       aria-label="搜索对话或助手"
-      @input="
-        emit('update:search', ($event.target as HTMLInputElement).value)
-        emit('search')
-      "
+      @input="onSearch"
     />
 
     <button

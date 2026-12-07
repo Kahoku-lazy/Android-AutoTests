@@ -10,6 +10,7 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from backend.apps.bug_manager import api as bug_api
 from backend.apps.bug_manager.models import BugTicket
 from backend.apps.bug_manager.views import (
+    BugBatchStatusAPIView,
     BugDetailAPIView,
     BugListAPIView,
     BugSyncAPIView,
@@ -188,3 +189,79 @@ def test_sync_backfills_and_is_idempotent(user, task):
     assert first.data["created"] == 2
     assert second.data["created"] == 0
     assert BugTicket.objects.filter(task_id=task.id).count() == 2
+
+
+def test_batch_status_updates_selected_and_persists(user, task):
+    bug_api.record_task_bugs(task)
+    ids = list(BugTicket.objects.filter(task_id=task.id).values_list("id", flat=True))
+
+    response = _call(
+        BugBatchStatusAPIView,
+        "post",
+        user,
+        path="/api/bugs/batch-status/",
+        data={"ids": ids, "status": "resolved"},
+    )
+
+    assert response.status_code == 200
+    assert response.data["updated"] == len(ids)
+    rows = list(BugTicket.objects.filter(id__in=ids))
+    assert all(row.status == BugTicket.STATUS_RESOLVED for row in rows)
+    assert all(row.resolved_at is not None for row in rows)
+
+
+def test_batch_status_rejects_empty_selection(user, task):
+    bug_api.record_task_bugs(task)
+
+    response = _call(
+        BugBatchStatusAPIView,
+        "post",
+        user,
+        path="/api/bugs/batch-status/",
+        data={"ids": [], "status": "resolved"},
+    )
+
+    assert response.status_code == 400
+    assert BugTicket.objects.filter(task_id=task.id, status=BugTicket.STATUS_RESOLVED).count() == 0
+
+
+def test_list_returns_report_locator(user):
+    task = Task.objects.create(
+        title="工作流",
+        task_kind=TaskKind.ASSISTANT_SOP,
+        status=TaskStatus.FAILED,
+        result=json.dumps(
+            {
+                "failed_steps": [{"seq": 1, "name": "回桌面", "kind": "verdict"}],
+                "report_run": "20261207_150000",
+                "report_name": "run.report.json",
+            },
+            ensure_ascii=False,
+        ),
+    )
+    bug_api.record_task_bugs(task)
+
+    response = _call(BugListAPIView, "get", user)
+
+    assert response.status_code == 200
+    assert response.data["items"][0]["report_run"] == "20261207_150000"
+    assert response.data["items"][0]["report_name"] == "run.report.json"
+
+
+def test_list_distribution_follows_filters(user, task):
+    bug_api.record_task_bugs(task)
+
+    full = _call(BugListAPIView, "get", user)
+    assert full.data["owners"] == [{"name": "未知", "count": 2}]
+
+    factory = APIRequestFactory()
+    request = factory.get("/api/bugs/", {"category": "case_authoring"})
+    request.user_id = str(user.id)
+    force_authenticate(request, user=user)
+    filtered = BugListAPIView.as_view()(request)
+
+    assert filtered.status_code == 200
+    assert filtered.data["summary"]["total"] == 2
+    assert filtered.data["distribution"]["total"] == 0
+    assert filtered.data["distribution"]["case_authoring"] == 0
+    assert filtered.data["owners"] == []

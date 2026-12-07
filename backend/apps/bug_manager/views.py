@@ -5,7 +5,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from backend.apps.bug_manager import api
-from backend.apps.bug_manager.serializers import BugListQuerySerializer, BugStatusInputSerializer
+from backend.apps.bug_manager.serializers import (
+    BugBatchStatusInputSerializer,
+    BugListQuerySerializer,
+    BugStatusInputSerializer,
+)
 
 
 def _user_id(request) -> str:
@@ -64,6 +68,27 @@ class BugDetailAPIView(APIView):
         if row is None:
             raise NotFound("BUG 单不存在")
         return Response(row)
+
+
+class BugBatchStatusAPIView(APIView):
+    @extend_schema(
+        tags=["bugs"],
+        operation_id="bug_ticket_batch_status",
+        request=BugBatchStatusInputSerializer,
+        responses=OpenApiTypes.OBJECT,
+    )
+    def post(self, request):
+        serializer = BugBatchStatusInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            payload = api.batch_update_bug_status(
+                _user_id(request),
+                serializer.validated_data["ids"],
+                serializer.validated_data["status"],
+            )
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+        return Response(payload)
 
 
 class BugSyncAPIView(APIView):

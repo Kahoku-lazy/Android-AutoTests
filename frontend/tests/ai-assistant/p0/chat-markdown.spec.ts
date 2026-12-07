@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { renderMarkdown } from "@/modules/ai-assistant/helpers/markdown"
+import { renderMarkdown } from "@/shared/helpers/markdown"
 
 describe("Markdown 渲染", () => {
   it("标题与列表成形", () => {

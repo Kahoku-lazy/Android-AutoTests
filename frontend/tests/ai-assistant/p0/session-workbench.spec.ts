@@ -1,11 +1,12 @@
 import { flushPromises, mount } from "@vue/test-utils"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import ElementPlus from "element-plus"
 import SessionWorkbench from "@/modules/ai-assistant/components/SessionWorkbench.vue"
 import type { AssistantCard } from "@/modules/ai-assistant/types"
 
 const api = vi.hoisted(() => ({
   listSessions: vi.fn(),
+  listSessionPage: vi.fn(),
   createSession: vi.fn(),
   closeThread: vi.fn(),
   deleteThread: vi.fn(),
@@ -16,6 +17,7 @@ const api = vi.hoisted(() => ({
   cancelThread: vi.fn(),
   listThreadLogs: vi.fn(),
   issueLogTicket: vi.fn(),
+  hasReportDocument: vi.fn(async () => false),
   threadLogUrl: vi.fn(),
   uploadThreadAttachment: vi.fn(),
   deleteThreadAttachment: vi.fn(),
@@ -23,6 +25,17 @@ const api = vi.hoisted(() => ({
 }))
 
 vi.mock("@/modules/ai-assistant/api/assistants", () => api)
+
+beforeEach(() => {
+  api.listSessionPage.mockImplementation(async (options: { query?: string } = {}) => ({
+    sessions: await api.listSessions(false, options.query || ""),
+    has_more: false,
+  }))
+})
+
+const routerMock = vi.hoisted(() => ({ push: vi.fn() }))
+
+vi.mock("vue-router", () => ({ useRouter: () => routerMock }))
 
 const assistants: AssistantCard[] = [
   {
@@ -134,7 +147,6 @@ describe("会话台", () => {
   })
 })
 
-
 describe("会话台交互收口", () => {
   it("删除图标在右上角，不再用文字关闭", async () => {
     api.listSessions.mockResolvedValue([session()])
@@ -216,7 +228,6 @@ describe("会话台交互收口", () => {
   })
 })
 
-
 describe("消息分页", () => {
   it("先加载最新 50 条，再按游标补更早消息", async () => {
     const rows = (start: number, end: number) =>
@@ -255,7 +266,6 @@ describe("消息分页", () => {
   })
 })
 
-
 describe("会话草稿", () => {
   it("切换会话保留各自草稿", async () => {
     api.listSessions.mockResolvedValue([
@@ -286,7 +296,6 @@ describe("会话草稿", () => {
   })
 })
 
-
 describe("消息附件", () => {
   it("图片显示懒加载缩略图，文档显示文件名", async () => {
     api.listSessions.mockResolvedValue([session()])
@@ -299,7 +308,14 @@ describe("消息附件", () => {
           content: "看图",
           created_at: "2026-12-03T18:00:00+08:00",
           attachments: [
-            { id: 1, name: "截图.png", kind: "image", size: 1024, thumb: "abc" },
+            {
+              id: 1,
+              name: "截图.png",
+              kind: "image",
+              size: 1024,
+              thumb: "",
+              thumb_url: "/api/ai/assistants/threads/s1/attachments/1/thumb/?sig=abc",
+            },
             { id: 2, name: "需求.md", kind: "document", size: 2048, thumb: "" },
           ],
         },
@@ -315,7 +331,6 @@ describe("消息附件", () => {
     wrapper.unmount()
   })
 })
-
 
 describe("流式输出", () => {
   it("运行中逐段追加草稿消息", async () => {
@@ -340,7 +355,6 @@ describe("流式输出", () => {
   })
 })
 
-
 describe("对话卡片信息", () => {
   it("显示模型与四种运行状态", async () => {
     api.listSessions.mockResolvedValue([
@@ -362,14 +376,11 @@ describe("对话卡片信息", () => {
     expect(labels).toEqual(
       expect.arrayContaining(["进行中", "已完成", "已中断", "未开始", "已取消"]),
     )
-    const tones = wrapper
-      .findAll(".session-item-wrap")
-      .map((node) => node.attributes("style"))
+    const tones = wrapper.findAll(".session-item-wrap").map((node) => node.attributes("style"))
     expect(new Set(tones).size).toBe(tones.length)
     wrapper.unmount()
   })
 })
-
 
 describe("助手头像", () => {
   it("有头像时显示图片，没有头像时回退纯色", async () => {
@@ -384,6 +395,143 @@ describe("助手头像", () => {
     const image = wrapper.find(".assistant-switch img")
     expect(image.exists()).toBe(true)
     expect(image.attributes("src")).toContain("avatar")
+    wrapper.unmount()
+  })
+})
+
+describe("思考过程", () => {
+  it("完成后以折叠面板保留", async () => {
+    api.listSessions.mockResolvedValue([session()])
+    api.pollThread.mockResolvedValue({
+      status: "done",
+      messages: [
+        {
+          role: "assistant",
+          assistant_id: "a1",
+          content: "最终答案",
+          thinking: "先确认设备，再回答",
+          created_at: "2026-12-04T11:00:00+08:00",
+        },
+      ],
+    })
+    api.listThreadLogs.mockResolvedValue([])
+
+    const wrapper = mountWorkbench()
+    await flushPromises()
+
+    const panel = wrapper.find("details.msg-thinking-panel")
+    expect(panel.exists()).toBe(true)
+    expect(panel.find("summary").text()).toContain("思考过程")
+    expect(panel.text()).toContain("先确认设备")
+    expect(panel.attributes("open")).toBeUndefined()
+    wrapper.unmount()
+  })
+})
+
+
+describe("工具调用", () => {
+  it("完成后以折叠面板展示工具状态", async () => {
+    api.listSessions.mockResolvedValue([session()])
+    api.pollThread.mockResolvedValue({
+      status: "done",
+      messages: [
+        {
+          role: "assistant",
+          assistant_id: "a1",
+          content: "完成",
+          tools: [{ name: "read_device", state: "success" }],
+          created_at: "2026-12-07T10:00:00+08:00",
+        },
+      ],
+    })
+    api.listThreadLogs.mockResolvedValue([])
+
+    const wrapper = mountWorkbench()
+    await flushPromises()
+
+    const panel = wrapper.find("details.msg-tools-panel")
+    expect(panel.exists()).toBe(true)
+    expect(panel.find("summary").text()).toContain("工具调用")
+    expect(panel.text()).toContain("read_device")
+    expect(panel.text()).toContain("已完成")
+    expect(panel.attributes("open")).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it("运行中实时展示工具状态", async () => {
+    api.listSessions.mockResolvedValue([session()])
+    api.pollThread.mockResolvedValue({ status: "running", messages: [] })
+    api.streamThread.mockResolvedValue({
+      status: "running",
+      seq: 3,
+      rows: [
+        { seq: 1, t: "tool", name: "read_device", state: "start" },
+        { seq: 2, t: "tool", name: "read_device", state: "success" },
+        { seq: 3, t: "delta", text: "好了" },
+      ],
+    })
+    api.listThreadLogs.mockResolvedValue([])
+
+    const wrapper = mountWorkbench()
+    await flushPromises()
+
+    const panel = wrapper.find(".msg--live .msg-tools-panel")
+    expect(panel.exists()).toBe(true)
+    expect(panel.text()).toContain("已完成")
+    wrapper.unmount()
+  })
+})
+
+
+describe("会话搜索", () => {
+  it("按关键词过滤会话", async () => {
+    const filtered = { thread_id: "s9", status: "idle", title: "设备管理", assistant_id: "a1" }
+    api.listSessions.mockImplementation(async (_closed: boolean, query = "") =>
+      query ? [filtered] : [session()],
+    )
+    api.pollThread.mockResolvedValue({ status: "idle", messages: [] })
+    api.listThreadLogs.mockResolvedValue([])
+
+    const wrapper = mountWorkbench()
+    await flushPromises()
+
+    await wrapper.find(".session-search").setValue("设备")
+    await new Promise((resolve) => setTimeout(resolve, 320))
+    await flushPromises()
+
+    expect(api.listSessions).toHaveBeenLastCalledWith(false, "设备")
+    expect(wrapper.text()).toContain("设备管理")
+    wrapper.unmount()
+  })
+})
+
+
+describe("会话分页", () => {
+  it("先加载首屏，再追加下一页", async () => {
+    const row = (index: number) => ({
+      thread_id: `p${index}`,
+      status: "idle",
+      title: `会话 ${index}`,
+      assistant_id: "a1",
+    })
+    api.listSessionPage.mockImplementation(async (options: { offset?: number } = {}) => {
+      if (!options.offset) {
+        return { sessions: Array.from({ length: 50 }, (_, i) => row(i)), has_more: true }
+      }
+      return { sessions: Array.from({ length: 10 }, (_, i) => row(50 + i)), has_more: false }
+    })
+    api.pollThread.mockResolvedValue({ status: "idle", messages: [] })
+    api.listThreadLogs.mockResolvedValue([])
+
+    const wrapper = mountWorkbench()
+    await flushPromises()
+    expect(wrapper.findAll(".session-item")).toHaveLength(50)
+    expect(wrapper.find(".session-more").exists()).toBe(true)
+
+    await wrapper.find(".session-more").trigger("click")
+    await flushPromises()
+    expect(wrapper.findAll(".session-item")).toHaveLength(60)
+    expect(wrapper.find(".session-more").exists()).toBe(false)
     wrapper.unmount()
   })
 })

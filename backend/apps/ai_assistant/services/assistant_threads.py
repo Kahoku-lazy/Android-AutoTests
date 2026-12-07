@@ -27,7 +27,12 @@ from backend.apps.ai_assistant.services.assistant_attachments import (
     remove_thread_files,
 )
 from backend.apps.ai_assistant.services.assistant_cards import AssistantRoleMissingError
-from backend.apps.ai_assistant.services.assistant_stream import TurnStream, read_stream
+from backend.apps.ai_assistant.services.assistant_stream import (
+    TurnStream,
+    read_stream,
+    read_turn_thinking,
+    read_turn_tools,
+)
 from utils.logs import backend_log
 
 __all__ = [
@@ -48,7 +53,7 @@ __all__ = [
     "ThreadBusyError",
 ]
 
-HEARTBEAT_SECONDS = 15
+HEARTBEAT_SECONDS = 5
 STALE_SECONDS = HEARTBEAT_SECONDS * 3
 
 
@@ -78,13 +83,29 @@ def new_thread_fields(assistant_id: str = "", user_id: str = "") -> dict:
     }
 
 
-def list_sessions(user_id: str, *, include_closed: bool = False):
+def list_sessions(
+    user_id: str,
+    *,
+    include_closed: bool = False,
+    query: str = "",
+    limit: int = 0,
+    offset: int = 0,
+):
     queryset = AIAssistantThread.objects.all()
     if not include_closed:
         queryset = queryset.filter(closed_at__isnull=True)
     if user_id:
         queryset = queryset.filter(user_id=str(user_id))
-    return queryset.order_by("-updated_at", "-id")
+    keyword = str(query or "").strip()
+    if keyword:
+        assistant_ids = AIAssistant.objects.filter(display_name__icontains=keyword).values_list(
+            "assistant_id", flat=True
+        )
+        queryset = queryset.filter(Q(title__icontains=keyword) | Q(assistant_id__in=assistant_ids))
+    queryset = queryset.order_by("-updated_at", "-id")
+    if limit:
+        queryset = queryset[offset : offset + limit]
+    return queryset
 
 
 def get_thread(thread_id: str) -> AIAssistantThread | None:
@@ -181,6 +202,24 @@ def _message_row(thread: AIAssistantThread, item: AIAssistantMessage) -> dict:
         "content": item.content,
         "assistant_id": item.assistant_id or thread.assistant_id,
         "report_id": item.report_id,
+        "thinking": (
+            read_turn_thinking(
+                thread,
+                item.assistant_id or thread.assistant_id,
+                item.report_id,
+            )
+            if item.role == AIAssistantMessage.ROLE_ASSISTANT
+            else ""
+        ),
+        "tools": (
+            read_turn_tools(
+                thread,
+                item.assistant_id or thread.assistant_id,
+                item.report_id,
+            )
+            if item.role == AIAssistantMessage.ROLE_ASSISTANT
+            else []
+        ),
         "created_at": _local_iso(item.created_at),
         "attachments": [
             attachment_row(one, inline_thumb=False, thread_id=thread.thread_id)
@@ -238,18 +277,31 @@ def _snapshot_for(card: AIAssistant) -> dict:
 def _beat(thread_id: str) -> None:
     from django.db import close_old_connections
 
+    from engines.backend_bridge.agents.thread_run import request_thread_cancel
+
     close_old_connections()
     try:
-        updated = AIAssistantThread.objects.filter(
+        row = (
+            AIAssistantThread.objects.filter(thread_id=thread_id)
+            .values("status", "cancel_requested_at")
+            .first()
+        )
+        if row is None:
+            _heartbeat_timers.pop(thread_id, None)
+            return
+        if row["cancel_requested_at"] is not None:
+            request_thread_cancel(thread_id)
+            _heartbeat_timers.pop(thread_id, None)
+            return
+        if row["status"] != AIAssistantThread.STATUS_RUNNING:
+            _heartbeat_timers.pop(thread_id, None)
+            return
+        AIAssistantThread.objects.filter(
             thread_id=thread_id,
             status=AIAssistantThread.STATUS_RUNNING,
         ).update(heartbeat_at=timezone.now())
     except Exception:  # noqa: BLE001 - 心跳失败只记日志，不打断轮次
         backend_log.exception("assistant heartbeat failed thread=%s", thread_id)
-        updated = 0
-    if not updated:
-        _heartbeat_timers.pop(thread_id, None)
-        return
     timer = threading.Timer(HEARTBEAT_SECONDS, _beat, args=(thread_id,))
     timer.daemon = True
     _heartbeat_timers[thread_id] = timer
@@ -496,7 +548,6 @@ async def _reply(
 
     from engines.ae_harness.event import (
         AgentEventRecorder,
-        AlignedReportRenderer,
         AlignedRun,
         RawEventDump,
     )
@@ -604,7 +655,6 @@ async def _reply(
                 "aligned_path": aligned.path.as_posix(),
             }
         )
-        AlignedReportRenderer().save(aligned.document, record.html_path)
     usages = [item.as_dict() for item in record.usages]
     model = str(getattr(getattr(agent, "model", None), "model", "") or "")
     return record.final_text or "", record.html_path.parent.name, usages, model
@@ -646,6 +696,7 @@ def send_message(
                 status=AIAssistantThread.STATUS_RUNNING,
                 owner_instance=_INSTANCE_ID,
                 heartbeat_at=moment,
+                cancel_requested_at=None,
                 updated_at=moment,
             )
         )
@@ -654,6 +705,7 @@ def send_message(
         thread.status = AIAssistantThread.STATUS_RUNNING
         thread.owner_instance = _INSTANCE_ID
         thread.heartbeat_at = moment
+        thread.cancel_requested_at = None
         thread.assistant_id = target_id
         thread.snapshot = snapshot
         rows = claim_attachments(thread, attachment_ids or [])
@@ -678,8 +730,11 @@ def finish_message(
     report_id: str = "",
     assistant_id: str = "",
 ) -> None:
-    if not AIAssistantThread.objects.filter(pk=thread.pk).exists():
+    current = AIAssistantThread.objects.filter(pk=thread.pk).values("cancel_requested_at").first()
+    if current is None:
         return
+    if current["cancel_requested_at"] is not None and status == AIAssistantThread.STATUS_DONE:
+        status = AIAssistantThread.STATUS_CANCELLED
     thread.messages.create(
         role=AIAssistantMessage.ROLE_ASSISTANT,
         content=content,
@@ -730,10 +785,19 @@ def interrupt_if_stale(thread: AIAssistantThread, now=None) -> bool:
 def cancel_thread(thread: AIAssistantThread) -> bool:
     from engines.backend_bridge.agents.thread_run import thread_cancel_token
 
-    if thread.status != AIAssistantThread.STATUS_RUNNING:
+    moment = timezone.now()
+    updated = AIAssistantThread.objects.filter(
+        pk=thread.pk, status=AIAssistantThread.STATUS_RUNNING
+    ).update(
+        status=AIAssistantThread.STATUS_CANCELLED,
+        cancel_requested_at=moment,
+        updated_at=moment,
+    )
+    if not updated:
         return False
     thread.status = AIAssistantThread.STATUS_CANCELLED
-    thread.save(update_fields=["status", "updated_at"])
+    thread.cancel_requested_at = moment
+    thread.updated_at = moment
     thread_cancel_token(thread.thread_id).cancel("用户取消")
     return True
 

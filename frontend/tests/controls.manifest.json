@@ -8,7 +8,11 @@
       "variants": ["--icon", "--lg", "--grey", "--danger", "--primary", "--save"],
       "requires": []
     },
-    "control-key__icon": { "kind": "icon", "variants": [], "requires": [] }
+    "control-key__icon": { "kind": "icon", "variants": [], "requires": [] },
+    "control-pager": { "kind": "layout", "variants": ["--grow"], "requires": [] },
+    "control-pager__info": { "kind": "text", "variants": [], "requires": [] },
+    "control-seg": { "kind": "segmented", "variants": [], "requires": [] },
+    "control-seg__item": { "kind": "segmented-item", "variants": [], "requires": [] }
   },
   "adopters": {
     "modules/ops-console/index.vue": { "owner": "ops", "accepted": "2026-12-03" },

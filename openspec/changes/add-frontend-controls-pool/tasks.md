@@ -7,12 +7,12 @@
 
 ## 1. 组件与单测
 
-- [ ] 1.1 `ControlPager.vue`：页码文案 + 两枚 34px 图标键 + `#lead` 插槽 + 单页禁用可见
+- [x] 1.1 `ControlPager.vue`：页码文案 + 两枚 34px 图标键 + `#lead` 插槽 + 单页禁用可见
 - [ ] 1.2 `ControlChip.vue`：tone 五档 + `--comp-chip-accent` 注入 + dot
 - [ ] 1.3 `ControlSearch.vue`：v-model + clearable + width 档 + `#prefix` 插槽
 - [ ] 1.4 `ControlSelect.vue`：v-model + options + width 档
-- [ ] 1.5 `ControlSeg.vue`：items + v-model
-- [ ] 1.6 5 个组件单测（渲染、事件、可读名、禁用态）
+- [x] 1.5 `ControlSeg.vue`：items + v-model
+- [ ] 1.6 5 个组件单测（Pager / Seg 已覆盖 6 用例，其余待补）（渲染、事件、可读名、禁用态）
 - [ ] 1.7 组件内部不写几何字面量（只引用 `var(--comp-*)`）
 
 ## 2. 看板与治理
@@ -24,9 +24,9 @@
 
 ## 3. 批次 1：分页与分段
 
-- [ ] 3.1 `/ops/users`、`/ops/model-configs` 分页换 `ControlPager`
-- [ ] 3.2 `/bugs`、`/reports` 分页 + 「显示行数」换 `ControlPager` + `ControlSeg`
-- [ ] 3.3 `/devices`、`/tasks`、`/dashboard`、serial `WifiPortPanel` 分页换 `ControlPager`
+- [x] 3.1 `/ops/users`、`/ops/model-configs` 分页换 `ControlPager`
+- [x] 3.2 `/bugs`、`/reports` 分页 + 「显示行数」换 `ControlPager` + `ControlSeg`
+- [ ] 3.3 `/devices`、`/tasks` 已换 `ControlPager`；`/dashboard`、serial `WifiPortPanel` 待迁移
 - [ ] 3.4 删除各页 `.page-nav` / `.page-nav-btn` / `.page-size-btn` 私有样式
 - [ ] 3.5 8 页 1440/1280 截图对照
 

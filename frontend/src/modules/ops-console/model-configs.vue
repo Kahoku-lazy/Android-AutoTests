@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
@@ -149,55 +150,13 @@ function refreshIcons(): void {
               size="small"
             />
           </div>
-          <div class="ops-page-nav">
-            <span class="ops-page-info">
-              第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ visibleConfigs.length }} 条
-            </span>
-            <AppTooltip content="上一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="上一页"
-                :disabled="currentPage <= 1"
-                @click="goPage(currentPage - 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 5 8 12l7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-            <AppTooltip content="下一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="下一页"
-                :disabled="currentPage >= totalPages"
-                @click="goPage(currentPage + 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-          </div>
+          <ControlPager
+            class="control-pager--grow"
+            :page="currentPage"
+            :total-pages="totalPages"
+            :count="visibleConfigs.length"
+            @change="goPage"
+          />
         </div>
 
         <ErrorState v-if="error && !loaded" :message="error" @retry="load" />

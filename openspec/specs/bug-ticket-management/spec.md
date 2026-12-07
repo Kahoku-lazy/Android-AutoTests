@@ -4,7 +4,6 @@
 把任务清单里的执行错误集中成可追溯、可分类、可处理的 BUG 台账：每张单保留来源任务编号，并能直接回答工作流哪一步出错、原因、期望结果与实际结果。
 
 ## Requirements
-
 ### Requirement: BUG 单分类与任务关联
 
 系统 SHALL 为每张 BUG 单持久化分类、标题、错误正文、处理状态、来源任务编号、任务标题快照、任务类型、Agent 编号与创建人。分类 MUST 有 `ui_automation`（UI 自动化）、`case_authoring`（测试用例编写）与 `requirement_breakdown`（需求拆解）三种。带冻结种类的任务 MUST 按冻结种类映射：`ui_automation`、`case_authoring`、`requirement_breakdown` 分别对应同名 BUG 分类。没有冻结种类的历史任务 MUST 继续按 `task_kind` 映射：`device_control` → `ui_automation`，`case_authoring` → `case_authoring`。每张 BUG 单 MUST 带非空 `task_id`，并 MUST 提供稳定的 BUG 编号用于展示。
@@ -420,13 +419,12 @@ BUG 列表关键字 MUST 额外匹配用例展示文案。匹配用例文案时 
 - **AND** 不出现空白的四问卡
 
 ### Requirement: 有报告才提供查看入口
-
-BUG 单详情在来源任务仍有 HTML 报告定位时 MUST 提供「查看报告」，并 MUST 打开该任务已生成的 HTML 报告。没有报告定位，或来源任务已删除时，MUST 只显示任务编号，MUST NOT 链到 `/tasks/:id`，也 MUST NOT 显示不可用的报告按钮。报告入口 MUST NOT 把报告正文复制进 BUG 单。
+BUG 单详情在来源任务仍有报告定位时 MUST 提供「查看报告」，并 MUST 打开该任务本次运行的报告：定位到报告文档时 MUST 在 `/reports` 内以 `run`、`name` 查询参数打开报告视图；定位到旧版 HTML 归档时 MUST 以只读方式打开归档。没有报告定位，或来源任务已删除时，MUST 只显示任务编号，MUST NOT 链到 `/tasks/:id`，也 MUST NOT 显示不可用的报告按钮。报告入口 MUST NOT 把报告正文复制进 BUG 单，MUST NOT 回读报告正文来补全失败步骤。
 
 #### Scenario: 有报告时可以打开
 
 - **WHEN** 打开一张来源任务仍有报告定位的 BUG 单并点击「查看报告」
-- **THEN** 打开该任务的 HTML 报告
+- **THEN** 打开该任务的报告（新报告进平台查看页，旧报告以归档打开）
 - **AND** 页面不导航到 `/tasks/:id`
 
 #### Scenario: 没有报告时不给死链

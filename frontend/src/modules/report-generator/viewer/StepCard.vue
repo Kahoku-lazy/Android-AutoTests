@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import type { ReportStep } from "../types"
 
 const props = defineProps<{
   step: ReportStep
   urlFor: (key: string) => string
+  mode?: "open" | "closed" | "none"
+  tick?: number
 }>()
 
 const emit = defineEmits<{ zoom: [src: string] }>()
 
-const open = ref(false)
+const open = ref(props.mode === "open")
+
+watch(
+  () => props.tick,
+  () => {
+    if (props.mode === "open") open.value = true
+    else if (props.mode === "closed") open.value = false
+  },
+)
 const tilt = computed(() => ["-0.6deg", "0.8deg", "-1.1deg", "1.2deg"][(props.step.index - 1) % 4])
 const accent = computed(() => (props.step.index % 2 ? "var(--c-case)" : "var(--c-workflow)"))
 const failed = computed(() => {
@@ -66,10 +76,10 @@ const duration = computed(() => {
 <style scoped>
 .rv-card {
   margin-bottom: var(--app-space-sm);
-  background: var(--app-bg-card);
-  border: 2.5px solid var(--ink);
+  background: var(--rv-surface);
+  border: var(--rv-border) solid var(--rv-line);
   border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-sm);
+  box-shadow: var(--rv-shadow-sm);
 }
 
 .rv-card__head {
@@ -80,17 +90,17 @@ const duration = computed(() => {
   padding: var(--app-space-sm) var(--app-space-md);
   border: 0;
   background: none;
-  color: var(--app-text-primary);
+  color: var(--rv-text);
   font-family: inherit;
   font-size: var(--app-size-md);
   text-align: left;
   cursor: pointer;
-  border-left: 4px solid var(--rv-accent);
+  border-left: var(--rv-border-mark) solid var(--rv-accent);
   border-radius: var(--app-radius-md);
 }
 
 .rv-card__head:hover {
-  background: var(--app-bg-subtle);
+  background: var(--rv-surface-2);
 }
 
 .rv-card__head.is-failed {
@@ -99,19 +109,19 @@ const duration = computed(() => {
 
 .rv-caret {
   flex: 0 0 auto;
-  width: 12px;
+  width: var(--rv-caret-w);
   text-align: center;
   font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
+  color: var(--rv-text-2);
 }
 
 .rv-card__no {
   display: inline-grid;
   place-items: center;
-  min-width: 26px;
+  min-width: var(--rv-no-min);
   padding: 0 var(--app-space-xs);
-  background: var(--app-highlight);
-  border: 2px solid var(--ink);
+  background: var(--rv-brand-soft);
+  border: var(--rv-border-inner) solid var(--rv-line);
   border-radius: var(--app-radius-sm);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-heavy);
@@ -127,7 +137,7 @@ const duration = computed(() => {
   margin-left: auto;
   font-family: var(--app-font-mono);
   font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
+  color: var(--rv-text-2);
 }
 
 .rv-card__body {
@@ -137,18 +147,18 @@ const duration = computed(() => {
 .rv-note {
   margin: var(--app-space-sm) 0;
   padding: var(--app-space-sm);
-  background: var(--app-bg-subtle);
-  border-left: 4px solid var(--c-case);
+  background: var(--rv-surface-2);
+  border-left: var(--rv-border-mark) solid var(--c-case);
   border-radius: var(--app-radius-sm);
   font-size: var(--app-size-md);
-  color: var(--app-text-primary);
+  color: var(--rv-text);
 }
 
 .rv-code {
   margin: var(--app-space-sm) 0;
   padding: var(--app-space-sm);
-  background: var(--app-bg-card);
-  border: 2px solid var(--ink);
+  background: var(--rv-surface);
+  border: var(--rv-border-inner) solid var(--rv-line);
   border-radius: var(--app-radius-sm);
   font-family: var(--app-font-mono);
   font-size: var(--app-size-xs);
@@ -171,14 +181,14 @@ const duration = computed(() => {
 
 .rv-shot {
   display: block;
-  max-width: 200px;
-  border: 2px solid var(--ink);
+  max-width: var(--rv-shot-max-w);
+  border: var(--rv-border-inner) solid var(--rv-line);
   border-radius: var(--app-radius-sm);
 }
 
 .rv-shot--pending {
   padding: var(--app-space-sm);
   font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
+  color: var(--rv-text-2);
 }
 </style>

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <el-dialog
     :model-value="modelValue"
     :title="title"
@@ -7,14 +7,28 @@
     :destroy-on-close="true"
     :close-on-click-modal="false"
     class="app-confirm-dialog"
+    :data-overlay-id="overlay.id"
+    data-overlay-template="ConfirmDialog"
     @update:model-value="onVisibleChange"
   >
+    <template #header>
+      <div class="app-overlay-head">
+        <span
+          class="app-overlay-dot"
+          :class="severity === 'danger' ? 'app-overlay-dot--danger' : 'app-overlay-dot--info'"
+          aria-hidden="true"
+        />
+        <span class="app-overlay-title el-dialog__title">{{ title }}</span>
+      </div>
+    </template>
     <div class="app-confirm-dialog__body">
       <slot />
     </div>
     <template #footer>
       <div class="app-confirm-dialog__actions">
-        <DoodleBtn tone="paper" type="button" @click="emit('cancel')">{{ cancelText }}</DoodleBtn>
+        <DoodleBtn tone="paper" type="button" @click="requestClose('action')">
+          {{ cancelText }}
+        </DoodleBtn>
         <DoodleBtn :tone="confirmTone" type="button" @click="emit('confirm')">
           {{ confirmText }}
         </DoodleBtn>
@@ -27,6 +41,8 @@
 import { computed } from "vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import type { ConfirmSeverity } from "./confirm"
+import type { OverlayCloseReason } from "./overlay-close"
+import { useOverlayGuard } from "@/shared/composables/useOverlayGuard"
 
 const props = withDefaults(
   defineProps<{
@@ -43,14 +59,26 @@ const emit = defineEmits<{
   "update:modelValue": [value: boolean]
   "confirm": []
   "cancel": []
+  "close-request": [reason: OverlayCloseReason]
 }>()
+
+const overlay = useOverlayGuard("ConfirmDialog", () => props.modelValue, requestClose)
 
 const confirmTone = computed(() => (props.severity === "danger" ? "danger" : "yellow"))
 
-function onVisibleChange(value: boolean): void {
-  emit("update:modelValue", value)
-  if (!value) emit("cancel")
+function requestClose(reason: OverlayCloseReason): void {
+  overlay.reportClose(reason)
+  emit("close-request", reason)
+  if (reason === "action") emit("cancel")
+  if (reason !== "programmatic") emit("update:modelValue", false)
 }
+
+function onVisibleChange(value: boolean): void {
+  if (!value) requestClose("dismiss")
+  else emit("update:modelValue", true)
+}
+
+defineExpose({ requestClose })
 </script>
 
 <style scoped>

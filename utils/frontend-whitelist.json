@@ -84,12 +84,6 @@
       "lines": 502,
       "plan": "超 500 仅 2 行，模板与样式之间的空行被 prettier 固定，无法再压；下次改该页时把一个区块拆成子组件",
       "added": "2026-12-04"
-    },
-    {
-      "file": "frontend/src/modules/ai-assistant/components/SessionWorkbench.vue",
-      "lines": 1624,
-      "plan": "拆到 500 行以内：模板按消息流/输入区/会话列表拆子组件，样式外置，逻辑进 composable。单独立变更，排在 rework-ai-task-zone-workbench 之前",
-      "added": "2026-12-04"
     }
   ]
 }

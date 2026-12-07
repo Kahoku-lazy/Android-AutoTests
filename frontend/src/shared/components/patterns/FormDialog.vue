@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <el-dialog
     :model-value="modelValue"
     :title="title"
@@ -7,15 +7,23 @@
     :destroy-on-close="true"
     :close-on-click-modal="false"
     class="app-form-dialog"
+    :data-overlay-id="overlay.id"
+    data-overlay-template="FormDialog"
     @update:model-value="onVisibleChange"
   >
+    <template #header>
+      <div class="app-overlay-head">
+        <span class="app-overlay-dot" aria-hidden="true" />
+        <span class="app-overlay-title el-dialog__title">{{ title }}</span>
+      </div>
+    </template>
     <div class="app-form-dialog__body">
       <slot />
     </div>
     <template #footer>
       <slot name="footer">
         <div class="app-form-dialog__actions">
-          <DoodleBtn tone="paper" type="button" @click="emit('cancel')">取消</DoodleBtn>
+          <DoodleBtn tone="paper" type="button" @click="requestClose('action')">取消</DoodleBtn>
           <DoodleBtn
             tone="yellow"
             type="button"
@@ -33,6 +41,8 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import type { OverlayCloseReason } from "./overlay-close"
+import { useOverlayGuard } from "@/shared/composables/useOverlayGuard"
 
 const props = withDefaults(
   defineProps<{
@@ -50,15 +60,28 @@ const emit = defineEmits<{
   "update:modelValue": [value: boolean]
   "submit": []
   "cancel": []
+  "close-request": [reason: OverlayCloseReason]
 }>()
+
+const overlay = useOverlayGuard("FormDialog", () => props.modelValue, requestClose)
 
 const dialogWidth = computed(() =>
   props.size === "wide" ? "var(--comp-dialog-width-lg)" : "var(--comp-dialog-width-md)",
 )
 
-function onVisibleChange(value: boolean): void {
-  emit("update:modelValue", value)
+function requestClose(reason: OverlayCloseReason): void {
+  overlay.reportClose(reason)
+  emit("close-request", reason)
+  if (reason === "action") emit("cancel")
+  if (reason !== "programmatic") emit("update:modelValue", false)
 }
+
+function onVisibleChange(value: boolean): void {
+  if (!value) requestClose("dismiss")
+  else emit("update:modelValue", true)
+}
+
+defineExpose({ requestClose })
 </script>
 
 <style scoped>

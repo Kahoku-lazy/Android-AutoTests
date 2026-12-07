@@ -1,0 +1,13 @@
+{
+  "files": 245,
+  "dialogs": 3,
+  "drawers": 1,
+  "footers": 4,
+  "widths": [
+    "dialogWidth",
+    "drawerSize",
+    "var(--comp-dialog-width-sm)"
+  ],
+  "nativeTitles": 0,
+  "globalPoppers": 0
+}

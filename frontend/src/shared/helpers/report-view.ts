@@ -1,8 +1,8 @@
 export type ReportViewKind = "document" | "legacy_html"
 
 export interface ReportRoute {
-  name: "report-viewer"
-  params: { run: string; name: string }
+  name: "report-generator"
+  query: { run: string; name: string }
 }
 
 export function reportViewKind(name: string, declared?: string): ReportViewKind {
@@ -11,5 +11,5 @@ export function reportViewKind(name: string, declared?: string): ReportViewKind 
 }
 
 export function reportRoute(run: string, name: string): ReportRoute {
-  return { name: "report-viewer", params: { run, name } }
+  return { name: "report-generator", query: { run, name } }
 }

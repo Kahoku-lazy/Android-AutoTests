@@ -74,7 +74,13 @@ function buildColumns(cols: any[]): any[] {
     }
     if (children) return h(ElTableColumn, geometry, () => children)
 
-    if (col.type) return h(ElTableColumn, { ...geometry, prop })
+    if (col.type) {
+      return h(ElTableColumn, {
+        ...geometry,
+        prop,
+        ...(col.reserveSelection ? { reserveSelection: true } : {}),
+      })
+    }
 
     const cellSlot = prop ? slots[`cell-${prop}`] : undefined
     const headerSlot = prop ? slots[`header-${prop}`] : undefined

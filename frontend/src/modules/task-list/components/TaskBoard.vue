@@ -335,15 +335,6 @@ async function openReport(task: TaskRecord) {
 .task-status-filter {
   width: 160px;
 }
-.page-nav {
-  display: flex;
-  gap: var(--app-space-sm);
-  margin-left: auto;
-}
-.page-info {
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
-}
 .th-ico {
   margin-right: 4px;
 }

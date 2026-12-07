@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import { useDashboardView } from "./DashboardView.logic"
 import { useAuthUser } from "@/shared/composables/useAuthUser"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -205,25 +206,11 @@ useMidnightRefresh(refreshData)
               <header class="block-head">
                 <div v-if="caseValues.length" class="block-head__nav">
                   <span class="block-head__count">共 {{ stats.cases.total }} 条</span>
-                  <span class="pager-txt">第 {{ casesPage + 1 }} / {{ casePages }} 页</span>
-                  <button
-                    class="pager"
-                    type="button"
-                    aria-label="上一页"
-                    :disabled="casesPage === 0"
-                    @click="casesPage -= 1"
-                  >
-                    ‹
-                  </button>
-                  <button
-                    class="pager"
-                    type="button"
-                    aria-label="下一页"
-                    :disabled="casesPage >= casePages - 1"
-                    @click="casesPage += 1"
-                  >
-                    ›
-                  </button>
+                  <ControlPager
+                    :page="casesPage + 1"
+                    :total-pages="casePages"
+                    @change="(value) => (casesPage = value - 1)"
+                  />
                 </div>
               </header>
               <div class="chart-panel">

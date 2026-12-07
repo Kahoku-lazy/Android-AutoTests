@@ -99,12 +99,6 @@
   padding: 0 0 10px;
   flex-shrink: 0;
 }
-.page-info {
-  font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
-  font-weight: var(--app-font-weight-semibold);
-  white-space: nowrap;
-}
 .filter-select {
   width: 168px;
   flex-shrink: 0;
@@ -112,12 +106,6 @@
 .device-search {
   width: 248px;
   flex-shrink: 0;
-}
-
-.page-nav {
-  display: flex;
-  gap: var(--app-space-sm);
-  margin-left: auto;
 }
 
 .table-card {

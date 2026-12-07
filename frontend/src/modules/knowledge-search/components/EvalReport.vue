@@ -92,6 +92,7 @@ function onSelect(row: EvalQuery) {
             :value="card.value"
             :shape="card.shape"
             color="var(--c-case)"
+            skin="flat"
             :clickable="false"
             deco="none"
           />
@@ -104,6 +105,7 @@ function onSelect(row: EvalQuery) {
         :data-source="detail.queries"
         row-key="id"
         accent="var(--c-case)"
+        skin="flat"
         @row-click="onSelect"
       >
         <template #cell-kind="{ record }">
@@ -172,7 +174,7 @@ function onSelect(row: EvalQuery) {
 
 .ks-report__phase {
   font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-semibold);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-primary);
 }
 
@@ -193,7 +195,7 @@ function onSelect(row: EvalQuery) {
 .ks-report__label {
   margin: 0;
   font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-semibold);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
 }
 

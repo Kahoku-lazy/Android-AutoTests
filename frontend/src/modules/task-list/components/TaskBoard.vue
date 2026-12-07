@@ -39,19 +39,19 @@ const router = useRouter()
 
 const STATUS_OPTIONS = ["pending", "running", "success", "failed", "interrupted", "cancelled"]
 const COLUMNS = [
-  { dataIndex: "id", title: "编号", icon: "#", minWidth: 80, align: "center" },
-  { dataIndex: "workflow_name", title: "工作流", icon: "☰", minWidth: 180, align: "left" },
-  { dataIndex: "orchestration", title: "编排", icon: "☰", minWidth: 90, align: "center" },
-  { dataIndex: "kind", title: "种类", icon: "☰", minWidth: 110, align: "center" },
-  { dataIndex: "case_label", title: "用例", icon: "☰", minWidth: 180, align: "left" },
-  { dataIndex: "status", title: "执行状态", icon: "●", minWidth: 120, align: "center" },
-  { dataIndex: "device", title: "设备", icon: "▣", minWidth: 150, align: "center" },
-  { dataIndex: "attachment", title: "附件", icon: "▤", minWidth: 160, align: "left" },
-  { dataIndex: "created_by_name", title: "创建人", icon: "☺", minWidth: 110, align: "center" },
-  { dataIndex: "created_at", title: "创建", icon: "◷", minWidth: 160, align: "center" },
-  { dataIndex: "duration", title: "耗时", icon: "⏱", minWidth: 100, align: "center" },
-  { dataIndex: "cost", title: "平台费用", icon: "¥", minWidth: 100, align: "right" },
-  { dataIndex: "actions", title: "操作", icon: "✎", minWidth: 180, align: "center" },
+  { dataIndex: "id", title: "编号", minWidth: 80, align: "center" },
+  { dataIndex: "workflow_name", title: "工作流", minWidth: 180, align: "left" },
+  { dataIndex: "orchestration", title: "编排", minWidth: 90, align: "center" },
+  { dataIndex: "kind", title: "种类", minWidth: 110, align: "center" },
+  { dataIndex: "case_label", title: "用例", minWidth: 180, align: "left" },
+  { dataIndex: "status", title: "执行状态", minWidth: 120, align: "center" },
+  { dataIndex: "device", title: "设备", minWidth: 150, align: "center" },
+  { dataIndex: "attachment", title: "附件", minWidth: 160, align: "left" },
+  { dataIndex: "created_by_name", title: "创建人", minWidth: 110, align: "center" },
+  { dataIndex: "created_at", title: "创建", minWidth: 160, align: "center" },
+  { dataIndex: "duration", title: "耗时", minWidth: 100, align: "center" },
+  { dataIndex: "cost", title: "平台费用", minWidth: 110, align: "right" },
+  { dataIndex: "actions", title: "操作", minWidth: 180, align: "center" },
 ]
 
 const workflowId = ref("all")
@@ -195,15 +195,12 @@ async function openReport(task: TaskRecord) {
       :columns="COLUMNS"
       :data-source="pagedItems"
       row-key="id"
-      :striped="true"
       :loading="loading"
       table-layout="fixed"
       accent="var(--c-ai)"
+      skin="flat"
       empty-text="暂无数据"
     >
-      <template v-for="col in COLUMNS" :key="col.dataIndex" v-slot:[`header-${col.dataIndex}`]>
-        <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.title }}
-      </template>
       <template #cell-workflow_name="{ record }">
         <span class="workflow-cell">
           <span>{{ record.workflow_name || "—" }}</span>
@@ -330,9 +327,6 @@ async function openReport(task: TaskRecord) {
   color: var(--app-text-tertiary);
   font-size: var(--app-size-xs);
 }
-.th-ico {
-  margin-right: 4px;
-}
 .status-pill {
   --sp-color: var(--app-border-strong);
   display: inline-flex;
@@ -347,7 +341,7 @@ async function openReport(task: TaskRecord) {
   );
   color: var(--ink);
   font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   white-space: nowrap;
 }
 
@@ -390,7 +384,7 @@ async function openReport(task: TaskRecord) {
   );
   color: var(--ink);
   font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .creator-tag__dot {

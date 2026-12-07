@@ -97,6 +97,7 @@ const cards = computed<StatCard[]>(() => {
         :shape="card.shape"
         :color="card.color"
         :tilt="card.tilt"
+        skin="flat"
         :clickable="false"
       >
         <p class="task-stats__note">{{ card.note }}</p>

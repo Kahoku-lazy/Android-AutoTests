@@ -99,14 +99,6 @@
   padding: 0 0 10px;
   flex-shrink: 0;
 }
-.filter-select {
-  width: 168px;
-  flex-shrink: 0;
-}
-.device-search {
-  width: 248px;
-  flex-shrink: 0;
-}
 
 .table-card {
   flex-shrink: 0;

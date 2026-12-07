@@ -1,8 +1,8 @@
 {
   "version": 1,
   "classes": {
-    "control-search": { "kind": "input", "variants": [], "requires": [] },
-    "control-select": { "kind": "select", "variants": [], "requires": [] },
+    "control-search": { "kind": "input", "variants": ["--sm", "--md", "--full"], "requires": [] },
+    "control-select": { "kind": "select", "variants": ["--sm", "--md", "--full"], "requires": [] },
     "control-key": {
       "kind": "button",
       "variants": ["--icon", "--lg", "--grey", "--danger", "--primary", "--save"],
@@ -26,6 +26,20 @@
       "classes": ["control-pager", "control-pager--grow", "control-pager__info", "control-key--lg"],
       "props": ["page", "totalPages", "count", "unit"],
       "replaces": ["page-nav", "page-info", "lp-pager"],
+      "status": "stable"
+    },
+    "ControlSearch": {
+      "file": "shared/components/controls/ControlSearch.vue",
+      "classes": ["control-search", "control-search--sm", "control-search--md"],
+      "props": ["modelValue", "placeholder", "clearable", "width"],
+      "replaces": ["lk-search"],
+      "status": "stable"
+    },
+    "ControlSelect": {
+      "file": "shared/components/controls/ControlSelect.vue",
+      "classes": ["control-select", "control-select--sm", "control-select--md"],
+      "props": ["modelValue", "options", "placeholder", "clearable", "width"],
+      "replaces": ["filter-select", "lk-scope"],
       "status": "stable"
     },
     "ControlChip": {

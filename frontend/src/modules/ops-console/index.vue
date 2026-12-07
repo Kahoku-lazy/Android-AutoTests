@@ -7,6 +7,7 @@ import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
@@ -242,14 +243,7 @@ async function resetPassword(user: OpsUser): Promise<void> {
             :model-value="status"
             @update:model-value="setStatus"
           />
-          <div class="control-search ops-search">
-            <el-input
-              v-model="keyword"
-              :placeholder="OPS_KEYWORD_PLACEHOLDER"
-              clearable
-              size="small"
-            />
-          </div>
+          <ControlSearch v-model="keyword" width="sm" :placeholder="OPS_KEYWORD_PLACEHOLDER" />
           <div class="ops-bulk">
             <button
               type="button"

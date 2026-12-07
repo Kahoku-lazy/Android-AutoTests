@@ -5,6 +5,7 @@ import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
@@ -131,14 +132,7 @@ function onRowClick(row: ReportRow) {
             :tabs="sourceTabs"
             v-model="source"
           />
-          <div class="control-search report-field">
-            <el-input
-              v-model="keyword"
-              :placeholder="KEYWORD_PLACEHOLDER"
-              clearable
-              class="report-filter-input"
-            />
-          </div>
+          <ControlSearch v-model="keyword" width="md" :placeholder="KEYWORD_PLACEHOLDER" />
           <div class="control-search report-field--date">
             <el-date-picker
               v-model="dateRange"

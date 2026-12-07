@@ -202,6 +202,8 @@
   --comp-control-radius: 3px;
   --comp-chip-radius: 2px;
   --comp-chip-dot: 6px;
+  --comp-control-width-sm: 248px;
+  --comp-control-width-md: 280px;
   --comp-control-height: 30px;
   --comp-control-height-nav: 34px;
   --comp-control-icon: 17px;

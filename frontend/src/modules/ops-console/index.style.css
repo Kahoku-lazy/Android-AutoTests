@@ -42,11 +42,6 @@
   font-size: var(--app-size-xs);
 }
 
-.ops-search {
-  width: var(--size-search);
-  flex-shrink: 0;
-}
-
 .ops-controls__push {
   margin-left: auto;
 }

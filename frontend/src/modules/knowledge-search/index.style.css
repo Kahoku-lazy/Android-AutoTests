@@ -1,3 +1,7 @@
+.knowledge-search-workbench {
+  font-weight: var(--app-font-weight-regular);
+}
+
 .knowledge-search-workbench .ks-split {
   display: grid;
   grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);

@@ -9,6 +9,7 @@ const props = withDefaults(
 
     shape?: "diamond" | "triangle" | "square" | "circle"
     variant?: "kpi" | "entry"
+    skin?: "paper" | "flat"
 
     live?: boolean
 
@@ -24,6 +25,7 @@ const props = withDefaults(
     color: "var(--c-dashboard)",
     shape: "diamond",
     variant: "kpi",
+    skin: "paper",
     live: false,
     deco: "none",
     tilt: undefined,
@@ -70,7 +72,14 @@ function onKeydown(e: KeyboardEvent) {
 <template>
   <div
     class="kpi-card d-card d-card--accent"
-    :class="[`kpi-card--${variant}`, { 'is-clickable': isClickable, 'has-deco': deco !== 'none' }]"
+    :class="[
+      `kpi-card--${variant}`,
+      {
+        'is-clickable': isClickable,
+        'has-deco': deco !== 'none',
+        'kpi-card--flat': skin === 'flat',
+      },
+    ]"
     :style="rootStyle"
     :role="isClickable ? 'button' : undefined"
     :tabindex="isClickable ? 0 : undefined"
@@ -141,6 +150,12 @@ function onKeydown(e: KeyboardEvent) {
     box-shadow var(--app-duration, 0.2s) var(--app-ease, ease);
 }
 
+.kpi-card--flat {
+  --card-bg: var(--comp-kpi-flat-bg);
+  --card-shadow: var(--comp-kpi-flat-shadow-x) var(--comp-kpi-flat-shadow-y) 0 0
+    color-mix(in srgb, var(--kpi-accent) var(--comp-kpi-flat-shadow-mix), var(--app-shadow-base));
+}
+
 .kpi-card.is-clickable {
   cursor: pointer;
 }
@@ -151,6 +166,11 @@ function onKeydown(e: KeyboardEvent) {
     5px 5px 0 0 color-mix(in srgb, var(--kpi-accent) 42%, var(--app-shadow-base)),
     9px 9px 0 0 color-mix(in srgb, var(--kpi-accent) 20%, var(--app-shadow-base)),
     13px 13px 0 0 color-mix(in srgb, var(--kpi-accent) 8%, var(--app-shadow-base));
+}
+
+.kpi-card--flat.is-clickable:hover {
+  box-shadow: var(--comp-kpi-flat-hover-x) var(--comp-kpi-flat-hover-y) 0 0
+    color-mix(in srgb, var(--kpi-accent) var(--comp-kpi-flat-shadow-mix), var(--app-shadow-base));
 }
 
 .kpi-card:focus-visible {

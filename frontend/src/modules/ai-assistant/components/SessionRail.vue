@@ -74,7 +74,10 @@ function displayTitle(session: AssistantThread, index: number): string {
       type="search"
       placeholder="搜索对话或助手"
       aria-label="搜索对话或助手"
-      @input="emit('update:search', ($event.target as HTMLInputElement).value); emit('search')"
+      @input="
+        emit('update:search', ($event.target as HTMLInputElement).value)
+        emit('search')
+      "
     />
 
     <button

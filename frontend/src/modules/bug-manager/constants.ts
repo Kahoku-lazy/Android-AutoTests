@@ -35,7 +35,7 @@ export const BUG_TASK_STATUS_LABELS: Record<string, string> = {
   pending: "待执行",
 }
 
-export const BUG_CATEGORY_OPTIONS = [
+export const BUG_CATEGORY_OPTIONS: { value: BugCategory | "all"; label: string }[] = [
   { value: "all", label: "全部 BUG" },
   { value: "ui_automation", label: BUG_CATEGORY_LABELS.ui_automation },
   { value: "case_authoring", label: BUG_CATEGORY_LABELS.case_authoring },

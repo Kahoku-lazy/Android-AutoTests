@@ -45,8 +45,8 @@ export function useBugList() {
       if (!data.status || !data.data) throw new Error(data.message || "加载 BUG 单失败")
       tickets.value = data.data.items
       summary.value = data.data.summary
-      distribution.value = data.data.distribution ?? data.data.summary
-      owners.value = data.data.owners ?? []
+      distribution.value = data.data.distribution
+      owners.value = data.data.owners
       total.value = data.data.total
     } catch (e) {
       error.value = errorMessage(e, "加载 BUG 单失败")

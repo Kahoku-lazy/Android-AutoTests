@@ -28,6 +28,13 @@ const ZERO: BugSummary = {
   ignored: 0,
 }
 
+const OPEN_ONLY: BugSummary = {
+  ...ZERO,
+  total: 3,
+  open: 3,
+  ui_automation: 3,
+}
+
 describe("statusSeriesData", () => {
   it("按 待处理/已解决/已忽略 顺序取 summary 数值", () => {
     const data = statusSeriesData(SUMMARY)
@@ -42,10 +49,14 @@ describe("statusSeriesData", () => {
 })
 
 describe("categorySeriesData", () => {
-  it("按 UI 自动化/用例编写/需求拆解 顺序取 summary 数值", () => {
+  it("按 UI 自动化/测试用例编写/需求拆解 顺序取 summary 数值", () => {
     const data = categorySeriesData(SUMMARY)
     expect(data.map((d) => d.value)).toEqual([5, 7, 3])
-    expect(BUG_CATEGORY_BARS.map((bar) => bar.label)).toEqual(["UI 自动化", "用例编写", "需求拆解"])
+    expect(BUG_CATEGORY_BARS.map((bar) => bar.label)).toEqual([
+      "UI 自动化",
+      "测试用例编写",
+      "需求拆解",
+    ])
   })
 })
 
@@ -84,11 +95,33 @@ describe("buildDistributionOption", () => {
     const option = buildDistributionOption(SUMMARY, OWNERS) as any
     expect(option.series).toHaveLength(5)
     expect(option.series[0].data).toEqual(statusSeriesData(SUMMARY))
-    expect(option.series[1].data).toEqual(statusSeriesData(SUMMARY))
     expect(option.series[2].data).toEqual(categorySeriesData(SUMMARY))
-    expect(option.series[3].data).toEqual(categorySeriesData(SUMMARY))
     expect(option.series[4].type).toBe("bar")
     expect(option.series[4].data).toEqual([9, 6])
     expect(option.xAxis.data).toEqual(["admin", "zhiyan"])
+  })
+
+  it("标签层不重复上色，只画外置标签", () => {
+    const option = buildDistributionOption(SUMMARY, OWNERS) as any
+    const overlayColors = (series: any) => series.data.map((item: any) => item.itemStyle.color)
+
+    expect(overlayColors(option.series[1])).toEqual(["transparent", "transparent", "transparent"])
+    expect(overlayColors(option.series[3])).toEqual(["transparent", "transparent", "transparent"])
+  })
+
+  it("计数为 0 的切片不进饼图数据", () => {
+    const option = buildDistributionOption(OPEN_ONLY, []) as any
+
+    expect(option.series[0].data.map((item: any) => item.name)).toEqual(["待处理"])
+    expect(option.series[1].data).toHaveLength(1)
+    expect(option.series[2].data.map((item: any) => item.name)).toEqual(["UI 自动化"])
+    expect(option.series[3].data).toHaveLength(1)
+  })
+
+  it("没有归属人时柱图与横轴为空", () => {
+    const option = buildDistributionOption(SUMMARY) as any
+
+    expect(option.series[4].data).toEqual([])
+    expect(option.xAxis.data).toEqual([])
   })
 })

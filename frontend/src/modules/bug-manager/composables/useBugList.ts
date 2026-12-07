@@ -1,14 +1,15 @@
-import { computed, onMounted, onUnmounted, ref, watch } from "vue"
+import { onMounted, onUnmounted, ref, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { usePagination } from "@/shared/composables/usePagination"
 import { listBugs, syncBugs } from "../api"
-import { BUG_CATEGORY_TABS, BUG_PAGE_SIZE_OPTIONS, BUG_SYNC } from "../constants"
-import type { BugStatus, BugSummary, BugTicket } from "../types"
+import { BUG_PAGE_SIZE_OPTIONS, BUG_SYNC } from "../constants"
+import type { BugOwner, BugStatus, BugSummary, BugTicket } from "../types"
 
 const EMPTY_SUMMARY: BugSummary = {
   total: 0,
   ui_automation: 0,
   case_authoring: 0,
+  requirement_breakdown: 0,
   open: 0,
   resolved: 0,
   ignored: 0,
@@ -20,6 +21,8 @@ export function useBugList() {
   const tickets = ref<BugTicket[]>([])
   const total = ref(0)
   const summary = ref<BugSummary>({ ...EMPTY_SUMMARY })
+  const distribution = ref<BugSummary>({ ...EMPTY_SUMMARY })
+  const owners = ref<BugOwner[]>([])
   const loading = ref(false)
   const syncing = ref(false)
   const error = ref("")
@@ -42,6 +45,8 @@ export function useBugList() {
       if (!data.status || !data.data) throw new Error(data.message || "加载 BUG 单失败")
       tickets.value = data.data.items
       summary.value = data.data.summary
+      distribution.value = data.data.distribution ?? data.data.summary
+      owners.value = data.data.owners ?? []
       total.value = data.data.total
     } catch (e) {
       error.value = errorMessage(e, "加载 BUG 单失败")
@@ -68,18 +73,6 @@ export function useBugList() {
     }
   }
 
-  const categoryTabs = computed(() =>
-    BUG_CATEGORY_TABS.map((tab) => ({
-      ...tab,
-      count:
-        tab.key === "all"
-          ? summary.value.total
-          : tab.key === "ui_automation"
-            ? summary.value.ui_automation
-            : summary.value.case_authoring,
-    })),
-  )
-
   const { PAGE_SIZE_OPTIONS, pageSize, currentPage, totalPages, pagedItems, setPageSize, goPage } =
     usePagination(tickets, { options: BUG_PAGE_SIZE_OPTIONS })
 
@@ -103,13 +96,14 @@ export function useBugList() {
     tickets,
     total,
     summary,
+    distribution,
+    owners,
     loading,
     syncing,
     error,
     category,
     status,
     keyword,
-    categoryTabs,
     PAGE_SIZE_OPTIONS,
     pageSize,
     currentPage,

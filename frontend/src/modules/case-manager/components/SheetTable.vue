@@ -38,6 +38,7 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
     :data-source="rows"
     row-key="id"
     accent="var(--c-case)"
+    skin="flat"
     :span-method="spanMethod"
     :row-class-name="rowClassName"
     @row-click="emit('open', $event)"

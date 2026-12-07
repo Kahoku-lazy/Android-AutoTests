@@ -11,6 +11,7 @@ export const BUG_PAGE_HEADER = {
 export const BUG_CATEGORY_LABELS: Record<BugCategory, string> = {
   ui_automation: "UI 自动化",
   case_authoring: "测试用例编写",
+  requirement_breakdown: "需求拆解",
 }
 
 export const BUG_STATUS_LABELS: Record<BugStatus, string> = {
@@ -34,19 +35,21 @@ export const BUG_TASK_STATUS_LABELS: Record<string, string> = {
   pending: "待执行",
 }
 
-export const BUG_CATEGORY_TABS = [
-  { key: "all", label: "全部 BUG" },
-  { key: "ui_automation", label: "UI 自动化" },
-  { key: "case_authoring", label: "测试用例编写" },
-] as const
+export const BUG_CATEGORY_OPTIONS = [
+  { value: "all", label: "全部 BUG" },
+  { value: "ui_automation", label: BUG_CATEGORY_LABELS.ui_automation },
+  { value: "case_authoring", label: BUG_CATEGORY_LABELS.case_authoring },
+  { value: "requirement_breakdown", label: BUG_CATEGORY_LABELS.requirement_breakdown },
+]
 
 export const BUG_TABLE_COLUMNS = [
-  { title: "BUG 编号", dataIndex: "bug_no", icon: "🐞", width: 200 },
-  { title: "分类", dataIndex: "category", icon: "🏷", width: 176, align: "center" },
-  { title: "标题", dataIndex: "title", icon: "📝", minWidth: 260 },
-  { title: "关联任务", dataIndex: "task_id", icon: "🔗", width: 156, align: "center" },
-  { title: "状态", dataIndex: "status", icon: "🚦", width: 124, align: "center" },
-  { title: "操作", dataIndex: "actions", icon: "💬", width: 132, align: "center" },
+  { title: "BUG 编号", dataIndex: "bug_no", minWidth: 210 },
+  { title: "分类", dataIndex: "category", minWidth: 140, align: "center" },
+  { title: "标题", dataIndex: "title", minWidth: 265 },
+  { title: "关联任务", dataIndex: "task_id", minWidth: 120, align: "center" },
+  { title: "创建人", dataIndex: "created_by_name", minWidth: 100, align: "center" },
+  { title: "状态", dataIndex: "status", minWidth: 100, align: "center" },
+  { title: "操作", dataIndex: "actions", minWidth: 90, align: "center" },
 ]
 
 export const BUG_PAGE_SIZE_OPTIONS = [10, 20, 50]

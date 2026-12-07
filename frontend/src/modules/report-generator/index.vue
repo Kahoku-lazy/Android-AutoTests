@@ -77,6 +77,7 @@ function onRowClick(row: ReportRow) {
             label="报告总数"
             color="var(--c-report)"
             shape="diamond"
+            skin="flat"
             :clickable="false"
           />
           <KpiCard
@@ -84,6 +85,7 @@ function onRowClick(row: ReportRow) {
             label="SOP 报告"
             color="var(--c-ai)"
             shape="square"
+            skin="flat"
             :clickable="false"
           />
           <KpiCard
@@ -91,6 +93,7 @@ function onRowClick(row: ReportRow) {
             label="智能体报告"
             color="var(--c-case)"
             shape="triangle"
+            skin="flat"
             :clickable="false"
           />
         </div>
@@ -206,17 +209,10 @@ function onRowClick(row: ReportRow) {
           table-layout="fixed"
           :empty-text="EMPTY_TEXT.noData"
           accent="var(--c-report)"
+          skin="flat"
           class="report-table"
           @row-click="onRowClick"
         >
-          <template
-            v-for="col in columns"
-            :key="`head-${col.dataIndex}`"
-            v-slot:[`header-${col.dataIndex}`]
-          >
-            <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.title }}
-          </template>
-
           <template #cell-source="{ record }">
             <span class="report-source" :class="sourceClass(record.source)">
               {{ sourceLabel(record.source) }}

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
   BUG_CATEGORY_BARS,
-  BUG_DISTRIBUTION_HEIGHT,
   BUG_STATUS_SLICES,
   buildDistributionOption,
   categorySeriesData,
@@ -10,9 +9,10 @@ import {
 import type { BugSummary } from "@/modules/bug-manager/types"
 
 const SUMMARY: BugSummary = {
-  total: 12,
+  total: 15,
   ui_automation: 5,
   case_authoring: 7,
+  requirement_breakdown: 3,
   open: 4,
   resolved: 6,
   ignored: 2,
@@ -22,6 +22,7 @@ const ZERO: BugSummary = {
   total: 0,
   ui_automation: 0,
   case_authoring: 0,
+  requirement_breakdown: 0,
   open: 0,
   resolved: 0,
   ignored: 0,
@@ -41,33 +42,53 @@ describe("statusSeriesData", () => {
 })
 
 describe("categorySeriesData", () => {
-  it("按 UI 自动化/用例编写 顺序取 summary 数值", () => {
+  it("按 UI 自动化/用例编写/需求拆解 顺序取 summary 数值", () => {
     const data = categorySeriesData(SUMMARY)
-    expect(data.map((d) => d.value)).toEqual([5, 7])
-    expect(BUG_CATEGORY_BARS.map((bar) => bar.label)).toEqual(["UI 自动化", "用例编写"])
+    expect(data.map((d) => d.value)).toEqual([5, 7, 3])
+    expect(BUG_CATEGORY_BARS.map((bar) => bar.label)).toEqual(["UI 自动化", "用例编写", "需求拆解"])
   })
 })
 
+const OWNERS = [
+  { name: "admin", count: 9 },
+  { name: "zhiyan", count: 6 },
+]
+
 describe("buildDistributionOption", () => {
-  it("中心总数与 summary.total 一致", () => {
-    const option = buildDistributionOption(SUMMARY)
-    expect(option.graphic[0].style.text).toBe("12")
-    expect(option.graphic[1].style.text).toBe("BUG 总数")
+  it("不再绘制圆心总数文字", () => {
+    const option = buildDistributionOption(SUMMARY, OWNERS) as any
+    expect("graphic" in option).toBe(false)
   })
 
-  it("圆心文字以像素锚在圆心，不随容器高度漂", () => {
-    const option = buildDistributionOption(SUMMARY)
-    expect(typeof option.graphic[0].top).toBe("number")
+  it("两张饼图都是百分比在内、名称在外", () => {
+    const option = buildDistributionOption(SUMMARY, OWNERS) as any
+    const statusVisible = option.series[0]
+    const statusNamed = option.series[1]
+    const categoryVisible = option.series[2]
+    const categoryNamed = option.series[3]
 
-    expect(option.graphic[0].top).toBe(BUG_DISTRIBUTION_HEIGHT / 2 - 9)
-    expect(option.graphic[0].left).toBe(option.series[0].center[0])
-    expect(option.graphic[0].style.textVerticalAlign).toBe("middle")
+    expect(statusVisible.type).toBe("pie")
+    expect(statusVisible.label.position).toBe("inside")
+    expect(statusVisible.label.formatter).toBe("{d}%")
+    expect(statusNamed.label.position).toBe("outside")
+    expect(statusNamed.label.formatter).toBe("{b}")
+    expect(statusNamed.silent).toBe(true)
+
+    expect(categoryVisible.type).toBe("pie")
+    expect(categoryVisible.label.position).toBe("inside")
+    expect(categoryNamed.label.position).toBe("outside")
+    expect(categoryNamed.label.formatter).toBe("{b}")
   })
 
-  it("两个 series 与图例数据同源", () => {
-    const option = buildDistributionOption(SUMMARY)
-    expect(option.series).toHaveLength(2)
+  it("两饼一柱与图例数据同源", () => {
+    const option = buildDistributionOption(SUMMARY, OWNERS) as any
+    expect(option.series).toHaveLength(5)
     expect(option.series[0].data).toEqual(statusSeriesData(SUMMARY))
-    expect(option.series[1].data).toEqual(categorySeriesData(SUMMARY))
+    expect(option.series[1].data).toEqual(statusSeriesData(SUMMARY))
+    expect(option.series[2].data).toEqual(categorySeriesData(SUMMARY))
+    expect(option.series[3].data).toEqual(categorySeriesData(SUMMARY))
+    expect(option.series[4].type).toBe("bar")
+    expect(option.series[4].data).toEqual([9, 6])
+    expect(option.xAxis.data).toEqual(["admin", "zhiyan"])
   })
 })

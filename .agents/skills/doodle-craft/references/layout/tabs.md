@@ -23,8 +23,8 @@
 | FilterTabs 字 / 内距 | `16px` / `700` / `#6b6b74`、`5px 14px` |
 | FilterTabs 间距 | 容器 `gap: 4px`、项内 `gap: 6px` |
 | FilterTabs 过渡 | `all 0.15s` |
-| 计数角标 | `"Consolas", "Cascadia Mono", ui-monospace, monospace` / `16px` / `18×18` / 圆角 `4px 10px 6px 8px` |
-| 角标内距 / 描边 | `0 5px` / `1px solid #f7f3e8` |
+| 计数角标 | `"App Num"`（Cabin Sketch）/ `16px` / `700`；无框无底无内距 |
+| 角标位置 | 紧跟标签文字，靠 `.filter-tab` 的 `gap: 6px` 分隔 |
 
 ## 样式
 
@@ -92,22 +92,11 @@
   border-color: #1e1e24;
 }
 .filter-tab-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border: 1px solid #f7f3e8;
-  border-radius: 4px 10px 6px 8px;
-  background: #f3efe2;
   color: #1e1e24;
-  font-family: "Consolas", "Cascadia Mono", ui-monospace, monospace;
+  font-family: "App Num", sans-serif;
   font-size: 16px;
+  font-weight: 700;
   line-height: 1;
-}
-.filter-tab.active .filter-tab-count {
-  background: #f7f3e8;
-  border-color: #1e1e24;
 }
 @media (prefers-reduced-motion: reduce) {
   .wb-shell .ac-tabs .el-tabs__item,
@@ -121,7 +110,7 @@
 
 - **AppTabs**：未激活（灰字、透明框）→ hover（转墨字）→ `.is-active`（柠黄底 + 墨框）；切换动画整体关掉
 - **FilterTabs**：未激活（纸底 + 同色占位框，看起来无框）→ hover（只变字色）→ `.active`（纸面底 + 2px 墨框）
-- **角标态**：未激活角标纸面底 + 同名占位框；激活角标翻成纸底 + 墨框，跟所属 tab 反转
+- **角标态**：只用 `"App Num"` 数字字，不加框、不加底、不加内距；选中与未选中都直接落在页签自身的底色上
 - **作用域变体**：`.device-workbench` 内把 FilterTabs 升级成 `2px` 实框 + 硬影，未选天蓝、选中柠黄
 - **减动效**：`prefers-reduced-motion: reduce` 关掉两套过渡
 

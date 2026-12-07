@@ -48,16 +48,10 @@
         :data-source="pagedPorts"
         row-key="port"
         accent="var(--c-device)"
+        skin="flat"
         table-layout="fixed"
         empty-text="平台未登记日志端口"
       >
-        <template
-          v-for="col in COLUMNS"
-          :key="`h-${col.dataIndex}`"
-          v-slot:[`header-${col.dataIndex}`]
-        >
-          <span class="th-ico" aria-hidden="true">{{ col.icon }}</span>{{ col.title }}
-        </template>
         <template #cell-port="{ record }">
           <div class="lp-id">
             <span class="lp-badge">🔌</span>
@@ -227,11 +221,11 @@ import type { LogPortRow } from "../api"
 const props = defineProps<{ canManage?: boolean }>()
 
 const COLUMNS = [
-  { dataIndex: "port", title: "端口", icon: "🔌", minWidth: 200 },
-  { dataIndex: "sku", title: "SKU名称", icon: "▣", minWidth: 160 },
-  { dataIndex: "baud", title: "波特率", icon: "⏱", width: 140, align: "center" },
-  { dataIndex: "enabled", title: "监听状态", icon: "🟢", width: 240, align: "center" },
-  { dataIndex: "actions", title: "操作", icon: "💬", width: 140, align: "center" },
+  { dataIndex: "port", title: "端口", minWidth: 200 },
+  { dataIndex: "sku", title: "SKU名称", minWidth: 160 },
+  { dataIndex: "baud", title: "波特率", width: 140, align: "center" },
+  { dataIndex: "enabled", title: "监听状态", width: 240, align: "center" },
+  { dataIndex: "actions", title: "操作", width: 140, align: "center" },
 ]
 
 const {

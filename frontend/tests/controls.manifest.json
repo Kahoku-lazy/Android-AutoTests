@@ -14,6 +14,22 @@
     "control-seg": { "kind": "segmented", "variants": [], "requires": [] },
     "control-seg__item": { "kind": "segmented-item", "variants": [], "requires": [] }
   },
+  "components": {
+    "ControlPager": {
+      "file": "shared/components/controls/ControlPager.vue",
+      "classes": ["control-pager", "control-pager--grow", "control-pager__info", "control-key--lg"],
+      "props": ["page", "totalPages", "count", "unit"],
+      "replaces": ["page-nav", "page-info", "lp-pager"],
+      "status": "stable"
+    },
+    "ControlSeg": {
+      "file": "shared/components/controls/ControlSeg.vue",
+      "classes": ["control-seg", "control-seg__item"],
+      "props": ["modelValue", "items", "ariaLabel"],
+      "replaces": ["page-size-btns", "page-size-btn"],
+      "status": "stable"
+    }
+  },
   "adopters": {
     "modules/ops-console/index.vue": { "owner": "ops", "accepted": "2026-12-03" },
     "modules/ops-console/model-configs.vue": { "owner": "ops", "accepted": "2026-12-03" },

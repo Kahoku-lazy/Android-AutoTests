@@ -17,10 +17,10 @@
 
 ## 2. 看板与治理
 
-- [ ] 2.1 `views/dev-controls.vue` + 仅 dev 注册的路由，生产构建不含该路由
-- [ ] 2.2 `controls.manifest.json` 增 `components` 段（文件、classes、props、status）
-- [ ] 2.3 门禁批 7 增三条：未登记组件、组件内几何字面量、使用组件后再写私有类
-- [ ] 2.4 `report:controls` 增组件接入统计
+- [x] 2.1 `views/dev-controls.vue` + 仅 dev 注册的路由，生产构建不含该路由
+- [x] 2.2 `controls.manifest.json` 增 `components` 段（file / classes / props / replaces / status）（文件、classes、props、status）
+- [x] 2.3 门禁批 7 增三条：未登记组件、组件内几何字面量、使用组件后再写私有类
+- [x] 2.4 `report:controls` 增组件接入统计（池组件列）
 
 ## 3. 批次 1：分页与分段
 

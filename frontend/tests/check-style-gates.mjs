@@ -598,9 +598,13 @@ if (canvasFonts.length > CANVAS_FONT_BASELINE || canvasSub.length > CANVAS_FONT_
 if (violations.length === 0) {
   console.log(`[style-gates] 批 1 通过：无 font-size < ${FONT_FLOOR}px 的硬编码`)
 } else {
-  console.error(`[style-gates] 批 1 硬门禁失败：${violations.length} 处 font-size < ${FONT_FLOOR}px`)
+  console.error(
+    `[style-gates] 批 1 硬门禁失败：${violations.length} 处 font-size < ${FONT_FLOOR}px`,
+  )
   for (const v of violations) {
-    console.error("  " + v.file + ":" + v.line + "  " + v.size + "px  → 改用 var(--app-size-14) 或更大的刻度")
+    console.error(
+      "  " + v.file + ":" + v.line + "  " + v.size + "px  → 改用 var(--app-size-14) 或更大的刻度",
+    )
   }
   process.exit(1)
 }
@@ -622,7 +626,9 @@ const valueSet = new Set(TOKEN_VALUES)
 const COLOR_LITERAL_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g
 const tokenFiles = [
   join(SRC, "shared/styles/tokens.css"),
-  ...(readdirSync(join(SRC, "shared/styles/tokens")).filter((f) => f.endsWith(".css")).map((f) => join(SRC, "shared/styles/tokens", f))),
+  ...readdirSync(join(SRC, "shared/styles/tokens"))
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => join(SRC, "shared/styles/tokens", f)),
 ]
 const unregistered = []
 for (const f of tokenFiles) {
@@ -640,7 +646,7 @@ if (unregistered.length) {
 }
 
 const MODULE_ROOTS = {
-  backdrop: "app-shell--backdrop",
+  "backdrop": "app-shell--backdrop",
   "ai-assistant": "ai-assistant-page",
   "bug-manager": "bug-workbench",
   "case-manager": "case-workbench",
@@ -712,7 +718,8 @@ for (const [mod, root] of Object.entries(MODULE_ROOTS)) {
   for (const page of pageFiles) {
     const text = readFileSync(join(SRC, page), "utf8")
     const at = text.indexOf("<template>")
-    const rootTag = at === -1 ? null : text.slice(at).match(/^<template>\s*<[a-zA-Z][\w-]*([^>]*)>/s)
+    const rootTag =
+      at === -1 ? null : text.slice(at).match(/^<template>\s*<[a-zA-Z][\w-]*([^>]*)>/s)
     const classAttr = rootTag ? rootTag[1].match(/(?:^|\s)class="([^"]*)"/) : null
     const classes = classAttr ? classAttr[1].split(/\s+/) : []
     if (!classes.includes(root))
@@ -736,7 +743,8 @@ for (const [mod, root] of Object.entries(MODULE_ROOTS)) {
 
 /* 批 6b · modules/** 不得重定义令牌层变量：值必须落在 tokens/{module}.css */
 
-const TOKEN_REDECL_RE = /^--(?:app-|comp-|color-|c-|ink$|paper$|font-|space-|radius-|shadow-|duration-|ease$|size-|z-)/
+const TOKEN_REDECL_RE =
+  /^--(?:app-|comp-|color-|c-|ink$|paper$|font-|space-|radius-|shadow-|duration-|ease$|size-|z-)/
 
 const TOKEN_REDECL_BASELINE = new Map([
   ["modules/ai-assistant/chat.style.css", 3],
@@ -828,6 +836,50 @@ for (const file of walk(join(SRC, "modules"), [".vue"])) {
   }
 }
 
+const CONTROL_COMPONENTS = CONTROL_MANIFEST.components || {}
+
+for (const [name, meta] of Object.entries(CONTROL_COMPONENTS)) {
+  const componentPath = join(SRC, meta.file)
+  let componentText = ""
+  try {
+    componentText = readFileSync(componentPath, "utf8")
+  } catch {
+    controlProblems.push(`控件组件文件不存在：${name} → ${meta.file}`)
+    continue
+  }
+  for (const cls of meta.classes || []) {
+    if (!CONTROL_ALLOWED.has(cls)) controlProblems.push(`组件 ${name} 登记了未实现的类：${cls}`)
+  }
+  const styleBlock = componentText.match(/<style[^>]*>([\s\S]*?)<\/style>/)
+  if (styleBlock && /\b\d+(?:\.\d+)?px\b/.test(styleBlock[1])) {
+    controlProblems.push(`组件 ${name} 的样式含几何字面量：${meta.file}`)
+  }
+}
+
+const CONTROL_IMPORT_RE = /@\/shared\/components\/controls\/([A-Za-z0-9_]+)/g
+
+for (const file of walk(join(SRC, "modules"), [".vue"])) {
+  const rel = relOf(file)
+  const text = readFileSync(file, "utf8")
+  const imports = new Set([...text.matchAll(CONTROL_IMPORT_RE)].map((m) => m[1]))
+  if (!imports.size) continue
+  const classTokens = new Set()
+  for (const attr of text.matchAll(/class="([^"]*)"/g)) {
+    for (const token of attr[1].split(/\s+/)) classTokens.add(token)
+  }
+  for (const name of imports) {
+    const meta = CONTROL_COMPONENTS[name]
+    if (!meta) {
+      controlProblems.push(`使用了未登记的控件组件 ${name}（${rel}）`)
+      continue
+    }
+    for (const replaced of meta.replaces || []) {
+      if (classTokens.has(replaced)) {
+        controlProblems.push(`已用 ${name} 仍写私有关键类 .${replaced}（${rel}）`)
+      }
+    }
+  }
+}
 if (controlProblems.length) {
   console.error(`[style-gates] 批 7 硬门禁失败：${controlProblems.length} 处`)
   for (const p of controlProblems.slice(0, 40)) console.error("  " + p)

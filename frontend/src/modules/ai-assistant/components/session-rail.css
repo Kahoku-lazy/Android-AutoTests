@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: var(--app-space-sm);
   padding: var(--app-space-md);
-  border-right: 1.5px solid var(--app-border-strong);
+  border-right: var(--size-stroke-thin) solid var(--app-border-strong);
   min-height: 0;
 }
 
@@ -27,11 +27,11 @@
 
 .session-new,
 .session-report {
-  min-height: 30px;
+  min-height: var(--px-30);
   padding: 0 var(--app-space-sm);
-  border: 1.5px solid var(--color-indigo-13-a18);
+  border: var(--size-stroke-thin) solid var(--color-indigo-13-s09-a18-fill-ui);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   color: var(--ink);
   font-family: inherit;
   font-size: var(--app-size-xs);
@@ -57,7 +57,7 @@
 
 .session-new:focus-visible,
 .session-report:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -75,9 +75,9 @@
   align-items: flex-start;
   width: 100%;
   padding: var(--app-space-sm) var(--app-space-xl) var(--app-space-sm) var(--app-space-sm);
-  border: 1.5px solid var(--app-border-strong);
+  border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: 2px;
-  background: color-mix(in srgb, var(--session-tone) 10%, var(--color-white));
+  background: color-mix(in srgb, var(--session-tone) 10%, var(--color-white-100-s00-fill-ui));
   color: var(--app-text-primary);
   font-size: var(--app-size-14);
   text-align: left;
@@ -89,15 +89,15 @@
 }
 
 .session-item-wrap.is-active .session-item {
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
 }
 
 .session-dot {
-  width: 9px;
-  height: 9px;
-  margin-top: 6px;
-  border: 1px solid var(--ink);
+  width: var(--px-9);
+  height: var(--px-9);
+  margin-top: var(--app-space-6);
+  border: var(--size-stroke-hairline) solid var(--ink);
   border-radius: 50%;
   background: var(--assistant-marker);
   flex: none;
@@ -106,7 +106,7 @@
 .session-item__main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--app-space-2);
   min-width: 0;
 }
 
@@ -128,11 +128,11 @@
 .session-item__rename {
   flex: 1;
   min-width: 0;
-  min-height: 26px;
+  min-height: var(--px-26);
   padding: 0 var(--app-space-xs);
-  border: 1.5px solid var(--ink);
+  border: var(--size-stroke-thin) solid var(--ink);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   color: var(--app-text-primary);
   font-family: inherit;
   font-size: var(--app-size-14);
@@ -160,22 +160,26 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 18px;
-  height: 18px;
-  border: 1px solid currentColor;
+  width: var(--px-18);
+  height: var(--px-18);
+  border: var(--size-stroke-hairline) solid currentColor;
   border-radius: 2px;
   font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-bold);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
 }
 
 .session-status--running {
   color: var(--assistant-marker-amber);
-  background: color-mix(in srgb, var(--assistant-marker-amber) 14%, var(--color-white));
+  background: color-mix(
+    in srgb,
+    var(--assistant-marker-amber) 14%,
+    var(--color-white-100-s00-fill-ui)
+  );
 }
 
 .session-status__glyph {
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
 }
 
 .session-status--running .session-status__glyph {
@@ -184,12 +188,20 @@
 
 .session-status--done {
   color: var(--app-status-success-text);
-  background: color-mix(in srgb, var(--app-status-success-text) 12%, var(--color-white));
+  background: color-mix(
+    in srgb,
+    var(--app-status-success-text) 12%,
+    var(--color-white-100-s00-fill-ui)
+  );
 }
 
 .session-status--interrupted {
   color: var(--app-status-danger-text);
-  background: color-mix(in srgb, var(--app-status-danger-text) 12%, var(--color-white));
+  background: color-mix(
+    in srgb,
+    var(--app-status-danger-text) 12%,
+    var(--color-white-100-s00-fill-ui)
+  );
 }
 
 .session-status--cancelled {
@@ -199,7 +211,7 @@
 }
 
 .session-status--idle {
-  color: var(--color-blue-53);
+  color: var(--color-blue-53-s53-fill-ui);
   border-color: transparent;
   background: transparent;
 }
@@ -212,15 +224,15 @@
 .rail-icon {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: var(--px-26);
+  height: var(--px-26);
   padding: 0;
-  border: 1.5px solid var(--app-border-strong);
+  border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   color: var(--ink);
   font-size: var(--app-size-md);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
   cursor: pointer;
 }
 
@@ -230,12 +242,12 @@
 .session-delete {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: var(--px-22);
+  height: var(--px-22);
   padding: 0;
-  border: 1.5px solid var(--app-border-strong);
+  border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   color: var(--app-status-danger-text);
   cursor: pointer;
 }
@@ -247,8 +259,8 @@
 }
 
 .session-delete svg {
-  width: 13px;
-  height: 13px;
+  width: var(--px-13);
+  height: var(--px-13);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -258,6 +270,6 @@
 
 .session-report.is-active {
   border-color: var(--ink);
-  background: color-mix(in srgb, var(--c-ai) 10%, var(--color-white));
+  background: color-mix(in srgb, var(--c-ai) 10%, var(--color-white-100-s00-fill-ui));
   box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--assistant-marker) 30%, transparent);
 }

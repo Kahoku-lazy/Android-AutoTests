@@ -226,9 +226,9 @@ onMounted(load)
 }
 
 .ai-assistant-page.ai-shell {
-  --paper: var(--color-white);
-  --app-bg-card: var(--color-white);
-  --app-bg-subtle: var(--color-white);
+  --paper: var(--color-white-100-s00-fill-ui);
+  --app-bg-card: var(--color-white-100-s00-fill-ui);
+  --app-bg-subtle: var(--color-white-100-s00-fill-ui);
 }
 
 .ai-shell__bar {
@@ -237,7 +237,7 @@ onMounted(load)
   gap: var(--app-space-sm);
   flex-wrap: wrap;
   padding-bottom: var(--app-space-sm);
-  border-bottom: 1.5px solid var(--app-border-strong);
+  border-bottom: var(--size-stroke-thin) solid var(--app-border-strong);
 }
 
 .ai-shell__modes {
@@ -247,24 +247,24 @@ onMounted(load)
 }
 
 .ai-shell__modes :deep(.doodle-btn) {
-  border-width: 2px;
+  border-width: var(--size-stroke-base);
   border-radius: 2px;
   font-weight: var(--app-font-weight-regular);
-  box-shadow: 2px 2px 0 0 var(--color-ink-34);
+  box-shadow: 2px 2px 0 0 var(--color-ink-34-s08-fill-ui);
 }
 
 .ai-shell__modes :deep(.doodle-btn:hover:not(:disabled):not(.is-disabled)) {
-  box-shadow: 3px 3px 0 0 var(--color-ink-34);
+  box-shadow: 3px 3px 0 0 var(--color-ink-34-s08-fill-ui);
 }
 
 .ai-shell__modes :deep(.doodle-btn.is-active) {
   background: var(--c-case);
   border-color: var(--ink);
-  box-shadow: 2px 2px 0 0 var(--color-ink-34);
+  box-shadow: 2px 2px 0 0 var(--color-ink-34-s08-fill-ui);
 }
 
 .ai-shell__modes :deep(.doodle-btn.is-active:hover) {
-  box-shadow: 3px 3px 0 0 var(--color-ink-34);
+  box-shadow: 3px 3px 0 0 var(--color-ink-34-s08-fill-ui);
 }
 
 .ai-shell__hint {

@@ -307,9 +307,9 @@ onMounted(load)
 }
 
 .bank-form__input {
-  min-height: 34px;
+  min-height: var(--px-34);
   padding: 0 var(--app-space-sm);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 12%, transparent);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
   color: var(--app-text-primary);
@@ -318,7 +318,7 @@ onMounted(load)
 }
 
 .bank-form__input:focus-visible {
-  outline: 2px solid var(--c-case);
+  outline: var(--size-stroke-base) solid var(--c-case);
   outline-offset: 1px;
 }
 
@@ -327,7 +327,7 @@ onMounted(load)
   flex-direction: column;
   gap: var(--app-space-sm);
   padding: var(--app-space-sm);
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: var(--app-radius-sm);
   background: color-mix(in srgb, var(--c-case) 6%, var(--app-tint-base));
 }

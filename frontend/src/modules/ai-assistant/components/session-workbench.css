@@ -1,11 +1,11 @@
 .session-workbench {
   display: grid;
   grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
-  min-height: 560px;
-  height: calc(100vh - 180px);
-  border: 2px solid var(--ink);
+  min-height: var(--px-560);
+  height: calc(100vh - var(--px-180));
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--c-ai) 25%, transparent);
   overflow: hidden;
 }
@@ -30,11 +30,11 @@
 
   .session-rail {
     border-right: 0;
-    border-bottom: 1.5px solid var(--app-border-strong);
+    border-bottom: var(--size-stroke-thin) solid var(--app-border-strong);
   }
 
   .session-reports {
     border-left: 0;
-    border-top: 1.5px solid var(--app-border-strong);
+    border-top: var(--size-stroke-thin) solid var(--app-border-strong);
   }
 }

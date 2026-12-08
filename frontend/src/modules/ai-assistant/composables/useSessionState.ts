@@ -92,11 +92,11 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
   }
 
   const SESSION_TONES = [
-    "var(--color-teal-49)",
-    "var(--color-orange-63)",
-    "var(--color-blue-53)",
-    "var(--color-purple-56)",
-    "var(--color-green-61)",
+    "var(--color-teal-55-s56-fill-ui)",
+    "var(--color-orange-63-s84-fill-ui)",
+    "var(--color-blue-53-s53-fill-ui)",
+    "var(--color-purple-56-s58-fill-ui)",
+    "var(--color-green-61-s48-fill-ui)",
   ]
 
   function sessionTone(index: number): string {

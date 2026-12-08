@@ -79,7 +79,7 @@ function onToggle(name: string, event: Event): void {
 .assistant-skill__body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--app-space-2);
 }
 
 .assistant-skill__name {
@@ -91,7 +91,7 @@ function onToggle(name: string, event: Event): void {
 .assistant-skill__tools {
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
-  line-height: 1.4;
+  line-height: var(--app-line-height-snug);
 }
 
 .assistant-skills__empty {

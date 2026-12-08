@@ -8,6 +8,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const SIDEBAR_CSS = resolve(HERE, "../../../src/shared/components/AppSidebar.style.css")
 const TOKENS_CSS = resolve(HERE, "../../../src/shared/styles/tokens.css")
 
+const MATERIALS_CSS = resolve(HERE, "../../../src/shared/styles/visual-materials.css")
+
 const TYPO_PROPS = new Set([
   "font-family",
   "font-size",
@@ -85,13 +87,18 @@ const sidebarTokensCss = readFileSync(
 )
 const sidebarCss = sidebarTokensCss + "\n" + readFileSync(SIDEBAR_CSS, "utf8")
 const tokensCss = readFileSync(TOKENS_CSS, "utf8")
+const materialsCss = readFileSync(MATERIALS_CSS, "utf8")
 
 const sidebarTokens = tokenMap(
   rulesOf(stripMedia(sidebarCss)).find((rule) => rule.selector === ".sidebar")?.body ?? "",
 )
-const rootTokens = tokenMap(
-  rulesOf(tokensCss).find((rule) => rule.selector === ":root")?.body ?? "",
+const materialTokens = tokenMap(
+  rulesOf(materialsCss).find((rule) => rule.selector === ":root")?.body ?? "",
 )
+const rootTokens = new Map([
+  ...materialTokens,
+  ...tokenMap(rulesOf(tokensCss).find((rule) => rule.selector === ":root")?.body ?? ""),
+])
 const sidebarRules = rulesOf(stripMedia(sidebarCss)).filter((rule) => rule.selector !== ".sidebar")
 
 const RETIRED = ["--app-font", "--app-font-brand", "--app-text-primary", "--app-text-secondary"]
@@ -201,8 +208,8 @@ const FONT_TOKENS = ["--sidebar-font-brand", "--sidebar-font-ui"]
 
 const ALLOWED_FONT_FAMILIES = ["var(--app-font)", "var(--app-font-brand)"]
 
-const EXACT = [
-  ["--sidebar-lh-tight", "var(--app-line-height-tight)"],
+const EXACT: [string, string][] = [
+  ["--sidebar-lh-tight", "1.25"],
   ["--sidebar-lh-icon", "1"],
   ["--sidebar-lh-badge", "16px"],
   ["--sidebar-lh-badge-dev", "15px"],
@@ -254,8 +261,9 @@ describe("[P0] 侧栏排版令牌层", () => {
   })
 
   it("固定行高与字距的登记值不变（徽标几何不漂移）", () => {
-    const wrong = EXACT.filter(([name, value]) => sidebarTokens.get(name) !== value).map(
-      ([name, value]) => `${name} 期望 ${value}，实际 ${sidebarTokens.get(name)}`,
+    const merge = new Map([...rootTokens, ...sidebarTokens])
+    const wrong = EXACT.filter(([name, value]) => resolveVar(name, merge) !== value).map(
+      ([name, value]) => `${name} 期望 ${value}，实际 ${resolveVar(name, merge)}`,
     )
     expect(wrong).toEqual([])
   })

@@ -2,6 +2,7 @@
   "allowedFiles": [
     "public/fonts/fonts.css",
     "src/shared/styles/tokens.css",
+    "src/shared/styles/visual-materials.css",
     "src/shared/helpers/chartFont.ts"
   ],
   "systemFamilies": [

@@ -7,6 +7,6 @@
 <style scoped>
 .section-divider {
   width: 100%;
-  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 38%, transparent);
+  border-top: var(--size-stroke-thin) dashed color-mix(in srgb, var(--ink) 38%, transparent);
 }
 </style>

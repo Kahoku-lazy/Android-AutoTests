@@ -27,9 +27,13 @@
 }
 
 .d-card--accent {
-  --card-border: 2.5px solid color-mix(in srgb, var(--card-accent) 42%, var(--app-bg-card));
+  --card-border: var(--size-stroke-sketch) solid
+    color-mix(in srgb, var(--card-accent) 42%, var(--app-bg-card));
   --card-shadow:
-    4px 4px 0 0 color-mix(in srgb, var(--card-accent) 42%, var(--app-shadow-base)),
-    8px 8px 0 0 color-mix(in srgb, var(--card-accent) 20%, var(--app-shadow-base)),
-    12px 12px 0 0 color-mix(in srgb, var(--card-accent) 8%, var(--app-shadow-base));
+    var(--comp-card-accent-offset-1) var(--comp-card-accent-offset-1) 0 0
+      color-mix(in srgb, var(--card-accent) 42%, var(--app-shadow-base)),
+    var(--comp-card-accent-offset-2) var(--comp-card-accent-offset-2) 0 0
+      color-mix(in srgb, var(--card-accent) 20%, var(--app-shadow-base)),
+    var(--comp-card-accent-offset-3) var(--comp-card-accent-offset-3) 0 0
+      color-mix(in srgb, var(--card-accent) 8%, var(--app-shadow-base));
 }

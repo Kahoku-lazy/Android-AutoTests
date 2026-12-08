@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "files": {
+    "modules/ai-assistant/components/AssistantCard.vue": {
+      "spacing": 4,
+      "size": 0,
+      "typography": 0,
+      "border": 2,
+      "zIndex": 0
+    },
+    "modules/ai-assistant/components/AssistantEditor.vue": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/ai-assistant/components/ChatComposer.vue": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 5,
+      "zIndex": 0
+    },
+    "modules/ai-assistant/components/session-pane.css": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 1
+    },
+    "modules/ai-assistant/components/session-rail.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/ai-assistant/editor-form.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/ai-assistant/eval-cases.vue": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/ai-assistant/evals.style.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/bug-manager/components/BugIdentityCell.vue": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "modules/bug-manager/index.style.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/case-manager/components/CaseStepDrawer.style.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/case-manager/components/SheetTagPicker.style.css": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "modules/dashboard/DashboardView.style.css": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "modules/device-pool/DevicePoolView.style.css": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "modules/device-pool/components/DeviceIdentityCell.vue": {
+      "spacing": 2,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "modules/knowledge-search/components/KsPanelTabs.vue": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/ops-console/table.style.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/report-generator/viewer/index.style.css": {
+      "spacing": 2,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 1
+    },
+    "modules/task-list/components/CasePicker.style.css": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "modules/task-list/components/TaskCreateDialog.style.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 3,
+      "zIndex": 0
+    },
+    "shared/components/AppSidebar.style.css": {
+      "spacing": 3,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "shared/components/DoodleBtn.vue": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "shared/components/KpiCard.vue": {
+      "spacing": 2,
+      "size": 0,
+      "typography": 1,
+      "border": 1,
+      "zIndex": 0
+    },
+    "shared/components/SketchCard.vue": {
+      "spacing": 4,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "shared/components/SplitHandle.vue": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 1,
+      "zIndex": 0
+    },
+    "shared/components/WorkbenchCrumbs.vue": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "shared/styles/controls.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 3,
+      "zIndex": 0
+    },
+    "shared/styles/sketched-kit.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 0,
+      "border": 2,
+      "zIndex": 0
+    },
+    "shared/styles/workbench-theme.css": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 1
+    },
+    "views/LoginView.style.css": {
+      "spacing": 0,
+      "size": 0,
+      "typography": 1,
+      "border": 0,
+      "zIndex": 0
+    },
+    "views/NotFound.vue": {
+      "spacing": 2,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    },
+    "views/styles/auth-form-card.css": {
+      "spacing": 1,
+      "size": 0,
+      "typography": 0,
+      "border": 0,
+      "zIndex": 0
+    }
+  }
+}

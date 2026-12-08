@@ -45,11 +45,11 @@
   --sidebar-color-on-danger: var(--app-bg-card);
   --sidebar-color-danger-text: var(--app-status-danger-text);
   --sidebar-lh-tight: var(--app-line-height-tight);
-  --sidebar-lh-icon: 1;
-  --sidebar-lh-badge: 16px;
-  --sidebar-lh-badge-dev: 15px;
-  --sidebar-tracking-brand: -0.02em;
+  --sidebar-lh-icon: var(--lh-1);
+  --sidebar-lh-badge: var(--px-16);
+  --sidebar-lh-badge-dev: var(--px-15);
+  --sidebar-tracking-brand: var(--tracking-tight);
   --sidebar-tracking-none: 0;
-  --sidebar-tracking-group: 0.06em;
-  --sidebar-tracking-badge: 0.03em;
+  --sidebar-tracking-group: var(--tracking-wider);
+  --sidebar-tracking-badge: var(--tracking-wide);
 }

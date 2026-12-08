@@ -42,22 +42,22 @@ function onClick(e: MouseEvent) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 14px;
-  border: 2.5px solid var(--ink);
+  gap: var(--app-space-6);
+  min-height: var(--px-32);
+  padding: 0 var(--app-space-14);
+  border: var(--size-stroke-sketch) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--app-text-primary);
   font-family: inherit;
-  font-size: var(--app-size-sm, 13px);
+  font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-heavy);
   line-height: var(--app-line-height-tight);
   box-shadow: 3px 3px 0 0 var(--ink);
   cursor: pointer;
   transition:
-    transform var(--app-duration, 0.12s) var(--app-ease, ease),
-    box-shadow var(--app-duration, 0.12s) var(--app-ease, ease);
+    transform var(--app-duration) var(--app-ease),
+    box-shadow var(--app-duration) var(--app-ease);
 }
 
 .doodle-btn--danger {
@@ -91,7 +91,7 @@ function onClick(e: MouseEvent) {
 }
 
 .doodle-btn:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -100,13 +100,13 @@ function onClick(e: MouseEvent) {
   background: var(--dbtn-disabled-bg);
   color: var(--dbtn-disabled-ink);
   cursor: not-allowed;
-  box-shadow: 3px 3px 0 0 var(--color-ink-73);
+  box-shadow: 3px 3px 0 0 var(--color-ink-73-s00-fill-ui);
 }
 
 .doodle-btn.is-disabled:hover,
 .doodle-btn:disabled:hover {
   transform: none;
-  box-shadow: 3px 3px 0 0 var(--color-ink-73);
+  box-shadow: 3px 3px 0 0 var(--color-ink-73-s00-fill-ui);
 }
 
 @media (prefers-reduced-motion: reduce) {

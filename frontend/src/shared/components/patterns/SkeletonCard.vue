@@ -20,7 +20,7 @@ defineProps({
 .skeleton-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--app-space-10);
   padding: var(--app-space-xs) 0;
 }
 .skeleton-card__bar {
@@ -38,27 +38,27 @@ defineProps({
 }
 
 .skeleton-card__bar--1 {
-  height: 60px;
+  height: var(--px-60);
   border-radius: 3px 5px;
 }
 .skeleton-card__bar--2 {
   width: 55%;
-  height: 24px;
+  height: var(--px-24);
 }
 .skeleton-card__bar--3 {
   width: 80%;
-  height: 12px;
+  height: var(--px-12);
 }
 .skeleton-card__bar--4 {
-  height: 24px;
-  margin-top: 2px;
+  height: var(--px-24);
+  margin-top: var(--app-space-2);
 }
 
 .skeleton-card--list {
   gap: var(--app-space-sm);
 }
 .skeleton-card__bar--row {
-  height: 20px;
+  height: var(--px-20);
 }
 
 @keyframes skeleton-shimmer {

@@ -116,20 +116,20 @@ function onDelete(e: MouseEvent) {
   --sketch-tilt: var(--comp-sketch-tilt);
   position: relative;
   width: 100%;
-  min-height: 168px;
-  padding: var(--app-space-md) var(--app-space-md) 28px;
+  min-height: var(--px-168);
+  padding: var(--app-space-md) var(--app-space-md) var(--px-28);
   text-align: left;
   cursor: pointer;
-  background: var(--color-lime-97);
-  border: 1px solid var(--ink);
+  background: var(--color-lime-94-s48-fill-ui);
+  border: var(--size-stroke-hairline) solid var(--ink);
   border-radius: 2px;
   box-shadow: 4px 4px 0 0 var(--sketch-accent);
   transform: rotate(var(--sketch-tilt));
   font-family: var(--app-font-card);
   font-synthesis: weight;
   transition:
-    transform var(--app-duration, 0.2s) var(--app-ease, ease),
-    box-shadow var(--app-duration, 0.2s) var(--app-ease, ease);
+    transform var(--app-duration) var(--app-ease),
+    box-shadow var(--app-duration) var(--app-ease);
 }
 
 .sketch-card:hover,
@@ -140,41 +140,41 @@ function onDelete(e: MouseEvent) {
 }
 
 .sketch-card:focus-visible {
-  outline: 2px solid var(--app-highlight);
+  outline: var(--size-stroke-base) solid var(--app-highlight);
   outline-offset: 3px;
 }
 
 .sketch-card__icon {
-  width: 34px;
-  height: 34px;
-  margin-bottom: 10px;
+  width: var(--px-34);
+  height: var(--px-34);
+  margin-bottom: var(--app-space-10);
   display: grid;
   place-items: center;
-  border: 2.5px solid var(--ink);
+  border: var(--size-stroke-sketch) solid var(--ink);
   background: var(--sketch-accent);
   color: var(--app-text-primary);
 }
 
 .sketch-card__icon :deep(svg) {
-  width: 16px;
-  height: 16px;
+  width: var(--px-16);
+  height: var(--px-16);
   stroke-width: 2.4;
   stroke: var(--ink);
   color: var(--app-text-primary);
 }
 
 .sketch-card__title {
-  margin: 0 0 6px;
+  margin: 0 0 var(--app-space-6);
   font-family: var(--app-font-card-title);
   font-size: var(--app-size-md);
   font-weight: var(--app-font-weight-heavy);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
   color: var(--app-text-primary);
 }
 
 .sketch-card__desc {
   margin: 0;
-  font-size: var(--app-size-sm, 13px);
+  font-size: var(--app-size-sm);
   line-height: var(--app-line-height-snug);
   opacity: 0.88;
   color: var(--app-text-primary);
@@ -193,7 +193,7 @@ function onDelete(e: MouseEvent) {
   position: absolute;
   right: 12px;
   bottom: 10px;
-  font-size: var(--app-size-xs, 12px);
+  font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-bold);
   opacity: 0.45;
   color: var(--app-text-primary);
@@ -203,14 +203,14 @@ function onDelete(e: MouseEvent) {
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 26px;
-  height: 22px;
+  width: var(--px-26);
+  height: var(--px-22);
   display: grid;
   place-items: center;
-  border: 1px solid var(--ink);
+  border: var(--size-stroke-hairline) solid var(--ink);
   background: transparent;
   color: var(--app-text-primary);
-  font-size: var(--app-size-xs, 12px);
+  font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-heavy);
   opacity: 0.45;
   cursor: pointer;
@@ -218,7 +218,7 @@ function onDelete(e: MouseEvent) {
 
 .sketch-card__kill:hover {
   background: var(--app-marker-red);
-  color: var(--color-white);
+  color: var(--color-white-100-s00-fill-ui);
   opacity: 1;
   border-style: solid;
 }

@@ -77,12 +77,12 @@ function goCrumb(item: CrumbItem) {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 2px 10px;
-  border: 2px solid var(--comp-crumb-ink, var(--ink));
+  min-height: var(--px-28);
+  padding: var(--app-space-2) var(--app-space-10);
+  border: var(--size-stroke-base) solid var(--comp-crumb-ink, var(--ink));
   border-radius: var(--comp-sheet-radius);
   background: var(--comp-crumb-back-bg, var(--app-bg-card));
-  box-shadow: var(--comp-crumb-back-shadow, 2px 2px 0 0 var(--ink));
+  box-shadow: var(--comp-crumb-back-shadow);
   color: var(--comp-crumb-ink, var(--ink));
   font: inherit;
   font-size: var(--app-size-xs);
@@ -104,7 +104,7 @@ function goCrumb(item: CrumbItem) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--app-space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -114,7 +114,7 @@ function goCrumb(item: CrumbItem) {
 .wb-crumbs__item {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--app-space-xs);
   min-width: 0;
 }
 
@@ -137,7 +137,7 @@ function goCrumb(item: CrumbItem) {
   text-decoration-style: wavy;
   text-decoration-color: var(--comp-crumb-wave, var(--c-case));
   text-underline-offset: 3px;
-  max-width: 220px;
+  max-width: var(--px-220);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -152,7 +152,7 @@ function goCrumb(item: CrumbItem) {
     color-mix(in srgb, var(--comp-crumb-marker, var(--c-dashboard)) 72%, transparent) 55%
   );
   padding: 0 0.15em;
-  max-width: 260px;
+  max-width: var(--px-260);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

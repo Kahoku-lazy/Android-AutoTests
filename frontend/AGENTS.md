@@ -15,9 +15,9 @@
 3. 模块不得覆盖侧栏，见 [`sidebar.md`](../.agents/rules/frontend/module-rules/sidebar.md)。
 4. 先出方案、不改代码时，走 [`frontend-change-plan.md`](../.agents/docs/workflow/frontend-change-plan.md)。
 5. **令牌先行（软约束）**：页面与组件的视觉值优先用令牌，不新增视觉字面量。
-   - 颜色、字号、字重、行高、间距、圆角、描边宽度、阴影、动效、尺寸，先找 `src/shared/styles/tokens.css` 与 `src/shared/styles/tokens/{module}.css` 的现有令牌。
-   - 没有合适令牌时，把值加到所属模块的 token 文件，再在模块样式里用 `var(--...)` 消费；不要在 `modules/**` 里声明 token 真值。
+   - 颜色、字号、字重、行高、间距、圆角、描边宽度、阴影、动效、尺寸，先找 `src/shared/styles/visual-materials.css`（原始数据）、`src/shared/styles/tokens.css`（语义/组件）与 `src/shared/styles/tokens/{module}.css`（模块差异）的现有令牌。
+   - 原始数据只能加到 `visual-materials.css`：颜色按 `--color-<色相>-<L>-s<S>[-a<alpha>]-<功能>-ui` 登记，长度/角度/百分比/行高/时长/层级/字重按值命名（`--px-16` / `--rem-86` / `--deg-135` / `--pct-38` / `--lh-1-25` / `--ms-150` / `--z-60`）；不要在 `tokens.css`、模块令牌或 `modules/**` 里写裸值。模块令牌只声明与平台取值不同的参数，同值继承 `tokens.css`，不重复声明。
    - 允许保留的结构值：`0`、`auto`、`100%`、`1fr`、`flex` 因子、纯布局的 `min()/max()/calc()`；`color-mix()` 的百分比可保留，但基色必须来自令牌。
    - 存量未收口的模块不追溯阻断；新增或修改的页面、组件、样式必须按本约束执行，历史问题随改动逐步收口。
    - `npm run lint:styles` 是硬门禁；本约束补充它查不到的间距、尺寸、字距、行高等软口径。细节见 [`frontend-style.md`](../.agents/lint/frontend-style.md)。
-   - 现状：仍有多处模块存在视觉字面量，不能把「门禁通过」当作「已严格令牌化」。
+   - 现状：原始数据已收敛到 `visual-materials.css`（80 色 + 75 长度 + 角度/百分比 + 行高/字距/时长/层级/字重/字体族，共 201 条），`tokens.css` 只做语义/组件组合；尺寸已收口到 `--px-*`（尺寸基线 0），软口径字面量基线 **332 → 63**（余间距/焦点偏移/层级/展示行高），只降不增。

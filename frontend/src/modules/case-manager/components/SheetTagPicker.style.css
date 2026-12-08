@@ -1,7 +1,7 @@
 .sheet-tag-wrap {
   position: relative;
   display: inline-flex;
-  padding: var(--app-space-sm) 10px;
+  padding: var(--app-space-sm) var(--app-space-10);
   max-width: 100%;
 }
 
@@ -10,7 +10,7 @@
   align-items: center;
   gap: var(--app-space-xs);
   max-width: 100%;
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-pill);
   padding: var(--app-space-xs) var(--app-space-sm);
   font-size: var(--app-size-xs);
@@ -25,7 +25,7 @@
 
 .sheet-tag--sm {
   cursor: default;
-  border-width: 1.5px;
+  border-width: var(--size-stroke-thin);
   padding: var(--app-space-xs) var(--app-space-sm);
   font-size: var(--app-size-xs);
 }
@@ -36,76 +36,76 @@
 }
 
 .sheet-tag--pri-p0 {
-  background: var(--color-red-95);
-  color: var(--color-red-49);
+  background: var(--color-red-95-s100-fill-ui);
+  color: var(--color-red-49-s43-fill-ui);
 }
 
 .sheet-tag--pri-p1 {
-  background: var(--color-yellow-94);
-  color: var(--color-yellow-27);
+  background: var(--color-yellow-94-s100-fill-ui);
+  color: var(--color-yellow-27-s88-fill-ui);
 }
 
 .sheet-tag--pri-p2 {
-  background: var(--color-blue-89);
-  color: var(--color-blue-27);
+  background: var(--color-blue-89-s93-fill-ui);
+  color: var(--color-blue-27-s62-fill-ui);
 }
 
 .sheet-tag--sys-android {
-  background: var(--color-lime-94);
-  color: var(--color-green-33);
+  background: var(--color-lime-92-s41-fill-ui);
+  color: var(--color-green-33-s46-fill-ui);
 }
 
 .sheet-tag--sys-web {
-  background: var(--color-lime-97);
-  color: var(--color-cyan-40);
+  background: var(--color-lime-94-s48-fill-ui);
+  color: var(--color-cyan-40-s55-fill-ui);
 }
 
 .sheet-tag--sys-ios {
-  background: var(--color-violet-96);
-  color: var(--color-indigo-46);
+  background: var(--color-violet-96-s91-fill-ui);
+  color: var(--color-indigo-46-s41-fill-ui);
 }
 
 .sheet-tag--sys-api {
-  background: var(--color-yellow-94);
-  color: var(--color-yellow-27);
+  background: var(--color-yellow-94-s100-fill-ui);
+  color: var(--color-yellow-27-s88-fill-ui);
 }
 
 .sheet-tag--ct-func {
-  background: var(--color-blue-89);
-  color: var(--color-blue-27);
+  background: var(--color-blue-89-s93-fill-ui);
+  color: var(--color-blue-27-s62-fill-ui);
 }
 
 .sheet-tag--ct-auto {
-  background: var(--color-lime-94);
-  color: var(--color-teal-30);
+  background: var(--color-lime-92-s41-fill-ui);
+  color: var(--color-teal-30-s74-fill-ui);
 }
 
 .sheet-tag--biz-appliance {
-  background: var(--color-lime-94);
-  color: var(--color-green-33);
+  background: var(--color-lime-92-s41-fill-ui);
+  color: var(--color-green-33-s46-fill-ui);
 }
 
 .sheet-tag--biz-lighting {
-  background: var(--color-red-95);
-  color: var(--color-red-49);
+  background: var(--color-red-95-s100-fill-ui);
+  color: var(--color-red-49-s43-fill-ui);
 }
 
 .sheet-tag--biz-app {
-  background: var(--color-violet-96);
-  color: var(--color-purple-47);
+  background: var(--color-violet-96-s91-fill-ui);
+  color: var(--color-purple-47-s46-fill-ui);
 }
 
 .sheet-tag-menu {
   position: absolute;
   top: calc(100% - 4px);
-  left: 10px;
+  left: var(--app-space-10);
   z-index: var(--z-raised);
-  min-width: 148px;
+  min-width: var(--px-148);
   background: var(--app-bg-card);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-md);
   padding: var(--app-space-sm);
-  box-shadow: 4px 4px 0 var(--color-indigo-13-a18);
+  box-shadow: 4px 4px 0 var(--color-indigo-13-s09-a18-fill-ui);
 }
 
 .sheet-tag-menu__item {

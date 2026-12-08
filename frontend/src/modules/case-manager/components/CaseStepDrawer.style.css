@@ -21,7 +21,7 @@
 }
 
 .step-drawer__item {
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   padding: var(--app-space-md);
@@ -49,7 +49,7 @@
 }
 
 .step-drawer__op {
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   color: var(--app-text-primary);
@@ -80,7 +80,7 @@
 
 .step-drawer__input {
   width: 100%;
-  border: 2px solid var(--sheet-border-subtle);
+  border: var(--size-stroke-base) solid var(--sheet-border-subtle);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   color: var(--app-text-primary);
@@ -92,7 +92,7 @@
 }
 
 .step-drawer__input:focus {
-  outline: 2px solid var(--c-case);
+  outline: var(--size-stroke-base) solid var(--c-case);
   outline-offset: -2px;
 }
 
@@ -104,12 +104,12 @@
   list-style: none;
   margin: 0;
   padding: var(--app-space-xs) var(--app-space-sm);
-  border-left: 3px solid var(--c-case);
+  border-left: var(--size-border-width) solid var(--c-case);
   background: var(--app-bg-subtle);
   border-radius: var(--app-radius-sm);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--app-space-2);
 }
 
 .step-drawer__hint-row {

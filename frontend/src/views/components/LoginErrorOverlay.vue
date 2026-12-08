@@ -33,7 +33,7 @@ function onVisibleChange(value: boolean): void {
   line-height: var(--app-line-height-relaxed);
   color: var(--app-text-primary);
   word-break: break-word;
-  max-height: min(40vh, 240px);
+  max-height: min(40vh, var(--px-240));
   overflow-y: auto;
 }
 </style>

@@ -124,7 +124,7 @@ const sizeItems = [
 }
 
 .dev-width {
-  width: 240px;
+  width: var(--px-240);
 }
 
 .dev-hint {

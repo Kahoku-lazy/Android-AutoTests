@@ -31,12 +31,12 @@ const ariaLabel = computed(() => `第 ${Number(ordinalNumber(props.value))} 个$
   <svg class="ordinal-mark" viewBox="-2 -2 58 42" role="img" :aria-label="ariaLabel">
     <defs>
       <linearGradient :id="redId" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="24" y2="0">
-        <stop offset="0" stop-color="var(--color-red-46)" stop-opacity=".45" />
-        <stop offset="1" stop-color="var(--color-red-46)" stop-opacity=".3" />
+        <stop offset="0" stop-color="var(--color-red-46-s52-fill-ui)" stop-opacity=".45" />
+        <stop offset="1" stop-color="var(--color-red-46-s52-fill-ui)" stop-opacity=".3" />
       </linearGradient>
       <linearGradient :id="blueId" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="24" y2="0">
-        <stop offset="0" stop-color="var(--color-blue-53)" stop-opacity=".45" />
-        <stop offset="1" stop-color="var(--color-blue-53)" stop-opacity=".3" />
+        <stop offset="0" stop-color="var(--color-blue-53-s53-fill-ui)" stop-opacity=".45" />
+        <stop offset="1" stop-color="var(--color-blue-53-s53-fill-ui)" stop-opacity=".3" />
       </linearGradient>
       <filter :id="filterId" filterUnits="userSpaceOnUse" x="-6" y="-6" width="36" height="42">
         <feTurbulence
@@ -80,7 +80,7 @@ const ariaLabel = computed(() => `第 ${Number(ordinalNumber(props.value))} 个$
   flex: 0 0 auto;
   display: block;
   width: auto;
-  height: 30px;
+  height: var(--px-30);
 }
 
 .ordinal-mark path {
@@ -100,7 +100,7 @@ const ariaLabel = computed(() => `第 ${Number(ordinalNumber(props.value))} 个$
 
 @media (max-width: 900px) {
   .ordinal-mark {
-    height: 26px;
+    height: var(--px-26);
   }
 
   .ordinal-soft {

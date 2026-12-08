@@ -1,5 +1,5 @@
 .login-page {
-  --login-rule: var(--color-blue-82-a30);
+  --login-rule: var(--color-blue-82-s98-a30-fill-ui);
 
   --login-line: solid;
   --login-border: var(--size-stroke-sketch) var(--login-line) var(--ink);
@@ -58,13 +58,13 @@
 
 .hero {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base);
   flex: 1;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   gap: var(--app-space-2xl);
   align-items: center;
-  width: min(1120px, 100%);
+  width: min(var(--px-1120), 100%);
   margin: 0 auto;
   padding: var(--app-space-2xl) var(--app-space-xl);
 }
@@ -77,7 +77,7 @@
 }
 
 .hero__header {
-  max-width: 520px;
+  max-width: var(--px-520);
   text-align: center;
 }
 
@@ -96,7 +96,7 @@
   font-weight: var(--app-font-weight-regular);
   color: var(--app-text-primary);
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
   transform: rotate(-1.2deg);
 }
 
@@ -130,14 +130,14 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--app-space-md);
-  max-width: 520px;
+  max-width: var(--px-520);
 }
 
 .hero-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
+  min-height: var(--px-42);
   padding: 0 var(--app-space-lg);
   border: var(--size-stroke-sketch) solid var(--ink);
   border-radius: 2px;
@@ -190,7 +190,7 @@
 
 .hero-sketch {
   position: relative;
-  min-height: 340px;
+  min-height: var(--px-340);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -199,7 +199,7 @@
 .meeting-doodle {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: var(--px-420);
   padding: var(--app-space-lg);
   border: var(--login-border);
   background: var(--app-bg-card);
@@ -214,12 +214,12 @@
   top: calc(-1 * var(--app-space-sm));
   left: 50%;
   transform: translateX(-50%) rotate(-2deg);
-  width: 72px;
+  width: var(--px-72);
   height: var(--app-space-md);
   background: var(--c-dashboard);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
-  z-index: 2;
+  z-index: var(--z-raised);
 }
 
 .meeting-doodle__tape::after {
@@ -227,11 +227,11 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 10px;
-  height: 10px;
+  width: var(--px-10);
+  height: var(--px-10);
   border-radius: 50%;
   background: var(--c-case);
-  border: 1.5px solid var(--ink);
+  border: var(--size-stroke-thin) solid var(--ink);
   transform: translate(-50%, -50%);
 }
 
@@ -240,7 +240,7 @@
   font-size: var(--app-size-lg);
   font-weight: var(--app-font-weight-heavy);
   color: var(--app-text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
 }
 
 .meeting-doodle__lines {
@@ -252,7 +252,7 @@
 
 .doodle-line {
   display: block;
-  height: 3px;
+  height: var(--px-3);
   width: 70%;
   background: var(--ink);
   border-radius: 2px;
@@ -293,7 +293,7 @@
 
 .login-footer {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base);
   padding: var(--app-space-lg) var(--app-space-xl);
   text-align: center;
   font-size: var(--app-size-xs);
@@ -334,7 +334,7 @@
   }
 
   .meeting-doodle {
-    max-width: 360px;
+    max-width: var(--px-360);
     margin: 0 auto;
     transform: none;
   }

@@ -31,15 +31,15 @@ defineProps<{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--app-space-6);
   justify-content: center;
 }
 .status-cell :deep(.el-tag) {
   border-radius: var(--app-radius-pill) !important;
   font-weight: var(--app-font-weight-bold) !important;
   font-size: var(--app-size-xs) !important;
-  border: 1px solid transparent !important;
-  padding: 0 10px !important;
+  border: var(--size-stroke-hairline) solid transparent !important;
+  padding: 0 var(--app-space-10) !important;
 }
 .status-cell :deep(.el-tag--success) {
   background: var(--app-status-success-bg) !important;
@@ -63,10 +63,10 @@ defineProps<{
 }
 .badge {
   font-size: var(--app-size-xs);
-  padding: 1px var(--app-space-sm);
+  padding: var(--px-1) var(--app-space-sm);
   border-radius: var(--app-radius-pill);
   font-weight: var(--app-font-weight-bold);
-  max-width: 130px;
+  max-width: var(--px-130);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -74,16 +74,16 @@ defineProps<{
 .badge-exec {
   background: var(--app-status-danger-bg);
   color: var(--app-status-danger-text);
-  border: 1px solid var(--app-status-danger);
+  border: var(--size-stroke-hairline) solid var(--app-status-danger);
 }
 .badge-process {
   background: var(--app-status-warning-bg);
   color: var(--app-warning-text);
-  border: 1px solid var(--c-dashboard);
+  border: var(--size-stroke-hairline) solid var(--c-dashboard);
 }
 .badge-locked {
   background: var(--app-status-purple-bg);
   color: var(--app-status-purple-text);
-  border: 1px solid var(--app-status-purple-border);
+  border: var(--size-stroke-hairline) solid var(--app-status-purple-border);
 }
 </style>

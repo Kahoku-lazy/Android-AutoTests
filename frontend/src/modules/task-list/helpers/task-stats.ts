@@ -58,6 +58,14 @@ export const OUTCOME_COLORS: Record<OutcomeKey, string> = {
   cancelled: "#7C6F83",
 }
 
+export const CHART_AXIS_LINE = "#e8ecf1"
+
+export const CHART_AXIS_TEXT = "#999"
+
+export const CHART_SPLIT_LINE = "#f0ede8"
+
+export const CHART_INK = "#1e1e24"
+
 const OUTCOME_LABELS: { key: OutcomeKey; label: string }[] = [
   { key: "success", label: "成功" },
   { key: "failed", label: "失败" },

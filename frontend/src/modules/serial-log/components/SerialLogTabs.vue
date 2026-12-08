@@ -31,11 +31,11 @@ const emit = defineEmits<{ "update:modelValue": [key: string] }>()
 }
 
 .sl-tab {
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--app-text-primary);
-  padding: 6px var(--app-space-md);
+  padding: var(--app-space-6) var(--app-space-md);
   font-family: inherit;
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-heavy);
@@ -55,8 +55,8 @@ const emit = defineEmits<{ "update:modelValue": [key: string] }>()
 }
 
 .sl-tab:focus-visible {
-  outline: 2px solid var(--c-dashboard);
-  outline-offset: 2px;
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
+  outline-offset: var(--px-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

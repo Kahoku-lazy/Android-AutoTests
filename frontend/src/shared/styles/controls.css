@@ -22,7 +22,7 @@
 
 .control-search .el-input__wrapper.is-focus {
   border-color: var(--comp-control-line-strong) !important;
-  outline: 2px solid var(--comp-control-line-strong);
+  outline: var(--size-stroke-base) solid var(--comp-control-line-strong);
   outline-offset: 2px;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .control-key:focus-visible {
-  outline: 2px solid var(--comp-control-line-strong);
+  outline: var(--size-stroke-base) solid var(--comp-control-line-strong);
   outline-offset: 2px;
 }
 
@@ -173,7 +173,7 @@
 
 .control-select .el-select__wrapper.is-focused {
   border-color: var(--comp-control-line-strong);
-  outline: 2px solid var(--comp-control-line-strong);
+  outline: var(--size-stroke-base) solid var(--comp-control-line-strong);
   outline-offset: 2px;
 }
 
@@ -252,7 +252,11 @@
   border: var(--comp-control-stroke) solid
     color-mix(in srgb, var(--comp-chip-accent, var(--ink)) 55%, var(--ink));
   border-radius: var(--comp-chip-radius);
-  background: color-mix(in srgb, var(--comp-chip-accent, var(--ink)) 14%, var(--color-white));
+  background: color-mix(
+    in srgb,
+    var(--comp-chip-accent, var(--ink)) 14%,
+    var(--color-white-100-s00-fill-ui)
+  );
   color: var(--app-text-primary);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-regular);
@@ -264,19 +268,19 @@
 }
 
 .control-chip--success {
-  --comp-chip-accent: var(--color-green-49);
+  --comp-chip-accent: var(--color-green-49-s39-fill-ui);
 }
 
 .control-chip--warning {
-  --comp-chip-accent: var(--color-yellow-63);
+  --comp-chip-accent: var(--color-yellow-63-s92-fill-ui);
 }
 
 .control-chip--danger {
-  --comp-chip-accent: var(--color-red-46);
+  --comp-chip-accent: var(--color-red-46-s52-fill-ui);
 }
 
 .control-chip--info {
-  --comp-chip-accent: var(--color-blue-53);
+  --comp-chip-accent: var(--color-blue-53-s53-fill-ui);
 }
 
 .control-chip__dot {

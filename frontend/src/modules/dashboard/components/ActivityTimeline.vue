@@ -209,10 +209,10 @@ function loadMoreHistory() {
   flex: none;
   margin-left: calc(var(--app-space-sm) + var(--app-space-xs));
   margin-right: var(--app-space-sm);
-  width: 14px;
-  height: 14px;
+  width: var(--px-14);
+  height: var(--px-14);
   border-radius: 50%;
-  border: 2px solid var(--app-timeline-dot);
+  border: var(--size-stroke-base) solid var(--app-timeline-dot);
   background: var(--app-bg-card);
   display: flex;
   align-items: center;
@@ -225,8 +225,8 @@ function loadMoreHistory() {
 }
 
 .timeline-item__dot-inner {
-  width: 5px;
-  height: 5px;
+  width: var(--px-5);
+  height: var(--px-5);
   border-radius: 50%;
   background: var(--app-timeline-dot);
 }
@@ -277,16 +277,16 @@ function loadMoreHistory() {
 
 .timeline-item__tags {
   display: flex;
-  gap: 6px;
+  gap: var(--app-space-6);
   flex-wrap: wrap;
 }
 
 .timeline-item__tag {
   font-size: var(--dash-meta);
-  padding: 2px var(--app-space-sm);
+  padding: var(--app-space-2) var(--app-space-sm);
   border-radius: var(--app-radius-pill);
   background: var(--app-bg-subtle);
-  border: 1px solid var(--app-border-light);
+  border: var(--size-stroke-hairline) solid var(--app-border-light);
   color: var(--app-text-secondary);
   font-weight: var(--app-font-weight-semibold);
 }
@@ -308,7 +308,7 @@ function loadMoreHistory() {
   align-items: center;
   gap: var(--app-space-xs) var(--app-space-md);
   padding: var(--app-space-sm) 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-bottom: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .timeline-history__action {

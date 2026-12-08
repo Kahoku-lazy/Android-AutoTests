@@ -45,21 +45,21 @@ function toggle(key: string, checked: boolean) {
 
 <style scoped>
 .sheet-field--columns {
-  min-width: 116px;
+  min-width: var(--px-116);
 }
 
 .sheet-col__title {
   margin-bottom: var(--app-space-xs);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-bold);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-widest);
   color: var(--app-text-secondary);
   text-transform: uppercase;
 }
 
 .sheet-col__item {
   display: flex;
-  height: 28px;
+  height: var(--px-28);
   margin-right: 0;
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);

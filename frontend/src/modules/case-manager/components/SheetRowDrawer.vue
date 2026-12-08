@@ -281,7 +281,7 @@ function applyChanges() {
   flex-direction: column;
   gap: var(--app-space-xs);
   padding: var(--app-space-sm);
-  border: 1.5px solid var(--ink);
+  border: var(--size-stroke-thin) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-subtle);
 }
@@ -306,7 +306,7 @@ function applyChanges() {
 }
 
 .sheet-step__ops :deep(.doodle-btn) {
-  min-height: 26px;
+  min-height: var(--px-26);
   padding: 0 var(--app-space-sm);
 }
 

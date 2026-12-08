@@ -17,7 +17,7 @@
 .case-sheet-page :deep(.el-table__body tr.is-case-group > td.el-table__cell) {
   padding: var(--app-space-xs) 0;
   background: var(--app-bg-subtle) !important;
-  border-top: 1.5px solid var(--ink);
+  border-top: var(--size-stroke-thin) solid var(--ink);
 }
 
 .case-sheet-page :deep(.el-table__body tr.is-case-group:hover > td.el-table__cell) {

@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import AppCard from "@/shared/components/AppCard.vue"
 import { useECharts } from "@/shared/composables/useECharts"
-import type { OutcomeSlice } from "../helpers/task-stats"
+import {
+  CHART_AXIS_LINE,
+  CHART_AXIS_TEXT,
+  CHART_INK,
+  CHART_SPLIT_LINE,
+  type OutcomeSlice,
+} from "../helpers/task-stats"
 
 const props = defineProps<{
   title: string
@@ -23,15 +29,15 @@ function buildOption() {
     xAxis: {
       type: "category",
       data: props.items.map((item) => item.label),
-      axisLine: { lineStyle: { color: "#e8ecf1" } },
+      axisLine: { lineStyle: { color: CHART_AXIS_LINE } },
       axisTick: { show: false },
-      axisLabel: { color: "#999", fontWeight: 600, interval: 0 },
+      axisLabel: { color: CHART_AXIS_TEXT, fontWeight: 600, interval: 0 },
     },
     yAxis: {
       type: "value",
       minInterval: 1,
-      splitLine: { lineStyle: { color: "#f0ede8" } },
-      axisLabel: { color: "#999" },
+      splitLine: { lineStyle: { color: CHART_SPLIT_LINE } },
+      axisLabel: { color: CHART_AXIS_TEXT },
     },
     series: [
       {
@@ -44,7 +50,7 @@ function buildOption() {
         label: {
           show: true,
           position: "top",
-          color: "#1e1e24",
+          color: CHART_INK,
           fontWeight: 700,
           formatter: (params: BarLabelParams) => String(params.value ?? 0),
         },
@@ -81,7 +87,7 @@ const { container } = useECharts(buildOption, () => [props.items])
   text-overflow: ellipsis;
 }
 .count-bars__caption {
-  margin: 2px 0 var(--app-space-xs);
+  margin: var(--app-space-2) 0 var(--app-space-xs);
   font-size: var(--app-size-xs);
   line-height: var(--app-line-height-tight);
   color: var(--app-text-secondary);
@@ -89,6 +95,6 @@ const { container } = useECharts(buildOption, () => [props.items])
 .count-bars__chart {
   width: 100%;
   flex: 1 1 auto;
-  min-height: 120px;
+  min-height: var(--px-120);
 }
 </style>

@@ -36,7 +36,7 @@ function goBack() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: calc(100% - 60px);
+  min-height: calc(100% - var(--px-60));
   padding: 40px 20px;
 }
 
@@ -44,9 +44,9 @@ function goBack() {
   text-align: center;
   padding: 60px 40px;
   background: var(--app-bg-card);
-  border: 2.5px solid var(--ink);
+  border: var(--size-stroke-sketch) solid var(--ink);
   border-radius: var(--app-radius-lg);
-  max-width: 480px;
+  max-width: var(--px-480);
   width: 100%;
 }
 
@@ -55,7 +55,7 @@ function goBack() {
   font-size: var(--app-size-4xl);
   font-weight: var(--app-font-weight-heavy);
   color: var(--c-dashboard);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
   margin-bottom: var(--app-space-md);
 }
 

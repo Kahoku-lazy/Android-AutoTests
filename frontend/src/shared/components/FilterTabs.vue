@@ -33,13 +33,13 @@ const emit = defineEmits(["update:modelValue"])
 .filter-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
+  gap: var(--app-space-6);
+  padding: var(--px-5) var(--app-space-14);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-secondary);
   background: var(--app-bg-card);
-  border: 1px solid var(--app-border-light);
+  border: var(--size-stroke-hairline) solid var(--app-border-light);
   border-radius: var(--app-radius-pill);
   cursor: pointer;
   font-family: inherit;
@@ -58,7 +58,7 @@ const emit = defineEmits(["update:modelValue"])
   font-family: var(--app-font-card-number);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-bold);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
   color: var(--app-text-primary);
 }
 

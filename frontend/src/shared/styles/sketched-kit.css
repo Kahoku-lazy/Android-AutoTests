@@ -1,8 +1,8 @@
 .sketch-kit {
-  --comp-kit-border: 1.5px dashed var(--comp-kit-line);
-  --comp-kit-border-soft: 1.5px dashed var(--comp-kit-line-soft);
-  --comp-kit-border-faint: 1.5px dashed var(--comp-kit-line-faint);
-  --comp-kit-border-danger: 1.5px dashed var(--comp-kit-danger-line);
+  --comp-kit-border: var(--size-stroke-thin) dashed var(--comp-kit-line);
+  --comp-kit-border-soft: var(--size-stroke-thin) dashed var(--comp-kit-line-soft);
+  --comp-kit-border-faint: var(--size-stroke-thin) dashed var(--comp-kit-line-faint);
+  --comp-kit-border-danger: var(--size-stroke-thin) dashed var(--comp-kit-danger-line);
 }
 
 .sketch-kit .sketch-form {
@@ -29,7 +29,7 @@
 }
 
 .sketch-kit .sketch-field__label .doodle-btn.doodle-btn {
-  min-height: 28px;
+  min-height: var(--px-28);
   padding: 0 var(--app-space-sm);
   letter-spacing: normal;
 }
@@ -47,7 +47,7 @@
 }
 
 .sketch-kit .doodle-btn.doodle-btn {
-  min-height: 34px;
+  min-height: var(--px-34);
   padding: 0 var(--app-space-md);
   border: var(--comp-kit-border);
   border-radius: var(--comp-kit-radius);
@@ -75,14 +75,14 @@
 }
 
 .sketch-kit .doodle-btn.doodle-btn--yellow {
-  border: 2.5px solid var(--ink);
+  border: var(--size-stroke-sketch) solid var(--ink);
   background: var(--c-dashboard);
   color: var(--ink);
   box-shadow: 3px 3px 0 0 var(--ink);
 }
 
 .sketch-kit .doodle-btn.doodle-btn--teal {
-  border: 2.5px solid var(--ink);
+  border: var(--size-stroke-sketch) solid var(--ink);
   background: var(--c-case);
   color: var(--ink);
   box-shadow: 3px 3px 0 0 var(--ink);
@@ -144,7 +144,7 @@
 }
 
 .sketch-kit .doodle-btn.doodle-btn:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -156,13 +156,13 @@
   border-radius: var(--comp-kit-radius) !important;
   background: var(--app-bg-input) !important;
   box-shadow: none !important;
-  min-height: 36px;
+  min-height: var(--px-36);
   transition: border-color var(--app-duration-fast) var(--app-ease);
 }
 
 .sketch-kit .el-textarea__inner {
   padding: var(--app-space-sm);
-  min-height: 96px;
+  min-height: var(--px-96);
   resize: vertical;
 }
 
@@ -178,7 +178,7 @@
 .sketch-kit .el-textarea__inner:focus {
   border-color: var(--comp-kit-line) !important;
 
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
   box-shadow: none !important;
 }

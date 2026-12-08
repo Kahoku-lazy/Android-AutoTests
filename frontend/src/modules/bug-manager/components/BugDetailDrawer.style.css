@@ -37,7 +37,7 @@
   margin: 0;
   padding: var(--app-space-sm);
   background: var(--app-bg-subtle);
-  border: 1.5px solid var(--app-border-light);
+  border: var(--size-stroke-thin) solid var(--app-border-light);
   border-radius: var(--app-radius-sm);
   font-size: var(--app-size-md);
 }
@@ -92,7 +92,7 @@
   overflow: auto;
   padding: var(--app-space-sm);
   background: var(--comp-bug-error-fill);
-  border: 1.5px solid var(--app-border-strong);
+  border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: var(--app-radius-md);
   box-shadow: 4px 4px 0 0 var(--ink);
   font-family: var(--app-font-mono);
@@ -112,7 +112,7 @@
 
 .bug-step {
   background: var(--comp-bug-error-fill);
-  border: 1.5px solid var(--app-border-strong);
+  border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: var(--app-radius-md);
   box-shadow: 4px 4px 0 0 var(--ink);
   font-size: var(--app-size-md);

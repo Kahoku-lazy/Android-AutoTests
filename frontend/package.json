@@ -14,6 +14,7 @@
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "lint:styles": "node tests/check-style-gates.mjs",
+    "test:styles:selftest": "node tests/style-gates-selftest.mjs",
     "lint:overlay": "node tests/check-overlay-usage.mjs",
     "lint:float": "node tests/check-float-usage.mjs",
     "lint:fonts": "node tests/check-font-rules.mjs",

@@ -61,7 +61,7 @@
 
 .form-submit .el-button {
   flex: 1;
-  min-height: 42px;
+  min-height: var(--px-42);
   border: var(--size-stroke-sketch) solid var(--ink) !important;
   border-radius: 2px !important;
   background: var(--app-marker-red) !important;
@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   gap: var(--app-space-sm);
-  padding: 0 2px;
+  padding: 0 var(--app-space-2);
 }
 
 .remember-label {

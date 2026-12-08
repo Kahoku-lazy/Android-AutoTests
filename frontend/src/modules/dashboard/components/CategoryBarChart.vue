@@ -65,6 +65,6 @@ watch(chart, (instance) => {
 .category-bar-chart {
   width: 100%;
   flex: 1;
-  min-height: 200px;
+  min-height: var(--px-200);
 }
 </style>

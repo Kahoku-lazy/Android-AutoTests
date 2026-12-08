@@ -66,14 +66,14 @@
 }
 
 .ledger {
-  border-top: 1px solid var(--app-border-strong);
-  border-bottom: 1px solid var(--app-border-strong);
+  border-top: var(--size-stroke-hairline) solid var(--app-border-strong);
+  border-bottom: var(--size-stroke-hairline) solid var(--app-border-strong);
 }
 
 .ledger__row {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
-  border-bottom: 1px solid var(--app-border-subtle);
+  border-bottom: var(--size-stroke-hairline) solid var(--app-border-subtle);
 }
 
 .ledger__row:last-child {
@@ -86,7 +86,7 @@
   justify-content: flex-start;
   gap: var(--app-space-xs);
   padding: var(--app-space-md) var(--app-space-sm) var(--app-space-md) 0;
-  border-right: 1px solid var(--app-border-strong);
+  border-right: var(--size-stroke-hairline) solid var(--app-border-strong);
 }
 
 .block-title-row {
@@ -163,11 +163,11 @@
 }
 
 .pager {
-  width: 28px;
-  height: 28px;
+  width: var(--px-28);
+  height: var(--px-28);
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--app-border-strong);
+  border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: var(--comp-kpi-radius);
   background: var(--app-bg-card);
   font-size: var(--app-size-md);
@@ -185,8 +185,8 @@
   cursor: not-allowed;
 }
 .chart-panel {
-  min-height: 240px;
-  border: 1.5px solid var(--app-border-subtle);
+  min-height: var(--px-240);
+  border: var(--size-stroke-thin) solid var(--app-border-subtle);
   border-radius: var(--comp-kpi-radius);
   background: var(--app-bg-card);
   padding: var(--app-space-sm) var(--app-space-md) var(--app-space-xs);
@@ -205,7 +205,7 @@
   flex-direction: column;
   gap: var(--app-space-sm);
   padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
-  border: 2px dashed var(--app-border-strong);
+  border: var(--size-stroke-base) dashed var(--app-border-strong);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
 }
@@ -215,9 +215,9 @@
   position: absolute;
   top: -10px;
   left: 50%;
-  width: 62px;
-  height: 20px;
-  border: 1px solid var(--app-border-strong);
+  width: var(--px-62);
+  height: var(--px-20);
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
   border-radius: var(--comp-kpi-radius);
   background: repeating-linear-gradient(
     90deg,
@@ -262,9 +262,9 @@
 }
 
 .mini-btn {
-  height: 28px;
+  height: var(--px-28);
   padding: 0 var(--app-space-sm);
-  border: 1px solid var(--app-border-strong);
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
   border-radius: var(--comp-kpi-radius);
   background: var(--app-bg-card);
   font-family: var(--app-font-card-title);
@@ -324,7 +324,7 @@
     align-items: center;
     padding-bottom: var(--app-space-sm);
     border-right: none;
-    border-bottom: 1px solid var(--app-border-subtle);
+    border-bottom: var(--size-stroke-hairline) solid var(--app-border-subtle);
   }
 
   .ledger__body {

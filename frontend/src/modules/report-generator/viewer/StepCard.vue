@@ -67,7 +67,7 @@ const duration = computed(() => {
 .rv-card {
   margin-bottom: var(--app-space-sm);
   background: var(--app-bg-card);
-  border: 2.5px solid var(--ink);
+  border: var(--size-stroke-sketch) solid var(--ink);
   border-radius: var(--app-radius-md);
   box-shadow: var(--app-shadow-sm);
 }
@@ -99,7 +99,7 @@ const duration = computed(() => {
 
 .rv-caret {
   flex: 0 0 auto;
-  width: 12px;
+  width: var(--px-12);
   text-align: center;
   font-size: var(--app-size-xs);
   color: var(--app-text-secondary);
@@ -108,10 +108,10 @@ const duration = computed(() => {
 .rv-card__no {
   display: inline-grid;
   place-items: center;
-  min-width: 26px;
+  min-width: var(--px-26);
   padding: 0 var(--app-space-xs);
   background: var(--app-highlight);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-heavy);
@@ -148,7 +148,7 @@ const duration = computed(() => {
   margin: var(--app-space-sm) 0;
   padding: var(--app-space-sm);
   background: var(--app-bg-card);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   font-family: var(--app-font-mono);
   font-size: var(--app-size-xs);
@@ -171,8 +171,8 @@ const duration = computed(() => {
 
 .rv-shot {
   display: block;
-  max-width: 200px;
-  border: 2px solid var(--ink);
+  max-width: var(--px-200);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
 }
 

@@ -8,5 +8,5 @@
 }
 
 .mcfg-search {
-  width: 248px;
+  width: var(--px-248);
 }

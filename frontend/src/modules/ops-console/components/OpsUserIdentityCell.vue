@@ -60,7 +60,7 @@ const initial = computed(() => (props.user.username || "?").slice(0, 1).toUpperC
 .ops-identity-cell__name {
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-semibold);
-  color: var(--color-blue-53);
+  color: var(--color-blue-53-s53-fill-ui);
   line-height: var(--app-line-height-tight);
 }
 

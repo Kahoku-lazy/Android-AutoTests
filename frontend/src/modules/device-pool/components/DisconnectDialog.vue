@@ -48,9 +48,9 @@ const emit = defineEmits<{
 .disconnect-warning {
   background: var(--app-status-warning-bg);
   color: var(--app-warning-text);
-  padding: 10px;
+  padding: var(--app-space-10);
   border-radius: var(--app-radius-sm);
   margin-top: var(--app-space-sm);
-  border: 1px solid var(--app-border-subtle);
+  border: var(--size-stroke-hairline) solid var(--app-border-subtle);
 }
 </style>

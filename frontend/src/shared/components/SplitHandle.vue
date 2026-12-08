@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .split-handle {
   position: relative;
-  width: 8px;
+  width: var(--px-8);
   flex-shrink: 0;
   cursor: col-resize;
   touch-action: none;
@@ -134,9 +134,9 @@ onBeforeUnmount(() => {
   top: 0;
   bottom: 0;
   left: 3px;
-  width: 2px;
+  width: var(--px-2);
 
-  background: var(--color-orange-76);
+  background: var(--color-orange-81-s20-fill-ui);
   transition: background var(--app-duration-fast) var(--app-ease);
 }
 .split-handle:hover::before,
@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
   background: var(--ink);
 }
 .split-handle:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: -2px;
 }
 

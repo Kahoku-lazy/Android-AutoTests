@@ -146,8 +146,8 @@ function onKeydown(e: KeyboardEvent) {
   --card-tilt: var(--kpi-tilt);
 
   transition:
-    transform var(--app-duration, 0.2s) var(--app-ease, ease),
-    box-shadow var(--app-duration, 0.2s) var(--app-ease, ease);
+    transform var(--app-duration) var(--app-ease),
+    box-shadow var(--app-duration) var(--app-ease);
 }
 
 .kpi-card--flat {
@@ -174,7 +174,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 .kpi-card:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 3px;
 }
 
@@ -188,10 +188,10 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card__pin {
   top: -7px;
   left: 50%;
-  width: 12px;
-  height: 12px;
+  width: var(--px-12);
+  height: var(--px-12);
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   background: var(--kpi-accent);
   transform: translateX(-50%);
   box-shadow: 1px 2px 0 0 var(--kpi-pin-shadow);
@@ -200,39 +200,39 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card__tape {
   top: -10px;
   left: 50%;
-  width: 64px;
-  height: 18px;
+  width: var(--px-64);
+  height: var(--px-18);
   transform: translateX(-50%) rotate(-2deg);
   opacity: 0.48;
-  border: 1px solid var(--kpi-tape-border);
+  border: var(--size-stroke-hairline) solid var(--kpi-tape-border);
   background: repeating-linear-gradient(
     90deg,
-    color-mix(in srgb, var(--kpi-accent) 70%, var(--color-white)),
-    color-mix(in srgb, var(--kpi-accent) 70%, var(--color-white)) 8px,
-    var(--kpi-accent) 8px,
-    var(--kpi-accent) 16px
+    color-mix(in srgb, var(--kpi-accent) 70%, var(--color-white-100-s00-fill-ui)),
+    color-mix(in srgb, var(--kpi-accent) 70%, var(--color-white-100-s00-fill-ui)) var(--px-8),
+    var(--kpi-accent) var(--px-8),
+    var(--kpi-accent) var(--px-16)
   );
 }
 
 .kpi-card--kpi {
   text-align: center;
-  padding: var(--app-space-md, 12px) var(--app-space-lg, 16px) var(--app-space-sm, 8px);
-  min-width: 120px;
+  padding: var(--app-space-md) var(--app-space-lg) var(--app-space-sm);
+  min-width: var(--px-120);
 }
 
 .kpi-card__shape {
-  width: 22px;
-  height: 22px;
-  margin: 0 auto 10px;
-  border: 2px solid var(--kpi-shape-border);
+  width: var(--px-22);
+  height: var(--px-22);
+  margin: 0 auto var(--app-space-10);
+  border: var(--size-stroke-base) solid var(--kpi-shape-border);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .kpi-card__shape-inner {
-  width: 6px;
-  height: 6px;
+  width: var(--px-6);
+  height: var(--px-6);
   background: var(--card-bg);
   border-radius: 1px;
 }
@@ -244,14 +244,14 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card__shape--triangle {
   clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
   border: none;
-  width: 24px;
-  height: 20px;
+  width: var(--px-24);
+  height: var(--px-20);
 }
 
 .kpi-card__shape--triangle .kpi-card__shape-inner {
-  width: 5px;
-  height: 5px;
-  margin-top: var(--app-space-xs, 4px);
+  width: var(--px-5);
+  height: var(--px-5);
+  margin-top: var(--app-space-xs);
 }
 
 .kpi-card__shape--square {
@@ -268,10 +268,10 @@ function onKeydown(e: KeyboardEvent) {
 
 .kpi-card--kpi .kpi-card__label {
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-md, 16px);
+  font-size: var(--app-size-md);
   font-weight: var(--app-font-weight-bold);
-  letter-spacing: 0.04em;
-  margin-bottom: 2px;
+  letter-spacing: var(--tracking-wide-md);
+  margin-bottom: var(--app-space-2);
 
   color: var(--app-text-primary);
   font-synthesis: weight;
@@ -279,7 +279,7 @@ function onKeydown(e: KeyboardEvent) {
 
 .kpi-card--kpi .kpi-card__value {
   font-family: var(--app-font-card-number);
-  font-size: var(--app-size-2xl, 28px);
+  font-size: var(--app-size-2xl);
   font-weight: var(--app-font-weight-heavy);
   line-height: 1.1;
 
@@ -297,26 +297,26 @@ function onKeydown(e: KeyboardEvent) {
 .kpi-card--entry {
   display: flex;
   flex-direction: column;
-  min-height: 142px;
+  min-height: var(--px-142);
   width: 100%;
-  padding: 14px 12px 10px;
+  padding: var(--app-space-14) var(--app-space-12) var(--app-space-10);
 }
 
 .kpi-card__head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--app-space-sm);
+  margin-bottom: var(--app-space-sm);
   min-width: 0;
 }
 
 .kpi-card__icon {
-  width: 26px;
-  height: 26px;
+  width: var(--px-26);
+  height: var(--px-26);
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--kpi-radius);
   background: var(--kpi-accent);
   color: var(--app-text-primary);
@@ -324,15 +324,15 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 .kpi-card__icon :deep(svg) {
-  width: 14px;
-  height: 14px;
+  width: var(--px-14);
+  height: var(--px-14);
   stroke: var(--ink);
   color: var(--app-text-primary);
 }
 
 .kpi-card__icon-fallback {
-  width: 10px;
-  height: 10px;
+  width: var(--px-10);
+  height: var(--px-10);
   background: var(--ink);
   opacity: 0.35;
 }
@@ -341,7 +341,7 @@ function onKeydown(e: KeyboardEvent) {
   flex: 1;
   min-width: 0;
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-lg, 20px);
+  font-size: var(--app-size-lg);
   font-weight: var(--app-font-weight-bold);
   font-synthesis: weight;
   color: var(--app-text-primary);
@@ -352,11 +352,11 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 .kpi-card__live {
-  width: 8px;
-  height: 8px;
+  width: var(--px-8);
+  height: var(--px-8);
   flex-shrink: 0;
   border-radius: 50%;
-  border: 2px solid var(--app-live);
+  border: var(--size-stroke-base) solid var(--app-live);
   background: var(--card-bg);
   animation: kpiLivePulse 1.5s ease-in-out infinite;
 }
@@ -378,19 +378,19 @@ function onKeydown(e: KeyboardEvent) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--app-space-xs);
   text-align: center;
-  padding: 0 4px;
+  padding: 0 var(--app-space-xs);
 }
 
 .kpi-card--entry .kpi-card__value,
 .kpi-card--entry .kpi-card__stat :deep(strong) {
   display: block;
   font-family: var(--app-font-card-number);
-  font-size: var(--app-size-42, 42px);
+  font-size: var(--app-size-42);
   font-weight: var(--app-font-weight-bold);
-  letter-spacing: -0.03em;
-  line-height: 1;
+  letter-spacing: var(--tracking-tighter);
+  line-height: var(--app-line-height-flat);
 
   background-image: linear-gradient(
     90deg,
@@ -404,7 +404,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 .kpi-card__stat :deep(small) {
-  font-size: var(--app-size-sm, 14px);
+  font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-status-success-text);
 }

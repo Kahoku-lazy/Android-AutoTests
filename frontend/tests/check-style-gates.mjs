@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs"
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -45,117 +45,17 @@ const DURATION_EXCEPTION = new Set(["1.4s", "1.5s"])
 
 const TOKENS = join(SRC, "shared/styles/tokens.css")
 
+const MATERIALS = join(SRC, "shared/styles/visual-materials.css")
+
 const MODULE_PREFIX_RE = /^--(ai|case|rg|di|wf|views)-/
 
-const PALETTE = new Set([
-  "--color-blue-27",
-  "--color-blue-42",
-  "--color-blue-53",
-  "--color-blue-60",
-  "--color-blue-62",
-  "--color-blue-64",
-  "--color-blue-68",
-  "--color-blue-68-s64",
-  "--color-blue-68-s64-a18",
-  "--color-blue-82",
-  "--color-blue-82-a10",
-  "--color-blue-82-a18",
-  "--color-blue-82-a30",
-  "--color-blue-82-a60",
-  "--color-blue-89",
-  "--color-cyan-40",
-  "--color-cyan-74",
-  "--color-cyan-74-a10",
-  "--color-cyan-74-a18",
-  "--color-cyan-74-a30",
-  "--color-green-23",
-  "--color-green-33",
-  "--color-green-49",
-  "--color-green-60-a60",
-  "--color-green-61",
-  "--color-green-87",
-  "--color-indigo-13",
-  "--color-indigo-13-a18",
-  "--color-indigo-13-a30",
-  "--color-indigo-35-a10",
-  "--color-indigo-35-a30",
-  "--color-indigo-46",
-  "--color-indigo-76",
-  "--color-indigo-76-a18",
-  "--color-indigo-84",
-  "--color-ink-05-a05",
-  "--color-ink-05-a10",
-  "--color-ink-05-a18",
-  "--color-ink-05-a06",
-  "--color-ink-05-a30",
-  "--color-ink-60",
-  "--color-ink-73",
-  "--color-lime-97",
-  "--color-ink-34",
-  "--color-ink-42",
-  "--color-ink-46",
-  "--color-ink-47",
-  "--color-ink-57",
-  "--color-ink-79",
-  "--color-lime-45",
-  "--color-lime-45-a10",
-  "--color-lime-94",
-  "--color-orange-26",
-  "--color-orange-32",
-  "--color-orange-32-a05",
-  "--color-orange-37",
-  "--color-orange-44",
-  "--color-orange-53",
-  "--color-orange-55-a10",
-  "--color-orange-55-a18",
-  "--color-orange-55-a60",
-  "--color-orange-63",
-  "--color-orange-64",
-  "--color-orange-76",
-  "--color-orange-77",
-  "--color-purple-47",
-  "--color-purple-56",
-  "--color-purple-73",
-  "--color-purple-74",
-  "--color-purple-87",
-  "--color-red-29",
-  "--color-red-46",
-  "--color-red-49",
-  "--color-red-69",
-  "--color-red-69-a05",
-  "--color-red-69-a10",
-  "--color-red-69-a30",
-  "--color-red-73",
-  "--color-red-83",
-  "--color-red-85",
-  "--color-red-95",
-  "--color-teal-29",
-  "--color-teal-30",
-  "--color-teal-38",
-  "--color-teal-49",
-  "--color-teal-49-a30",
-  "--color-teal-67",
-  "--color-violet-75",
-  "--color-violet-89",
-  "--color-violet-96",
-  "--color-white",
-  "--color-white-a30",
-  "--color-white-a60",
-  "--color-yellow-24",
-  "--color-yellow-27",
-  "--color-yellow-35",
-  "--color-yellow-53",
-  "--color-yellow-62",
-  "--color-yellow-63",
-  "--color-yellow-70",
-  "--color-yellow-79",
-  "--color-yellow-87",
-  "--color-yellow-94",
-])
+const PALETTE_CAP = 103
 
-const PALETTE_NAME_RE = /^--color-([a-z]+-\d{2}(-s\d{2})?(-a\d{2})?|white(-a\d{2})?)$/
+const MATERIAL_NAME_RE =
+  /^--(color-[a-z0-9-]+-ui|px-\d+(?:-\d+)?|rem-\d+|deg-[a-z0-9-]+|pct-\d+|lh-\d+(?:-\d+)?|tracking-[a-z-]+|ms-\d+|ease-[a-z]+|z-\d+|font-weight-\d+|font-family-[a-z0-9-]+)$/
 
-const SERIAL_NAME_RE = /-[0-9]$/
+const PALETTE_NAME_RE =
+  /^--color-(white|ink|red|orange|yellow|lime|green|teal|cyan|blue|indigo|violet|purple)-\d{2,3}-s\d{2,3}(-a\d{2})?-(bg|text|line|fill|shade|highlight|core|main|glow|particle|iris|reflection)-ui$/
 
 const COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i
 
@@ -318,13 +218,19 @@ for (const file of walk(SRC, CARRIER_EXTS)) {
 }
 
 const tokensCss = readFileSync(TOKENS, "utf8")
+const materialsCss = readFileSync(MATERIALS, "utf8")
 const tokenDecls = scanDeclarations(tokensCss)
-const declared = new Set(tokenDecls.map((d) => d.name))
+const materialDecls = scanDeclarations(materialsCss)
+const declared = new Set([...tokenDecls, ...materialDecls].map((d) => d.name))
 const hard = []
 const composites = []
 const colorSeen = new Map()
 
-for (const d of tokenDecls) {
+for (const d of materialDecls) {
+  if (!MATERIAL_NAME_RE.test(d.name))
+    hard.push(
+      `G15 素材库出现非数据名：${d.name} → 只放 --color-*-ui / --px-* / --rem-* / --lh-* / --tracking-* / --ms-* / --ease-* / --z-* / --font-weight-* / --font-family-*`,
+    )
   if (d.name.startsWith("--color-")) {
     if (!COLOR_RE.test(d.value)) {
       hard.push(`G1 ${d.name} 不是色值：${d.value}（第 ${d.line} 行）`)
@@ -334,41 +240,41 @@ for (const d of tokenDecls) {
     if (colorSeen.has(key))
       hard.push(`G1 同值重复：${d.name} 与 ${colorSeen.get(key)} 都是 ${d.value}`)
     else colorSeen.set(key, d.name)
-
-    if (!PALETTE.has(d.name))
-      hard.push(`G8 颜色原子不在调色板白名单：${d.name} → 复用调色板内最接近的原子，或先修订调色板`)
-    if (!PALETTE_NAME_RE.test(d.name)) hard.push(`G9 颜色原子命名不合调色板形状：${d.name}`)
-    if (SERIAL_NAME_RE.test(d.name)) hard.push(`G10 颜色原子命中序号兜底名：${d.name}`)
+    if (!PALETTE_NAME_RE.test(d.name))
+      hard.push(
+        `G9 颜色原子命名不合六段公式：${d.name} → --color-<色相>-<L>-s<S>[-a<alpha>]-<功能>-ui`,
+      )
     continue
   }
+  if (COLOR_RE.test(d.value)) hard.push(`G2 ${d.name} 直接写了色值 ${d.value}（第 ${d.line} 行）`)
+}
 
+for (const d of tokenDecls) {
+  if (d.name.startsWith("--color-")) {
+    hard.push(`G1 颜色原子只能声明在 visual-materials.css：${d.name}`)
+    continue
+  }
   if (COLOR_RE.test(d.value)) {
     hard.push(`G2 ${d.name} 直接写了色值 ${d.value}（第 ${d.line} 行）→ 应引用 var(--color-*)`)
     continue
   }
-
   if (EMBEDDED_COLOR_RE.test(d.value)) composites.push(`${d.name} = ${d.value}（第 ${d.line} 行）`)
-
   if (MODULE_PREFIX_RE.test(d.name) && !d.value.startsWith("var(")) {
     hard.push(`G3 ${d.name} 应引用主 token 原子，实际=${d.value}`)
   }
 }
 
-if (colorSeen.size > PALETTE.size)
-  hard.push(`G11 颜色原子 ${colorSeen.size} 个，超过调色板上限 ${PALETTE.size} 个`)
-if (colorSeen.size < PALETTE.size)
-  console.log(
-    "[style-gates] 调色板：在用 " +
-      colorSeen.size +
-      " / 上限 " +
-      PALETTE.size +
-      "（可继续下调上限）",
-  )
+if (colorSeen.size > PALETTE_CAP)
+  hard.push(`G11 颜色原子 ${colorSeen.size} 个，超过调色板上限 ${PALETTE_CAP} 个`)
+console.log(`[style-gates] 调色板：在用 ${colorSeen.size} / 上限 ${PALETTE_CAP}`)
 
 const refRe = /var\((--[a-zA-Z0-9-]+)/g
-let refMatch
-while ((refMatch = refRe.exec(tokensCss)) !== null) {
-  if (!declared.has(refMatch[1])) hard.push(`G4 引用了未声明的令牌 ${refMatch[1]} → 静默回退风险`)
+for (const css of [tokensCss, materialsCss]) {
+  refRe.lastIndex = 0
+  let refMatch
+  while ((refMatch = refRe.exec(css)) !== null) {
+    if (!declared.has(refMatch[1])) hard.push(`G4 引用了未声明的令牌 ${refMatch[1]} → 静默回退风险`)
+  }
 }
 
 const hard3 = []
@@ -517,7 +423,7 @@ for (const file of walk(SRC)) {
 }
 
 console.log(
-  `[style-gates] 批 2 · T0 主 token：声明 ${tokenDecls.length} 条 · 颜色原子 ${colorSeen.size} 个 · 复合值登记 ${composites.length} 条`,
+  `[style-gates] 批 2 · 素材库：声明 ${materialDecls.length} 条 · 颜色原子 ${colorSeen.size} 个 · 语义层：声明 ${tokenDecls.length} 条`,
 )
 if (composites.length) {
   console.log("[style-gates] 复合值（内嵌颜色，本期保留字面量并登记）：")
@@ -536,8 +442,8 @@ console.log(
   "[style-gates] 存量清单：场景名/模块名别名 " + legacy + " 条（变更 B 归位目标，只降不增）",
 )
 console.log(
-  "[style-gates] 批 2 通过：颜色原子唯一 + 调色板白名单（上限 " +
-    PALETTE.size +
+  "[style-gates] 批 2 通过：颜色原子唯一 + 六段公式（上限 " +
+    PALETTE_CAP +
     "）+ 非原子声明无纯色字面量 + 引用完整",
 )
 console.log(
@@ -551,13 +457,10 @@ console.log(
     moduleLiteralDecls.length,
 )
 if (consumption.length) {
-  console.log(
-    "[style-gates] 存量清单：消费位置裸色字面量 " +
-      consumption.length +
-      " 处（只降不增、未阻断；应改用 var(--color-*)）",
-  )
-  for (const c of consumption.slice(0, 10)) console.log("  " + c)
-  if (consumption.length > 10) console.log("  … 其余 " + (consumption.length - 10) + " 处")
+  console.error(`[style-gates] 批 3 硬门禁失败：令牌层外裸色字面量 ${consumption.length} 处`)
+  for (const c of consumption.slice(0, 40)) console.error("  " + c)
+  console.error("  → 改用 var(--color-*) 或对应令牌")
+  process.exit(1)
 }
 if (hard3.length) {
   console.error("[style-gates] 批 3 硬门禁失败：" + hard3.length + " 处")
@@ -609,22 +512,13 @@ if (violations.length === 0) {
   process.exit(1)
 }
 
-/* ───────── 批 5 · 令牌层边界（token-layer-split） ───────── */
-
-const TOKEN_PATH_RE = /^shared\/styles\/tokens(\.css|\/.+\.css)$/
-
-const strayLiterals = consumption.filter((c) => !TOKEN_PATH_RE.test(c.split(":")[0]))
-if (strayLiterals.length) {
-  console.error(`[style-gates] 批 5 失败：令牌层外出现 ${strayLiterals.length} 处字面量`)
-  for (const s of strayLiterals.slice(0, 40)) console.error("  " + s)
-  console.error("  → 真值只能写在 shared/styles/tokens.css 或 tokens/*.css；消费点请用 var()")
-  process.exit(1)
-}
+/* ───────── 批 5 · 令牌值登记（token-layer-split） ───────── */
 
 const TOKEN_VALUES = JSON.parse(readFileSync(join(FRONTEND, "tests/token-values.json"), "utf8"))
 const valueSet = new Set(TOKEN_VALUES)
 const COLOR_LITERAL_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g
 const tokenFiles = [
+  MATERIALS,
   join(SRC, "shared/styles/tokens.css"),
   ...readdirSync(join(SRC, "shared/styles/tokens"))
     .filter((f) => f.endsWith(".css"))
@@ -679,9 +573,7 @@ if (scopeProblems.length) {
   process.exit(1)
 }
 
-console.log(
-  `[style-gates] 批 5 通过：令牌层外字面量 0 · 令牌值已登记 ${valueSet.size} 个 · 模块令牌作用域合规`,
-)
+console.log(`[style-gates] 批 5 通过：令牌值已登记 ${valueSet.size} 个 · 模块令牌作用域合规`)
 
 /* ───────── 批 6 · 模块令牌全量自持（页根覆盖 / 模块内零真值） ───────── */
 
@@ -772,6 +664,75 @@ for (const [rel, count] of redeclared) {
     `modules/** 重定义了令牌变量（${rel}：${count} 处，基线 ${allowed}）——值应落在 shared/styles/tokens/{module}.css，模块内只用 var() 消费`,
   )
 }
+
+/* 批 6c · 模块令牌只覆盖差异值：与平台同值必须继承，不得重复声明 */
+
+const T0_VALUES = new Map([...materialDecls, ...tokenDecls].map((d) => [d.name, d.value]))
+
+function resolveTokenValue(value, scope = T0_VALUES, depth = 0) {
+  if (depth > 8) return value
+  return value.replace(/var\((--[a-zA-Z0-9-]+)\)/g, (all, name) => {
+    if (scope.has(name)) return resolveTokenValue(scope.get(name), scope, depth + 1)
+    if (T0_VALUES.has(name)) return resolveTokenValue(T0_VALUES.get(name), T0_VALUES, depth + 1)
+    return all
+  })
+}
+
+const sameValueOverrides = []
+for (const f of readdirSync(join(SRC, "shared/styles/tokens")).filter(
+  (n) => n.endsWith(".css") && n !== "sidebar.css",
+)) {
+  const rel = `shared/styles/tokens/${f}`
+  const css = readFileSync(join(SRC, "shared/styles/tokens", f), "utf8")
+  const declarations = scanDeclarations(css)
+  const moduleScope = new Map(declarations.map((d) => [d.name, d.value]))
+  for (const d of declarations) {
+    if (!T0_VALUES.has(d.name)) continue
+    const moduleValue = resolveTokenValue(d.value, moduleScope)
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim()
+    const t0Value = resolveTokenValue(T0_VALUES.get(d.name))
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim()
+    if (moduleValue === t0Value) {
+      sameValueOverrides.push(`${rel}:${d.line}  ${d.name} 与平台同值，应删除改为继承`)
+    }
+  }
+}
+if (sameValueOverrides.length) {
+  selfContainProblems.push(...sameValueOverrides)
+}
+
+/* 批 6d · 素材库之外不得出现原始颜色与裸 px */
+
+const rawOutsideMaterials = []
+for (const file of [
+  TOKENS,
+  ...readdirSync(join(SRC, "shared/styles/tokens"))
+    .filter((n) => n.endsWith(".css"))
+    .map((n) => join(SRC, "shared/styles/tokens", n)),
+  join(SRC, "style.css"),
+]) {
+  const rel = relOf(file)
+  readFileSync(file, "utf8")
+    .split(/\r?\n/)
+    .forEach((line, index) => {
+      if (/^\s*@/.test(line)) return
+      const code = line.replace(/\/\*[\s\S]*?\*\//g, "")
+      if (!code.trim() || code.trim().startsWith("//")) return
+      const colon = code.indexOf(":")
+      const declaration = colon === -1 ? "" : code.slice(colon + 1)
+      if (/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(declaration))
+        rawOutsideMaterials.push(`${rel}:${index + 1}  原始色值 → 移入 visual-materials.css`)
+      for (const m of code.matchAll(/\b(\d+(?:\.\d+)?)px\b/g)) {
+        if (m[1] !== "0")
+          rawOutsideMaterials.push(`${rel}:${index + 1}  ${m[0]} → 改用 var(--px-*)`)
+      }
+    })
+}
+if (rawOutsideMaterials.length) selfContainProblems.push(...rawOutsideMaterials)
 if (selfContainProblems.length) {
   console.error(`[style-gates] 批 6 硬门禁失败：${selfContainProblems.length} 处`)
   for (const p of selfContainProblems.slice(0, 40)) console.error("  " + p)
@@ -886,3 +847,237 @@ if (controlProblems.length) {
   process.exit(1)
 }
 console.log("[style-gates] 批 7 通过：控制类清单一致 · 接入文件已登记 · 图标键可读名齐全")
+
+/* ───────── 批 8 · 软口径字面量基线（按文件、只降不增） ───────── */
+
+const SOFT_GROUPS = [
+  ["spacing", /^(padding|margin|gap|row-gap|column-gap|top|right|bottom|left|inset)(-[a-z0-9]+)?$/],
+  ["size", /^(width|height|min-width|min-height|max-width|max-height|flex-basis)$/],
+  ["typography", /^(line-height|letter-spacing)$/],
+  ["border", /^(border(-[a-z]+)?-width|border-width|outline|outline-width|outline-offset)$/],
+  ["zIndex", /^z-index$/],
+]
+
+const SOFT_ALLOWED =
+  /^(0|0px|auto|100%|1fr|none|inherit|initial|unset|currentcolor|min-content|max-content|fit-content)$/i
+
+function stripVars(value) {
+  let out = ""
+  let i = 0
+  while (i < value.length) {
+    const start = value.indexOf("var(", i)
+    if (start === -1) {
+      out += value.slice(i)
+      break
+    }
+    out += value.slice(i, start)
+    let depth = 0
+    let j = start + 3
+    for (; j < value.length; j++) {
+      if (value[j] === "(") depth++
+      else if (value[j] === ")") {
+        depth--
+        if (depth === 0) break
+      }
+    }
+    i = j + 1
+  }
+  return out
+}
+
+function softCounts() {
+  const counts = {}
+  for (const file of walk(SRC)) {
+    const rel = relOf(file)
+    if (
+      rel.startsWith("shared/styles/tokens") ||
+      rel === "shared/styles/visual-materials.css" ||
+      rel === "style.css"
+    )
+      continue
+    const text = readFileSync(file, "utf8")
+    const blocks = rel.endsWith(".css") ? [{ css: text, startLine: 1 }] : styleBlocks(text)
+    for (const b of blocks) {
+      b.css.split(/\r?\n/).forEach((raw) => {
+        const line = raw.replace(/\/\*[\s\S]*?\*\//g, "")
+        const t = line.trim()
+        if (!t || t.startsWith("@") || t.startsWith("//") || t.startsWith("*")) return
+        for (const m of line.matchAll(/([a-zA-Z-]+)\s*:\s*([^;}]+)/g)) {
+          const prop = m[1].toLowerCase()
+          const group = SOFT_GROUPS.find(([, re]) => re.test(prop))
+          if (!group) continue
+          const value = m[2].trim().replace(/\s*!important\s*$/i, "")
+          if (!value || SOFT_ALLOWED.test(value)) continue
+          if (value.split(/\s+/).every((token) => SOFT_ALLOWED.test(token))) continue
+          if (!/\d/.test(value)) continue
+          if (
+            !/\d+(?:\.\d+)?px/.test(value) &&
+            (/%|vh|vw|vmin|vmax|fr/.test(value) || /^calc\(/.test(value))
+          )
+            continue
+          const stripped = stripVars(value)
+          if (!/\d/.test(stripped)) continue
+          if (group[0] !== "typography" && group[0] !== "zIndex") {
+            if (!/\d+(?:\.\d+)?(?:px|em)/.test(stripped)) continue
+          }
+          counts[rel] = counts[rel] || {}
+          counts[rel][group[0]] = (counts[rel][group[0]] || 0) + 1
+        }
+      })
+    }
+  }
+  return counts
+}
+
+const SOFT_BASELINE_PATH = join(FRONTEND, "tests/style-literal-baseline.json")
+const SOFT_CATEGORIES = SOFT_GROUPS.map(([name]) => name)
+
+function writeSoftBaseline(counts, force) {
+  let previous = { version: 1, files: {} }
+  try {
+    previous = JSON.parse(readFileSync(SOFT_BASELINE_PATH, "utf8"))
+  } catch {
+    previous = { version: 1, files: {} }
+  }
+  const files = {}
+  let refused = 0
+  for (const rel of Object.keys(counts).sort()) {
+    files[rel] = {}
+    for (const category of SOFT_CATEGORIES) {
+      const actual = counts[rel][category] || 0
+      const before = previous.files?.[rel]?.[category] || 0
+      if (!force && actual > before) {
+        files[rel][category] = before
+        refused += actual - before
+      } else {
+        files[rel][category] = actual
+      }
+    }
+  }
+  writeFileSync(SOFT_BASELINE_PATH, JSON.stringify({ version: 1, files }, null, 2) + "\n")
+  return { refused }
+}
+
+if (process.argv.includes("--update-baseline")) {
+  const counts = softCounts()
+  const { refused } = writeSoftBaseline(counts, process.argv.includes("--force"))
+  const total = Object.values(counts).reduce(
+    (s, c) => s + SOFT_CATEGORIES.reduce((n, k) => n + (c[k] || 0), 0),
+    0,
+  )
+  if (refused > 0) {
+    console.log(`[style-gates] 拒绝抬高基线 ${refused} 处（只降不增）；确需放宽请加 --force`)
+  }
+  console.log(
+    `[style-gates] 已写入软口径基线：${Object.keys(counts).length} 个文件 / ${total} 处 → tests/style-literal-baseline.json`,
+  )
+  process.exit(0)
+}
+
+const softViolations = []
+let softTotal = 0
+const actualSoft = softCounts()
+let baseline = { version: 1, files: {} }
+let baselineMissing = false
+try {
+  baseline = JSON.parse(readFileSync(SOFT_BASELINE_PATH, "utf8"))
+} catch {
+  baselineMissing = true
+}
+if (baselineMissing) {
+  console.error("[style-gates] 批 8 失败：缺少 tests/style-literal-baseline.json")
+  console.error("  → 先运行 node tests/check-style-gates.mjs --update-baseline 生成基线")
+  process.exit(1)
+}
+for (const rel of new Set([...Object.keys(actualSoft), ...Object.keys(baseline.files || {})])) {
+  const actual = actualSoft[rel] || {}
+  const base = (baseline.files || {})[rel] || {}
+  for (const cat of SOFT_CATEGORIES) {
+    const a = actual[cat] || 0
+    const b = base[cat] || 0
+    softTotal += a
+    if (a > b) softViolations.push(`批 8 软口径字面量新增 ${rel} [${cat}] ${b} → ${a}`)
+    else if (a < b) console.log(`[style-gates] 可下调基线 ${rel} [${cat}] ${b} → ${a}`)
+  }
+}
+if (softViolations.length) {
+  console.error(`[style-gates] 批 8 硬门禁失败：${softViolations.length} 处软口径新增`)
+  for (const v of softViolations.slice(0, 40)) console.error("  " + v)
+  console.error("  → 优先改用令牌；收口后运行 --update-baseline 下调基线")
+  process.exit(1)
+}
+console.log(`[style-gates] 批 8 通过：软口径字面量 ${softTotal} 处均在基线内（只降不增）`)
+
+/* ───────── 批 9 · 非令牌层自定义属性不得持有真值 ───────── */
+
+const customPropViolations = []
+for (const file of walk(SRC)) {
+  const rel = relOf(file)
+  if (
+    rel.startsWith("shared/styles/tokens") ||
+    rel === "shared/styles/visual-materials.css" ||
+    rel === "style.css"
+  )
+    continue
+  const text = readFileSync(file, "utf8")
+  const blocks = rel.endsWith(".css") ? [{ css: text, startLine: 1 }] : styleBlocks(text)
+  for (const b of blocks) {
+    for (const d of scanDeclarations(b.css)) {
+      if (!d.name.startsWith("--")) continue
+      const hasColor = /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(d.value)
+      const hasPx = /\b(?!0px)\d*\.?\d+px\b/i.test(d.value)
+      if (hasColor || hasPx) {
+        customPropViolations.push(
+          `${rel}:${d.line}  ${d.name} = ${d.value.trim().replace(/\s+/g, " ")}`,
+        )
+      }
+    }
+  }
+}
+if (customPropViolations.length) {
+  console.error(
+    `[style-gates] 批 9 硬门禁失败：${customPropViolations.length} 处自定义属性持有真值`,
+  )
+  for (const v of customPropViolations.slice(0, 40)) console.error("  " + v)
+  console.error("  → 真值移入令牌层，消费处只写 var()/calc()/color-mix() 派生式")
+  process.exit(1)
+}
+console.log("[style-gates] 批 9 通过：非令牌层自定义属性无颜色/px 真值")
+
+/* ───────── 批 10 · 脚本侧颜色只允许出现在图表色表白名单 ───────── */
+
+const TS_COLOR_WHITELIST = new Set([
+  "modules/dashboard/helpers/chartTheme.ts",
+  "modules/bug-manager/helpers/bugDistribution.ts",
+  "modules/task-list/helpers/task-stats.ts",
+  "shared/helpers/report-html.ts",
+])
+
+const scriptColorViolations = []
+for (const file of walk(SRC, [".ts", ".js", ".vue"])) {
+  const rel = relOf(file)
+  if (TS_COLOR_WHITELIST.has(rel)) continue
+  const text = readFileSync(file, "utf8")
+  if (rel.endsWith(".vue")) {
+    for (const script of text.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) {
+      for (const m of script[1].matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g)) {
+        scriptColorViolations.push(`${rel}  <script>  ${m[0]}`)
+      }
+    }
+    continue
+  }
+  text.split(/\r?\n/).forEach((line, index) => {
+    for (const m of line.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g)) {
+      scriptColorViolations.push(`${rel}:${index + 1}  ${m[0]}`)
+    }
+  })
+}
+if (scriptColorViolations.length) {
+  console.error(`[style-gates] 批 10 硬门禁失败：${scriptColorViolations.length} 处脚本色值`)
+  for (const v of scriptColorViolations.slice(0, 40)) console.error("  " + v)
+  console.error(
+    "  → 色值登记到令牌层并以 var() 引用；图表色表只允许 3 个白名单文件，沙箱文档外壳 1 个；.vue 的 <script> 同样计入",
+  )
+  process.exit(1)
+}
+console.log("[style-gates] 批 10 通过：脚本色值仅存在于 3 个图表色表 + 1 个沙箱文档外壳")

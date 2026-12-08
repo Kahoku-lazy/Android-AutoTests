@@ -47,7 +47,7 @@ const icon = computed(() => (known.value && props.status ? STATUS_ICONS[props.st
   align-items: center;
   gap: var(--app-space-xs);
   padding: 0 var(--app-space-xs);
-  border: 2px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  border: var(--size-stroke-base) solid color-mix(in srgb, var(--ink) 32%, transparent);
   border-radius: var(--comp-kpi-radius);
   background: var(--app-bg-subtle);
   color: var(--app-text-secondary);
@@ -59,7 +59,7 @@ const icon = computed(() => (known.value && props.status ? STATUS_ICONS[props.st
 
 .activity-status__icon {
   font-weight: var(--app-font-weight-heavy);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
 }
 
 .activity-status.is-success {

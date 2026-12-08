@@ -27,6 +27,6 @@ const { container } = useECharts(buildOption, () => [props.items])
 <style scoped>
 .workflow-progress-chart {
   width: 100%;
-  min-height: 220px;
+  min-height: var(--px-220);
 }
 </style>

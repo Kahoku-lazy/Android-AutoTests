@@ -119,7 +119,7 @@ async function onTrigger(payload: EvalTriggerPayload) {
   align-items: center;
   gap: var(--app-space-md);
   width: 100%;
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   padding: var(--app-space-sm) var(--app-space-md);

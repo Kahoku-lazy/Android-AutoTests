@@ -152,7 +152,7 @@ defineExpose({ closeDialog })
 }
 
 .ks-module {
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   padding: var(--app-space-md);
@@ -177,7 +177,7 @@ defineExpose({ closeDialog })
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-semibold);
   color: var(--app-text-secondary);
-  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 24%, transparent);
   border-radius: var(--app-radius-sm);
   padding: 0 var(--app-space-xs);
 }

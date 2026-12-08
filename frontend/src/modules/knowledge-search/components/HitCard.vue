@@ -22,7 +22,7 @@ defineProps<{ hit: KnowledgeHit }>()
 
 <style scoped>
 .ks-hit {
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   padding: var(--app-space-md);
@@ -41,7 +41,7 @@ defineProps<{ hit: KnowledgeHit }>()
 }
 
 .ks-hit__base {
-  border: 1px solid var(--c-case);
+  border: var(--size-stroke-hairline) solid var(--c-case);
   border-radius: var(--app-radius-sm);
   color: var(--app-text-primary);
   font-weight: var(--app-font-weight-bold);
@@ -50,7 +50,7 @@ defineProps<{ hit: KnowledgeHit }>()
 
 .ks-hit__source {
   font-family: var(--app-font-mono, monospace);
-  max-width: 260px;
+  max-width: var(--px-260);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

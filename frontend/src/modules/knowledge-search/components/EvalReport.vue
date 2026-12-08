@@ -179,8 +179,8 @@ function onSelect(row: EvalQuery) {
 }
 
 .ks-report__bar {
-  height: 8px;
-  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  height: var(--px-8);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 24%, transparent);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
   overflow: hidden;
@@ -212,7 +212,7 @@ function onSelect(row: EvalQuery) {
 }
 
 .ks-report__detail {
-  border: 1px solid var(--c-case);
+  border: var(--size-stroke-hairline) solid var(--c-case);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   padding: var(--app-space-md);
@@ -246,7 +246,7 @@ function onSelect(row: EvalQuery) {
   word-break: break-word;
   font-size: var(--app-size-xs);
   color: var(--app-text-secondary);
-  border-left: 2px solid var(--c-case);
+  border-left: var(--size-stroke-base) solid var(--c-case);
   padding-left: var(--app-space-sm);
 }
 

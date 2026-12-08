@@ -146,24 +146,24 @@ function onFile(event: Event) {
 }
 
 .sheet-field--group {
-  min-width: 292px;
+  min-width: var(--px-292);
 }
 
 .sheet-field--grow {
   flex: 1 1 260px;
-  min-width: 220px;
+  min-width: var(--px-220);
 }
 
 .sheet-select {
-  width: 168px;
+  width: var(--px-168);
 }
 
 .sheet-count {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: var(--px-36);
   padding: 0 var(--app-space-sm);
-  border: 1.5px solid var(--ink);
+  border: var(--size-stroke-thin) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
   font-family: var(--app-font-mono);

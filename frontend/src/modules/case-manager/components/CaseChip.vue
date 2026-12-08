@@ -22,13 +22,13 @@ withDefaults(
 .case-chip {
   display: inline-flex;
   align-items: center;
-  padding: 1px var(--app-space-xs);
-  border: 1.5px solid var(--ink);
+  padding: var(--px-1) var(--app-space-xs);
+  border: var(--size-stroke-thin) solid var(--ink);
   border-radius: var(--app-radius-sm);
   color: var(--ink);
   font-size: var(--app-size-md);
   font-weight: var(--app-font-weight-regular);
-  line-height: 1.4;
+  line-height: var(--app-line-height-snug);
   white-space: nowrap;
 }
 
@@ -41,15 +41,15 @@ withDefaults(
 }
 
 .case-chip--p2 {
-  background: color-mix(in srgb, var(--c-case) 32%, var(--color-lime-97));
+  background: color-mix(in srgb, var(--c-case) 32%, var(--color-lime-94-s48-fill-ui));
 }
 
 .case-chip--system {
-  background: color-mix(in srgb, var(--c-workflow) 30%, var(--color-lime-97));
+  background: color-mix(in srgb, var(--c-workflow) 30%, var(--color-lime-94-s48-fill-ui));
 }
 
 .case-chip--business {
-  background: color-mix(in srgb, var(--c-element) 24%, var(--color-lime-97));
+  background: color-mix(in srgb, var(--c-element) 24%, var(--color-lime-94-s48-fill-ui));
 }
 
 .case-chip--steps {

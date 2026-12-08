@@ -330,8 +330,8 @@ async function openReport(task: TaskRecord) {
   --sp-color: var(--app-border-strong);
   display: inline-flex;
   align-items: center;
-  padding: 0 10px;
-  border: 1.5px solid color-mix(in srgb, var(--sp-color) 75%, transparent);
+  padding: 0 var(--app-space-10);
+  border: var(--size-stroke-thin) solid color-mix(in srgb, var(--sp-color) 75%, transparent);
   border-radius: var(--app-radius-pill);
   background: linear-gradient(
     180deg,
@@ -373,7 +373,7 @@ async function openReport(task: TaskRecord) {
   gap: var(--app-space-xs);
   max-width: 100%;
   padding: 0 var(--app-space-sm);
-  border: 1.5px solid color-mix(in srgb, var(--cp-color) 70%, var(--ink));
+  border: var(--size-stroke-thin) solid color-mix(in srgb, var(--cp-color) 70%, var(--ink));
   border-radius: var(--app-radius-sm);
   background: linear-gradient(
     135deg,
@@ -388,9 +388,9 @@ async function openReport(task: TaskRecord) {
 
 .creator-tag__dot {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  width: var(--px-8);
+  height: var(--px-8);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 55%, transparent);
   border-radius: 50%;
   background: var(--cp-color);
 }

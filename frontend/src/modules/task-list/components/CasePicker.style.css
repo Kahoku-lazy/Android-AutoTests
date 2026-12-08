@@ -25,8 +25,8 @@
 }
 
 .case-picker__picked {
-  padding: 1px var(--app-space-sm);
-  border: 1.5px solid color-mix(in srgb, var(--c-case) 75%, transparent);
+  padding: var(--px-1) var(--app-space-sm);
+  border: var(--size-stroke-thin) solid color-mix(in srgb, var(--c-case) 75%, transparent);
   border-radius: var(--app-radius-pill);
   background: color-mix(in srgb, var(--c-case) 18%, var(--app-bg-card));
   font-size: var(--app-size-xs);
@@ -40,7 +40,7 @@
   gap: var(--app-space-sm);
   margin: 0;
   padding: var(--app-space-xs) var(--app-space-sm);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: color-mix(in srgb, var(--c-dashboard) 22%, var(--app-bg-card));
   font-size: var(--app-size-xs);
@@ -74,11 +74,11 @@
 .case-picker__rail {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  max-height: 320px;
+  gap: var(--app-space-2);
+  max-height: var(--px-320);
   overflow-y: auto;
   padding: var(--app-space-xs);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
 }
@@ -88,9 +88,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--app-space-xs);
-  min-height: 30px;
+  min-height: var(--px-30);
   padding: 0 var(--app-space-sm);
-  border: 2px solid transparent;
+  border: var(--size-stroke-base) solid transparent;
   border-radius: 2px;
   background: transparent;
   font-family: inherit;
@@ -136,7 +136,7 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
 }
@@ -146,7 +146,7 @@
   align-items: center;
   gap: var(--app-space-sm);
   padding: var(--app-space-xs) var(--app-space-sm);
-  border-bottom: 1px solid var(--app-border-subtle);
+  border-bottom: var(--size-stroke-hairline) solid var(--app-border-subtle);
   background: var(--app-bg-subtle);
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
@@ -162,7 +162,7 @@
 
 .case-picker__list {
   flex: 1 1 auto;
-  max-height: 320px;
+  max-height: var(--px-320);
   overflow-y: auto;
   padding: var(--app-space-xs);
 }
@@ -176,7 +176,7 @@
   align-items: center;
   gap: var(--app-space-sm);
   padding: var(--app-space-xs) var(--app-space-sm) var(--app-space-xs);
-  border-bottom: 1px solid var(--app-border-subtle);
+  border-bottom: var(--size-stroke-hairline) solid var(--app-border-subtle);
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
 }
@@ -214,10 +214,10 @@
 
 .case-picker__row input {
   flex: none;
-  width: 16px;
-  height: 16px;
-  margin: 2px 0 0;
-  border: 2px solid var(--ink);
+  width: var(--px-16);
+  height: var(--px-16);
+  margin: var(--app-space-2) 0 0;
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   appearance: none;
@@ -235,11 +235,11 @@
   color: var(--ink);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-heavy);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
 }
 
 .case-picker__row input:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -257,7 +257,7 @@
   flex: none;
   margin-top: 1px;
   padding: 0 var(--app-space-xs);
-  border: 1px solid var(--app-border-strong);
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
   border-radius: 2px;
   background: var(--app-bg-subtle);
   color: var(--app-text-secondary);

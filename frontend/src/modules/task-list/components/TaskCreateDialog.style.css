@@ -18,9 +18,9 @@
 
 .task-create__input {
   width: 100%;
-  min-height: 34px;
+  min-height: var(--px-34);
   padding: 0 var(--app-space-sm);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--app-text-primary);
@@ -29,7 +29,7 @@
 }
 
 .task-create__input:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -39,7 +39,7 @@
   align-items: flex-start;
   gap: var(--app-space-sm);
   padding: var(--app-space-lg);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-subtle);
 }
@@ -77,16 +77,16 @@
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
 }
 
 .task-create__seg-btn {
-  min-height: 34px;
+  min-height: var(--px-34);
   padding: 0 var(--app-space-sm);
   border: 0;
-  border-right: 2px solid var(--ink);
+  border-right: var(--size-stroke-base) solid var(--ink);
   background: transparent;
   color: var(--ink);
   font-family: inherit;
@@ -109,13 +109,13 @@
 }
 
 .task-create__seg-btn:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: -4px;
 }
 
 .task-create__summary {
   padding: var(--app-space-sm) var(--app-space-md);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-subtle);
 }
@@ -138,7 +138,7 @@
 .task-create__summary-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--app-space-2);
   margin: 0;
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
@@ -149,7 +149,7 @@
 .task-create__summary-note {
   margin: var(--app-space-sm) 0 0;
   padding-top: var(--app-space-sm);
-  border-top: 1px solid var(--app-border-subtle);
+  border-top: var(--size-stroke-hairline) solid var(--app-border-subtle);
   color: var(--app-text-tertiary);
   font-size: var(--app-size-xs);
   line-height: var(--app-line-height-snug);
@@ -160,7 +160,7 @@
   flex-direction: column;
   gap: var(--app-space-md);
   padding: var(--app-space-lg);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-subtle);
 }
@@ -183,9 +183,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  min-height: 30px;
+  min-height: var(--px-30);
   padding: 0 var(--app-space-md);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--ink);
@@ -199,14 +199,14 @@
 }
 
 .task-create__pick:focus-within {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
 .task-create__file {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--px-1);
+  height: var(--px-1);
   opacity: 0;
   pointer-events: none;
 }

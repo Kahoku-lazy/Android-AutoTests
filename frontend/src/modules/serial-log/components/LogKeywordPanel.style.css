@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: var(--app-space-md);
   padding: var(--app-space-md) var(--app-space-lg);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: var(--size-stroke-base) solid var(--ink);
   background: var(--app-bg-subtle);
   flex-wrap: wrap;
 }
@@ -27,19 +27,19 @@
 }
 .sl-cat-body {
   padding: var(--app-space-md) var(--app-space-lg) var(--app-space-lg);
-  min-height: 200px;
+  min-height: var(--px-200);
 }
 
 .sl-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--app-space-xs);
-  padding: 6px 12px;
+  padding: var(--app-space-6) var(--app-space-12);
   border-radius: var(--app-radius-sm);
 
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   cursor: pointer;
   font-family: inherit;
   box-shadow: 2px 2px 0 var(--ink);
@@ -114,15 +114,15 @@
 .lk-id {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--app-space-10);
 }
 .lk-badge {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--ink);
+  width: var(--px-30);
+  height: var(--px-30);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 50%;
   font-size: var(--app-size-sm);
   background: color-mix(in srgb, var(--c-device) 28%, var(--app-bg-card));
@@ -149,7 +149,7 @@
 }
 
 .lk-scope {
-  width: 180px;
+  width: var(--px-180);
   flex-shrink: 0;
 }
 .lk-count {
@@ -173,8 +173,8 @@
   gap: var(--app-space-xs);
 }
 .lk-action {
-  padding: 4px 10px;
-  border: 2px solid var(--ink);
+  padding: var(--app-space-xs) var(--app-space-10);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
   color: var(--app-text-primary);
@@ -197,15 +197,15 @@
 
 .lk-hintbar {
   display: flex;
-  gap: 8px;
+  gap: var(--app-space-sm);
   align-items: flex-start;
   margin-top: var(--app-space-md);
-  padding: 10px 12px;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  padding: var(--app-space-10) var(--app-space-12);
+  border: var(--size-stroke-thin) solid color-mix(in srgb, var(--ink) 22%, transparent);
   border-radius: 3px;
   background: var(--app-bg-subtle);
   font-size: var(--app-size-sm);
-  line-height: 1.55;
+  line-height: var(--app-line-height-loose);
 }
 .lk-origin-dim {
   color: var(--app-text-secondary);

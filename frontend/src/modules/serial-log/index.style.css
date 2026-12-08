@@ -17,7 +17,7 @@
 .serial-log-section {
   flex-shrink: 0;
   background: var(--app-bg-card);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-md);
   box-shadow: var(--app-shadow-sm);
   overflow: hidden;
@@ -29,7 +29,7 @@
   gap: var(--app-space-md);
   padding: var(--app-space-md) var(--app-space-lg);
   background: var(--app-bg-subtle);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: var(--size-stroke-base) solid var(--ink);
 }
 
 .serial-log-section__body {

@@ -188,7 +188,7 @@ function handleCancel() {
 .net-form-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--app-space-6);
 }
 
 .net-label {

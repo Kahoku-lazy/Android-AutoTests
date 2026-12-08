@@ -12,7 +12,7 @@ export const PAGE_HEADER: DevicePageHeader = {
   title: "设备管理",
   subtitle: "扫描、连接、锁定 Android 设备",
   icon: "smartphone",
-  iconGradient: "linear-gradient(135deg,#95D5B2,#52b788)",
+  iconGradient: "linear-gradient(135deg, var(--comp-device-icon-from), var(--comp-device-icon-to))",
 }
 
 export const FILTER_TABS: FilterTabConfig[] = [

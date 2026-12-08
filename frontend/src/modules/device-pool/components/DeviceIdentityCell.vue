@@ -44,9 +44,9 @@ const address = computed(() => deviceAddress(props.device))
 .dev-id {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--app-space-10);
   min-width: 0;
-  padding-left: 2px;
+  padding-left: var(--app-space-2);
   text-align: left;
 }
 
@@ -55,9 +55,9 @@ const address = computed(() => deviceAddress(props.device))
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border: 2px solid var(--ink);
+  width: var(--px-32);
+  height: var(--px-32);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 50%;
   color: var(--app-nav-text);
   background: color-mix(in srgb, var(--c-device) 24%, var(--app-bg-card));
@@ -81,10 +81,10 @@ const address = computed(() => deviceAddress(props.device))
   position: absolute;
   right: -2px;
   bottom: -2px;
-  width: 9px;
-  height: 9px;
+  width: var(--px-9);
+  height: var(--px-9);
   border-radius: 50%;
-  border: 2px solid var(--app-bg-card);
+  border: var(--size-stroke-base) solid var(--app-bg-card);
   background: var(--app-status-success);
 }
 
@@ -101,7 +101,7 @@ const address = computed(() => deviceAddress(props.device))
 }
 
 .dev-id__model {
-  margin: 0 0 4px;
+  margin: 0 0 var(--app-space-xs);
   font-weight: var(--app-font-weight-heavy);
   font-size: var(--app-size-sm);
   line-height: var(--app-line-height-tight);
@@ -114,7 +114,7 @@ const address = computed(() => deviceAddress(props.device))
 .dev-id__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: var(--app-space-xs) var(--app-space-10);
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-semibold);
   color: var(--app-text-secondary);
@@ -126,8 +126,8 @@ const address = computed(() => deviceAddress(props.device))
   font-weight: var(--app-font-weight-bold);
   color: var(--app-nav-text);
   background: var(--app-bg-subtle);
-  border: 1px solid var(--app-border-light);
+  border: var(--size-stroke-hairline) solid var(--app-border-light);
   border-radius: var(--app-radius-sm);
-  padding: 1px 6px;
+  padding: var(--px-1) var(--app-space-6);
 }
 </style>

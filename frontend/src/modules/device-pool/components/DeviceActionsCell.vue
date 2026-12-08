@@ -62,13 +62,13 @@ function onCommand(command: string) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--app-space-6);
 }
 
 .act-pill {
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
-  padding: 4px 12px;
+  padding: var(--app-space-xs) var(--app-space-12);
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
   line-height: var(--app-line-height-tight);
@@ -94,18 +94,18 @@ function onCommand(command: string) {
 }
 
 .act-more {
-  width: 26px;
-  height: 26px;
+  width: var(--px-26);
+  height: var(--px-26);
   padding: 0;
   display: grid;
   place-items: center;
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 50%;
   background: var(--app-bg-card);
   color: var(--app-text-primary);
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
   box-shadow: 2px 2px 0 0 var(--ink);
   transition:
     transform var(--app-duration-fast) var(--app-ease),

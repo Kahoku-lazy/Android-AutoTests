@@ -151,7 +151,7 @@ onMounted(async () => {
   gap: var(--app-space-sm);
   padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
   background: var(--app-bg-card);
-  border: 2px solid var(--color-indigo-13-a18);
+  border: var(--size-stroke-base) solid var(--color-indigo-13-s09-a18-fill-ui);
   border-radius: 2px;
   box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
   transition:
@@ -163,8 +163,8 @@ onMounted(async () => {
   position: absolute;
   top: -6px;
   left: 50%;
-  width: 12px;
-  height: 12px;
+  width: var(--px-12);
+  height: var(--px-12);
   border-radius: 50%;
   background: var(--assistant-marker);
   box-shadow: 0 0 0 3px var(--app-bg-card);
@@ -204,9 +204,9 @@ onMounted(async () => {
 .assistant-card__avatar,
 .assistant-card__swatch {
   flex: none;
-  width: 88px;
-  height: 88px;
-  border: 2.5px solid var(--ink);
+  width: var(--px-88);
+  height: var(--px-88);
+  border: var(--size-stroke-sketch) solid var(--ink);
   border-radius: 50%;
 }
 
@@ -242,9 +242,9 @@ onMounted(async () => {
 }
 
 .assistant-card__action {
-  min-height: 30px;
+  min-height: var(--px-30);
   padding: 0 var(--app-space-sm);
-  border: 1.5px solid var(--color-indigo-13-a18);
+  border: var(--size-stroke-thin) solid var(--color-indigo-13-s09-a18-fill-ui);
   border-radius: 2px;
   background: transparent;
   color: var(--ink);
@@ -277,7 +277,7 @@ onMounted(async () => {
 }
 
 .assistant-card__action:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -291,7 +291,7 @@ onMounted(async () => {
   gap: var(--app-space-sm);
   padding: var(--app-space-xl);
   background: var(--app-bg-card);
-  border: 2px solid var(--color-indigo-13-a18);
+  border: var(--size-stroke-base) solid var(--color-indigo-13-s09-a18-fill-ui);
   border-radius: var(--app-radius-md);
   transition:
     transform var(--app-duration) var(--app-ease),
@@ -303,16 +303,20 @@ onMounted(async () => {
   position: absolute;
   top: -12px;
   left: 50%;
-  width: 88px;
-  height: 26px;
+  width: var(--px-88);
+  height: var(--px-26);
   border-radius: 2px;
-  background: color-mix(in srgb, var(--assistant-marker) 22%, var(--color-white));
+  background: color-mix(in srgb, var(--assistant-marker) 22%, var(--color-white-100-s00-fill-ui));
   pointer-events: none;
   transform: translateX(-50%) rotate(-2deg);
 }
 
 .sop-card:hover {
-  border-color: color-mix(in srgb, var(--assistant-marker) 40%, var(--color-indigo-13-a18));
+  border-color: color-mix(
+    in srgb,
+    var(--assistant-marker) 40%,
+    var(--color-indigo-13-s09-a18-fill-ui)
+  );
   box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
   transform: rotate(0deg) translate(-2px, -2px);
 }
@@ -352,10 +356,10 @@ onMounted(async () => {
   flex: none;
   align-items: center;
   justify-content: center;
-  min-width: 56px;
-  height: 26px;
+  min-width: var(--px-56);
+  height: var(--px-26);
   padding: 0 var(--app-space-sm);
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 22%, transparent);
   border-radius: 5px;
   color: var(--ink);
   font-family: inherit;
@@ -391,7 +395,7 @@ onMounted(async () => {
 }
 
 .sop-card__action:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -400,8 +404,8 @@ onMounted(async () => {
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: 1px var(--app-space-xs);
-  border: 1.5px dashed var(--ink);
+  padding: var(--px-1) var(--app-space-xs);
+  border: var(--size-stroke-thin) dashed var(--ink);
   border-radius: 2px;
   background: color-mix(in srgb, var(--c-dashboard) 32%, var(--app-tint-base));
   color: var(--ink);

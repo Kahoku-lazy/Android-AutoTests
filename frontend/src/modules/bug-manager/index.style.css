@@ -65,11 +65,11 @@
 }
 
 .table-toolbar :deep(.doodle-btn.bug-sync-btn) {
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--c-element) 52%, var(--color-lime-97)),
+    color-mix(in srgb, var(--c-element) 52%, var(--color-lime-94-s48-fill-ui)),
     var(--c-element)
   );
   color: var(--app-text-primary);
@@ -152,7 +152,7 @@
 }
 
 .bug-task-id:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: var(--size-stroke-base) solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -170,7 +170,7 @@
 }
 
 .bug-table :deep(.doodle-btn) {
-  min-height: 32px;
+  min-height: var(--px-32);
   padding: 0 var(--app-space-sm);
   font-size: var(--app-size-sm);
 }

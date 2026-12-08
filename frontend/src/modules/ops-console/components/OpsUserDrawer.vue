@@ -200,7 +200,7 @@ const roleHint = computed(() => {
   padding: 0 var(--ops-chip-pad-x);
   border: var(--ops-stroke-strong) solid var(--ink);
   border-radius: var(--radius-rect);
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-regular);
   box-shadow: none;
@@ -236,7 +236,7 @@ const roleHint = computed(() => {
 
 .ops-detail .ops-actions :deep(.doodle-btn:disabled) {
   border-color: var(--hairline-soft);
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   color: var(--app-text-secondary);
 }
 

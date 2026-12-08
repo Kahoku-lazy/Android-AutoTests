@@ -1,6 +1,6 @@
 .ops-workbench :deep(.sketch-sheet) {
   box-shadow: none;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
 }
 
 .ops-workbench :deep(.el-table th.el-table__cell) {
@@ -82,7 +82,7 @@
 }
 
 .ops-workbench .ops-row-actions :deep(.doodle-btn:focus-visible) {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 

@@ -24,7 +24,7 @@ defineProps<{
 .bug-id {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--app-space-10);
   min-width: 0;
   text-align: left;
 }
@@ -33,9 +33,9 @@ defineProps<{
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--ink);
+  width: var(--px-30);
+  height: var(--px-30);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 50%;
   font-size: var(--app-size-sm);
   background: color-mix(in srgb, var(--c-runner) 30%, var(--app-bg-card));

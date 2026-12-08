@@ -2,14 +2,14 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-left: 1.5px solid var(--app-border-strong);
+  border-left: var(--size-stroke-thin) solid var(--app-border-strong);
 }
 
 .session-reports__head {
   display: flex;
   gap: var(--app-space-sm);
   padding: var(--app-space-sm);
-  border-bottom: 1.5px solid var(--app-border-strong);
+  border-bottom: var(--size-stroke-thin) solid var(--app-border-strong);
 }
 
 .session-reports__head strong {
@@ -24,11 +24,11 @@
 
 .session-report-x {
   margin-left: auto;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--app-border-strong);
+  width: var(--px-24);
+  height: var(--px-24);
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   cursor: pointer;
 }
 
@@ -54,9 +54,9 @@
 }
 
 .report-dot {
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--ink);
+  width: var(--px-8);
+  height: var(--px-8);
+  border: var(--size-stroke-hairline) solid var(--ink);
   border-radius: 50%;
   background: var(--assistant-marker);
 }
@@ -69,11 +69,11 @@
 .report-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--app-space-2);
   padding: var(--app-space-xs);
-  border: 1px solid var(--app-border-strong);
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-white-100-s00-fill-ui);
   text-align: left;
   cursor: pointer;
 }

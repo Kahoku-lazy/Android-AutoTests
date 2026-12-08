@@ -153,6 +153,6 @@ const { container } = useECharts(buildOption, () => [
 .model-line-chart {
   width: 100%;
   flex: 1;
-  min-height: 220px;
+  min-height: var(--px-220);
 }
 </style>

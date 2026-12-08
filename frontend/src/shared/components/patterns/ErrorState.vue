@@ -24,7 +24,7 @@ defineEmits(["retry"])
   padding: var(--app-space-sm) var(--app-space-lg);
   margin: 0 var(--app-space-lg);
   background: var(--app-error-bg);
-  border: 2px solid var(--app-status-danger);
+  border: var(--size-stroke-base) solid var(--app-status-danger);
   border-radius: var(--app-radius-md);
   font-size: var(--app-size-sm);
   color: var(--app-status-danger-text);
@@ -34,7 +34,7 @@ defineEmits(["retry"])
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-bold);
   padding: var(--app-space-xs) var(--app-space-md);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
   color: var(--app-text-primary);

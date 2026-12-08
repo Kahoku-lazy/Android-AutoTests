@@ -11,7 +11,8 @@ export const PAGE_HEADER = {
 
   icon: "layout-dashboard" as const,
 
-  iconGradient: "linear-gradient(135deg, var(--color-yellow-70), var(--color-orange-63))",
+  iconGradient:
+    "linear-gradient(135deg, var(--color-yellow-70-s96-fill-ui), var(--color-orange-63-s84-fill-ui))",
 }
 
 export interface DashboardViewState extends UseDashboardStatsReturn {

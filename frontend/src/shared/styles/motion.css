@@ -1,21 +1,3 @@
-.wb-shell .wb-btn.wb-btn--sunset.el-button,
-.wb-shell .el-button.wb-btn.wb-btn--sunset {
-  --el-button-bg-color: #f0c090;
-  --el-button-border-color: #d8a870;
-  --el-button-text-color: #fff;
-  --el-button-hover-bg-color: #f5cda0;
-  --el-button-hover-text-color: #fff;
-  background: var(--el-button-bg-color);
-  border-color: var(--el-button-border-color);
-  color: var(--el-button-text-color);
-}
-.wb-shell .wb-btn.wb-btn--sunset.el-button:hover,
-.wb-shell .el-button.wb-btn.wb-btn--sunset:hover {
-  background: var(--el-button-hover-bg-color);
-  border-color: var(--el-button-border-color);
-  color: var(--el-button-hover-text-color);
-}
-
 .fade-slide-enter-active,
 .fade-slide-leave-active {
   transition:

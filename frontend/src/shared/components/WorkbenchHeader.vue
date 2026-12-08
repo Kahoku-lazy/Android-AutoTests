@@ -61,12 +61,12 @@ watch(
   justify-content: center;
   gap: var(--app-space-xs);
 
-  min-height: var(--app-topbar-h, 96px);
+  min-height: var(--app-topbar-h);
   box-sizing: border-box;
   padding: var(--app-space-sm) var(--app-space-lg);
 
   background: var(--paper);
-  border-bottom: 2.5px solid var(--ink);
+  border-bottom: var(--size-stroke-sketch) solid var(--ink);
   flex-shrink: 0;
 
   position: relative;
@@ -82,27 +82,27 @@ watch(
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--app-space-10);
   min-width: 0;
 }
 .brand-mark {
-  width: 40px;
-  height: 40px;
+  width: var(--px-40);
+  height: var(--px-40);
   display: grid;
   place-items: center;
   font-size: var(--app-size-md);
   border-radius: 8px 16px 6px 14px;
   flex-shrink: 0;
   background: var(--app-highlight);
-  border: 2.5px solid var(--ink);
+  border: var(--size-stroke-sketch) solid var(--ink);
   transform: rotate(-2deg);
 }
 .brand-mark--lucide {
   box-shadow: none;
 }
 .brand-mark--lucide :deep(svg) {
-  width: 18px;
-  height: 18px;
+  width: var(--px-18);
+  height: var(--px-18);
   color: var(--app-text-primary);
   stroke: var(--ink);
 }
@@ -134,9 +134,9 @@ watch(
 
 .wb-header :deep(.el-button) {
   font-weight: var(--app-font-weight-heavy) !important;
-  border-width: 2.5px !important;
+  border-width: var(--size-stroke-sketch) !important;
   border-radius: var(--app-radius-md) !important;
-  padding: 5px 14px !important;
+  padding: var(--px-5) var(--app-space-14) !important;
   font-family: inherit !important;
   transition: all var(--app-duration-fast) !important;
   box-shadow: none !important;

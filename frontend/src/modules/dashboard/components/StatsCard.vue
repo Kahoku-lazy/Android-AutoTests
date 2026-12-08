@@ -157,8 +157,8 @@ function navigate() {
 }
 
 .stats-card__icon-placeholder {
-  width: 10px;
-  height: 10px;
+  width: var(--px-10);
+  height: var(--px-10);
   background: var(--ink);
   opacity: 0.35;
 }
@@ -167,16 +167,16 @@ function navigate() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--app-space-xs);
 }
 
 .stats-card__stat strong {
   display: block;
   font-family: var(--app-font-card-number);
-  font-size: var(--app-size-42, 42px);
+  font-size: var(--app-size-42);
   font-weight: var(--app-font-weight-bold);
-  letter-spacing: -0.03em;
-  line-height: 1;
+  letter-spacing: var(--tracking-tighter);
+  line-height: var(--app-line-height-flat);
 }
 
 .stats-card__stat small {

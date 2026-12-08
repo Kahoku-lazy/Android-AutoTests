@@ -197,8 +197,8 @@ watch(
   align-items: center;
   gap: var(--app-space-xs);
   max-width: 100%;
-  padding: 2px var(--app-space-sm);
-  border: 1px solid var(--app-border-strong);
+  padding: var(--app-space-2) var(--app-space-sm);
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--ink);
@@ -210,16 +210,16 @@ watch(
 }
 
 .chat-composer__thumb {
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--app-border-strong);
+  width: var(--px-24);
+  height: var(--px-24);
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
   border-radius: 2px;
   object-fit: cover;
 }
 
 .chat-composer__chip-name {
   overflow: hidden;
-  max-width: 200px;
+  max-width: var(--px-200);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -234,7 +234,7 @@ watch(
   color: var(--app-text-secondary);
   font-family: inherit;
   font-size: var(--app-size-xs);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
   cursor: pointer;
 }
 
@@ -243,7 +243,7 @@ watch(
 }
 
 .chat-composer__chip-x:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -257,16 +257,16 @@ watch(
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 36px;
+  width: var(--px-40);
+  height: var(--px-36);
   padding: 0;
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--ink);
   font-family: inherit;
   font-size: var(--app-size-lg);
-  line-height: 1;
+  line-height: var(--app-line-height-flat);
   cursor: pointer;
 }
 
@@ -280,7 +280,7 @@ watch(
 }
 
 .chat-composer__attach:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -288,10 +288,10 @@ watch(
   flex: 1;
   box-sizing: border-box;
   min-width: 0;
-  height: 36px;
-  min-height: 36px;
+  height: var(--px-36);
+  min-height: var(--px-36);
   padding: var(--app-space-xs) var(--app-space-sm);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--ink);
@@ -303,7 +303,7 @@ watch(
 }
 
 .chat-composer__input:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -311,13 +311,13 @@ watch(
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 36px;
+  width: var(--px-40);
+  height: var(--px-36);
   padding: 0;
-  border: 2.5px solid var(--ink);
+  border: var(--size-stroke-sketch) solid var(--ink);
   border-radius: 2px;
-  background: var(--color-blue-53);
-  color: var(--color-white);
+  background: var(--color-blue-53-s53-fill-ui);
+  color: var(--color-white-100-s00-fill-ui);
   box-shadow: 3px 3px 0 0 var(--ink);
   cursor: pointer;
   transition:
@@ -326,14 +326,14 @@ watch(
 }
 
 .chat-composer__send svg {
-  width: 18px;
-  height: 18px;
+  width: var(--px-18);
+  height: var(--px-18);
   fill: currentColor;
 }
 
 .chat-composer__send .fold {
   fill: none;
-  stroke: var(--color-blue-53);
+  stroke: var(--color-blue-53-s53-fill-ui);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
@@ -349,7 +349,7 @@ watch(
 }
 
 .chat-composer__send:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -368,10 +368,10 @@ watch(
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 36px;
+  width: var(--px-40);
+  height: var(--px-36);
   padding: 0;
-  border: 2px solid var(--app-status-danger-text);
+  border: var(--size-stroke-base) solid var(--app-status-danger-text);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--app-status-danger-text);
@@ -379,13 +379,13 @@ watch(
 }
 
 .chat-composer__cancel svg {
-  width: 16px;
-  height: 16px;
+  width: var(--px-16);
+  height: var(--px-16);
   fill: currentColor;
 }
 
 .chat-composer__cancel:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 

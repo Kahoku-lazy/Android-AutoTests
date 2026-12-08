@@ -311,11 +311,11 @@ async function save(): Promise<void> {
 }
 
 .assistant-textarea {
-  min-height: 140px;
+  min-height: var(--px-140);
   padding: var(--app-space-sm);
   resize: vertical;
   font: inherit;
-  line-height: 1.5;
+  line-height: var(--app-line-height-normal);
 }
 
 .assistant-kind {
@@ -359,9 +359,9 @@ async function save(): Promise<void> {
 .assistant-avatar__img,
 .assistant-avatar__dot {
   flex: none;
-  width: 64px;
-  height: 64px;
-  border: 2px solid var(--ink);
+  width: var(--px-64);
+  height: var(--px-64);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 50%;
 }
 
@@ -395,9 +395,9 @@ async function save(): Promise<void> {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 30px;
+  min-height: var(--px-30);
   padding: 0 var(--app-space-md);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--ink);
@@ -413,7 +413,7 @@ async function save(): Promise<void> {
 
 .assistant-avatar__pick:focus-within,
 .assistant-avatar__remove:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 

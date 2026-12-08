@@ -8,11 +8,11 @@
       viewBox="0 0 32 32"
       fill="none"
       class="paper-doodles__item"
-      style="top: 48px; left: 40px; opacity: 0.3"
+      style="top: var(--px-48); left: var(--px-40); opacity: 0.3"
     >
       <path
         d="M16 16 Q16 10 22 10 Q28 10 28 16 Q28 24 20 24 Q10 24 10 14 Q10 6 20 6 Q30 6 30 16"
-        stroke="var(--color-indigo-13)"
+        stroke="var(--color-indigo-13-s09-fill-ui)"
         stroke-width="2"
         stroke-linecap="round"
       />
@@ -23,7 +23,7 @@
       viewBox="0 0 60 60"
       fill="none"
       class="paper-doodles__item"
-      style="top: 120px; left: 8%; opacity: 0.1"
+      style="top: var(--px-120); left: 8%; opacity: 0.1"
     >
       <circle
         cx="30"
@@ -48,7 +48,7 @@
       viewBox="0 0 40 40"
       fill="none"
       class="paper-doodles__item"
-      style="top: 38%; left: 24px; opacity: 0.45"
+      style="top: 38%; left: var(--px-24); opacity: 0.45"
     >
       <path
         d="M20 4 Q36 4 36 20 Q36 36 20 36 Q4 36 4 20 Q4 8 20 4"
@@ -63,7 +63,7 @@
       viewBox="0 0 24 24"
       fill="none"
       class="paper-doodles__item"
-      style="top: 36px; right: 12%; transform: rotate(15deg); opacity: 0.7"
+      style="top: var(--px-36); right: 12%; transform: rotate(15deg); opacity: 0.7"
     >
       <path
         d="M12 2 L13.5 9 L20 9 L14.5 13.5 L16.5 20.5 L12 16.5 L7.5 20.5 L9.5 13.5 L4 9 L10.5 9 Z"
@@ -79,7 +79,7 @@
       viewBox="0 0 24 24"
       fill="none"
       class="paper-doodles__item"
-      style="top: 72px; right: 18%; opacity: 0.6"
+      style="top: var(--px-72); right: 18%; opacity: 0.6"
     >
       <path
         d="M12 2 L13.5 9 L20 9 L14.5 13.5 L16.5 20.5 L12 16.5 L7.5 20.5 L9.5 13.5 L4 9 L10.5 9 Z"
@@ -95,7 +95,7 @@
       viewBox="0 0 24 24"
       fill="none"
       class="paper-doodles__item"
-      style="top: 58px; right: 24%; transform: rotate(30deg); opacity: 0.65"
+      style="top: var(--px-58); right: 24%; transform: rotate(30deg); opacity: 0.65"
     >
       <path
         d="M12 2 L13.5 9 L20 9 L14.5 13.5 L16.5 20.5 L12 16.5 L7.5 20.5 L9.5 13.5 L4 9 L10.5 9 Z"
@@ -111,7 +111,7 @@
       viewBox="0 0 48 32"
       fill="none"
       class="paper-doodles__item"
-      style="top: 28%; right: 40px; opacity: 0.4"
+      style="top: 28%; right: var(--px-40); opacity: 0.4"
     >
       <path
         d="M4 16 Q12 10 22 16 Q30 22 40 16"

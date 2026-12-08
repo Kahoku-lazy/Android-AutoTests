@@ -12,9 +12,9 @@
 
 .ai-assistant-page .assistant-input {
   width: 100%;
-  min-height: 36px;
+  min-height: var(--px-36);
   padding: 0 var(--app-space-sm);
-  border: 2px solid var(--ink);
+  border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
   color: var(--ink);
@@ -27,7 +27,7 @@
 }
 
 .ai-assistant-page .assistant-input:focus-visible {
-  outline: 2px solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--c-dashboard);
   outline-offset: 2px;
 }
 
@@ -46,10 +46,10 @@
   position: absolute;
   top: 50%;
   right: var(--app-space-md);
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
+  width: var(--px-8);
+  height: var(--px-8);
+  border-right: var(--size-stroke-base) solid var(--ink);
+  border-bottom: var(--size-stroke-base) solid var(--ink);
   content: "";
   pointer-events: none;
   transform: translateY(-70%) rotate(45deg);

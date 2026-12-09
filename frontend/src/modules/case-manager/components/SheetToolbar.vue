@@ -105,12 +105,12 @@ function onFile(event: Event) {
           @keyup.enter="emit('create')"
         />
       </div>
-      <DoodleBtn tone="teal" @click="emit('create')">新增行</DoodleBtn>
+      <DoodleBtn tone="paper" @click="emit('create')">新增行</DoodleBtn>
       <DoodleBtn tone="paper" @click="fileInput?.click()">导入 YAML</DoodleBtn>
       <span class="sheet-count">{{ caseCount }} / {{ caseLimit }}</span>
       <span class="sheet-bar__spacer" />
       <CaseChip v-if="dirtyCount" tone="dirty" :text="`未保存 ${dirtyCount} 处`" />
-      <DoodleBtn tone="yellow" :disabled="!dirtyCount || saving" @click="emit('save')">
+      <DoodleBtn tone="paper" :disabled="!dirtyCount || saving" @click="emit('save')">
         {{ saving ? "保存中…" : "保存" }}
       </DoodleBtn>
       <input

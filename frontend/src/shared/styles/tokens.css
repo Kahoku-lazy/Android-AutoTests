@@ -66,9 +66,6 @@
   --z-base: var(--z-1);
   --z-raised: var(--z-2);
   --z-header: var(--z-10);
-  --z-popup: var(--z-60);
-  --z-overlay: var(--z-80);
-  --z-modal-backdrop: var(--z-9990);
   --z-modal: var(--z-9991);
 
   --size-border-width: var(--px-3);
@@ -80,8 +77,6 @@
   --size-topbar-h: var(--px-86);
   --size-sidebar-w: var(--px-228);
 
-  --comp-dbtn-disabled-bg: var(--color-lime-92-s41-fill-ui);
-  --comp-dbtn-disabled-ink: var(--color-ink-57-s05-fill-ui);
   --comp-card-bg: var(--app-bg-card);
   --comp-card-border: var(--px-1) solid var(--app-border-subtle);
   --comp-card-radius: var(--app-radius-md);
@@ -117,12 +112,8 @@
   --comp-control-line-hover: color-mix(in srgb, var(--ink) 38%, transparent);
   --comp-control-line-strong: var(--ink);
   --comp-control-line-disabled: color-mix(in srgb, var(--ink) 18%, transparent);
-  --comp-control-line-neutral: var(--color-ink-57-s05-fill-ui);
   --comp-control-stroke: var(--px-2);
-  --comp-control-stroke-narrow: var(--px-2-5);
-  --comp-control-stroke-action: var(--px-3);
   --comp-control-radius: var(--px-3);
-  --comp-chip-radius: var(--px-2);
   --comp-chip-dot: var(--px-6);
   --comp-control-width-sm: var(--px-248);
   --comp-control-width-md: var(--px-280);
@@ -130,19 +121,6 @@
   --comp-control-height-nav: var(--px-34);
   --comp-control-icon: var(--px-17);
   --comp-control-icon-nav: var(--px-20);
-  --comp-control-primary-bg: var(--color-blue-82-s98-fill-ui);
-  --comp-control-primary-bg-hover: var(--color-blue-89-s93-fill-ui);
-  --comp-control-primary-line: var(--color-teal-55-s56-fill-ui);
-  --comp-control-primary-shadow-color: var(--color-ink-79-s03-fill-ui);
-  --comp-control-primary-shadow: var(--px-3) var(--px-3) 0 0
-    var(--comp-control-primary-shadow-color);
-  --comp-control-primary-shadow-hover: var(--px-4) var(--px-4) 0 0
-    var(--comp-control-primary-shadow-color);
-  --comp-control-primary-shadow-press: var(--px-1) var(--px-1) 0 0
-    var(--comp-control-primary-shadow-color);
-  --comp-control-danger-text: var(--app-status-danger-text);
-  --comp-control-danger-line: color-mix(in srgb, var(--app-status-danger-text) 70%, transparent);
-  --comp-control-danger-bg: var(--app-status-danger-bg);
   --comp-ac-card-pin-shadow: var(--color-ink-00-s00-a18-fill-ui);
   --comp-kpi-radius: var(--px-2);
   --comp-kpi-shape-border: var(--color-lime-94-s48-fill-ui);
@@ -154,7 +132,6 @@
   --comp-mascot-stroke: var(--color-teal-38-s78-fill-ui);
   --comp-mascot-teal: var(--color-teal-55-s56-fill-ui);
   --comp-mascot-teal-light: var(--color-teal-55-s56-fill-ui);
-  --comp-note-radius: var(--px-2);
   --comp-paper-mark-brown: var(--color-orange-32-s49-fill-ui);
   --comp-paper-mark-red: var(--color-red-69-s87-fill-ui);
   --comp-paper-mark-teal: var(--color-teal-55-s56-fill-ui);
@@ -178,10 +155,7 @@
   --comp-crumb-back-shadow: var(--px-2) var(--px-2) 0 0 var(--color-indigo-13-s09-fill-ui);
 
   --comp-sheet-border: var(--px-1) solid var(--color-ink-79-s03-fill-ui);
-  --comp-sheet-bg: var(--color-lime-94-s48-fill-ui);
   --comp-sheet-radius: var(--px-2) var(--px-6) var(--px-2) var(--px-4);
-  --comp-sheet-shadow-x: var(--px-4);
-  --comp-sheet-shadow-y: var(--px-4);
   --comp-sheet-accent-fallback: var(--color-indigo-13-s09-fill-ui);
 
   --comp-table-row-accent: var(--c-element);
@@ -240,8 +214,6 @@
   --comp-btn-danger-bg: var(--color-red-46-s52-fill-ui);
   --comp-btn-danger-bg-hover: var(--color-red-29-s63-fill-ui);
   --comp-btn-danger-ink: var(--color-white-100-s00-fill-ui);
-  --comp-btn-danger-border: var(--size-stroke-sketch) solid var(--ink);
-  --comp-btn-danger-shadow: var(--px-2) var(--px-2) 0 var(--color-ink-00-s00-a06-fill-ui);
   --comp-btn-danger-focus: var(--color-red-69-s87-fill-ui);
 
   --comp-popper-bg: var(--comp-dialog-surface);
@@ -250,47 +222,17 @@
   --comp-popper-shadow: var(--comp-overlay-shadow);
   --comp-popper-pad: var(--app-space-xs) var(--app-space-sm);
 
-  --comp-device-field-fill: linear-gradient(
-    var(--deg-135),
-    color-mix(in srgb, var(--c-device) 45%, transparent),
-    color-mix(in srgb, var(--c-device) 20%, transparent)
-  );
-
   --comp-bug-error-fill: linear-gradient(
     var(--deg-135),
     color-mix(in srgb, var(--color-red-69-s87-fill-ui) 18%, transparent),
     color-mix(in srgb, var(--color-red-69-s87-fill-ui) 6%, transparent)
   );
-  --comp-ss-type-assert: var(--color-lime-45-s62-fill-ui);
-  --comp-ss-type-gesture: var(--color-red-69-s87-fill-ui);
-  --comp-ss-type-input: var(--color-blue-64-s66-fill-ui);
-  --comp-ss-type-nav: var(--color-ink-57-s05-fill-ui);
-  --comp-ss-type-other: var(--color-ink-57-s05-fill-ui);
-  --comp-ss-type-wait: var(--color-orange-63-s84-fill-ui);
   --comp-wb-icon-gradient-end: var(--color-blue-68-s94-fill-ui);
 
   --comp-kit-line: color-mix(in srgb, var(--color-indigo-13-s09-fill-ui) 62%, transparent);
   --comp-kit-line-soft: color-mix(in srgb, var(--color-indigo-13-s09-fill-ui) 30%, transparent);
   --comp-kit-line-faint: color-mix(in srgb, var(--color-indigo-13-s09-fill-ui) 18%, transparent);
-  --comp-kit-danger-line: color-mix(in srgb, var(--color-red-46-s52-fill-ui) 72%, transparent);
-  --comp-kit-danger-ink: var(--color-red-46-s52-fill-ui);
   --comp-kit-radius: var(--px-3);
-
-  --comp-kit-save-from: color-mix(
-    in srgb,
-    var(--app-status-success) 85%,
-    var(--app-status-success-text)
-  );
-  --comp-kit-save-to: color-mix(
-    in srgb,
-    var(--app-status-success) 45%,
-    var(--color-lime-94-s48-fill-ui)
-  );
-  --comp-kit-save-gradient: linear-gradient(
-    var(--deg-180),
-    var(--comp-kit-save-from),
-    var(--comp-kit-save-to)
-  );
 
   --ink: var(--color-indigo-13-s09-fill-ui);
   --paper-base: var(--color-white-100-s00-fill-ui);
@@ -331,19 +273,10 @@
   --app-status-danger-bg: var(--color-red-95-s100-fill-ui);
   --app-status-danger-text: var(--color-red-46-s52-fill-ui);
   --app-status-purple: var(--color-indigo-84-s83-fill-ui);
-  --app-status-purple-bg: var(--color-violet-96-s91-fill-ui);
-  --app-status-purple-text: var(--color-indigo-46-s41-fill-ui);
-  --app-status-purple-border: var(--color-indigo-76-s92-fill-ui);
   --app-status-warning-bg: var(--color-yellow-94-s100-fill-ui);
 
   --app-marker-red: var(--color-red-69-s87-fill-ui);
 
-  --app-pass: var(--color-green-87-s69-fill-ui);
-  --app-pass-text: var(--color-green-23-s56-fill-ui);
-  --app-fail: var(--color-red-95-s100-fill-ui);
-  --app-fail-text: var(--color-red-29-s63-fill-ui);
-  --app-pending: var(--color-blue-89-s93-fill-ui);
-  --app-pending-text: var(--color-blue-27-s62-fill-ui);
   --app-live: var(--color-red-69-s87-fill-ui);
   --app-offline: var(--color-ink-79-s03-fill-ui);
   --app-error: var(--color-red-69-s87-fill-ui);
@@ -353,7 +286,6 @@
   --app-table-bg: var(--color-lime-92-s41-fill-ui);
   --app-bg-input: var(--color-lime-94-s48-fill-ui);
   --app-bg-subtle: var(--color-lime-92-s41-fill-ui);
-  --app-bg-muted: color-mix(in srgb, var(--ink) 4%, var(--color-lime-94-s48-fill-ui));
   --app-shadow-base: var(--color-lime-92-s41-fill-ui);
   --app-tint-base: var(--color-lime-92-s41-fill-ui);
 
@@ -372,22 +304,8 @@
   --app-border-strong: color-mix(in srgb, var(--ink) 24%, transparent);
   --app-highlight: var(--color-yellow-70-s96-fill-ui);
 
-  --app-overlay: var(--color-ink-00-s00-a30-fill-ui);
-
-  --app-icon-purple-bg: var(--color-violet-96-s91-fill-ui);
   --app-timeline-dot: var(--color-ink-57-s05-fill-ui);
   --app-warning-text: var(--color-yellow-27-s88-fill-ui);
-  --app-queue-text: var(--color-yellow-35-s100-fill-ui);
-  --app-btn-hover-purple: var(--color-violet-89-s68-fill-ui);
-  --app-btn-hover-danger: var(--color-red-85-s67-fill-ui);
-  --app-btn-disabled-color: var(--color-ink-79-s03-fill-ui);
-  --app-page-active-bg: var(--color-lime-94-s48-fill-ui);
-  --app-footer-yellow-text: var(--color-yellow-24-s48-fill-ui);
-  --app-pushpin-light: var(--color-lime-92-s41-fill-ui);
-  --app-pushpin-dark: var(--color-ink-57-s05-fill-ui);
-  --app-pushpin-mid: var(--color-orange-81-s20-fill-ui);
-
-  --app-stat-text: var(--color-ink-34-s08-fill-ui);
 
   --app-font: var(--font-body);
   --app-font-card: var(--font-card);
@@ -515,12 +433,6 @@
   --el-font-size-base: var(--app-size-sm);
   --el-font-size-small: var(--app-size-xs);
   --el-font-size-extra-small: var(--app-size-xs);
-
-  --layout-pane-left: var(--px-280);
-
-  --layout-ratio-chart: 1.5fr 1fr;
-
-  --layout-kpi-cols: repeat(4, minmax(0, 1fr));
 }
 
 .empty-state {

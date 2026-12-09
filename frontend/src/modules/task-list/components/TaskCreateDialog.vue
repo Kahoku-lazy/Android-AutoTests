@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import CasePicker from "./CasePicker.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
 import { formatApiError } from "@/shared/api-client"
 import { listDevices } from "@/shared/api/devices"
 import { deviceAddress, deviceLabel, isSelectableDevice } from "@/shared/helpers/device-address"
@@ -21,6 +22,10 @@ const router = useRouter()
 const workflows = ref<WorkflowOption[]>([])
 const workflowId = ref<number | null>(null)
 const source = ref<"yaml" | "platform">("platform")
+const sourceItems = [
+  { label: "平台用例", value: "platform" },
+  { label: "本地 YAML", value: "yaml" },
+]
 const material = ref<File | null>(null)
 const yaml = ref<File | null>(null)
 const selectedCaseIds = ref<string[]>([])
@@ -133,6 +138,10 @@ onMounted(() => {
   void load()
 })
 
+function onSourceChange(value: string | number): void {
+  switchSource(value === "yaml" ? "yaml" : "platform")
+}
+
 function switchSource(next: "yaml" | "platform"): void {
   if (source.value === next) return
   source.value = next
@@ -227,26 +236,12 @@ async function run(): Promise<void> {
           <aside class="task-create__side">
             <div class="task-create__field">
               <span id="task-source-label" class="task-create__label">用例来源</span>
-              <div class="task-create__seg" role="group" aria-labelledby="task-source-label">
-                <button
-                  type="button"
-                  class="task-create__seg-btn"
-                  :class="{ 'is-on': source === 'platform' }"
-                  :aria-pressed="source === 'platform'"
-                  @click="switchSource('platform')"
-                >
-                  平台用例
-                </button>
-                <button
-                  type="button"
-                  class="task-create__seg-btn"
-                  :class="{ 'is-on': source === 'yaml' }"
-                  :aria-pressed="source === 'yaml'"
-                  @click="switchSource('yaml')"
-                >
-                  本地 YAML
-                </button>
-              </div>
+              <ControlSeg
+                :model-value="source"
+                :items="sourceItems"
+                aria-label="用例来源"
+                @update:model-value="onSourceChange"
+              />
             </div>
 
             <label class="task-create__field">

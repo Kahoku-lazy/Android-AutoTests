@@ -34,8 +34,8 @@ function onCommand(command: string) {
     <button
       v-if="hasPrimary"
       type="button"
-      class="act-pill"
-      :class="device.locked ? 'act-pill--locked' : 'act-pill--open'"
+      class="control-key control-key--sm"
+      :aria-label="device.locked ? '已锁定，点击公开' : '公开，点击锁定'"
       @click="emit('lock', device)"
     >
       {{ device.locked ? "已锁定" : "公开" }}
@@ -63,34 +63,6 @@ function onCommand(command: string) {
   align-items: center;
   justify-content: center;
   gap: var(--app-space-6);
-}
-
-.act-pill {
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  padding: var(--app-space-xs) var(--app-space-12);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  line-height: var(--app-line-height-tight);
-  color: var(--app-text-primary);
-  white-space: nowrap;
-  box-shadow: 2px 2px 0 0 var(--ink);
-  transition:
-    transform var(--app-duration-fast) var(--app-ease),
-    box-shadow var(--app-duration-fast) var(--app-ease);
-}
-
-.act-pill:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 0 var(--ink);
-}
-
-.act-pill--locked {
-  background: var(--app-status-purple-bg);
-}
-
-.act-pill--open {
-  background: var(--app-status-success-bg);
 }
 
 .act-more {
@@ -124,12 +96,10 @@ function onCommand(command: string) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .act-pill,
   .act-more {
     transition: none;
   }
 
-  .act-pill:hover,
   .act-more:hover {
     transform: none;
     box-shadow: 2px 2px 0 0 var(--ink);

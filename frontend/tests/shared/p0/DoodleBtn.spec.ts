@@ -3,25 +3,25 @@ import { mount } from "@vue/test-utils"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 
 describe("[P0] DoodleBtn", () => {
-  it("默认 paper tone 与类名", () => {
+  it("默认普通 tone 使用 control-key", () => {
     const wrapper = mount(DoodleBtn, { slots: { default: "操作" } })
-    expect(wrapper.classes()).toContain("doodle-btn")
-    expect(wrapper.classes()).toContain("doodle-btn--paper")
+    expect(wrapper.classes()).toContain("control-key")
+    expect(wrapper.classes()).not.toContain("control-key--danger")
     expect(wrapper.text()).toBe("操作")
   })
 
-  it.each(["danger", "teal", "yellow"] as const)("tone=%s 映射类名", (tone) => {
+  it("danger tone 映射危险类", () => {
     const wrapper = mount(DoodleBtn, {
-      props: { tone },
-      slots: { default: tone },
+      props: { tone: "danger" },
+      slots: { default: "删除" },
     })
-    expect(wrapper.classes()).toContain(`doodle-btn--${tone}`)
+    expect(wrapper.classes()).toContain("control-key")
+    expect(wrapper.classes()).toContain("control-key--danger")
   })
 
   it("点击触发 click", async () => {
     const onClick = vi.fn()
     const wrapper = mount(DoodleBtn, {
-      props: { tone: "teal" },
       attrs: { onClick },
       slots: { default: "校验" },
     })
@@ -32,12 +32,23 @@ describe("[P0] DoodleBtn", () => {
   it("disabled 时不可点", async () => {
     const onClick = vi.fn()
     const wrapper = mount(DoodleBtn, {
-      props: { tone: "danger", disabled: true },
+      props: { disabled: true },
       attrs: { onClick },
       slots: { default: "删除" },
     })
     expect(wrapper.attributes("disabled")).toBeDefined()
-    expect(wrapper.classes()).toContain("is-disabled")
+    await wrapper.trigger("click")
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it("loading 时不可点", async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(DoodleBtn, {
+      props: { loading: true },
+      attrs: { onClick },
+      slots: { default: "提交" },
+    })
+    expect(wrapper.classes()).toContain("is-loading")
     await wrapper.trigger("click")
     expect(onClick).not.toHaveBeenCalled()
   })

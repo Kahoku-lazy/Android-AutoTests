@@ -96,10 +96,10 @@ describe("输入框组件", () => {
     const wrapper = mountComposer({
       attachments: [{ id: 7, name: "需求.md", kind: "document", size: 2048, thumb: "" }],
     })
-    expect(wrapper.find(".chat-composer__chip-name").text()).toBe("需求.md")
-    expect(wrapper.find(".chat-composer__chip-size").text()).toBe("2.0 KB")
+    expect(wrapper.find(".attachment-chip__name").text()).toBe("需求.md")
+    expect(wrapper.find(".attachment-chip__size").text()).toBe("2.0 KB")
 
-    await wrapper.find(".chat-composer__chip-x").trigger("click")
+    await wrapper.find(".attachment-chip__remove").trigger("click")
     expect(wrapper.emitted("remove-attachment")?.[0]).toEqual([7])
     wrapper.unmount()
   })

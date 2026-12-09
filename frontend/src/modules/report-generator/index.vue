@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
+import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
+import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
+import SectionTag from "@/shared/components/atoms/SectionTag.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
-import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import { useReportInventory } from "./composables/useReportInventory"
@@ -13,7 +18,7 @@ import {
   KEYWORD_PLACEHOLDER,
   PAGE_HEADER,
   TABLE_COLUMNS,
-  sopStatusClass,
+  sopStatusTone,
   sopStatusLabel,
   sourceClass,
   sourceLabel,
@@ -48,6 +53,10 @@ const {
   load,
 } = useReportInventory()
 
+const pageSizeItems = computed(() =>
+  PAGE_SIZE_OPTIONS.map((size) => ({ label: String(size), value: size })),
+)
+
 const { openReport } = useOpenReport()
 const columns = TABLE_COLUMNS
 
@@ -68,7 +77,7 @@ function onRowClick(row: ReportRow) {
     <div class="doc-body">
       <section class="doc-section report-stats">
         <div class="doc-section__header">
-          <h3 class="doc-section__title">报告概览 <span class="doc-tag">Overview</span></h3>
+          <h3 class="doc-section__title">报告概览 <SectionTag>Overview</SectionTag></h3>
           <span class="doc-section__label">统计已生成的报告数量，执行完成后自动入列</span>
         </div>
         <div class="kpi-row">
@@ -101,27 +110,15 @@ function onRowClick(row: ReportRow) {
 
       <section class="doc-section report-table-section">
         <div class="doc-section__header">
-          <h3 class="doc-section__title">测试报告 <span class="doc-tag">Reports</span></h3>
+          <h3 class="doc-section__title">测试报告 <SectionTag>Reports</SectionTag></h3>
           <span class="doc-section__label"
             >SOP 报告带用例与任务编号；智能体报告带助手编号与名称</span
           >
         </div>
 
         <div class="filter-bar">
-          <FilterTabs
-            class="report-source-tabs"
-            variant="solid"
-            :tabs="sourceTabs"
-            v-model="source"
-          />
-          <div class="control-search report-field">
-            <el-input
-              v-model="keyword"
-              :placeholder="KEYWORD_PLACEHOLDER"
-              clearable
-              class="report-filter-input"
-            />
-          </div>
+          <FilterTabs variant="solid" :tabs="sourceTabs" v-model="source" />
+          <ControlSearch v-model="keyword" width="md" :placeholder="KEYWORD_PLACEHOLDER" />
           <div class="control-search report-field--date">
             <el-date-picker
               v-model="dateRange"
@@ -136,69 +133,24 @@ function onRowClick(row: ReportRow) {
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
-        <div class="table-toolbar">
-          <span class="toolbar-label">显示行数</span>
-          <div class="page-size-btns">
-            <button
-              v-for="size in PAGE_SIZE_OPTIONS"
-              :key="size"
-              type="button"
-              class="page-size-btn"
-              :class="{ active: pageSize === size }"
-              @click="setPageSize(size)"
-            >
-              {{ size }}
-            </button>
-          </div>
-          <span class="page-info">
-            第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ total }} 条
-          </span>
-          <div class="page-nav report-page-nav">
-            <AppTooltip content="上一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="上一页"
-                :disabled="currentPage <= 1"
-                @click="goPage(currentPage - 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M15 5 8 12l7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-            <AppTooltip content="下一页">
-              <button
-                type="button"
-                class="control-key control-key--lg"
-                aria-label="下一页"
-                :disabled="currentPage >= totalPages"
-                @click="goPage(currentPage + 1)"
-              >
-                <svg
-                  class="control-key__icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </AppTooltip>
-          </div>
+        <div class="table-toolbar table-toolbar--spaced">
+          <ControlPager
+            class="control-pager--grow"
+            :page="currentPage"
+            :total-pages="totalPages"
+            :count="total"
+            @change="goPage"
+          >
+            <template #lead>
+              <span class="toolbar-label">显示行数</span>
+              <ControlSeg
+                :model-value="pageSize"
+                :items="pageSizeItems"
+                aria-label="每页条数"
+                @update:model-value="(value) => setPageSize(Number(value))"
+              />
+            </template>
+          </ControlPager>
         </div>
 
         <AppTable
@@ -210,7 +162,7 @@ function onRowClick(row: ReportRow) {
           :empty-text="EMPTY_TEXT.noData"
           accent="var(--c-report)"
           skin="flat"
-          class="report-table"
+          class="ac-table-wrap--clickable"
           @row-click="onRowClick"
         >
           <template #cell-source="{ record }">
@@ -231,13 +183,13 @@ function onRowClick(row: ReportRow) {
           </template>
 
           <template #cell-outcome="{ record }">
-            <span
+            <ControlChip
               v-if="record.source === 'sop'"
-              class="report-status"
-              :class="sopStatusClass(record.status)"
-            >
-              {{ sopStatusLabel(record.status) }}
-            </span>
+              variant="status"
+              class="report-status-cell"
+              :label="sopStatusLabel(record.status)"
+              :tone="sopStatusTone(record.status)"
+            />
             <span class="report-outcome">{{ outcomeText(record) }}</span>
           </template>
 

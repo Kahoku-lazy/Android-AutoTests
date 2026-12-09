@@ -5,7 +5,7 @@
     "control-select": { "kind": "select", "variants": ["--sm", "--md", "--full"], "requires": [] },
     "control-key": {
       "kind": "button",
-      "variants": ["--icon", "--lg", "--grey", "--danger", "--primary", "--save"],
+      "variants": ["--icon", "--lg", "--sm", "--danger"],
       "requires": []
     },
     "control-key__icon": { "kind": "icon", "variants": [], "requires": [] },
@@ -15,7 +15,16 @@
     "control-seg__item": { "kind": "segmented-item", "variants": [], "requires": [] },
     "control-chip": {
       "kind": "chip",
-      "variants": ["--neutral", "--success", "--warning", "--danger", "--info"],
+      "variants": [
+        "--type",
+        "--status",
+        "--neutral",
+        "--success",
+        "--warning",
+        "--danger",
+        "--info",
+        "--running"
+      ],
       "requires": []
     },
     "control-chip__dot": { "kind": "chip-dot", "variants": [], "requires": [] }
@@ -44,9 +53,23 @@
     },
     "ControlChip": {
       "file": "shared/components/controls/ControlChip.vue",
-      "classes": ["control-chip", "control-chip--neutral", "control-chip__dot"],
-      "props": ["label", "tone", "dot"],
-      "replaces": ["bug-status", "bug-badge", "vis-chip", "eval-chip"],
+      "classes": [
+        "control-chip",
+        "control-chip--type",
+        "control-chip--status",
+        "control-chip--neutral",
+        "control-chip__dot"
+      ],
+      "props": ["label", "variant", "tone", "dot"],
+      "replaces": [
+        "bug-status",
+        "bug-badge",
+        "vis-chip",
+        "eval-chip",
+        "ops-state",
+        "report-status",
+        "status-pill"
+      ],
       "status": "stable"
     },
     "ControlSeg": {
@@ -80,6 +103,14 @@
     "modules/task-list/components/CasePicker.vue": {
       "owner": "task",
       "accepted": "2026-12-07"
+    },
+    "modules/ai-assistant/components/AssistantCard.vue": {
+      "owner": "ai",
+      "accepted": "2026-12-08"
+    },
+    "modules/device-pool/components/DeviceActionsCell.vue": {
+      "owner": "device",
+      "accepted": "2026-12-08"
     }
   },
   "deprecated": {}

@@ -182,13 +182,6 @@ const ROLES = [
     weightValue: 400,
   },
   {
-    selector: ".logout-btn",
-    size: "--sidebar-size-meta",
-    px: 16,
-    weight: "--sidebar-weight-footer",
-    weightValue: 400,
-  },
-  {
     selector: ".sidebar__icon-logout",
     size: "--sidebar-size-meta",
     px: 16,
@@ -291,7 +284,7 @@ describe("[P0] 侧栏排版令牌层", () => {
     expect(wrong).toEqual([])
   })
 
-  it("14 个文本落点各自显式声明登记的字号与字重", () => {
+  it("13 个文本落点各自显式声明登记的字号与字重", () => {
     const wrong: string[] = []
     for (const role of ROLES) {
       const rule = rulesOf(stripMedia(sidebarCss)).find(

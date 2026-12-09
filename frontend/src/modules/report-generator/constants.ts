@@ -31,10 +31,10 @@ export const SOP_STATUS_LABELS: Record<string, string> = {
   failed: "失败",
 }
 
-export const SOP_STATUS_CLASS: Record<string, string> = {
-  completed: "is-pass",
-  success: "is-pass",
-  failed: "is-fail",
+export const SOP_STATUS_TONE: Record<string, "success" | "danger"> = {
+  completed: "success",
+  success: "success",
+  failed: "danger",
 }
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 50]
@@ -63,6 +63,6 @@ export function sopStatusLabel(status: string): string {
   return SOP_STATUS_LABELS[status] || status || "—"
 }
 
-export function sopStatusClass(status: string): string {
-  return SOP_STATUS_CLASS[status] || "is-fail"
+export function sopStatusTone(status: string): "success" | "danger" {
+  return SOP_STATUS_TONE[status] || "danger"
 }

@@ -21,7 +21,11 @@ const props = defineProps({
 
   accent: { type: String, default: "" },
 
-  skin: { type: String as PropType<"paper" | "flat">, default: "paper" },
+  skin: {
+    type: String as PropType<"flat">,
+    default: "flat",
+    validator: (value: string) => value === "flat",
+  },
 })
 
 const sheetStyle = computed(() =>
@@ -115,7 +119,7 @@ const elColumns = computed(() => buildColumns(props.columns))
 <template>
   <div
     class="ac-table-wrap"
-    :class="[{ 'sketch-sheet': !!accent }, skin !== 'paper' && `ac-table-wrap--${skin}`]"
+    :class="[{ 'sketch-sheet': !!accent }, `ac-table-wrap--${skin}`]"
     :style="sheetStyle"
   >
     <el-table

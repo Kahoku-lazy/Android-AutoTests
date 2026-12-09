@@ -1,3 +1,5 @@
+export { formatBytes } from "@/shared/helpers/bytes"
+
 export const ATTACHMENT_ACCEPT = [
   ".md",
   ".markdown",
@@ -25,13 +27,6 @@ const ACCEPTED_SUFFIXES = ATTACHMENT_ACCEPT.split(",")
 export function suffixOf(name: string): string {
   const dot = name.lastIndexOf(".")
   return dot < 0 ? "" : name.slice(dot).toLowerCase()
-}
-
-export function formatBytes(size: number): string {
-  if (!Number.isFinite(size) || size <= 0) return "0 B"
-  if (size >= 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`
-  if (size >= 1024) return `${(size / 1024).toFixed(1)} KB`
-  return `${Math.round(size)} B`
 }
 
 export function shouldSendOnKey(event: {

@@ -76,18 +76,20 @@ describe("[P0] 弹层模板", () => {
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([false])
   })
 
-  it("ConfirmDialog danger 渲染危险按钮，warning 渲染黄按钮", () => {
+  it("ConfirmDialog danger 渲染危险按钮，warning 渲染普通按钮", () => {
     const danger = mount(ConfirmDialog, {
       props: { modelValue: true, title: "删除设备", confirmText: "删除", severity: "danger" },
       global: { stubs },
     })
-    expect(danger.findAll(".dlg-foot button")[1].classes()).toContain("doodle-btn--danger")
+    expect(danger.findAll(".dlg-foot button")[1].classes()).toContain("control-key--danger")
 
     const warning = mount(ConfirmDialog, {
       props: { modelValue: true, title: "停用账号", confirmText: "确认", severity: "warning" },
       global: { stubs },
     })
-    expect(warning.findAll(".dlg-foot button")[1].classes()).toContain("doodle-btn--yellow")
+    const classes = warning.findAll(".dlg-foot button")[1].classes()
+    expect(classes).toContain("control-key")
+    expect(classes).not.toContain("control-key--danger")
   })
 
   it("DetailDrawer 只读可点遮罩关闭，编辑态不关", () => {

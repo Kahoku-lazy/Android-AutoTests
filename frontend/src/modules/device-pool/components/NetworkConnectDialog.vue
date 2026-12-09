@@ -170,7 +170,7 @@ function handleCancel() {
       <DoodleBtn tone="paper" type="button" :disabled="loading" @click="handleCancel"
         >取消</DoodleBtn
       >
-      <DoodleBtn tone="yellow" type="button" :disabled="loading" @click="handleConfirm">
+      <DoodleBtn tone="paper" type="button" :disabled="loading" @click="handleConfirm">
         {{ willPair ? "配对并连接" : "连接" }}
       </DoodleBtn>
     </template>

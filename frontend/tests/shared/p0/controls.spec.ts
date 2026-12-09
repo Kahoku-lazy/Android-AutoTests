@@ -75,16 +75,39 @@ describe("[P0] ControlSeg", () => {
 })
 
 describe("[P0] ControlChip", () => {
-  it("默认中性 tone 与文字", () => {
-    const wrapper = mount(ControlChip, { props: { label: "公开" } })
+  it("默认 type / neutral 与文字", () => {
+    const wrapper = mount(ControlChip, { props: { label: "需求拆解" } })
+    expect(wrapper.classes()).toContain("control-chip--type")
     expect(wrapper.classes()).toContain("control-chip--neutral")
-    expect(wrapper.text()).toContain("公开")
+    expect(wrapper.text()).toContain("需求拆解")
   })
 
-  it("tone 映射到修饰类，dot 渲染圆点", () => {
-    const wrapper = mount(ControlChip, { props: { label: "启用", tone: "success", dot: true } })
-    expect(wrapper.classes()).toContain("control-chip--success")
-    expect(wrapper.find(".control-chip__dot").exists()).toBe(true)
+  it("type 形态映射 info / warning，且不渲染圆点", () => {
+    const info = mount(ControlChip, { props: { label: "UI 自动化", variant: "type", tone: "info" } })
+    expect(info.classes()).toContain("control-chip--type")
+    expect(info.classes()).toContain("control-chip--info")
+    const warning = mount(ControlChip, {
+      props: { label: "P0", variant: "type", tone: "warning", dot: true },
+    })
+    expect(warning.classes()).toContain("control-chip--warning")
+    expect(warning.find(".control-chip__dot").exists()).toBe(false)
+  })
+
+  it("status 形态映射 running / success / danger 与圆点", () => {
+    const running = mount(ControlChip, {
+      props: { label: "执行中", variant: "status", tone: "running", dot: true },
+    })
+    expect(running.classes()).toContain("control-chip--status")
+    expect(running.classes()).toContain("control-chip--running")
+    expect(running.find(".control-chip__dot").exists()).toBe(true)
+    const success = mount(ControlChip, {
+      props: { label: "通过", variant: "status", tone: "success" },
+    })
+    expect(success.classes()).toContain("control-chip--success")
+    const danger = mount(ControlChip, {
+      props: { label: "失败", variant: "status", tone: "danger" },
+    })
+    expect(danger.classes()).toContain("control-chip--danger")
   })
 
   it("插槽可覆盖 label", () => {

@@ -14,6 +14,9 @@ const OWNERS = new Set([
   "modules/dashboard/components/ModelLineChart.vue",
   "shared/components/SectionDivider.vue",
   "shared/styles/sketched-kit.css",
+  "shared/styles/cards.css",
+  "modules/dashboard/index.vue",
+  "views/DevControls.vue",
 ])
 
 const BASELINE = new Map([])

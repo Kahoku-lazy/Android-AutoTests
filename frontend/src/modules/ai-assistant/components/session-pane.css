@@ -36,18 +36,6 @@
   cursor: text;
 }
 
-.session-title-input {
-  width: min(var(--px-360), 60vw);
-  height: var(--px-32);
-  padding: 0 var(--app-space-sm);
-  border: var(--size-stroke-thin) solid var(--ink);
-  border-radius: 2px;
-  background: var(--color-white-100-s00-fill-ui);
-  color: var(--app-text-primary);
-  font-family: inherit;
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
-}
 .assistant-switch {
   display: inline-flex;
   gap: var(--app-space-xs);
@@ -254,7 +242,6 @@
   font-size: var(--app-size-xs);
 }
 
-.msg-model,
 .msg-head time {
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);

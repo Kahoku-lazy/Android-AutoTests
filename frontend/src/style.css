@@ -234,45 +234,6 @@ body {
   background: var(--comp-btn-danger-bg) !important;
 }
 
-.el-dialog .doodle-btn.doodle-btn,
-.el-drawer .doodle-btn.doodle-btn {
-  min-height: var(--px-34);
-  padding: 0 var(--app-space-md);
-  border-width: var(--px-1);
-  border-color: transparent;
-  border-radius: var(--comp-control-radius);
-  box-shadow: none;
-  font-size: var(--app-size-14);
-}
-
-.el-dialog .doodle-btn.doodle-btn:hover:not(:disabled),
-.el-drawer .doodle-btn.doodle-btn:hover:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-}
-
-.el-dialog .doodle-btn.doodle-btn--yellow,
-.el-drawer .doodle-btn.doodle-btn--yellow {
-  background: var(--comp-dialog-accent);
-  color: var(--color-white-100-s00-fill-ui);
-}
-
-.el-dialog .doodle-btn.doodle-btn--yellow:hover:not(:disabled),
-.el-drawer .doodle-btn.doodle-btn--yellow:hover:not(:disabled) {
-  background: var(--color-blue-42-s30-fill-ui);
-}
-
-.el-dialog .doodle-btn.doodle-btn--paper,
-.el-drawer .doodle-btn.doodle-btn--paper {
-  border-color: var(--comp-dialog-line);
-  color: var(--color-blue-42-s30-fill-ui);
-}
-
-.el-dialog .doodle-btn.doodle-btn--paper:hover:not(:disabled),
-.el-drawer .doodle-btn.doodle-btn--paper:hover:not(:disabled) {
-  background: var(--comp-dialog-foot);
-}
-
 .el-dialog .el-input__wrapper,
 .el-drawer .el-input__wrapper,
 .el-dialog .el-select__wrapper,
@@ -692,17 +653,6 @@ h4 {
   font-weight: var(--app-font-weight-medium);
 }
 
-.doc-tag {
-  font-size: var(--app-size-xs);
-  padding: var(--px-2) var(--app-space-sm);
-  border-radius: var(--el-border-radius-small);
-  background: var(--color-lime-94-s48-fill-ui);
-  color: var(--app-text-primary);
-  font-weight: var(--app-font-weight-bold);
-  border: var(--px-1-5) solid var(--ink);
-  opacity: 0.6;
-}
-
 .doc-page--fixed {
   background: transparent;
   overflow: hidden;
@@ -731,13 +681,6 @@ h4 {
   color: var(--color-ink-60-s00-fill-ui);
   font-weight: var(--app-font-weight-semibold);
 }
-.doc-page--fixed .doc-tag {
-  background: var(--color-lime-94-s48-fill-ui);
-  color: var(--app-text-primary);
-  opacity: 0.6;
-  border: var(--px-1-5) solid var(--ink);
-}
-
 @media (max-width: 768px) {
   .doc-body {
     padding: var(--px-18) var(--app-space-md) var(--app-space-2xl);

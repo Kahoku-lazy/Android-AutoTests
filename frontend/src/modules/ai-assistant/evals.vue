@@ -4,6 +4,7 @@ import { ElMessage } from "element-plus"
 import { useRouter } from "vue-router"
 import AppTable from "@/shared/components/AppTable.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import WorkbenchCrumbs from "@/shared/components/WorkbenchCrumbs.vue"
@@ -11,6 +12,8 @@ import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
+import SectionTag from "@/shared/components/atoms/SectionTag.vue"
+import EvalScoreCards from "./components/EvalScoreCards.vue"
 import { formatApiError } from "@/shared/api-client"
 import { formatDateTime } from "@/shared/helpers/datetime"
 import {
@@ -289,11 +292,11 @@ onMounted(load)
             </el-select>
           </label>
           <div class="eval-bar__tail">
-            <span v-if="targetStateText" class="eval-chip">{{ targetStateText }}</span>
+            <ControlChip v-if="targetStateText" variant="type" :label="targetStateText" />
             <DoodleBtn tone="paper" @click="router.push('/ai-assistant/eval-cases')"
               >编辑题库</DoodleBtn
             >
-            <DoodleBtn tone="yellow" :disabled="!targetId || running" @click="start">
+            <DoodleBtn tone="paper" :disabled="!targetId || running" @click="start">
               {{ running ? "评分中…" : "开始评分" }}
             </DoodleBtn>
           </div>
@@ -317,13 +320,13 @@ onMounted(load)
             <div class="doc-section__header">
               <h3 class="doc-section__title">
                 评分结果
-                <span class="doc-tag">{{ latest ? latest.judge_model : "未评分" }}</span>
+                <SectionTag>{{ latest ? latest.judge_model : "未评分" }}</SectionTag>
               </h3>
               <div class="eval-actions">
                 <span class="eval-meta">{{ latest ? `评分于 ${latestAt}` : "还没有评分" }}</span>
                 <DoodleBtn
                   v-if="targetStateText === '草稿'"
-                  tone="teal"
+                  tone="paper"
                   :disabled="publishing"
                   @click="publish"
                 >
@@ -332,23 +335,7 @@ onMounted(load)
               </div>
             </div>
 
-            <div v-if="cards.length" class="eval-scores">
-              <article
-                v-for="card in cards"
-                :key="card.key"
-                class="eval-score"
-                :style="{ '--score-tone': `var(${card.tone})` }"
-              >
-                <header>
-                  <b>{{ card.label }}</b>
-                  <span v-if="card.warning" class="eval-chip eval-chip--warn">{{
-                    card.warning
-                  }}</span>
-                </header>
-                <strong class="eval-score__num">{{ card.text }}</strong>
-                <p class="eval-score__reason">{{ card.reason }}</p>
-              </article>
-            </div>
+            <EvalScoreCards v-if="cards.length" :cards="cards" />
             <p v-else class="eval-hint">
               选好对象与交接文本来源后点「开始评分」，这里会出现两项分数与理由。
             </p>
@@ -362,7 +349,7 @@ onMounted(load)
           <section class="doc-section">
             <div class="doc-section__header">
               <h3 class="doc-section__title">
-                真题集 <span class="doc-tag">共 {{ cases.length }} 条</span>
+                真题集 <SectionTag>共 {{ cases.length }} 条</SectionTag>
               </h3>
               <div class="eval-actions">
                 <label class="eval-field eval-field--inline">
@@ -374,7 +361,7 @@ onMounted(load)
                   />
                 </label>
                 <DoodleBtn
-                  tone="teal"
+                  tone="paper"
                   :disabled="running || picked.length === 0"
                   @click="startSuite"
                 >
@@ -415,9 +402,7 @@ onMounted(load)
                 accent="var(--c-case)"
               >
                 <template #cell-verdict="{ record }">
-                  <span class="eval-chip" :class="{ 'eval-chip--warn': record.verdict !== '达成' }">
-                    {{ record.verdict }}
-                  </span>
+                  <ControlChip variant="status" :label="record.verdict" :tone="record.tone" />
                 </template>
               </AppTable>
             </template>
@@ -431,7 +416,7 @@ onMounted(load)
           <section class="doc-section">
             <div class="doc-section__header">
               <h3 class="doc-section__title">
-                历史评分 <span class="doc-tag">共 {{ historyTable.length }} 次</span>
+                历史评分 <SectionTag>共 {{ historyTable.length }} 次</SectionTag>
               </h3>
             </div>
 
@@ -457,9 +442,12 @@ onMounted(load)
               accent="var(--c-case)"
             >
               <template #cell-metrics="{ record }">
-                <span v-for="chip in record.metrics" :key="chip.key" class="eval-chip">
-                  {{ chip.label }} {{ chip.text }}
-                </span>
+                <ControlChip
+                  v-for="chip in record.metrics"
+                  :key="chip.key"
+                  variant="type"
+                  :label="chip.label + ' ' + chip.text"
+                />
               </template>
               <template #cell-fingerprint="{ record }">
                 <span class="eval-fingerprint">{{ record.fingerprint }}</span>

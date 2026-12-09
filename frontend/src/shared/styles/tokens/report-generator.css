@@ -1,44 +1,4 @@
 .report-workbench {
-  --rv-surface: var(--color-white-100-s00-fill-ui);
-  --rv-surface-2: color-mix(
-    in srgb,
-    var(--color-blue-89-s93-fill-ui) 28%,
-    var(--color-white-100-s00-fill-ui)
-  );
-  --rv-canvas: color-mix(
-    in srgb,
-    var(--color-blue-89-s93-fill-ui) 42%,
-    var(--color-white-100-s00-fill-ui)
-  );
-  --rv-line: var(--color-blue-82-s98-fill-ui);
-  --rv-line-soft: var(--color-blue-89-s93-fill-ui);
-  --rv-brand: var(--color-blue-53-s53-fill-ui);
-  --rv-brand-soft: var(--color-blue-89-s93-fill-ui);
-  --rv-brand-hover: var(--color-blue-42-s30-fill-ui);
-  --rv-text: var(--color-indigo-13-s09-fill-ui);
-  --rv-text-2: var(--color-blue-42-s30-fill-ui);
-  --rv-shadow: var(--px-4) var(--px-4) 0 var(--color-blue-89-s93-fill-ui);
-  --rv-shadow-sm: var(--px-2) var(--px-2) 0 var(--color-blue-89-s93-fill-ui);
-
-  --rv-border: var(--px-2-5);
-  --rv-border-inner: var(--px-2);
-  --rv-border-hair: var(--px-1);
-  --rv-border-accent: var(--px-3);
-  --rv-border-mark: var(--px-4);
-  --rv-caret-w: var(--px-12);
-  --rv-no-min: var(--px-26);
-  --rv-phase-min-h: var(--px-160);
-  --rv-track-h: var(--px-20);
-  --rv-track-inset: var(--px-2);
-  --rv-axis-h: var(--px-16);
-  --rv-timeline-label-w: var(--px-44);
-  --rv-event-time-w: var(--px-96);
-  --rv-event-type-w: var(--px-140);
-  --rv-drawer-w: var(--px-460);
-  --rv-close-size: var(--px-28);
-  --rv-raw-max-h: var(--px-480);
-  --rv-shot-max-w: var(--px-200);
-  --rv-search-w: var(--px-220);
-  --rv-zoom-w: 92vw;
-  --rv-zoom-h: 92vh;
+  --rv-tool: var(--color-blue-53-s53-fill-ui);
+  --rv-model: var(--color-orange-37-s87-fill-ui);
 }

@@ -10,6 +10,7 @@ import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
+import SectionTag from "@/shared/components/atoms/SectionTag.vue"
 import { formatApiError } from "@/shared/api-client"
 import {
   createEvalCase,
@@ -167,9 +168,9 @@ onMounted(load)
       <section v-else class="doc-section">
         <div class="doc-section__header">
           <h3 class="doc-section__title">
-            真题集 <span class="doc-tag">共 {{ cases.length }} 条</span>
+            真题集 <SectionTag>共 {{ cases.length }} 条</SectionTag>
           </h3>
-          <DoodleBtn tone="yellow" @click="openCreate">新建题目</DoodleBtn>
+          <DoodleBtn tone="paper" @click="openCreate">新建题目</DoodleBtn>
         </div>
 
         <AppTable
@@ -188,7 +189,6 @@ onMounted(load)
             <div class="bank-actions">
               <DoodleBtn tone="paper" @click="openEdit(record.id)">编辑</DoodleBtn>
               <ConfirmButton
-                doodle
                 :message="`删除「${record.title}」？删除后不能恢复。`"
                 title="删除题目"
                 confirm-text="删除"
@@ -206,7 +206,7 @@ onMounted(load)
           text="还没有题目"
           hint="每条题目由一组步骤组成，每步写清动作、断言与停留页面"
         >
-          <DoodleBtn tone="yellow" @click="openCreate">新建第一条</DoodleBtn>
+          <DoodleBtn tone="paper" @click="openCreate">新建第一条</DoodleBtn>
         </EmptyState>
       </section>
     </div>
@@ -256,7 +256,6 @@ onMounted(load)
         <div class="bank-form__footer">
           <ConfirmButton
             v-if="editing"
-            doodle
             :message="`删除「${draftTitle}」？删除后不能恢复。`"
             title="删除题目"
             confirm-text="删除"
@@ -266,7 +265,7 @@ onMounted(load)
           </ConfirmButton>
           <span class="bank-form__spacer" />
           <DoodleBtn tone="paper" @click="closeEditor">取消</DoodleBtn>
-          <DoodleBtn tone="teal" :disabled="saving || !draftTitle.trim()" @click="save">
+          <DoodleBtn tone="paper" :disabled="saving || !draftTitle.trim()" @click="save">
             {{ saving ? "保存中…" : "保存" }}
           </DoodleBtn>
         </div>

@@ -21,13 +21,13 @@ vi.mock("@/modules/serial-log/api", () => api)
 
 import SerialLogPage from "@/modules/serial-log/index.vue"
 
-const AppTabsStub = {
-  props: ["items", "modelValue"],
+const TabsStub = {
+  props: ["tabs", "modelValue"],
   emits: ["update:modelValue"],
   template: `
     <div class="stub-tabs">
       <button
-        v-for="it in items"
+        v-for="it in tabs"
         :key="it.key"
         class="stub-tab"
         @click="$emit('update:modelValue', it.key)"
@@ -43,8 +43,7 @@ const stubs = {
     props: ["title", "subtitle", "icon"],
     template: '<header class="stub-header">{{ title }}</header>',
   },
-  AppTabs: AppTabsStub,
-  SerialLogTabs: AppTabsStub,
+  FilterTabs: TabsStub,
   WifiPortPanel: {
     props: ["canManage"],
     template: '<div class="stub-ports" :data-can-manage="String(canManage)" />',

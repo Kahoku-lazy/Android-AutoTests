@@ -1,0 +1,104 @@
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-md);
+  flex-wrap: wrap;
+  padding: var(--app-space-md) 0;
+}
+
+.toolbar-label {
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-regular);
+  color: var(--app-text-secondary);
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+  flex-wrap: wrap;
+}
+
+.table-toolbar--spaced {
+  padding: var(--app-space-sm) 0 0;
+  margin-bottom: var(--app-space-md);
+}
+
+.ac-table-wrap--clickable .ac-table .el-table__body tr,
+.ac-table.ac-table-wrap--clickable .el-table__body tr {
+  cursor: pointer;
+}
+
+.wb-shell
+  .ac-table.el-table--striped
+  .el-table__body
+  tr.el-table__row--striped:not(.is-selected):not(.current-row)
+  > td.el-table__cell {
+  background: var(--comp-table-row-striped-bg) !important;
+}
+
+.wb-shell .ac-table .el-table__body tr.is-selected > td.el-table__cell,
+.wb-shell .ac-table .el-table__body tr.current-row > td.el-table__cell {
+  background: var(--comp-table-row-selected-bg) !important;
+}
+
+.wb-shell .sketch-sheet {
+  border: var(--comp-sheet-border);
+  border-radius: var(--comp-sheet-radius);
+  overflow: hidden;
+  transform: none;
+}
+.wb-shell .sketch-sheet .ac-table {
+  transform: none;
+}
+.wb-shell .sketch-sheet .el-table {
+  --el-table-border-color: transparent;
+  background: transparent;
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table,
+.wb-shell .ac-table-wrap--flat .el-table__inner-wrapper,
+.wb-shell .ac-table-wrap--flat .el-table__empty-block {
+  background: var(--comp-table-flat-sheet-bg) !important;
+}
+
+.wb-shell .sketch-sheet.ac-table-wrap--flat {
+  background: var(--comp-table-flat-sheet-bg);
+  box-shadow: none;
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table .cell {
+  padding: 0;
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table th.el-table__cell {
+  background: var(--comp-table-flat-header-bg) !important;
+  color: var(--app-text-primary) !important;
+  font-size: var(--comp-table-flat-header-size) !important;
+  font-weight: var(--comp-table-flat-header-weight) !important;
+  padding: var(--comp-table-flat-cell-pad-y) var(--comp-table-flat-cell-pad-x) !important;
+  border-bottom: var(--comp-table-flat-header-rule) !important;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+}
+
+.wb-shell .ac-table-wrap--flat .ac-table td.el-table__cell {
+  background: var(--comp-table-flat-sheet-bg) !important;
+  color: var(--app-text-primary);
+  font-size: var(--comp-table-flat-cell-size) !important;
+  padding: var(--comp-table-flat-cell-pad-y) var(--comp-table-flat-cell-pad-x) !important;
+  border-bottom: var(--comp-table-flat-row-rule) !important;
+}
+
+.wb-shell
+  .ac-table-wrap--flat
+  .ac-table
+  .el-table__body
+  tr:hover:not(.is-selected):not(.current-row)
+  > td.el-table__cell {
+  background: color-mix(
+    in srgb,
+    var(--sketch-accent, var(--comp-sheet-accent-fallback)) var(--comp-table-flat-hover-strength),
+    var(--comp-table-flat-sheet-bg)
+  ) !important;
+}

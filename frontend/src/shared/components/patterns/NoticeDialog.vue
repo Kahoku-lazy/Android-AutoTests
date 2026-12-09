@@ -21,7 +21,7 @@
     <template #footer>
       <slot name="footer">
         <div class="app-notice-dialog__actions">
-          <DoodleBtn tone="yellow" type="button" @click="close">{{ dismissText }}</DoodleBtn>
+          <DoodleBtn tone="paper" type="button" @click="close">{{ dismissText }}</DoodleBtn>
         </div>
       </slot>
     </template>

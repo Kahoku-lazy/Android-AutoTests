@@ -155,66 +155,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.session-status {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--px-18);
-  height: var(--px-18);
-  border: var(--size-stroke-hairline) solid currentColor;
-  border-radius: 2px;
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-bold);
-  line-height: var(--app-line-height-flat);
-}
-
-.session-status--running {
-  color: var(--assistant-marker-amber);
-  background: color-mix(
-    in srgb,
-    var(--assistant-marker-amber) 14%,
-    var(--color-white-100-s00-fill-ui)
-  );
-}
-
-.session-status__glyph {
-  line-height: var(--app-line-height-flat);
-}
-
-.session-status--running .session-status__glyph {
-  transform: scale(0.62);
-}
-
-.session-status--done {
-  color: var(--app-status-success-text);
-  background: color-mix(
-    in srgb,
-    var(--app-status-success-text) 12%,
-    var(--color-white-100-s00-fill-ui)
-  );
-}
-
-.session-status--interrupted {
-  color: var(--app-status-danger-text);
-  background: color-mix(
-    in srgb,
-    var(--app-status-danger-text) 12%,
-    var(--color-white-100-s00-fill-ui)
-  );
-}
-
-.session-status--cancelled {
-  color: transparent;
-  border-color: var(--app-text-secondary);
-  background: var(--app-text-secondary);
-}
-
-.session-status--idle {
-  color: var(--color-blue-53-s53-fill-ui);
-  border-color: transparent;
-  background: transparent;
-}
 .session-rail__tools {
   display: flex;
   align-items: center;

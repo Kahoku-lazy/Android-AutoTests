@@ -1,5 +1,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from "vue"
 import { ElMessage } from "element-plus"
+import type { StatusDotTone } from "@/shared/components/atoms/StatusDot.vue"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
 import {
   avatarUrl,
@@ -115,20 +116,11 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
     return "未开始"
   }
 
-  function statusSymbol(value: string): string {
-    if (value === "running") return "▶"
-    if (value === "done") return "✓"
-    if (value === "interrupted") return "✕"
-    if (value === "cancelled") return ""
-    return "●"
-  }
-
-  function statusClass(value: string): string {
-    if (value === "running") return "session-status--running"
-    if (value === "done") return "session-status--done"
-    if (value === "interrupted") return "session-status--interrupted"
-    if (value === "cancelled") return "session-status--cancelled"
-    return "session-status--idle"
+  function statusTone(value: string): StatusDotTone {
+    if (value === "running") return "running"
+    if (value === "done") return "success"
+    if (value === "interrupted") return "danger"
+    return "neutral"
   }
 
   function isRunning(): boolean {
@@ -578,8 +570,7 @@ export function useSessionState(assistants: Ref<AssistantCard[]>) {
     sessionTone,
     assistantName,
     statusLabel,
-    statusSymbol,
-    statusClass,
+    statusTone,
     isRunning,
     attachmentSrc,
     markerVars,

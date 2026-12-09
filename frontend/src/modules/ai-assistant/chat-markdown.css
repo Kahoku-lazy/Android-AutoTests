@@ -1,53 +1,53 @@
-:is(.ai-chat__bubble--md, .msg-bubble--md) {
+.msg-bubble--md {
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-regular);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) > :first-child {
+.msg-bubble--md > :first-child {
   margin-top: 0;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) > :last-child {
+.msg-bubble--md > :last-child {
   margin-bottom: 0;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) h1,
-:is(.ai-chat__bubble--md, .msg-bubble--md) h2 {
+.msg-bubble--md h1,
+.msg-bubble--md h2 {
   margin: var(--app-space-md) 0 var(--app-space-xs);
   font-size: var(--app-size-lg);
   font-weight: var(--app-font-weight-semibold);
   line-height: var(--app-line-height-compact);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) h3,
-:is(.ai-chat__bubble--md, .msg-bubble--md) h4,
-:is(.ai-chat__bubble--md, .msg-bubble--md) h5,
-:is(.ai-chat__bubble--md, .msg-bubble--md) h6 {
+.msg-bubble--md h3,
+.msg-bubble--md h4,
+.msg-bubble--md h5,
+.msg-bubble--md h6 {
   margin: var(--app-space-sm) 0 var(--app-space-xs);
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-semibold);
   line-height: var(--app-line-height-snug);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) p {
+.msg-bubble--md p {
   margin: var(--app-space-xs) 0;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) strong {
+.msg-bubble--md strong {
   font-weight: var(--app-font-weight-semibold);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) ul,
-:is(.ai-chat__bubble--md, .msg-bubble--md) ol {
+.msg-bubble--md ul,
+.msg-bubble--md ol {
   margin: var(--app-space-xs) 0;
   padding-left: var(--app-space-lg);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) li {
+.msg-bubble--md li {
   margin: 0;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) code {
+.msg-bubble--md code {
   padding: var(--app-space-2) var(--app-space-xs);
   border-radius: 2px;
   background: var(--app-bg-subtle);
@@ -55,7 +55,7 @@
   font-size: var(--app-size-xs);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) pre {
+.msg-bubble--md pre {
   margin: var(--app-space-xs) 0;
   padding: var(--app-space-sm);
   border: var(--size-stroke-hairline) solid var(--app-border-strong);
@@ -66,24 +66,24 @@
   word-break: normal;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) pre code {
+.msg-bubble--md pre code {
   padding: 0;
   background: transparent;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .ai-chat__table {
+.msg-bubble--md .ai-chat__table {
   margin: var(--app-space-xs) 0;
   overflow-x: auto;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) table {
+.msg-bubble--md table {
   width: max-content;
   min-width: 100%;
   border-collapse: collapse;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) th,
-:is(.ai-chat__bubble--md, .msg-bubble--md) td {
+.msg-bubble--md th,
+.msg-bubble--md td {
   padding: var(--app-space-xs) var(--app-space-sm);
   border: var(--size-stroke-hairline) solid var(--app-border-strong);
   font-size: var(--app-size-xs);
@@ -91,90 +91,90 @@
   text-align: left;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) th {
+.msg-bubble--md th {
   background: color-mix(in srgb, var(--ink) 5%, var(--color-white-100-s00-fill-ui));
   font-weight: var(--app-font-weight-semibold);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) blockquote {
+.msg-bubble--md blockquote {
   margin: var(--app-space-xs) 0;
   padding: 0 var(--app-space-sm);
   border-left: 4px solid var(--assistant-marker);
   color: var(--app-text-secondary);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) a {
+.msg-bubble--md a {
   color: var(--ink);
   text-decoration: underline;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) hr {
+.msg-bubble--md hr {
   margin: var(--app-space-sm) 0;
   border: 0;
   border-top: var(--size-stroke-hairline) solid var(--app-border-strong);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) img {
+.msg-bubble--md img {
   max-width: 100%;
   height: auto;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-comment,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-quote {
+.msg-bubble--md .hljs-comment,
+.msg-bubble--md .hljs-quote {
   color: var(--color-ink-57-s05-fill-ui);
   font-style: italic;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-keyword,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-selector-tag,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-doctag {
+.msg-bubble--md .hljs-keyword,
+.msg-bubble--md .hljs-selector-tag,
+.msg-bubble--md .hljs-doctag {
   color: var(--color-purple-56-s58-fill-ui);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-string,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-regexp,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-addition {
+.msg-bubble--md .hljs-string,
+.msg-bubble--md .hljs-regexp,
+.msg-bubble--md .hljs-addition {
   color: var(--color-green-33-s46-fill-ui);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-number,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-literal,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-symbol {
+.msg-bubble--md .hljs-number,
+.msg-bubble--md .hljs-literal,
+.msg-bubble--md .hljs-symbol {
   color: var(--color-orange-37-s87-fill-ui);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-title,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-function,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-section {
+.msg-bubble--md .hljs-title,
+.msg-bubble--md .hljs-function,
+.msg-bubble--md .hljs-section {
   color: var(--color-blue-53-s53-fill-ui);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-attr,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-attribute,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-variable,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-template-variable {
+.msg-bubble--md .hljs-attr,
+.msg-bubble--md .hljs-attribute,
+.msg-bubble--md .hljs-variable,
+.msg-bubble--md .hljs-template-variable {
   color: var(--color-teal-30-s74-fill-ui);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-type,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-built_in,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-class {
+.msg-bubble--md .hljs-type,
+.msg-bubble--md .hljs-built_in,
+.msg-bubble--md .hljs-class {
   color: var(--color-indigo-46-s41-fill-ui);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-meta,
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-tag {
+.msg-bubble--md .hljs-meta,
+.msg-bubble--md .hljs-tag {
   color: var(--color-ink-44-s04-fill-ui);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-emphasis {
+.msg-bubble--md .hljs-emphasis {
   font-style: italic;
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-strong {
+.msg-bubble--md .hljs-strong {
   font-weight: var(--app-font-weight-semibold);
 }
 
-:is(.ai-chat__bubble--md, .msg-bubble--md) .hljs-deletion {
+.msg-bubble--md .hljs-deletion {
   color: var(--app-status-danger-text);
 }

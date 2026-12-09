@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import { avatarUrl } from "../api/assistants"
 import { markerVars } from "../helpers/marker"
 import type { MarkerTile } from "../types"
@@ -70,12 +71,14 @@ onMounted(async () => {
 <template>
   <article
     v-if="item.kind === 'assistant'"
-    class="assistant-card"
+    class="surface card--center assistant-card"
     :style="markerVars(item.card.marker)"
     :data-tilt="index % 3"
   >
     <span class="assistant-card__pin" aria-hidden="true" />
-    <span v-if="isDraft" class="assistant-card__chip">草稿</span>
+    <span v-if="isDraft" class="card-draft"
+      ><ControlChip variant="status" tone="warning" label="草稿"
+    /></span>
     <img v-if="avatar" class="assistant-card__avatar" :src="avatar" alt="" />
     <span v-else class="assistant-card__swatch" aria-hidden="true" />
     <AppTooltip :content="title"
@@ -88,7 +91,7 @@ onMounted(async () => {
       <button
         v-if="canEdit !== false"
         type="button"
-        class="assistant-card__action assistant-card__action--config"
+        class="control-key assistant-card__action assistant-card__action--config"
         @click="emit('edit')"
       >
         配置
@@ -96,7 +99,7 @@ onMounted(async () => {
       <button
         v-if="showPublish"
         type="button"
-        class="assistant-card__action assistant-card__action--publish"
+        class="control-key assistant-card__action assistant-card__action--publish"
         @click="emit('publish')"
       >
         发布
@@ -105,9 +108,16 @@ onMounted(async () => {
     <p v-if="error" class="assistant-card__error">{{ error }}</p>
   </article>
 
-  <article v-else class="sop-card" :style="markerVars(item.card.marker)" :data-tilt="index % 3">
+  <article
+    v-else
+    class="surface card--peer sop-card"
+    :style="markerVars(item.card.marker)"
+    :data-tilt="index % 3"
+  >
     <span class="sop-card__tape" aria-hidden="true" />
-    <span v-if="isDraft" class="sop-card__chip">草稿</span>
+    <span v-if="isDraft" class="card-draft"
+      ><ControlChip variant="status" tone="warning" label="草稿"
+    /></span>
     <AppTooltip :content="title"
       ><h3 class="sop-card__name">{{ title }}</h3></AppTooltip
     >
@@ -121,7 +131,7 @@ onMounted(async () => {
       <button
         v-if="canEdit !== false"
         type="button"
-        class="sop-card__action sop-card__action--config"
+        class="control-key sop-card__action sop-card__action--config"
         @click="emit('edit')"
       >
         配置
@@ -129,7 +139,7 @@ onMounted(async () => {
       <button
         v-if="showPublish"
         type="button"
-        class="sop-card__action sop-card__action--publish"
+        class="control-key sop-card__action sop-card__action--publish"
         @click="emit('publish')"
       >
         发布
@@ -142,18 +152,7 @@ onMounted(async () => {
 <style scoped>
 .assistant-card {
   --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--app-tint-base));
-  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--app-tint-base));
 
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--app-space-sm);
-  padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
-  background: var(--app-bg-card);
-  border: var(--size-stroke-base) solid var(--color-indigo-13-s09-a18-fill-ui);
-  border-radius: 2px;
-  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
   transition:
     transform var(--app-duration) var(--app-ease),
     box-shadow var(--app-duration) var(--app-ease);
@@ -233,66 +232,7 @@ onMounted(async () => {
   white-space: nowrap;
 }
 
-.assistant-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--app-space-sm);
-  margin-top: var(--app-space-xs);
-}
-
-.assistant-card__action {
-  min-height: var(--px-30);
-  padding: 0 var(--app-space-sm);
-  border: var(--size-stroke-thin) solid var(--color-indigo-13-s09-a18-fill-ui);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
-  cursor: pointer;
-  transition:
-    background-color var(--app-duration-fast) var(--app-ease),
-    transform var(--app-duration-fast) var(--app-ease),
-    box-shadow var(--app-duration-fast) var(--app-ease);
-}
-
-.assistant-card__action:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--assistant-marker) 30%, transparent);
-}
-
-.assistant-card__action--config {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--c-workflow) 20%, var(--app-tint-base)),
-    color-mix(in srgb, var(--c-workflow) 5%, var(--app-tint-base))
-  );
-}
-
-.assistant-card__action:active {
-  transform: translate(1px, 1px);
-  box-shadow: none;
-}
-
-.assistant-card__action:focus-visible {
-  outline: var(--size-stroke-base) solid var(--c-dashboard);
-  outline-offset: 2px;
-}
-
 .sop-card {
-  --assistant-marker-soft: color-mix(in srgb, var(--assistant-marker) 34%, var(--app-tint-base));
-  --assistant-marker-tint: color-mix(in srgb, var(--assistant-marker) 10%, var(--app-tint-base));
-
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-sm);
-  padding: var(--app-space-xl);
-  background: var(--app-bg-card);
-  border: var(--size-stroke-base) solid var(--color-indigo-13-s09-a18-fill-ui);
-  border-radius: var(--app-radius-md);
   transition:
     transform var(--app-duration) var(--app-ease),
     border-color var(--app-duration) var(--app-ease),
@@ -312,11 +252,7 @@ onMounted(async () => {
 }
 
 .sop-card:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--assistant-marker) 40%,
-    var(--color-indigo-13-s09-a18-fill-ui)
-  );
+  border-color: color-mix(in srgb, var(--assistant-marker) 40%, var(--ink));
   box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
   transform: rotate(0deg) translate(-2px, -2px);
 }
@@ -344,6 +280,14 @@ onMounted(async () => {
   white-space: nowrap;
 }
 
+.assistant-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--app-space-sm);
+  margin-top: var(--app-space-xs);
+}
+
 .sop-card__trail {
   display: flex;
   align-items: center;
@@ -351,76 +295,10 @@ onMounted(async () => {
   margin-top: var(--app-space-md);
 }
 
-.sop-card__action {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--px-56);
-  height: var(--px-26);
-  padding: 0 var(--app-space-sm);
-  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 22%, transparent);
-  border-radius: 5px;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-heavy);
-  line-height: var(--app-line-height-tight);
-}
-
-.sop-card__action {
-  background: var(--app-bg-card);
-  cursor: pointer;
-  transition:
-    transform var(--app-duration-fast) var(--app-ease),
-    box-shadow var(--app-duration-fast) var(--app-ease);
-}
-
-.sop-card__action--config {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--c-workflow) 20%, var(--app-tint-base)),
-    color-mix(in srgb, var(--c-workflow) 5%, var(--app-tint-base))
-  );
-}
-
-.sop-card__action:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--ink) 20%, transparent);
-}
-
-.sop-card__action:active {
-  transform: translate(1px, 1px);
-  box-shadow: none;
-}
-
-.sop-card__action:focus-visible {
-  outline: var(--size-stroke-base) solid var(--c-dashboard);
-  outline-offset: 2px;
-}
-
-.assistant-card__chip,
-.sop-card__chip {
+.card-draft {
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: var(--px-1) var(--app-space-xs);
-  border: var(--size-stroke-thin) dashed var(--ink);
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--c-dashboard) 32%, var(--app-tint-base));
-  color: var(--ink);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-heavy);
-  line-height: var(--app-line-height-tight);
-}
-
-.assistant-card__action--publish,
-.sop-card__action--publish {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--c-case) 20%, var(--app-tint-base)),
-    color-mix(in srgb, var(--c-case) 5%, var(--app-tint-base))
-  );
 }
 
 .assistant-card__error,
@@ -435,12 +313,9 @@ onMounted(async () => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .assistant-card,
+  .assistant-card[data-tilt],
+  .sop-card[data-tilt],
   .assistant-card:hover,
-  .assistant-card__action,
-  .assistant-card__action:hover,
-  .assistant-card__action:active,
-  .sop-card,
   .sop-card:hover {
     transform: none;
     transition: none;

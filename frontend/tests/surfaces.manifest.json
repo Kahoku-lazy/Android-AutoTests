@@ -1,10 +1,8 @@
 {
-  "expectedCounts": { "routes": 15, "subpages": 22 },
+  "expectedCounts": { "routes": 13, "subpages": 19 },
   "routes": [
     { "id": "dashboard", "route": "/dashboard" },
     { "id": "ai-assistant", "route": "/ai-assistant" },
-    { "id": "ai-evals", "route": "/ai-assistant/evals" },
-    { "id": "ai-eval-cases", "route": "/ai-assistant/eval-cases" },
     { "id": "devices", "route": "/devices" },
     { "id": "serial-log", "route": "/serial-log" },
     { "id": "knowledge-search", "route": "/knowledge-search" },
@@ -36,11 +34,6 @@
       "expect": "dialog"
     },
     {
-      "id": "ai-eval-case-form",
-      "route": "/ai-assistant/eval-cases",
-      "skip": "题库表无稳定新建按钮选择器"
-    },
-    {
       "id": "task-create",
       "route": "/tasks",
       "open": { "type": "button", "name": "新建任务" },
@@ -63,12 +56,6 @@
       "route": "/knowledge-search",
       "open": { "type": "button", "name": "配置" },
       "expect": "dialog"
-    },
-    {
-      "id": "knowledge-eval-trigger",
-      "route": "/knowledge-search",
-      "open": { "type": "button", "name": "自动评测" },
-      "expect": "tab"
     },
     {
       "id": "serial-port-create",
@@ -150,12 +137,6 @@
       "open": { "type": "selector", "selector": "tr.is-report-document" },
       "then": { "type": "button", "name": "原始记录" },
       "expect": "tab"
-    },
-    {
-      "id": "ai-eval-target",
-      "route": "/ai-assistant/evals",
-      "open": { "type": "select", "selector": ".eval-bar .el-select" },
-      "expect": "page"
     }
   ],
   "exceptions": [

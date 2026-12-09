@@ -2,15 +2,13 @@
 
 > 本表是路由页验收的唯一清单。新增路由必须同时更新本表，`node tests/check-page-matrix.mjs` 会校验。
 
-## 路由清单（20 条，18 个页面组件）
+## 路由清单（18 条，16 个页面组件）
 
 | 路由 | 模块 | 页面 | 入口 | 类型 |
 | --- | --- | --- | --- | --- |
 | `/login` | 共享 | LoginView | 未登录跳转 | 公共 |
 | `/dashboard` | Dashboard | index | 侧栏 | 主页面 |
 | `/ai-assistant` | AI 助手 | index（聊天/配置） | 侧栏；`?mode=config` 切配置 | 主页面 |
-| `/ai-assistant/evals` | AI 助手 | evals | 配置模式「评测」 | 隐藏子页 |
-| `/ai-assistant/eval-cases` | AI 助手 | eval-cases | 评测「编辑题库」 | 隐藏子页 |
 | `/devices` | 设备管理 | index | 侧栏 | 主页面 |
 | `/serial-log` | 串口日志 | index（端口/关键词） | 侧栏 | 主页面 |
 | `/knowledge-search` | 知识库 | index（提问/评测） | 侧栏 | 主页面 |
@@ -33,7 +31,6 @@
 | --- | --- | --- |
 | `/ai-assistant` | 聊天模式 / 配置模式 | `?mode=config` + FilterTabs |
 | `/serial-log` | 无线端口 / 日志关键词 | FilterTabs boxed |
-| `/knowledge-search` | 提问 / 自动评测 | FilterTabs boxed |
 | `/reports` | 全部 / SOP / 智能体 | FilterTabs solid |
 | `/reports/:run/:name` | 报告 / 概览 / 阶段 / 轨迹 / 事件流 / 原始记录 | FilterTabs solid |
 
@@ -43,6 +40,6 @@
 
 ## 验收要求
 
-- 18 个页面组件全部 1440 / 1280 截图。
-- 20 条路由全部可达或被明确标记为重定向/404。
-- 隐藏子页（evals、eval-cases、case sheet、report viewer）不得漏截。
+- 16 个页面组件全部 1440 / 1280 截图。
+- 18 条路由全部可达或被明确标记为重定向/404。
+- 隐藏子页（case sheet、report viewer）不得漏截。

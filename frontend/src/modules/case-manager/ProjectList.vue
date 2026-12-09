@@ -4,6 +4,7 @@ import { useRouter } from "vue-router"
 import type { FormInstance } from "element-plus"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
+import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import SketchCard from "@/shared/components/SketchCard.vue"
 import SectionDivider from "@/shared/components/SectionDivider.vue"
 import FormDialog from "@/shared/components/patterns/FormDialog.vue"
@@ -84,7 +85,7 @@ async function onDeleteProject(id: number, name: string) {
 
     <div v-else class="doc-body">
       <div class="project-toolbar">
-        <el-button type="primary" @click="openCreateDialog">新建项目</el-button>
+        <DoodleBtn @click="openCreateDialog">新建项目</DoodleBtn>
       </div>
 
       <SectionDivider class="project-divider" />
@@ -94,7 +95,7 @@ async function onDeleteProject(id: number, name: string) {
         text="还没有用例项目"
         hint="创建一个自动化或功能项目，用例直接写在这一张表里"
       >
-        <el-button type="primary" @click="openCreateDialog">创建项目</el-button>
+        <DoodleBtn @click="openCreateDialog">创建项目</DoodleBtn>
       </EmptyState>
 
       <div v-else class="project-grid">

@@ -2,10 +2,6 @@
   font-weight: var(--app-font-weight-regular);
 }
 
-.case-sheet-page :deep(.ac-table td.el-table__cell) {
-  padding: var(--app-space-sm) 0;
-}
-
 .case-sheet-page :deep(.el-table__body tr.el-table__row:not(.is-case-group)) {
   cursor: pointer;
 }

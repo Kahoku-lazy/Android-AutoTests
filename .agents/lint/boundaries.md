@@ -43,8 +43,8 @@
 | serial_log | engines.device、uart_log |
 | task_list | ai_assistant、bug_manager、case_manager、device_pool、usage_ledger、ae_harness、backend_bridge、engines.device |
 | usage_ledger | backend_bridge |
-| ae_harness、eval、device、uart_log、vision、engines.utils | 无 |
-| backend_bridge | ae_harness、eval |
+| ae_harness、device、uart_log、vision、engines.utils | 无 |
+| backend_bridge | ae_harness |
 | utils | 公共包，不受清单约束 |
 
 空清单表示不许 import 其它已登记模块。`exact = true`，清单里多写一条没用到的依赖也会失败。`backend/shared`、`backend/gateway`、`config`、`models` 没登记，import 它们不判。允许清单只看直接 import。

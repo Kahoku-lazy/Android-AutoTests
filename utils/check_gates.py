@@ -481,6 +481,13 @@ def build_gates() -> list[Gate]:
             cwd=FRONTEND,
         ),
         cmd_gate(
+            "overlay-baseline",
+            "前端覆盖层基线（弹层数 / 自写页脚 / 宽度种类 / 原生 title 不增长）",
+            [NPM, "run", "audit:overlays", "--", "--check"],
+            blocking=True,
+            cwd=FRONTEND,
+        ),
+        cmd_gate(
             "float-usage",
             "前端浮层（tooltip / popper 单点实现）",
             [NPM, "run", "lint:float"],

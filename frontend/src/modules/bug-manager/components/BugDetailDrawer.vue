@@ -73,7 +73,11 @@ async function openReport() {
     <div v-else class="bug-detail">
       <div class="bug-detail__head">
         <code class="bug-detail__no">{{ bug.bug_no }}</code>
-        <ControlChip variant="type" :label="bug.category_label" :tone="categoryTone(bug.category)" />
+        <ControlChip
+          variant="type"
+          :label="bug.category_label"
+          :tone="categoryTone(bug.category)"
+        />
         <ControlChip variant="status" :label="bug.status_label" :tone="statusTone(bug.status)" />
       </div>
 

@@ -141,7 +141,12 @@ function noop(): void {}
 
       <section class="control-block">
         <h3>分页 / Pager</h3>
-        <ControlPager :page="page" :total-pages="5" :count="120" @change="(value) => (page = value)">
+        <ControlPager
+          :page="page"
+          :total-pages="5"
+          :count="120"
+          @change="(value) => (page = value)"
+        >
           <template #lead>
             <ControlSeg
               :model-value="pageSize"
@@ -184,7 +189,12 @@ function noop(): void {}
             <p class="dev-hint">AppCard 默认插槽</p>
           </AppCard>
           <KpiCard :value="128" label="KPI 指标" color="var(--c-dashboard)" :clickable="false" />
-          <SketchCard title="Sketch 卡片" description="手绘卡片示例" meta="meta" :deletable="false" />
+          <SketchCard
+            title="Sketch 卡片"
+            description="手绘卡片示例"
+            meta="meta"
+            :deletable="false"
+          />
         </div>
       </section>
 

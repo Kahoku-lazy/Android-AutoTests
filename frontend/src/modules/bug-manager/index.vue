@@ -340,7 +340,11 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-category="{ record }">
-            <ControlChip variant="type" :label="record.category_label" :tone="categoryTone(record.category)" />
+            <ControlChip
+              variant="type"
+              :label="record.category_label"
+              :tone="categoryTone(record.category)"
+            />
           </template>
 
           <template #cell-title="{ record }">
@@ -363,7 +367,11 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-status="{ record }">
-            <ControlChip variant="status" :label="record.status_label" :tone="statusTone(record.status)" />
+            <ControlChip
+              variant="status"
+              :label="record.status_label"
+              :tone="statusTone(record.status)"
+            />
           </template>
 
           <template #cell-actions="{ record }">

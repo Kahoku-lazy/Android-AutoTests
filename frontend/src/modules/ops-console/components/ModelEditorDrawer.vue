@@ -289,17 +289,8 @@ async function save(): Promise<void> {
     <template #footer>
       <div class="ops-drawer__foot">
         <span class="ops-hint">保存后仅超级管理员可用</span>
-        <button type="button" class="control-key" @click="open = false">
-          取消
-        </button>
-        <button
-          type="button"
-          class="control-key"
-          :disabled="saving"
-          @click="save"
-        >
-          保存
-        </button>
+        <button type="button" class="control-key" @click="open = false">取消</button>
+        <button type="button" class="control-key" :disabled="saving" @click="save">保存</button>
       </div>
     </template>
   </DetailDrawer>

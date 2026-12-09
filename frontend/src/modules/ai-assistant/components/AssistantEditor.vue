@@ -339,17 +339,6 @@ async function save(): Promise<void> {
   font-size: var(--app-size-sm);
 }
 
-.assistant-editor__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  padding-top: var(--app-space-sm);
-}
-
-.assistant-editor__spacer {
-  flex: 1;
-}
-
 .assistant-avatar {
   display: flex;
   align-items: center;

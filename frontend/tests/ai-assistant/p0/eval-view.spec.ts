@@ -117,7 +117,8 @@ describe("评测页", () => {
     const rows = suiteRows(run)
     expect(rows[0]).toMatchObject({ title: "定时功能测试", passed: "5/5", verdict: "达成" })
     expect(rows[1]).toMatchObject({ title: "开关与亮度", passed: "2/4", verdict: "未达成" })
-    expect(rows[1].tone).toBe("--app-marker-red")
+    expect(rows[0].tone).toBe("success")
+    expect(rows[1].tone).toBe("danger")
     expect(suiteRows(null)).toEqual([])
   })
 

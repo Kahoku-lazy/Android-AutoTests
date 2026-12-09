@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { IconUser, IconLock } from "@/shared/icons/index"
+import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import type { FieldErrors } from "@/shared/types/auth"
 
 interface LoginCardProps {
@@ -68,13 +69,8 @@ const emit = defineEmits<{
       </div>
 
       <div class="form-submit" data-testid="login-submit">
-        <el-button
-          type="primary"
-          size="large"
-          :loading="loading"
-          :disabled="!canSubmit"
-          @click="emit('submit')"
-          >登录</el-button
+        <DoodleBtn :loading="loading" :disabled="!canSubmit" @click="emit('submit')"
+          >登录</DoodleBtn
         >
       </div>
     </form>

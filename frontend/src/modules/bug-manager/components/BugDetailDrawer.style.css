@@ -11,10 +11,6 @@
   flex-wrap: wrap;
 }
 
-.bug-detail__head :deep(.control-chip) {
-  font-size: var(--app-size-14);
-}
-
 .bug-detail__no {
   font-family: var(--app-font-mono);
   font-size: var(--app-size-md);
@@ -56,15 +52,6 @@
 .bug-cases {
   margin: var(--app-space-xs) 0 0;
   padding-left: var(--app-space-md);
-}
-
-.bug-task-link {
-  color: var(--app-text-primary);
-  font-weight: var(--app-font-weight-bold);
-  text-decoration: underline;
-  text-decoration-style: wavy;
-  text-decoration-color: var(--c-runner);
-  text-underline-offset: 3px;
 }
 
 .bug-detail__actions {

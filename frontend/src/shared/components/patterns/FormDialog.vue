@@ -25,7 +25,7 @@
         <div class="app-form-dialog__actions">
           <DoodleBtn tone="paper" type="button" @click="requestClose('action')">取消</DoodleBtn>
           <DoodleBtn
-            tone="yellow"
+            tone="paper"
             type="button"
             :disabled="submitting || submitDisabled"
             @click="emit('submit')"

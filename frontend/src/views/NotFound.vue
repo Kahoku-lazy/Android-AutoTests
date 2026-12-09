@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router"
+import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 
 const router = useRouter()
 
@@ -23,8 +24,8 @@ function goBack() {
       <h1 class="not-found__title">页面未找到</h1>
       <p class="not-found__desc">您访问的页面不存在或已被移除</p>
       <div class="not-found__actions">
-        <el-button type="primary" @click="goHome">返回首页</el-button>
-        <el-button @click="goBack">返回上一页</el-button>
+        <DoodleBtn @click="goHome">返回首页</DoodleBtn>
+        <DoodleBtn @click="goBack">返回上一页</DoodleBtn>
       </div>
     </div>
   </div>

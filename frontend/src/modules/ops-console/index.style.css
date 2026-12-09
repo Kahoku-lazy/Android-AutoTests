@@ -41,7 +41,3 @@
 .ops-controls :deep(.el-input__inner) {
   font-size: var(--app-size-xs);
 }
-
-.ops-controls__push {
-  margin-left: auto;
-}

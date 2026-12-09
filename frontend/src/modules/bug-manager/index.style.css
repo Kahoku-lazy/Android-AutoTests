@@ -40,64 +40,6 @@
   padding: 0 var(--app-space-md) var(--app-space-md);
 }
 
-.filter-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-md);
-  flex-wrap: wrap;
-  padding: var(--app-space-md) 0;
-}
-
-.table-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  flex-wrap: wrap;
-  padding: var(--app-space-sm) 0 0;
-
-  margin-bottom: var(--app-space-md);
-}
-
-.toolbar-label {
-  font-size: var(--app-size-18);
-  font-weight: var(--app-font-weight-regular);
-  color: var(--app-text-secondary);
-}
-
-.table-toolbar :deep(.doodle-btn.bug-sync-btn) {
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--c-element) 52%, var(--color-lime-94-s48-fill-ui)),
-    var(--c-element)
-  );
-  color: var(--app-text-primary);
-  box-shadow: 2px 2px 0 0 var(--ink);
-}
-
-.table-toolbar :deep(.doodle-btn.bug-sync-btn:not(:disabled):hover) {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 0 var(--ink);
-}
-
-.table-toolbar :deep(.doodle-btn.bug-sync-btn:disabled),
-.table-toolbar :deep(.doodle-btn.bug-sync-btn.is-disabled) {
-  background: var(--app-bg-subtle);
-  border-color: var(--app-border-strong);
-  color: var(--app-text-secondary);
-  box-shadow: none;
-  transform: none;
-}
-
-.bug-table {
-  width: 100%;
-}
-
-.bug-table :deep(.el-table__body tr) {
-  cursor: pointer;
-}
-
 .bug-title {
   display: block;
   overflow: hidden;
@@ -109,17 +51,6 @@
 
 .bug-workbench :deep(.kpi-card__label) {
   font-size: var(--app-size-lg);
-}
-
-.bug-task-link {
-  color: var(--app-text-primary);
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  text-decoration: underline;
-  text-decoration-style: wavy;
-  text-decoration-color: var(--c-runner);
-  text-underline-offset: 3px;
 }
 
 .bug-owner {
@@ -167,12 +98,6 @@
 .batch-bar__count {
   font-size: var(--app-size-14);
   color: var(--app-text-secondary);
-}
-
-.bug-table :deep(.doodle-btn) {
-  min-height: var(--px-32);
-  padding: 0 var(--app-space-sm);
-  font-size: var(--app-size-sm);
 }
 
 @media (max-width: 900px) {

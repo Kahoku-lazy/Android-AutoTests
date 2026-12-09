@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
@@ -9,6 +10,7 @@ import OrdinalMark from "@/shared/components/OrdinalMark.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import { fetchReportDocument } from "../api"
 import StepCard from "./StepCard.vue"
+import OverviewPanel from "./OverviewPanel.vue"
 import { useReportMedia } from "./useReportMedia"
 import "./index.style.css"
 import type {
@@ -33,7 +35,6 @@ const reportPart = ref<ReportReportPart | null>(null)
 const tracePart = ref<ReportTracePart | null>(null)
 const rawPart = ref<ReportRawPart | null>(null)
 const view = ref("report")
-
 const openPhases = reactive(new Set<number>())
 const openRoles = reactive(new Set<string>())
 const openCalls = reactive(new Set<number>())
@@ -54,6 +55,8 @@ const tabs = [
   { key: "events", label: "事件流" },
   { key: "raw", label: "原始记录" },
 ]
+const tabItems = computed(() => tabs.map((tab) => ({ ...tab, panelId: `rv-panel-${tab.key}` })))
+const viewLabel = computed(() => tabs.find((tab) => tab.key === view.value)?.label || "报告详情")
 
 const title = computed(() => meta.value?.meta.title || meta.value?.meta.task || "报告详情")
 const subtitle = computed(() => `${run.value} / ${name.value}`)
@@ -272,12 +275,20 @@ watch([run, name], async () => {
 
         <FilterTabs
           :model-value="view"
-          :tabs="tabs"
+          :tabs="tabItems"
+          variant="solid"
+          semantics="tabs"
           class="rv-tabs"
           @update:model-value="switchView"
         />
 
-        <section v-if="view === 'report'" class="rv-panel">
+        <section
+          v-if="view === 'report'"
+          id="rv-panel-report"
+          role="tabpanel"
+          :aria-label="viewLabel"
+          class="rv-panel"
+        >
           <p class="rv-hint">
             按子目标分组；点标题逐层展开（子目标 → 角色 → 工具卡），截图按需加载。
           </p>
@@ -338,47 +349,23 @@ watch([run, name], async () => {
           </template>
         </section>
 
-        <section v-else-if="view === 'overview'" class="rv-panel">
-          <p class="rv-hint">这次运行的环境、输入条件、用量与产物。</p>
-          <div class="rv-grid">
-            <div class="rv-grid__row">
-              <span>任务</span><b>{{ meta?.meta.task || "—" }}</b>
-            </div>
-            <div class="rv-grid__row">
-              <span>结论</span><b>{{ meta?.meta.verdict || "—" }}</b>
-            </div>
-            <div class="rv-grid__row">
-              <span>生成时间</span><b>{{ meta?.meta.generated_at || "—" }}</b>
-            </div>
-            <div class="rv-grid__row">
-              <span>Token</span>
-              <b>
-                输入 {{ meta?.summary.tokens?.input ?? 0 }} · 输出
-                {{ meta?.summary.tokens?.output ?? 0 }} · 缓存
-                {{ meta?.summary.tokens?.cache_hit ?? 0 }}
-              </b>
-            </div>
-          </div>
-          <div v-if="meta?.checks.length" class="rv-checks">
-            <h4 class="rv-subtitle">验收事项</h4>
-            <ol>
-              <li v-for="(check, i) in meta.checks" :key="i">
-                <b>{{ check.subject }}</b>
-                <span>{{ check.description }}</span>
-              </li>
-            </ol>
-          </div>
-          <div v-if="meta?.summary.by_tool.length" class="rv-checks">
-            <h4 class="rv-subtitle">工具分布</h4>
-            <ul class="rv-list">
-              <li v-for="[tool, count] in meta.summary.by_tool" :key="tool">
-                <span>{{ tool }}</span><b>{{ count }}</b>
-              </li>
-            </ul>
-          </div>
+        <section
+          v-else-if="view === 'overview'"
+          id="rv-panel-overview"
+          role="tabpanel"
+          :aria-label="viewLabel"
+          class="rv-panel"
+        >
+          <OverviewPanel :meta="meta" />
         </section>
 
-        <section v-else-if="view === 'stage'" class="rv-panel">
+        <section
+          v-else-if="view === 'stage'"
+          id="rv-panel-stage"
+          role="tabpanel"
+          :aria-label="viewLabel"
+          class="rv-panel"
+        >
           <p class="rv-hint">按子目标分组；展开看该分组下的调用与内容。</p>
           <div v-if="!reportPart" class="rv-state">正在读取阶段…</div>
           <ul v-else class="rv-list">
@@ -389,7 +376,7 @@ watch([run, name], async () => {
           </ul>
         </section>
 
-        <section v-else-if="view === 'trace'" class="rv-panel">
+        <section v-else-if="view === 'trace'" role="tabpanel" aria-label="轨迹" class="rv-panel">
           <p class="rv-hint">上为时间轴（模型 / 工具两条泳道）；下为调用列表，点行展开详情。</p>
           <div v-if="!tracePart" class="rv-state">正在读取轨迹…</div>
           <template v-else>
@@ -429,9 +416,11 @@ watch([run, name], async () => {
                   :aria-expanded="openCalls.has(si) ? 'true' : 'false'"
                   @click="toggleCall(si)"
                 >
-                  <span class="rv-badge" :class="`is-${span.kind}`">{{
-                    span.kind === "tool" ? "工具" : "模型"
-                  }}</span>
+                  <ControlChip
+                    variant="type"
+                    :tone="span.kind === 'tool' ? 'info' : 'warning'"
+                    :label="span.kind === 'tool' ? '工具' : '模型'"
+                  />
                   <span class="rv-call__name">{{ span.name }}</span>
                   <span class="rv-call__meta"
                     >第 {{ span.round }} 轮 ·
@@ -447,7 +436,13 @@ watch([run, name], async () => {
           </template>
         </section>
 
-        <section v-else-if="view === 'events'" class="rv-panel">
+        <section
+          v-else-if="view === 'events'"
+          id="rv-panel-events"
+          role="tabpanel"
+          :aria-label="viewLabel"
+          class="rv-panel"
+        >
           <p class="rv-hint">事件逐条列出；长字段折叠后展开看全文。</p>
           <div class="rv-events">
             <div v-for="(row, index) in events" :key="index" class="rv-event">
@@ -480,7 +475,13 @@ watch([run, name], async () => {
           </div>
         </section>
 
-        <section v-else-if="view === 'raw'" class="rv-panel">
+        <section
+          v-else-if="view === 'raw'"
+          id="rv-panel-raw"
+          role="tabpanel"
+          :aria-label="viewLabel"
+          class="rv-panel"
+        >
           <p class="rv-hint">记录原文的定位；需要全文时按文件名到运行目录取。</p>
           <div v-if="!rawPart" class="rv-state">正在读取定位…</div>
           <div v-else class="rv-grid">

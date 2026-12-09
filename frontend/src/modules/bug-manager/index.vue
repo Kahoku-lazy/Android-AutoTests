@@ -270,7 +270,7 @@ function errorMessage(error: unknown, fallback: string): string {
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
-        <div class="table-toolbar">
+        <div class="table-toolbar table-toolbar--spaced">
           <ControlPager
             class="control-pager--grow"
             :page="currentPage"
@@ -331,7 +331,7 @@ function errorMessage(error: unknown, fallback: string): string {
           :empty-text="BUG_EMPTY_TEXT.noData"
           accent="var(--c-runner)"
           skin="flat"
-          class="bug-table"
+          class="ac-table-wrap--clickable"
           @row-click="openDetail"
           @selection-change="onSelectionChange"
         >
@@ -340,7 +340,11 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-category="{ record }">
-            <ControlChip :label="record.category_label" :tone="categoryTone(record.category)" />
+            <ControlChip
+              variant="type"
+              :label="record.category_label"
+              :tone="categoryTone(record.category)"
+            />
           </template>
 
           <template #cell-title="{ record }">
@@ -363,7 +367,11 @@ function errorMessage(error: unknown, fallback: string): string {
           </template>
 
           <template #cell-status="{ record }">
-            <ControlChip :label="record.status_label" :tone="statusTone(record.status)" />
+            <ControlChip
+              variant="status"
+              :label="record.status_label"
+              :tone="statusTone(record.status)"
+            />
           </template>
 
           <template #cell-actions="{ record }">

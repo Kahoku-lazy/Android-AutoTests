@@ -5,7 +5,7 @@
       "spacing": 4,
       "size": 0,
       "typography": 0,
-      "border": 2,
+      "border": 0,
       "zIndex": 0
     },
     "modules/ai-assistant/components/AssistantEditor.vue": {
@@ -19,7 +19,7 @@
       "spacing": 0,
       "size": 0,
       "typography": 0,
-      "border": 5,
+      "border": 4,
       "zIndex": 0
     },
     "modules/ai-assistant/components/session-pane.css": {
@@ -71,28 +71,7 @@
       "border": 1,
       "zIndex": 0
     },
-    "modules/case-manager/components/CaseStepDrawer.style.css": {
-      "spacing": 0,
-      "size": 0,
-      "typography": 0,
-      "border": 1,
-      "zIndex": 0
-    },
-    "modules/case-manager/components/SheetTagPicker.style.css": {
-      "spacing": 1,
-      "size": 0,
-      "typography": 0,
-      "border": 0,
-      "zIndex": 0
-    },
     "modules/dashboard/DashboardView.style.css": {
-      "spacing": 1,
-      "size": 0,
-      "typography": 0,
-      "border": 0,
-      "zIndex": 0
-    },
-    "modules/device-pool/DevicePoolView.style.css": {
       "spacing": 1,
       "size": 0,
       "typography": 0,
@@ -104,20 +83,6 @@
       "size": 0,
       "typography": 0,
       "border": 0,
-      "zIndex": 0
-    },
-    "modules/knowledge-search/components/KsPanelTabs.vue": {
-      "spacing": 0,
-      "size": 0,
-      "typography": 0,
-      "border": 1,
-      "zIndex": 0
-    },
-    "modules/ops-console/table.style.css": {
-      "spacing": 0,
-      "size": 0,
-      "typography": 0,
-      "border": 1,
       "zIndex": 0
     },
     "modules/report-generator/viewer/index.style.css": {
@@ -138,7 +103,7 @@
       "spacing": 0,
       "size": 0,
       "typography": 0,
-      "border": 3,
+      "border": 2,
       "zIndex": 0
     },
     "shared/components/AppSidebar.style.css": {
@@ -146,13 +111,6 @@
       "size": 0,
       "typography": 0,
       "border": 0,
-      "zIndex": 0
-    },
-    "shared/components/DoodleBtn.vue": {
-      "spacing": 0,
-      "size": 0,
-      "typography": 0,
-      "border": 1,
       "zIndex": 0
     },
     "shared/components/KpiCard.vue": {
@@ -164,13 +122,6 @@
     },
     "shared/components/SketchCard.vue": {
       "spacing": 4,
-      "size": 0,
-      "typography": 0,
-      "border": 1,
-      "zIndex": 0
-    },
-    "shared/components/SplitHandle.vue": {
-      "spacing": 1,
       "size": 0,
       "typography": 0,
       "border": 1,
@@ -194,7 +145,7 @@
       "spacing": 0,
       "size": 0,
       "typography": 0,
-      "border": 2,
+      "border": 1,
       "zIndex": 0
     },
     "shared/styles/workbench-theme.css": {

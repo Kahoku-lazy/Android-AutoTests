@@ -23,6 +23,7 @@ import "./shared/styles/motion.css"
 
 import "./shared/styles/sketched-kit.css"
 import "./shared/styles/controls.css"
+import "./shared/styles/table.css"
 
 declare global {
   interface Window {

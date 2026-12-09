@@ -4,8 +4,8 @@ import {
   PAGE_HEADER,
   SOURCE_TABS,
   TABLE_COLUMNS,
-  sopStatusClass,
   sopStatusLabel,
+  sopStatusTone,
   sourceLabel,
 } from "@/modules/report-generator/constants"
 
@@ -31,8 +31,8 @@ describe("[P0] report-generator workbench copy", () => {
     expect(sopStatusLabel("completed")).toBe("通过")
     expect(sopStatusLabel("success")).toBe("通过")
     expect(sopStatusLabel("failed")).toBe("失败")
-    expect(sopStatusClass("completed")).toBe("is-pass")
-    expect(sopStatusClass("failed")).toBe("is-fail")
+    expect(sopStatusTone("completed")).toBe("success")
+    expect(sopStatusTone("failed")).toBe("danger")
   })
 
   it("empty copy explains reports appear after completion", () => {

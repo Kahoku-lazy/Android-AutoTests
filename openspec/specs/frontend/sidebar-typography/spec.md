@@ -28,7 +28,7 @@
 
 ### Requirement: Every sidebar text role declares size and weight explicitly
 
-侧栏 14 个文本落点 MUST 在自己的选择器里显式声明 `font-size` 与 `font-weight`，MUST NOT 依赖父级继承。落点与令牌的映射 MUST 固定为下表；新增文本节点 MUST 先在本表登记落点与令牌，再写样式。
+侧栏 13 个文本落点 MUST 在自己的选择器里显式声明 `font-size` 与 `font-weight`，MUST NOT 依赖父级继承。落点与令牌的映射 MUST 固定为下表；新增文本节点 MUST 先在本表登记落点与令牌，再写样式。
 
 | 落点选择器 | 字号令牌 | 字重令牌 |
 |---|---|---|
@@ -43,7 +43,6 @@
 | `.sidebar__user-display` | `--sidebar-size-user`（16） | `--sidebar-weight-footer`（400） |
 | `.sidebar__user-name` | `--sidebar-size-user`（16） | `--sidebar-weight-footer`（400） |
 | `.sidebar__user-status` | `--sidebar-size-meta`（16） | `--sidebar-weight-footer`（400） |
-| `.logout-btn` | `--sidebar-size-meta`（16） | `--sidebar-weight-footer`（400） |
 | `.sidebar__icon-logout` | `--sidebar-size-meta`（16） | `--sidebar-weight-footer`（400） |
 | `.sidebar__toggle` | `--sidebar-size-meta`（16） | `--sidebar-weight-item-active`（800） |
 
@@ -64,7 +63,7 @@ Active 态 MUST 把一级导航字重换成 `--sidebar-weight-nav-active`（600�
 #### Scenario: 落点表与代码一致
 
 - **WHEN** 运行 P0 门禁用例
-- **THEN** 14 个落点各自命中表中登记的字号令牌与字重令牌
+- **THEN** 13 个落点各自命中表中登记的字号令牌与字重令牌
 - **AND** 任一落点缺失或换成别的令牌即失败
 
 ### Requirement: Sidebar typography values stay on the T0 scale
@@ -94,7 +93,7 @@ Active 态 MUST 把一级导航字重换成 `--sidebar-weight-nav-active`（600�
 
 ### Requirement: The role layer is enforced by a source gate
 
-`frontend/tests/shared/p0/sidebarTypography.spec.ts` MUST 断言四件事：① `.sidebar` 声明了落点表所需的全部令牌；② `.sidebar` 根规则以外的排版声明不含字面量、不直取 T0；③ 14 个落点各自命中登记的字号与字重令牌；④ 每个被引用的 `--sidebar-*` 都能在 `.sidebar` 内找到声明。该用例 MUST 落在 P0（由 `shared/p0` 的 vitest project 自动纳入），且 `npm run lint:styles` MUST 继续通过、不新增命中。
+`frontend/tests/shared/p0/sidebarTypography.spec.ts` MUST 断言四件事：① `.sidebar` 声明了落点表所需的全部令牌；② `.sidebar` 根规则以外的排版声明不含字面量、不直取 T0；③ 13 个落点各自命中登记的字号与字重令牌；④ 每个被引用的 `--sidebar-*` 都能在 `.sidebar` 内找到声明。该用例 MUST 落在 P0（由 `shared/p0` 的 vitest project 自动纳入），且 `npm run lint:styles` MUST 继续通过、不新增命中。
 
 #### Scenario: 越界改动被拦
 

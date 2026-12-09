@@ -55,7 +55,7 @@ function onAsk() {
         <span class="ks-query-panel__hint">
           {{ selectedNames.length === 0 ? KS_SELECT_HINT : KS_INDEX_HINT }}
         </span>
-        <DoodleBtn tone="teal" :disabled="!canAsk" @click="onAsk">检索</DoodleBtn>
+        <DoodleBtn tone="paper" :disabled="!canAsk" @click="onAsk">检索</DoodleBtn>
       </div>
     </div>
 

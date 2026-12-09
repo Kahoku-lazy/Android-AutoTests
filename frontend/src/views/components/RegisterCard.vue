@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { IconUser, IconLock, IconMail } from "@/shared/icons/index"
+import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import type { FieldErrors } from "@/shared/types/auth"
 
 interface RegisterCardProps {
@@ -89,13 +90,8 @@ const emit = defineEmits<{
       <p v-if="errors.password2" class="field-error">{{ errors.password2 }}</p>
 
       <div class="form-submit" data-testid="register-submit">
-        <el-button
-          type="primary"
-          size="large"
-          :loading="loading"
-          :disabled="!canSubmit"
-          @click="emit('submit')"
-          >完成注册 →</el-button
+        <DoodleBtn :loading="loading" :disabled="!canSubmit" @click="emit('submit')"
+          >完成注册 →</DoodleBtn
         >
       </div>
     </form>

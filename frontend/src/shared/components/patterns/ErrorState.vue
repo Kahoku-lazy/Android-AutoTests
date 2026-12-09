@@ -9,7 +9,7 @@ defineEmits(["retry"])
 <template>
   <div class="error-state">
     <span class="error-state__text">{{ message }}</span>
-    <button class="error-state__btn" @click="$emit('retry')">
+    <button type="button" class="control-key" @click="$emit('retry')">
       <slot name="action">重试</slot>
     </button>
   </div>
@@ -29,21 +29,5 @@ defineEmits(["retry"])
   font-size: var(--app-size-sm);
   color: var(--app-status-danger-text);
   font-weight: var(--app-font-weight-semibold);
-}
-.error-state__btn {
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
-  padding: var(--app-space-xs) var(--app-space-md);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg-card);
-  color: var(--app-text-primary);
-  cursor: pointer;
-  transition: all var(--app-duration-fast) var(--app-ease);
-  font-family: var(--app-font);
-}
-.error-state__btn:hover {
-  background: var(--app-highlight);
-  transform: translate(1px, 1px);
 }
 </style>

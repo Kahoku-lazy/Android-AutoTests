@@ -111,7 +111,7 @@ describe("助手颜料片", () => {
       },
     })
     expect(draft.find(".assistant-card__name").text()).toBe("小助")
-    expect(draft.find(".assistant-card__chip").text()).toBe("草稿")
+    expect(draft.find(".card-draft .control-chip").text()).toBe("草稿")
   })
 
   it("点发布只抛 publish", async () => {
@@ -211,7 +211,7 @@ describe("工作流便签卡", () => {
       "发布",
     ])
     expect(trail.find(".sop-card__block").exists()).toBe(false)
-    expect(draft.find(".sop-card__chip").text()).toBe("草稿")
+    expect(draft.find(".card-draft .control-chip").text()).toBe("草稿")
 
     await draft.find(".sop-card__action--publish").trigger("click")
     expect(draft.emitted("publish")).toHaveLength(1)
@@ -225,6 +225,6 @@ describe("工作流便签卡", () => {
     })
     expect(published.find(".sop-card__action--publish").exists()).toBe(false)
     expect(published.find(".sop-card__block").exists()).toBe(false)
-    expect(published.find(".sop-card__chip").exists()).toBe(false)
+    expect(published.find(".card-draft .control-chip").exists()).toBe(false)
   })
 })

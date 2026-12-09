@@ -388,9 +388,7 @@
   line-height: var(--sidebar-lh-badge-dev);
   padding: var(--px-1) var(--app-space-6);
 }
-.sidebar-menu__badge--pending {
-  background: var(--sidebar-yellow);
-}
+
 .sidebar-menu__item.active .sidebar-menu__badge {
   background: var(--color-white-100-s00-fill-ui);
   border-color: var(--ink);
@@ -497,25 +495,6 @@
   color: var(--sidebar-color-text);
   font-size: var(--sidebar-size-user);
   font-weight: var(--sidebar-weight-footer);
-}
-
-.logout-btn {
-  background: var(--sidebar-red) !important;
-  border: var(--size-stroke-base) solid var(--ink) !important;
-  border-radius: 2px !important;
-  color: var(--sidebar-color-on-danger) !important;
-  font-family: var(--sidebar-font-ui) !important;
-  font-weight: var(--sidebar-weight-footer) !important;
-  font-size: var(--sidebar-size-meta) !important;
-  padding: var(--app-space-xs) var(--app-space-12) !important;
-  box-shadow: 2px 2px 0 0 var(--ink) !important;
-}
-.logout-btn:hover {
-  background: var(--sidebar-red) !important;
-  border-color: var(--ink) !important;
-  color: var(--sidebar-color-on-danger) !important;
-  transform: translate(-1px, -1px) !important;
-  box-shadow: 3px 3px 0 0 var(--ink) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

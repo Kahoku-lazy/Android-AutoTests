@@ -259,14 +259,14 @@ onUnmounted(() => {
         </AppTooltip>
         <div v-show="!collapsed" class="sidebar__user-row">
           <div class="sidebar__user-status">● 在线</div>
-          <el-button
-            size="small"
-            class="logout-btn"
+          <button
+            type="button"
+            class="control-key control-key--danger"
             data-testid="sidebar-logout"
             @click.stop="logout"
           >
             退出
-          </el-button>
+          </button>
         </div>
       </div>
 

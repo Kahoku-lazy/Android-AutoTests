@@ -8,6 +8,4 @@
   --dash-meta: var(--app-size-md);
   --dash-text: var(--app-size-lg);
   --dash-title: var(--app-size-xl);
-
-  --task-row-height: var(--px-68);
 }

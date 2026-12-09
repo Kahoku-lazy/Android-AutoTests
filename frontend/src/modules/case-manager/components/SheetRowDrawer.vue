@@ -238,8 +238,8 @@ function applyChanges() {
       <div class="sheet-drawer__foot">
         <DoodleBtn tone="danger" @click="row && emit('remove', row)">删除用例</DoodleBtn>
         <span class="sheet-drawer__spacer" />
-        <DoodleBtn tone="paper" @click="close">取消</DoodleBtn>
-        <DoodleBtn tone="teal" @click="applyChanges">应用改动</DoodleBtn>
+        <DoodleBtn tone="danger" @click="close">取消</DoodleBtn>
+        <DoodleBtn tone="paper" @click="applyChanges">应用改动</DoodleBtn>
       </div>
     </template>
   </DetailDrawer>
@@ -303,11 +303,6 @@ function applyChanges() {
 .sheet-step__ops {
   display: flex;
   gap: var(--app-space-xs);
-}
-
-.sheet-step__ops :deep(.doodle-btn) {
-  min-height: var(--px-26);
-  padding: 0 var(--app-space-sm);
 }
 
 .sheet-step__hint {

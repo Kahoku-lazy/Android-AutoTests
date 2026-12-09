@@ -60,7 +60,7 @@ export interface SuiteRowView {
   passed: string
   cost: string
   verdict: string
-  tone: string
+  tone: "success" | "danger"
 }
 
 export interface CaseRowView {
@@ -122,7 +122,7 @@ export function suiteRows(run: EvalSuiteRun | null = null): SuiteRowView[] {
       passed: `${row.steps_passed}/${row.steps_total}`,
       cost: `${row.cost_s}s`,
       verdict: done ? "达成" : "未达成",
-      tone: done ? "--c-device" : "--app-marker-red",
+      tone: done ? "success" : "danger",
     }
   })
 }

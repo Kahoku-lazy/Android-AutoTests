@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <el-dialog
     :model-value="modelValue"
     :title="title"
@@ -64,7 +64,9 @@ const emit = defineEmits<{
 
 const overlay = useOverlayGuard("ConfirmDialog", () => props.modelValue, requestClose)
 
-const confirmTone = computed(() => (props.severity === "danger" ? "danger" : "yellow"))
+const confirmTone = computed<"paper" | "danger">(() =>
+  props.severity === "danger" ? "danger" : "paper",
+)
 
 function requestClose(reason: OverlayCloseReason): void {
   overlay.reportClose(reason)

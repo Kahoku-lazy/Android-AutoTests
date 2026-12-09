@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import AttachmentChip from "@/shared/components/atoms/AttachmentChip.vue"
 import {
   ATTACHMENT_ACCEPT,
   COMPOSER_MAX_HEIGHT,
   canSubmit,
   composerHint,
-  formatBytes,
   shouldSendOnKey,
 } from "../helpers/composer"
 import type { ThreadAttachment } from "../types"
@@ -87,25 +87,18 @@ watch(
 <template>
   <div class="chat-composer">
     <ul v-if="attachments.length || uploading" class="chat-composer__pending">
-      <li v-for="item in attachments" :key="item.id" class="chat-composer__chip">
-        <img
-          v-if="item.kind === 'image'"
-          class="chat-composer__thumb"
-          :src="`data:image/jpeg;base64,${item.thumb}`"
-          :alt="item.name"
+      <li v-for="item in attachments" :key="item.id" class="chat-composer__attachment">
+        <AttachmentChip
+          :name="item.name"
+          :size="item.size"
+          :kind="item.kind"
+          :thumb="item.thumb ? `data:image/jpeg;base64,${item.thumb}` : ''"
+          @remove="emit('remove-attachment', item.id)"
         />
-        <span class="chat-composer__chip-name">{{ item.name }}</span>
-        <span class="chat-composer__chip-size">{{ formatBytes(item.size) }}</span>
-        <button
-          type="button"
-          class="chat-composer__chip-x"
-          aria-label="移除附件"
-          @click="emit('remove-attachment', item.id)"
-        >
-          ✕
-        </button>
       </li>
-      <li v-if="uploading" class="chat-composer__chip chat-composer__chip--busy">正在上传…</li>
+      <li v-if="uploading" class="chat-composer__attachment">
+        <AttachmentChip busy name="正在上传…" />
+      </li>
     </ul>
 
     <div class="chat-composer__main">
@@ -192,59 +185,8 @@ watch(
   list-style: none;
 }
 
-.chat-composer__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--app-space-xs);
-  max-width: 100%;
-  padding: var(--app-space-2) var(--app-space-sm);
-  border: var(--size-stroke-hairline) solid var(--app-border-strong);
-  border-radius: 2px;
-  background: var(--app-bg-card);
-  color: var(--ink);
-  font-size: var(--app-size-xs);
-}
-
-.chat-composer__chip--busy {
-  color: var(--app-text-secondary);
-}
-
-.chat-composer__thumb {
-  width: var(--px-24);
-  height: var(--px-24);
-  border: var(--size-stroke-hairline) solid var(--app-border-strong);
-  border-radius: 2px;
-  object-fit: cover;
-}
-
-.chat-composer__chip-name {
-  overflow: hidden;
-  max-width: var(--px-200);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chat-composer__chip-size {
-  color: var(--app-text-secondary);
-}
-
-.chat-composer__chip-x {
-  border: 0;
-  background: transparent;
-  color: var(--app-text-secondary);
-  font-family: inherit;
-  font-size: var(--app-size-xs);
-  line-height: var(--app-line-height-flat);
-  cursor: pointer;
-}
-
-.chat-composer__chip-x:hover {
-  color: var(--app-status-danger-text);
-}
-
-.chat-composer__chip-x:focus-visible {
-  outline: var(--size-stroke-base) solid var(--c-dashboard);
-  outline-offset: 2px;
+.chat-composer__attachment {
+  list-style: none;
 }
 
 .chat-composer__main {

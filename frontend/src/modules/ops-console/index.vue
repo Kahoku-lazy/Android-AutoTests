@@ -322,18 +322,18 @@ async function resetPassword(user: OpsUser): Promise<void> {
 
               <template #cell-identity="{ record }">
                 <ControlChip
+                  variant="type"
                   :label="OPS_IDENTITY_LABELS[record.identity as OpsUser['identity']]"
                   :tone="identityTone(record.identity)"
                 />
               </template>
 
               <template #cell-is_active="{ record }">
-                <span
-                  class="ops-state"
-                  :class="record.is_active ? 'ops-state--on' : 'ops-state--off'"
-                >
-                  {{ record.is_active ? "启用" : "停用" }}
-                </span>
+                <ControlChip
+                  variant="status"
+                  :label="record.is_active ? '启用' : '停用'"
+                  :tone="record.is_active ? 'success' : 'neutral'"
+                />
               </template>
 
               <template #cell-date_joined="{ record }">

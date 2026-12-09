@@ -289,17 +289,8 @@ async function save(): Promise<void> {
     <template #footer>
       <div class="ops-drawer__foot">
         <span class="ops-hint">保存后仅超级管理员可用</span>
-        <button type="button" class="control-key control-key--grey" @click="open = false">
-          取消
-        </button>
-        <button
-          type="button"
-          class="control-key control-key--grey control-key--save"
-          :disabled="saving"
-          @click="save"
-        >
-          保存
-        </button>
+        <button type="button" class="control-key" @click="open = false">取消</button>
+        <button type="button" class="control-key" :disabled="saving" @click="save">保存</button>
       </div>
     </template>
   </DetailDrawer>
@@ -319,10 +310,6 @@ async function save(): Promise<void> {
 .sketch-names__row :deep(.el-input) {
   flex: 1 1 auto;
   min-width: 0;
-}
-.sketch-names__row :deep(.doodle-btn) {
-  flex: 0 0 auto;
-  white-space: nowrap;
 }
 .sketch-names__foot {
   display: flex;

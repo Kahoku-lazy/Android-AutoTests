@@ -290,11 +290,11 @@
 }
 
 .rv-timeline__bar.is-model {
-  background: var(--c-ai);
+  background: var(--rv-model);
 }
 
 .rv-timeline__bar.is-tool {
-  background: var(--c-case);
+  background: var(--rv-tool);
 }
 
 .rv-timeline__axis {
@@ -347,22 +347,6 @@
 
 .rv-call__head:hover {
   background: var(--app-bg-subtle);
-}
-
-.rv-badge {
-  padding: 0 var(--app-space-sm);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--app-radius-pill);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
-}
-
-.rv-badge.is-tool {
-  background: var(--c-case);
-}
-
-.rv-badge.is-model {
-  background: var(--c-ai);
 }
 
 .rv-call__name {

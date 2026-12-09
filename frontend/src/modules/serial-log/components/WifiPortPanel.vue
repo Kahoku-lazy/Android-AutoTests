@@ -7,10 +7,10 @@
       </p>
     </div>
     <div class="sl-cat-actions">
-      <DoodleBtn v-if="props.canManage" tone="yellow" @click="openAdd">
+      <DoodleBtn v-if="props.canManage" tone="paper" @click="openAdd">
         {{ PORTS_ADD_LABEL }}
       </DoodleBtn>
-      <button type="button" class="sl-btn" :disabled="loading" @click="loadPorts">
+      <button type="button" class="control-key" :disabled="loading" @click="loadPorts">
         {{ loading ? "刷新中…" : "刷新" }}
       </button>
     </div>
@@ -58,12 +58,11 @@
             <div>
               <strong class="lp-port-no">
                 {{ record.port }}
-                <span
-                  class="lp-origin"
-                  :class="record.origin === 'custom' ? 'is-custom' : 'is-config'"
-                >
-                  {{ PORTS_ORIGIN_LABELS[record.origin] || record.origin }}
-                </span>
+                <ControlChip
+                  variant="type"
+                  :tone="record.origin === 'custom' ? 'info' : 'neutral'"
+                  :label="PORTS_ORIGIN_LABELS[record.origin] || record.origin"
+                />
               </strong>
               <span class="lp-port-sub">
                 {{ record.sku }} · {{ record.address || PORTS_ADDRESS_FALLBACK }}
@@ -84,7 +83,11 @@
               :disabled="!props.canManage || togglingPort === record.port"
               @update:model-value="setEnabled(record, $event as boolean)"
             />
-            <span class="lp-st" :class="statusTone(record)">{{ listeningText(record) }}</span>
+            <ControlChip
+              variant="status"
+              :tone="statusChipTone(record)"
+              :label="listeningText(record)"
+            />
           </span>
         </template>
         <template #cell-actions="{ record }">
@@ -92,7 +95,7 @@
             <DoodleBtn tone="paper" @click="openLog(record)">日志查看</DoodleBtn>
             <DoodleBtn
               v-if="record.enabled && !record.listening"
-              tone="teal"
+              tone="paper"
               :disabled="togglingPort === record.port"
               @click="setEnabled(record, true)"
             >
@@ -182,6 +185,7 @@ import { computed, onMounted, ref } from "vue"
 import AppTable from "@/shared/components/AppTable.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
@@ -225,7 +229,7 @@ const COLUMNS = [
   { dataIndex: "sku", title: "SKU名称", minWidth: 160 },
   { dataIndex: "baud", title: "波特率", width: 140, align: "center" },
   { dataIndex: "enabled", title: "监听状态", width: 240, align: "center" },
-  { dataIndex: "actions", title: "操作", width: 140, align: "center" },
+  { dataIndex: "actions", title: "操作", width: 180, align: "center" },
 ]
 
 const {
@@ -299,9 +303,9 @@ const emptyText = computed(
   () => logConclusionText(conclusion.value, activePort.value?.port || 0) || "当前日志文件暂无内容",
 )
 
-function statusTone(row: LogPortRow): string {
-  if (!row.enabled) return "is-off"
-  return row.listening ? "is-on" : "is-fail"
+function statusChipTone(row: LogPortRow): "success" | "danger" | "neutral" {
+  if (!row.enabled) return "neutral"
+  return row.listening ? "success" : "danger"
 }
 
 function listeningText(row: LogPortRow): string {

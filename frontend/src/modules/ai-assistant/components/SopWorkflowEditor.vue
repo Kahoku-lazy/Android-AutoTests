@@ -221,15 +221,4 @@ async function remove(): Promise<void> {
 .sop-editor__error {
   color: var(--app-status-danger-text);
 }
-
-.sop-editor__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  padding-top: var(--app-space-sm);
-}
-
-.sop-editor__spacer {
-  flex: 1;
-}
 </style>

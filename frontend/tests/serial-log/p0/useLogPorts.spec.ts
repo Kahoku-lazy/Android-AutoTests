@@ -1,6 +1,6 @@
 import { createApp, h, ref } from "vue"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
 import type { LogPortRow } from "@/modules/serial-log/api"
 
 const api = vi.hoisted(() => ({
@@ -11,7 +11,9 @@ const api = vi.hoisted(() => ({
 
 vi.mock("element-plus", () => ({
   ElMessage: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
-  ElMessageBox: { confirm: vi.fn() },
+}))
+vi.mock("@/shared/components/patterns/confirm", () => ({
+  confirmDecision: vi.fn(),
 }))
 vi.mock("@/modules/serial-log/api", () => api)
 

@@ -23,10 +23,11 @@ vi.mock("@/modules/ops-console/api", () => ({
 
 vi.mock("element-plus", () => ({
   ElMessage: { success: vi.fn(), error: vi.fn() },
-  ElMessageBox: {
-    confirm: vi.fn().mockResolvedValue("confirm"),
-    prompt: vi.fn().mockRejectedValue("cancel"),
-  },
+}))
+
+vi.mock("@/shared/components/patterns/confirm", () => ({
+  confirmDecision: vi.fn(async () => true),
+  confirmInput: vi.fn(async () => null),
 }))
 
 const TableStub = defineComponent({

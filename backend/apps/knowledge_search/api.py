@@ -5,7 +5,7 @@ import re
 
 from pathlib import Path
 
-from .models import KnowledgeModule, KsEvalQuery, KsEvalRun, RetrievalSettings
+from .models import KnowledgeModule, RetrievalSettings
 
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -119,47 +119,6 @@ def get_retrieval_settings() -> RetrievalSettings | None:
     return RetrievalSettings.objects.order_by("id").first()
 
 
-def retrieval_model_snapshot() -> dict:
-    row = get_retrieval_settings()
-    if row is None:
-        return {}
-    from backend.apps.model_config import api as model_config_api
-
-    try:
-        model = model_config_api.get_model_config(row.embedding_model_id)
-    except LookupError:
-        model = None
-    return {
-        "provider": model.provider if model else "",
-        "api_key_env": model.api_key_env if model else "",
-        "model_name": model.model_name if model else "",
-        "dimensions": model.dimensions if model else None,
-        "top_k": row.top_k,
-        "score_threshold": row.score_threshold,
-        "chunk_size": row.chunk_size,
-        "chunk_overlap": row.chunk_overlap,
-        "index_epoch": row.index_epoch,
-    }
-
-
-def require_chat_model(model_config_id: int) -> dict:
-    from backend.apps.model_config import api as model_config_api
-
-    try:
-        config = model_config_api.get_model_config(int(model_config_id))
-    except LookupError as exc:
-        raise ValueError("模型配置不存在或不是 chat 类") from exc
-    if config.model_kind != "chat":
-        raise ValueError("模型配置不存在或不是 chat 类")
-    return {
-        "id": config.id,
-        "provider": config.provider,
-        "api_key_env": config.api_key_env,
-        "model_name": config.model_name,
-        "base_url": config.base_url,
-    }
-
-
 def save_retrieval_settings(
     *,
     embedding_model_id: int,
@@ -208,74 +167,3 @@ def _positive_int(value: object, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
         raise ValueError(f"{name} 必须是正整数")
     return value
-
-
-def create_eval_run(
-    *,
-    module_name: str,
-    module_snapshot: dict,
-    model_config_id: int | None,
-    model_snapshot: dict,
-    retrieval_snapshot: dict | None = None,
-    pos_count: int,
-    neg_count: int,
-    seed: int,
-    cost_estimate: dict,
-) -> KsEvalRun:
-    return KsEvalRun.objects.create(
-        module_name=module_name,
-        module_snapshot=module_snapshot,
-        model_config_id=model_config_id,
-        model_snapshot={**model_snapshot, "retrieval": retrieval_snapshot or {}},
-        pos_count=pos_count,
-        neg_count=neg_count,
-        seed=seed,
-        cost_estimate=cost_estimate,
-        progress_total=pos_count + neg_count,
-    )
-
-
-def get_eval_run(pk: int) -> KsEvalRun | None:
-    return KsEvalRun.objects.filter(pk=pk).first()
-
-
-def list_eval_runs(module_name: str = "") -> list[KsEvalRun]:
-    queryset = KsEvalRun.objects.order_by("-created_at")
-    if module_name:
-        queryset = queryset.filter(module_name=module_name)
-    return list(queryset)
-
-
-def running_eval_run(module_name: str) -> KsEvalRun | None:
-    return (
-        KsEvalRun.objects.filter(
-            module_name=module_name,
-            status__in=[KsEvalRun.STATUS_PENDING, KsEvalRun.STATUS_RUNNING],
-        )
-        .order_by("-created_at")
-        .first()
-    )
-
-
-def mark_eval_running(pk: int) -> None:
-    KsEvalRun.objects.filter(pk=pk).update(status=KsEvalRun.STATUS_RUNNING)
-
-
-def set_eval_progress(pk: int, done: int, total: int) -> None:
-    KsEvalRun.objects.filter(pk=pk).update(progress_done=done, progress_total=total)
-
-
-def set_eval_phase(pk: int, phase: str) -> None:
-    KsEvalRun.objects.filter(pk=pk).update(phase=phase)
-
-
-def add_eval_query(pk: int, **fields: object) -> KsEvalQuery:
-    return KsEvalQuery.objects.create(run_id=pk, **fields)
-
-
-def finish_eval_run(pk: int, *, status: str, metrics: dict | None = None, error: str = "") -> None:
-    KsEvalRun.objects.filter(pk=pk).update(
-        status=status,
-        metrics=metrics or {},
-        error=error,
-    )

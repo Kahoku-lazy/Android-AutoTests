@@ -1,0 +1,245 @@
+:root,
+[data-theme="light"] {
+  --color-white-100-s00-fill-ui: #ffffff;
+  --color-lime-94-s48-fill-ui: #f7f3e8;
+  --color-white-100-s00-a60-fill-ui: rgba(255, 255, 255, 0.6);
+
+  --color-ink-79-s03-fill-ui: #c9cacc;
+  --color-ink-57-s05-fill-ui: #96918c;
+  --color-ink-44-s04-fill-ui: #6b6b74;
+  --color-ink-47-s08-fill-ui: #7c6f83;
+  --color-ink-34-s08-fill-ui: #5d5950;
+  --color-ink-00-s00-a05-fill-ui: rgba(0, 0, 0, 0.05);
+  --color-ink-00-s00-a10-fill-ui: rgba(0, 0, 0, 0.1);
+  --color-ink-00-s00-a18-fill-ui: rgba(0, 0, 0, 0.18);
+  --color-ink-00-s00-a30-fill-ui: rgba(0, 0, 0, 0.3);
+  --color-ink-00-s00-a06-fill-ui: rgba(0, 0, 0, 0.06);
+  --color-ink-60-s00-fill-ui: #999999;
+  --color-ink-73-s00-fill-ui: #bbbbbb;
+
+  --color-red-95-s100-fill-ui: #ffe9e8;
+  --color-red-85-s67-fill-ui: #f2c0bd;
+  --color-red-83-s100-fill-ui: #ffb5a7;
+  --color-red-73-s67-fill-ui: #e8998a;
+  --color-red-69-s87-fill-ui: #f56b6a;
+  --color-red-69-s87-a05-fill-ui: rgba(245, 107, 106, 0.05);
+  --color-red-69-s87-a30-fill-ui: rgba(245, 107, 106, 0.3);
+  --color-red-49-s43-fill-ui: #b35a48;
+  --color-red-46-s52-fill-ui: #b23838;
+  --color-red-29-s63-fill-ui: #7a1c1c;
+
+  --color-orange-81-s20-fill-ui: #d8d2c4;
+  --color-orange-63-s84-fill-ui: #f0a050;
+  --color-orange-53-s69-fill-ui: #daa535;
+  --color-orange-44-s15-fill-ui: #827360;
+  --color-orange-37-s87-fill-ui: #b2710c;
+  --color-orange-32-s49-fill-ui: #794f29;
+  --color-orange-26-s27-fill-ui: #534330;
+
+  --color-yellow-94-s100-fill-ui: #fff8e0;
+  --color-yellow-87-s94-fill-ui: #fdf0c0;
+  --color-yellow-79-s93-fill-ui: #fbe898;
+  --color-yellow-70-s96-fill-ui: #fcdc6b;
+  --color-yellow-63-s92-fill-ui: #f7c948;
+  --color-yellow-62-s100-fill-ui: #ffd93d;
+  --color-yellow-53-s21-fill-ui: #a0936e;
+  --color-yellow-35-s100-fill-ui: #b08800;
+  --color-yellow-27-s88-fill-ui: #826208;
+  --color-yellow-24-s48-fill-ui: #5a4e20;
+
+  --color-lime-92-s41-fill-ui: #f3efe2;
+  --color-lime-45-s62-fill-ui: #6fba2c;
+
+  --color-green-87-s69-fill-ui: #c8f5d0;
+  --color-green-61-s48-fill-ui: #6bcb77;
+  --color-green-49-s39-fill-ui: #4caf50;
+  --color-green-33-s46-fill-ui: #2d7a31;
+  --color-green-23-s56-fill-ui: #1a5c2a;
+
+  --color-teal-67-s72-fill-ui: #6ee7d8;
+  --color-teal-55-s56-fill-ui: #4ecdc4;
+  --color-teal-38-s78-fill-ui: #16aea1;
+  --color-teal-30-s74-fill-ui: #14857c;
+  --color-teal-29-s65-fill-ui: #1a7a5c;
+
+  --color-cyan-74-s77-fill-ui: #89cff0;
+  --color-cyan-74-s77-a10-fill-ui: rgba(137, 207, 240, 0.1);
+  --color-cyan-74-s77-a18-fill-ui: rgba(137, 207, 240, 0.18);
+  --color-cyan-74-s77-a30-fill-ui: rgba(137, 207, 240, 0.3);
+  --color-cyan-40-s55-fill-ui: #2d6f9d;
+
+  --color-blue-89-s93-fill-ui: #cbe8fd;
+  --color-blue-82-s98-fill-ui: #a2d1fe;
+  --color-blue-82-s98-a10-fill-ui: rgba(162, 209, 254, 0.1);
+  --color-blue-82-s98-a18-fill-ui: rgba(162, 209, 254, 0.18);
+  --color-blue-82-s98-a30-fill-ui: rgba(162, 209, 254, 0.3);
+  --color-blue-68-s94-fill-ui: #60a5fa;
+  --color-blue-68-s64-fill-ui: #7a8fe2;
+  --color-blue-68-s64-a18-fill-ui: rgba(122, 143, 226, 0.18);
+  --color-blue-64-s66-fill-ui: #67a4e0;
+  --color-blue-62-s39-fill-ui: #7889c4;
+  --color-blue-53-s53-fill-ui: #4660c6;
+  --color-blue-42-s30-fill-ui: #4a5a8a;
+  --color-blue-27-s62-fill-ui: #1a426f;
+
+  --color-indigo-84-s83-fill-ui: #c7b6f8;
+  --color-indigo-76-s92-fill-ui: #a78bfa;
+  --color-indigo-46-s41-fill-ui: #5b45a4;
+  --color-indigo-35-s17-a10-fill-ui: rgba(74, 78, 105, 0.1);
+  --color-indigo-35-s17-a30-fill-ui: rgba(74, 78, 105, 0.3);
+  --color-indigo-13-s09-fill-ui: #1e1e24;
+  --color-indigo-13-s09-a18-fill-ui: rgba(30, 30, 36, 0.18);
+  --color-indigo-13-s09-a30-fill-ui: rgba(30, 30, 36, 0.3);
+
+  --color-violet-96-s91-fill-ui: #f6eafe;
+  --color-violet-89-s68-fill-ui: #e7d0f6;
+
+  --color-purple-87-s88-fill-ui: #f5c0fb;
+  --color-purple-74-s70-fill-ui: #dd8deb;
+  --color-purple-73-s91-fill-ui: #e879f9;
+  --color-purple-56-s58-fill-ui: #c050d0;
+  --color-purple-47-s46-fill-ui: #9741b0;
+
+  --font-sans-400-16-body-ui: "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-hand-400-16-body-ui:
+    "App Hand", "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono-400-16-code-ui: "Consolas", "Cascadia Mono", ui-monospace, monospace;
+  --font-brand-400-32-title-ui:
+    "App Brand", "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
+  --font-size-16: 16px;
+  --font-size-20: 20px;
+  --font-size-14: 14px;
+  --font-size-18: 18px;
+  --font-size-24: 24px;
+  --font-size-32: 32px;
+  --font-size-42: 42px;
+  --font-size-48: 48px;
+  --font-size-96: 96px;
+
+  --font-weight-400: 400;
+  --font-weight-500: 500;
+  --font-weight-600: 600;
+  --font-weight-700: 700;
+  --font-weight-800: 800;
+
+  --line-height-flat: 1;
+  --line-height-heading: 1.2;
+  --line-height-tight: 1.25;
+  --line-height-compact: 1.3;
+  --line-height-snug: 1.4;
+  --line-height-normal: 1.5;
+  --line-height-loose: 1.55;
+  --line-height-relaxed: 1.7;
+
+  --tracking-tight: -0.02em;
+  --tracking-tighter: -0.03em;
+  --tracking-wide: 0.03em;
+  --tracking-wide-md: 0.04em;
+  --tracking-wider: 0.06em;
+  --tracking-widest: 0.08em;
+
+  --space-2: 2px;
+  --space-6: 6px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --radius-sm: 4px 8px;
+  --radius-md: 6px 10px;
+  --radius-lg: 8px 14px;
+  --radius-pill: 4px 10px 6px 8px;
+  --radius-table: 4px 10px;
+
+  --shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-md: 2px 3px 0 rgba(0, 0, 0, 0.05);
+  --shadow-lg: 3px 4px 0 rgba(0, 0, 0, 0.06);
+
+  --duration-fast: 0.12s;
+  --duration-base: 0.15s;
+  --duration-slow: 0.25s;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --z-base: 1;
+  --z-raised: 2;
+  --z-header: 10;
+  --z-popup: 60;
+  --z-overlay: 80;
+  --z-modal-backdrop: 9990;
+  --z-modal: 9991;
+
+  --size-border-width: 3px;
+
+  --size-stroke-hairline: 1px;
+  --size-stroke-thin: 1.5px;
+  --size-stroke-base: 2px;
+  --size-stroke-sketch: 2.5px;
+  --size-topbar-h: 86px;
+  --size-sidebar-w: 228px;
+
+  --comp-card-shadow: none;
+  --comp-card-accent-offset-1: 4px;
+  --comp-card-accent-offset-2: 8px;
+  --comp-card-accent-offset-3: 12px;
+  --comp-kpi-flat-shadow-x: 3px;
+  --comp-kpi-flat-shadow-y: 3px;
+  --comp-kpi-flat-shadow-mix: 38%;
+  --comp-kpi-flat-hover-x: 4px;
+  --comp-kpi-flat-hover-y: 4px;
+
+  --comp-control-tabs-height: 34px;
+  --comp-control-tabs-pad-x: 14px;
+  --comp-control-stroke: 2px;
+  --comp-control-stroke-narrow: 2.5px;
+  --comp-control-stroke-action: 3px;
+  --comp-control-radius: 3px;
+  --comp-chip-radius: 2px;
+  --comp-chip-dot: 6px;
+  --comp-control-width-sm: 248px;
+  --comp-control-width-md: 280px;
+  --comp-control-height: 30px;
+  --comp-control-height-nav: 34px;
+  --comp-control-icon: 17px;
+  --comp-control-icon-nav: 20px;
+  --comp-kpi-radius: 2px;
+  --comp-kpi-tilt: -0.8deg;
+  --comp-note-radius: 2px;
+  --comp-sketch-tilt: -1.2deg;
+
+  --comp-sheet-radius: 2px 6px 2px 4px;
+  --comp-sheet-shadow-x: 4px;
+  --comp-sheet-shadow-y: 4px;
+  --comp-table-flat-cell-pad-y: 13px;
+  --comp-table-flat-cell-pad-x: 12px;
+  --comp-table-flat-hover-strength: 12%;
+
+  --comp-overlay-shadow: 0 14px 36px rgba(70, 96, 198, 0.16);
+
+  --comp-dialog-radius: 12px;
+  --comp-dialog-width-sm: 440px;
+  --comp-dialog-width-md: 520px;
+  --comp-dialog-width-lg: 960px;
+  --comp-drawer-width-md: 520px;
+  --comp-drawer-width-lg: 760px;
+
+  --comp-popper-radius: 8px;
+  --comp-kit-radius: 3px;
+
+  --el-border-radius-base: 4px 8px;
+  --el-border-radius-small: 3px 6px;
+  --el-border-radius-round: 4px 10px 6px 8px;
+
+  --layout-pane-left: 280px;
+
+  --layout-ratio-chart: 1.5fr 1fr;
+
+  --layout-kpi-cols: repeat(4, minmax(0, 1fr));
+}
+

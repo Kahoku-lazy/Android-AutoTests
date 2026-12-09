@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change unify-card-surfaces. Update Purpose after archive.
+卡片表面只保留一套纸面语言：底色、描边、硬影与圆角集中由令牌与共享件定义，模块只登记差异，不再各写一套卡片皮肤。
 
 ## Requirements
 

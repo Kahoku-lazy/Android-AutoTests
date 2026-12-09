@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change unify-tabs. Update Purpose after archive.
+页签只保留一套视觉与交互契约：同层页签共用一个组件、一套字号与选中态，页面不得各自重写页签样式，新增页签只登记变体、不复制实现。
 
 ## Requirements
 

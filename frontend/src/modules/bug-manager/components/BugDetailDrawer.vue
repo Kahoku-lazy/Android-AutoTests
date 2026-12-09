@@ -73,8 +73,8 @@ async function openReport() {
     <div v-else class="bug-detail">
       <div class="bug-detail__head">
         <code class="bug-detail__no">{{ bug.bug_no }}</code>
-        <ControlChip :label="bug.category_label" :tone="categoryTone(bug.category)" />
-        <ControlChip :label="bug.status_label" :tone="statusTone(bug.status)" />
+        <ControlChip variant="type" :label="bug.category_label" :tone="categoryTone(bug.category)" />
+        <ControlChip variant="status" :label="bug.status_label" :tone="statusTone(bug.status)" />
       </div>
 
       <h2 class="bug-detail__title">{{ bug.title }}</h2>
@@ -102,10 +102,10 @@ async function openReport() {
       </dl>
 
       <div class="bug-detail__actions">
-        <DoodleBtn v-if="hasReport" tone="teal" @click="openReport">查看报告</DoodleBtn>
+        <DoodleBtn v-if="hasReport" tone="paper" @click="openReport">查看报告</DoodleBtn>
         <DoodleBtn
           v-if="bug.status !== 'resolved'"
-          tone="teal"
+          tone="paper"
           :disabled="updating"
           @click="emit('status-change', 'resolved')"
         >
@@ -113,7 +113,7 @@ async function openReport() {
         </DoodleBtn>
         <DoodleBtn
           v-if="bug.status !== 'ignored'"
-          tone="yellow"
+          tone="paper"
           :disabled="updating"
           @click="emit('status-change', 'ignored')"
         >

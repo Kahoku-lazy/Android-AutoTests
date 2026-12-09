@@ -13,6 +13,7 @@ import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import SectionTag from "@/shared/components/atoms/SectionTag.vue"
+import EvalScoreCards from "./components/EvalScoreCards.vue"
 import { formatApiError } from "@/shared/api-client"
 import { formatDateTime } from "@/shared/helpers/datetime"
 import {
@@ -334,21 +335,7 @@ onMounted(load)
               </div>
             </div>
 
-            <div v-if="cards.length" class="eval-scores">
-              <article
-                v-for="card in cards"
-                :key="card.key"
-                class="eval-score"
-                :style="{ '--score-tone': `var(${card.tone})` }"
-              >
-                <header>
-                  <b>{{ card.label }}</b>
-                  <ControlChip v-if="card.warning" variant="status" :label="card.warning" tone="warning" />
-                </header>
-                <strong class="eval-score__num">{{ card.text }}</strong>
-                <p class="eval-score__reason">{{ card.reason }}</p>
-              </article>
-            </div>
+            <EvalScoreCards v-if="cards.length" :cards="cards" />
             <p v-else class="eval-hint">
               选好对象与交接文本来源后点「开始评分」，这里会出现两项分数与理由。
             </p>
@@ -415,11 +402,7 @@ onMounted(load)
                 accent="var(--c-case)"
               >
                 <template #cell-verdict="{ record }">
-                  <ControlChip
-                    variant="status"
-                    :label="record.verdict"
-                    :tone="record.tone"
-                  />
+                  <ControlChip variant="status" :label="record.verdict" :tone="record.tone" />
                 </template>
               </AppTable>
             </template>

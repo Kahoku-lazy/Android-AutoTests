@@ -36,7 +36,6 @@
   cursor: text;
 }
 
-
 .assistant-switch {
   display: inline-flex;
   gap: var(--app-space-xs);

@@ -221,6 +221,4 @@ async function remove(): Promise<void> {
 .sop-editor__error {
   color: var(--app-status-danger-text);
 }
-
-
 </style>

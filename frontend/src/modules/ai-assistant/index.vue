@@ -142,46 +142,46 @@ onMounted(load)
         <SessionWorkbench v-if="mode === 'chat'" :assistants="cards" />
 
         <template v-else>
-        <SectionBar title="AI 助手" :count="`共 ${cards.length} 位助手`">
-          <template #action>
-            <DoodleBtn
-              v-if="mode === 'config' && canAuthor"
-              tone="paper"
-              @click="router.push('/ai-assistant/evals')"
-              >评测</DoodleBtn
-            >
-            <DoodleBtn v-if="mode === 'config' && canAuthor" tone="paper" @click="openCreate"
-              >新建助手</DoodleBtn
-            >
-          </template>
-        </SectionBar>
+          <SectionBar title="AI 助手" :count="`共 ${cards.length} 位助手`">
+            <template #action>
+              <DoodleBtn
+                v-if="mode === 'config' && canAuthor"
+                tone="paper"
+                @click="router.push('/ai-assistant/evals')"
+                >评测</DoodleBtn
+              >
+              <DoodleBtn v-if="mode === 'config' && canAuthor" tone="paper" @click="openCreate"
+                >新建助手</DoodleBtn
+              >
+            </template>
+          </SectionBar>
 
-        <ErrorState v-if="error" :message="error" @retry="load" />
-        <SkeletonCard v-else-if="loading && !loaded" variant="card" :lines="3" />
-        <template v-else>
-          <EmptyState
-            v-if="cards.length === 0"
-            icon="🖍️"
-            text="还没有助手"
-            hint="新建一位，卡片上只放名称、头像、模型与类型"
-          />
-          <div v-if="cards.length > 0" class="ai-assistant-page__grid">
-            <AssistantCardView
-              v-for="(card, index) in cards"
-              :key="card.assistant_id"
-              :item="{ kind: 'assistant', card }"
-              :index="index"
-              :can-edit="canAuthor"
-              :can-publish="canAuthor"
-              :error="publishError[card.assistant_id] || ''"
-              @edit="openEdit(card)"
-              @publish="publish(card)"
+          <ErrorState v-if="error" :message="error" @retry="load" />
+          <SkeletonCard v-else-if="loading && !loaded" variant="card" :lines="3" />
+          <template v-else>
+            <EmptyState
+              v-if="cards.length === 0"
+              icon="🖍️"
+              text="还没有助手"
+              hint="新建一位，卡片上只放名称、头像、模型与类型"
             />
-          </div>
-          <SectionDivider class="ai-assistant-page__divider" />
-          <SopWorkflowSection :cards="cards" @loaded="workflows = $event" />
+            <div v-if="cards.length > 0" class="ai-assistant-page__grid">
+              <AssistantCardView
+                v-for="(card, index) in cards"
+                :key="card.assistant_id"
+                :item="{ kind: 'assistant', card }"
+                :index="index"
+                :can-edit="canAuthor"
+                :can-publish="canAuthor"
+                :error="publishError[card.assistant_id] || ''"
+                @edit="openEdit(card)"
+                @publish="publish(card)"
+              />
+            </div>
+            <SectionDivider class="ai-assistant-page__divider" />
+            <SopWorkflowSection :cards="cards" @loaded="workflows = $event" />
+          </template>
         </template>
-      </template>
       </div>
     </div>
 

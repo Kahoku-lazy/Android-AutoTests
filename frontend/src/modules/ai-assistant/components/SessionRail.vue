@@ -98,7 +98,10 @@ function displayTitle(session: AssistantThread, index: number): string {
                 {{ assistantName(session.assistant_id || "") }}
               </span>
               <AppTooltip :content="statusLabel(session.status)">
-                <StatusDot :tone="statusTone(session.status)" :label="statusLabel(session.status)" />
+                <StatusDot
+                  :tone="statusTone(session.status)"
+                  :label="statusLabel(session.status)"
+                />
               </AppTooltip>
             </span>
             <span class="session-item__meta">

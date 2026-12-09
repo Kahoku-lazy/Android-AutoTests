@@ -34,7 +34,7 @@
 ## 性能预算
 
 1. 阈值在 `tests/perf/budgets.json`：`dev`（5173，未打包）和 `preview`（4173，生产构建）两档，字段是 `lcp_ms` / `load_ms` / `transfer_kb` / `requests`。`basis` 记为什么是这个数，`baseline` 记当次中位数。
-2. 默认不跑。开启：`PERF_RUN=1 python -m pytest -c tests/pytest.ini -m perf`，前端要已启动。收尾若被 `[/login]` 弄崩，加 `-p no:deepeval`。
+2. 默认不跑。开启：`PERF_RUN=1 python -m pytest -c tests/pytest.ini -m perf`，前端要已启动。
 3. 生产口径：`$env:PERF_BASE_URL="http://localhost:4173"; $env:PERF_PROFILE="preview"`。先 `npx vite build`，再 `npx vite preview --port 4173`。
 4. 明细写到 `tests/reports/perf/page-load-*.json`，不入库。
 5. 调整阈值必须写清依据（哪台机、什么构建、几轮中位数）。不许为了变绿而放宽。

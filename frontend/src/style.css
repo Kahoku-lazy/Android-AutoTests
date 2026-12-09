@@ -21,9 +21,9 @@ html {
 body {
   font-family: var(--app-font);
   font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   font-synthesis: weight;
-  line-height: var(--app-line-height-relaxed);
+  line-height: var(--app-line-height-loose);
   color: var(--app-text-primary);
 
   background: var(--paper);
@@ -34,9 +34,9 @@ body {
 
 .el-card {
   background: var(--app-bg-card) !important;
-  border-radius: var(--app-radius-md) !important;
-  border: var(--px-2-5) solid var(--ink) !important;
-  box-shadow: var(--app-shadow-md) !important;
+  border-radius: var(--comp-card-radius) !important;
+  border: var(--comp-card-border) !important;
+  box-shadow: var(--comp-card-shadow) !important;
 }
 
 .el-dialog {
@@ -111,7 +111,8 @@ body {
 .el-dialog__body {
   padding: var(--app-space-md);
   color: var(--app-text-primary);
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .el-dialog__footer {
@@ -131,7 +132,8 @@ body {
 
 .el-drawer__body {
   padding: var(--app-space-md);
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .el-drawer__footer {
@@ -159,8 +161,8 @@ body {
 
 .el-message-box__content {
   color: var(--comp-messagebox-body-ink);
-  font-size: var(--app-size-14);
-  line-height: var(--app-line-height-relaxed);
+  font-size: var(--app-size-xs);
+  line-height: var(--app-line-height-normal);
 }
 
 .el-message-box__btns {
@@ -172,7 +174,7 @@ body {
   border: var(--px-1) solid transparent !important;
   border-radius: var(--comp-control-radius) !important;
   box-shadow: none !important;
-  font-size: var(--app-size-14) !important;
+  font-size: var(--app-size-xs) !important;
   font-weight: var(--app-font-weight-heavy) !important;
 }
 
@@ -242,7 +244,7 @@ body {
   border-radius: var(--comp-control-radius);
   background: var(--color-white-100-s00-fill-ui);
   box-shadow: 0 0 0 var(--px-1) var(--comp-dialog-line) inset;
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-xs);
 }
 
 .el-dialog .el-input__wrapper:hover,
@@ -265,7 +267,7 @@ body {
 .el-drawer .el-textarea__inner {
   border-radius: var(--comp-control-radius);
   box-shadow: 0 0 0 var(--px-1) var(--comp-dialog-line) inset;
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-xs);
   padding: var(--app-space-sm);
 }
 
@@ -279,7 +281,7 @@ body {
 .el-dialog .el-form-item__label,
 .el-drawer .el-form-item__label {
   color: var(--app-text-primary);
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-bold);
 }
 
@@ -287,7 +289,7 @@ body {
 .el-drawer .el-radio,
 .el-dialog .el-checkbox,
 .el-drawer .el-checkbox {
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-xs);
 }
 
 .el-dialog .el-radio__input.is-checked .el-radio__inner,
@@ -323,7 +325,7 @@ body {
   border-radius: var(--comp-control-radius);
   background: var(--color-white-100-s00-fill-ui);
   color: var(--app-text-primary);
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-xs);
 }
 
 .el-dialog input:not(.el-input__inner):focus,
@@ -400,12 +402,12 @@ body {
 .el-table th {
   background: var(--app-bg-subtle) !important;
   color: var(--app-text-primary) !important;
-  font-weight: var(--app-font-weight-bold) !important;
-  border-bottom: var(--px-2) solid var(--ink) !important;
+  font-weight: var(--app-font-weight-semibold) !important;
+  border-bottom: var(--px-1) solid var(--app-border-light) !important;
 
-  font-size: var(--app-size-md);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: var(--app-size-18);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .el-table th .cell {
@@ -434,14 +436,14 @@ body {
   gap: var(--app-space-xs);
 }
 .el-radio-button__inner {
-  border: var(--px-2) solid var(--ink) !important;
+  border: var(--px-1) solid var(--comp-control-line) !important;
   outline: none !important;
   border-radius: var(--app-radius-sm) !important;
-  background: var(--app-bg-card) !important;
+  background: var(--comp-control-bg) !important;
 
   color: var(--app-text-secondary) !important;
   font-family: var(--app-font) !important;
-  font-size: var(--app-size-sm) !important;
+  font-size: var(--app-size-xs) !important;
   font-weight: var(--app-font-weight-bold) !important;
   padding: var(--app-space-sm) var(--app-space-md) !important;
   box-shadow: none !important;
@@ -454,21 +456,21 @@ body {
 }
 
 .el-radio-button__original-radio:focus-visible + .el-radio-button__inner {
-  outline: var(--px-2) solid var(--c-dashboard) !important;
+  outline: var(--px-2) solid var(--comp-control-line-strong) !important;
   outline-offset: var(--px-2);
 }
 .el-radio-button.is-active
   .el-radio-button__original-radio:not(:disabled)
   + .el-radio-button__inner {
-  color: var(--app-text-primary) !important;
-  background-color: var(--c-dashboard) !important;
-  border-color: var(--ink) !important;
+  color: var(--color-white-100-s00-fill-ui) !important;
+  background-color: var(--color-blue-53-s53-fill-ui) !important;
+  border-color: var(--color-blue-53-s53-fill-ui) !important;
   box-shadow: none !important;
 }
 
 .el-switch__core {
   border-radius: var(--app-radius-sm);
-  border: var(--px-2) solid var(--ink);
+  border: var(--px-1) solid var(--comp-control-line);
 }
 
 .el-input__wrapper,
@@ -476,7 +478,7 @@ body {
 .el-textarea__inner {
   background: var(--app-bg-input) !important;
   border-radius: var(--app-radius-sm) !important;
-  border: var(--px-2) solid var(--ink) !important;
+  border: var(--px-1) solid var(--comp-control-line) !important;
   box-shadow: none !important;
   transition: border-color var(--app-duration-fast);
 }
@@ -488,16 +490,28 @@ body {
 .el-range-input {
   font-family: inherit;
 }
-.el-input__wrapper:hover,
-.el-select .el-input__wrapper:hover,
-.el-textarea__inner:hover {
-  border-color: var(--c-dashboard) !important;
+
+.el-input__count {
+  font-size: var(--app-size-14) !important;
+}
+.el-input:not(.is-disabled) .el-input__wrapper:hover,
+.el-select .el-select__wrapper:not(.is-disabled):hover,
+.el-textarea:not(.is-disabled) .el-textarea__inner:hover {
+  border-color: var(--comp-control-line-hover) !important;
+}
+.el-input.is-disabled .el-input__wrapper,
+.el-select .el-select__wrapper.is-disabled,
+.el-textarea.is-disabled .el-textarea__inner {
+  border-color: var(--comp-control-line-disabled) !important;
+  background: var(--comp-control-bg-disabled) !important;
 }
 .el-input__wrapper:focus-within,
 .el-select .el-input__wrapper:focus-within,
+.el-select__wrapper:focus-within,
+.el-select__wrapper.is-focused,
 .el-textarea__inner:focus {
-  box-shadow: 0 0 0 var(--px-3) color-mix(in srgb, var(--c-dashboard) 20%, transparent) !important;
-  border-color: var(--c-dashboard) !important;
+  box-shadow: 0 0 0 var(--px-3) var(--color-blue-89-s93-fill-ui) !important;
+  border-color: var(--comp-control-line-strong) !important;
 }
 
 .el-button:active {
@@ -597,7 +611,7 @@ h4 {
 }
 
 .el-message .el-message__action:focus-visible {
-  outline: var(--px-2) solid var(--c-dashboard);
+  outline: var(--px-2) solid var(--comp-control-line-strong);
   outline-offset: var(--px-2);
 }
 
@@ -617,13 +631,13 @@ h4 {
 }
 
 .doc-section {
-  background: var(--color-lime-94-s48-fill-ui);
-  border-radius: var(--app-radius-md);
-  border: var(--px-2-5) solid var(--ink);
+  background: var(--app-bg-card);
+  border-radius: var(--comp-card-radius);
+  border: var(--comp-card-border);
   padding: var(--app-space-lg);
   position: relative;
   z-index: var(--z-base);
-  box-shadow: var(--app-shadow-sm);
+  box-shadow: var(--comp-card-shadow);
 }
 
 .doc-section__header {
@@ -637,8 +651,8 @@ h4 {
 
 .doc-section__title {
   font-family: var(--app-font-display);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-heavy);
   color: var(--app-text);
   margin: 0;
   display: flex;
@@ -647,7 +661,7 @@ h4 {
 }
 
 .doc-section__label {
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
   margin: var(--app-space-sm) 0 var(--app-space-lg);
   font-weight: var(--app-font-weight-medium);
@@ -667,10 +681,10 @@ h4 {
 }
 
 .doc-page--fixed .doc-section {
-  background: var(--color-lime-94-s48-fill-ui);
-  border: var(--px-2-5) solid var(--ink);
-  border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-sm);
+  background: var(--app-bg-card);
+  border: var(--comp-card-border);
+  border-radius: var(--comp-card-radius);
+  box-shadow: var(--comp-card-shadow);
   padding: var(--px-18) var(--px-20);
 }
 .doc-page--fixed .doc-section__title {

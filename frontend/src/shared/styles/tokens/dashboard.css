@@ -1,9 +1,6 @@
 .dashboard-workbench {
-  --app-bg-card: var(--color-white-100-s00-fill-ui);
-
   --app-value-number: var(--color-blue-27-s62-fill-ui);
   --app-value-unit: var(--color-purple-47-s46-fill-ui);
-  --comp-card-bg: var(--app-bg-card);
   --comp-kpi-tilt: 0deg;
   --dash-meta: var(--app-size-md);
   --dash-text: var(--app-size-lg);

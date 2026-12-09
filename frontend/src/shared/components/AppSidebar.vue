@@ -204,11 +204,7 @@ onUnmounted(() => {
                   v-for="sub in item.children"
                   :key="sub.path"
                   :to="sub.path"
-                  :class="[
-                    'sidebar-menu__item',
-                    'sidebar-menu__item--sub',
-                    { active: isActive(sub.path) },
-                  ]"
+                  :class="[ 'sidebar-menu__item', 'sidebar-menu__item--sub', { active: isActive(sub.path) }, ]"
                   :style="{
                     '--mod-color':
                       MOD_COLORS[sub.path] || MOD_COLORS[item.path] || 'var(--c-workflow)',
@@ -259,14 +255,14 @@ onUnmounted(() => {
         </AppTooltip>
         <div v-show="!collapsed" class="sidebar__user-row">
           <div class="sidebar__user-status">● 在线</div>
-          <el-button
-            size="small"
-            class="logout-btn"
+          <button
+            type="button"
+            class="control-key control-key--danger"
             data-testid="sidebar-logout"
             @click.stop="logout"
           >
             退出
-          </el-button>
+          </button>
         </div>
       </div>
 

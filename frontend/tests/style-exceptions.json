@@ -1,0 +1,15 @@
+{
+  "orphanCss": [],
+  "zeroRefComponents": [],
+  "unusedClasses": ["current-row"],
+  "moduleTagClasses": [
+    "sidebar-menu__badge",
+    "sidebar-menu__badge--dev",
+    "bug-id__badge",
+    "lp-badge",
+    "lk-badge",
+    "dev-id__badge",
+    "dev-id__badge--busy",
+    "dev-id__badge--off"
+  ]
+}

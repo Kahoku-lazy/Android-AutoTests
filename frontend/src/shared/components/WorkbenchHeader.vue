@@ -132,16 +132,4 @@ watch(
   flex-wrap: wrap;
 }
 
-.wb-header :deep(.el-button) {
-  font-weight: var(--app-font-weight-heavy) !important;
-  border-width: var(--size-stroke-sketch) !important;
-  border-radius: var(--app-radius-md) !important;
-  padding: var(--px-5) var(--app-space-14) !important;
-  font-family: inherit !important;
-  transition: all var(--app-duration-fast) !important;
-  box-shadow: none !important;
-}
-.wb-header :deep(.el-button:active) {
-  transform: translate(1px, 1px) !important;
-}
 </style>

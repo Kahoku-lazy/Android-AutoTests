@@ -11,10 +11,6 @@ const stubs = {
     template:
       '<input class="el-input" :value="modelValue" :autocomplete="autocomplete" @input="$emit(\'update:modelValue\', $event.target.value)" />',
   },
-  "el-button": {
-    props: ["disabled", "loading"],
-    template: '<button class="el-button" :disabled="disabled"><slot /></button>',
-  },
   "el-switch": {
     props: ["modelValue"],
     emits: ["update:modelValue"],
@@ -48,12 +44,12 @@ describe("[P0] LoginCard", () => {
 
   it("canSubmit=false 时：登录按钮禁用", () => {
     const wrapper = mountCard({ canSubmit: false })
-    expect(wrapper.find("button.el-button").attributes("disabled")).toBeDefined()
+    expect(wrapper.find("button.control-key").attributes("disabled")).toBeDefined()
   })
 
   it("点击登录：触发 submit", async () => {
     const wrapper = mountCard()
-    await wrapper.find("button.el-button").trigger("click")
+    await wrapper.find("button.control-key").trigger("click")
     expect(wrapper.emitted("submit")).toHaveLength(1)
   })
 

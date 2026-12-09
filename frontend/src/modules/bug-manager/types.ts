@@ -34,7 +34,6 @@ export interface BugTicket {
   case_rows?: { project: string; id: string; title: string }[]
   task_kind: string
   task_status: string
-  agent_id: number
   created_by: string
   created_by_name?: string
   created_at: string

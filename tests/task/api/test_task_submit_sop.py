@@ -71,7 +71,7 @@ def test_requires_workflow(admin_user):
         files={"config": _yaml_file()},
     )
     assert response.status_code == 400
-    assert "智能体" in str(response.data)
+    assert "工作流" in str(response.data)
 
 
 def test_rejects_unknown_workflow(admin_user, monkeypatch):

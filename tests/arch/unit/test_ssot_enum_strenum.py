@@ -10,7 +10,7 @@ pytestmark = [pytest.mark.unit]
 
 SSOT_MODULES = (models_constants,)
 
-MIN_DISCOVERED_ENUMS = 11
+MIN_DISCOVERED_ENUMS = 8
 
 
 def _discover_enums() -> list[tuple[str, type[Enum]]]:

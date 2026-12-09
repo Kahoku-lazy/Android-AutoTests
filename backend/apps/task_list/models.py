@@ -146,38 +146,3 @@ class TaskMedia(models.Model):
 
     def __str__(self):
         return f"{self.task_id}:{self.sha256[:8]}"
-
-
-class TaskUsageHourly(models.Model):
-    stat_date = models.DateField()
-    stat_hour = models.PositiveSmallIntegerField()
-    is_peak = models.BooleanField(default=False)
-    agent_id = models.BigIntegerField(default=0)
-    model = models.CharField(max_length=64)
-    role_name = models.CharField(max_length=64)
-    role_kind = models.CharField(max_length=16, default="", blank=True)
-    calls = models.IntegerField(default=0)
-    input_tokens = models.BigIntegerField(default=0)
-    cache_input_tokens = models.BigIntegerField(default=0)
-    cache_miss_tokens = models.BigIntegerField(default=0)
-    output_tokens = models.BigIntegerField(default=0)
-    cost_input = models.DecimalField(max_digits=14, decimal_places=8, default=0)
-    cost_cache = models.DecimalField(max_digits=14, decimal_places=8, default=0)
-    cost_output = models.DecimalField(max_digits=14, decimal_places=8, default=0)
-    cost_total = models.DecimalField(max_digits=14, decimal_places=8, default=0)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "task_usage_hourly"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["stat_date", "stat_hour", "model", "role_name", "agent_id"],
-                name="uk_usage_slot",
-            ),
-        ]
-        indexes = [
-            models.Index(fields=["agent_id", "stat_date"], name="idx_usage_agent"),
-        ]
-
-    def __str__(self):
-        return f"{self.stat_date} {self.stat_hour} {self.model}"

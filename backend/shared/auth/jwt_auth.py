@@ -152,11 +152,6 @@ def verify_token(token: str, expected_type: Optional[str] = None) -> dict:
     return payload
 
 
-def get_user_id_from_token(token: str) -> str:
-    payload = verify_token(token, expected_type="access")
-    return payload["sub"]
-
-
 def revoke_session(sid: str, ttl_seconds: Optional[int] = None):
     if not sid:
         return

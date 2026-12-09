@@ -119,6 +119,47 @@ def get_retrieval_settings() -> RetrievalSettings | None:
     return RetrievalSettings.objects.order_by("id").first()
 
 
+def retrieval_model_snapshot() -> dict:
+    row = get_retrieval_settings()
+    if row is None:
+        return {}
+    from backend.apps.model_config import api as model_config_api
+
+    try:
+        model = model_config_api.get_model_config(row.embedding_model_id)
+    except LookupError:
+        model = None
+    return {
+        "provider": model.provider if model else "",
+        "api_key_env": model.api_key_env if model else "",
+        "model_name": model.model_name if model else "",
+        "dimensions": model.dimensions if model else None,
+        "top_k": row.top_k,
+        "score_threshold": row.score_threshold,
+        "chunk_size": row.chunk_size,
+        "chunk_overlap": row.chunk_overlap,
+        "index_epoch": row.index_epoch,
+    }
+
+
+def require_chat_model(model_config_id: int) -> dict:
+    from backend.apps.model_config import api as model_config_api
+
+    try:
+        config = model_config_api.get_model_config(int(model_config_id))
+    except LookupError as exc:
+        raise ValueError("模型配置不存在或不是 chat 类") from exc
+    if config.model_kind != "chat":
+        raise ValueError("模型配置不存在或不是 chat 类")
+    return {
+        "id": config.id,
+        "provider": config.provider,
+        "api_key_env": config.api_key_env,
+        "model_name": config.model_name,
+        "base_url": config.base_url,
+    }
+
+
 def save_retrieval_settings(
     *,
     embedding_model_id: int,

@@ -24,26 +24,7 @@ from .serializers import (
 
 
 def _retrieval_snapshot() -> dict:
-    row = api.get_retrieval_settings()
-    if row is None:
-        return {}
-    from backend.apps.model_config import api as model_config_api
-
-    try:
-        model = model_config_api.get_model_config(row.embedding_model_id)
-    except LookupError:
-        model = None
-    return {
-        "provider": model.provider if model else "",
-        "api_key_env": model.api_key_env if model else "",
-        "model_name": model.model_name if model else "",
-        "dimensions": model.dimensions if model else None,
-        "top_k": row.top_k,
-        "score_threshold": row.score_threshold,
-        "chunk_size": row.chunk_size,
-        "chunk_overlap": row.chunk_overlap,
-        "index_epoch": row.index_epoch,
-    }
+    return api.retrieval_model_snapshot()
 
 
 def _user_id(request) -> str:
@@ -196,14 +177,10 @@ class EvalRunListAPIView(APIView):
             raise ValidationError("题量超过上限 100")
         if api.running_eval_run(module.name) is not None:
             raise EvalRunningConflict()
-        from backend.apps.model_config import api as model_config_api
-
         try:
-            model_config = model_config_api.get_model_config(data["model_config_id"])
-        except LookupError as exc:
-            raise ValidationError("模型配置不存在或不是 chat 类") from exc
-        if model_config.model_kind != "chat":
-            raise ValidationError("模型配置不存在或不是 chat 类")
+            model_config = api.require_chat_model(data["model_config_id"])
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
         run = api.create_eval_run(
             module_name=module.name,
             module_snapshot={
@@ -212,12 +189,12 @@ class EvalRunListAPIView(APIView):
                 "data_dir": module.data_dir,
                 "enabled": module.enabled,
             },
-            model_config_id=model_config.id,
+            model_config_id=model_config["id"],
             model_snapshot={
-                "provider": model_config.provider,
-                "api_key_env": model_config.api_key_env,
-                "model_name": model_config.model_name,
-                "base_url": model_config.base_url,
+                "provider": model_config["provider"],
+                "api_key_env": model_config["api_key_env"],
+                "model_name": model_config["model_name"],
+                "base_url": model_config["base_url"],
             },
             retrieval_snapshot=_retrieval_snapshot(),
             pos_count=data["pos_count"],

@@ -200,11 +200,9 @@ class AssistantThreadLogFileView(APIView):
             return Response({"message": "还在写"}, status=status.HTTP_409_CONFLICT)
         if not api.is_safe_report_id(report_id):
             return Response({"message": "日志不存在"}, status=status.HTTP_404_NOT_FOUND)
-        from backend.apps.ai_assistant.services.log_ticket import LogTicketError, consume_log_ticket
-
         try:
-            consume_log_ticket(str(request.GET.get("ticket") or ""), thread_id, report_id)
-        except LogTicketError as exc:
+            api.consume_log_ticket(str(request.GET.get("ticket") or ""), thread_id, report_id)
+        except api.LogTicketError as exc:
             return Response({"message": str(exc)}, status=status.HTTP_401_UNAUTHORIZED)
         path = api.resolve_thread_report(thread, report_id)
         if path is None or not path.is_file():
@@ -220,9 +218,7 @@ class AssistantThreadLogFileView(APIView):
             return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
         if thread.status == "running" or not report_id:
             return Response({"message": "还在写"}, status=status.HTTP_409_CONFLICT)
-        from backend.apps.ai_assistant.services.log_ticket import issue_log_ticket
-
-        return Response({"ticket": issue_log_ticket(thread_id, report_id)})
+        return Response({"ticket": api.issue_log_ticket(thread_id, report_id)})
 
 
 class AssistantThreadStreamView(APIView):
@@ -407,16 +403,11 @@ class AssistantAttachmentThumbView(APIView):
         operation_id="ai_assistant_thread_attachment_thumb", responses=OpenApiTypes.BINARY
     )
     def get(self, request, thread_id: str, attachment_id: int):
-        from backend.apps.ai_assistant.services.assistant_attachments import (
-            THUMB_SALT,
-            THUMB_TTL_S,
-        )
-
         try:
             payload = signing.loads(
                 str(request.query_params.get("sig") or ""),
-                salt=THUMB_SALT,
-                max_age=THUMB_TTL_S,
+                salt=api.THUMB_SALT,
+                max_age=api.THUMB_TTL_S,
             )
         except signing.BadSignature:
             return Response({"message": "凭证无效"}, status=status.HTTP_401_UNAUTHORIZED)

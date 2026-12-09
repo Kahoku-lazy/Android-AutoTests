@@ -99,7 +99,7 @@ def test_failed_task_keeps_abort_report_locator(monkeypatch):
     task = _prepare(monkeypatch)
     _patch_run(monkeypatch, RuntimeError("模型拒绝（400）"))
 
-    task_runner.run_task_async(task.id, 0)
+    task_runner.run_task_async(task.id)
 
     task.refresh_from_db()
     payload = json.loads(task.result)
@@ -114,7 +114,7 @@ def test_failed_task_records_abort_usage(monkeypatch):
     snapshot = _usage_snapshot()
     _patch_run(monkeypatch, RuntimeError("运行中断"), snapshot)
 
-    task_runner.run_task_async(task.id, 0)
+    task_runner.run_task_async(task.id)
 
     task.refresh_from_db()
     assert task.status == TaskStatus.FAILED
@@ -137,7 +137,7 @@ def test_thinking_rejection_names_handover_round(monkeypatch):
     task = _prepare(monkeypatch)
     _patch_run(monkeypatch, BadGatewayRequest(THINKING_REJECTION), _usage_snapshot())
 
-    task_runner.run_task_async(task.id, 0)
+    task_runner.run_task_async(task.id)
 
     task.refresh_from_db()
     payload = json.loads(task.result)
@@ -154,7 +154,7 @@ def test_other_provider_400_keeps_original_wording(monkeypatch):
     task = _prepare(monkeypatch)
     _patch_run(monkeypatch, BadGatewayRequest("Error code: 400 - invalid request"))
 
-    task_runner.run_task_async(task.id, 0)
+    task_runner.run_task_async(task.id)
 
     task.refresh_from_db()
     payload = json.loads(task.result)

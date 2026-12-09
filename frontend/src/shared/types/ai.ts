@@ -82,13 +82,6 @@ export interface TaskRecord {
   kind?: string
 }
 
-export interface TaskSubmitPayload {
-  title: string
-  agent_id: number
-  device_serial: string
-  case_title?: string
-}
-
 export interface WorkflowFilterOption {
   id: number
   name: string

@@ -6,7 +6,3 @@
   font-size: var(--app-size-xs);
   color: var(--app-text-secondary);
 }
-
-.mcfg-search {
-  width: var(--px-248);
-}

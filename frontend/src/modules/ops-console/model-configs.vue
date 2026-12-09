@@ -131,7 +131,7 @@ function refreshIcons(): void {
     <div class="doc-body">
       <section class="ops-section">
         <div class="ops-toolbar">
-          <button type="button" class="control-key control-key--primary" @click="openCreate">
+          <button type="button" class="control-key" @click="openCreate">
             新建模型
           </button>
           <span class="ops-hint">只存环境变量名，不存密钥明文 · 一个密钥可挂多个模型</span>
@@ -172,6 +172,7 @@ function refreshIcons(): void {
 
             <template #cell-model_kind="{ record }">
               <ControlChip
+                variant="type"
                 :label="modelKindLabel(record.model_kind)"
                 :tone="modelKindTone(record.model_kind)"
               />

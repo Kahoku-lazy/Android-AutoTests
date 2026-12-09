@@ -100,7 +100,7 @@ async function onTrigger(payload: EvalTriggerPayload) {
 }
 
 .ks-eval-panel__title {
-  font-size: var(--app-size-md);
+  font-size: var(--app-size-18);
   font-weight: var(--app-font-weight-heavy);
   color: var(--app-text-primary);
 }
@@ -138,7 +138,7 @@ async function onTrigger(payload: EvalTriggerPayload) {
 }
 
 .ks-eval-run__status {
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -148,7 +148,7 @@ async function onTrigger(payload: EvalTriggerPayload) {
 
 .ks-eval-run__progress {
   margin-left: auto;
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 </style>

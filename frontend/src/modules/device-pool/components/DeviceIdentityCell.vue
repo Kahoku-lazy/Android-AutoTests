@@ -102,8 +102,8 @@ const address = computed(() => deviceAddress(props.device))
 
 .dev-id__model {
   margin: 0 0 var(--app-space-xs);
-  font-weight: var(--app-font-weight-heavy);
-  font-size: var(--app-size-sm);
+  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-xs);
   line-height: var(--app-line-height-tight);
   color: var(--app-text-primary);
   white-space: nowrap;
@@ -115,14 +115,14 @@ const address = computed(() => deviceAddress(props.device))
   display: flex;
   flex-wrap: wrap;
   gap: var(--app-space-xs) var(--app-space-10);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-semibold);
   color: var(--app-text-secondary);
 }
 
 .dev-id__meta code {
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-nav-text);
   background: var(--app-bg-subtle);

@@ -39,10 +39,10 @@
 }
 
 .surface {
-  background: var(--app-bg-card);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--px-2);
-  box-shadow: var(--px-4) var(--px-4) 0 0 color-mix(in srgb, var(--ink) 14%, var(--app-bg-card));
+  background: var(--comp-card-bg);
+  border: var(--comp-card-border);
+  border-radius: var(--comp-card-radius);
+  box-shadow: var(--comp-card-shadow);
 }
 
 .surface--dashed {
@@ -50,8 +50,8 @@
 }
 
 .surface--sketch {
-  border-width: var(--size-stroke-sketch);
-  box-shadow: var(--px-3) var(--px-3) 0 0 var(--ink);
+  border-width: var(--px-1);
+  box-shadow: var(--comp-card-shadow);
 }
 
 .surface--flat {

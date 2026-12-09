@@ -34,7 +34,7 @@ const showBackdrop = computed(() => route.path !== "/login")
   height: 100%;
   position: relative;
   z-index: var(--z-base);
-  background: var(--paper);
+  background: var(--app-bg-page);
   overflow: hidden;
 }
 
@@ -48,7 +48,7 @@ const showBackdrop = computed(() => route.path !== "/login")
 }
 
 .app-shell--backdrop :deep(.doc-section) {
-  background: var(--dash-bg-surface) !important;
+  background: var(--app-bg-card) !important;
 }
 
 .main-content {

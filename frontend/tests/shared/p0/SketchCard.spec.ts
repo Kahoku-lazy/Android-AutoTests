@@ -1,28 +1,27 @@
 import { describe, expect, it, vi } from "vitest"
 import { mount } from "@vue/test-utils"
 import SketchCard from "@/shared/components/SketchCard.vue"
-import { sketchTiltAt, sketchToneAt } from "@/shared/helpers/sketchCard"
+import { sketchToneAt } from "@/shared/helpers/sketchCard"
 
 describe("[P0] SketchCard", () => {
-  it("cycle：index 0 与 1 的 tone 不同，index 8 回到 0", () => {
+  it("tone cycle returns to the start", () => {
     expect(sketchToneAt(0)).toBe("var(--c-dashboard)")
     expect(sketchToneAt(1)).toBe("var(--c-device)")
     expect(sketchToneAt(8)).toBe(sketchToneAt(0))
-    expect(sketchTiltAt(0)).toBe(-1.5)
   })
 
-  it("渲染撕纸壳、标题与空描述占位", () => {
+  it("renders title, empty description and meta", () => {
     const wrapper = mount(SketchCard, {
-      props: { title: "制冰机回归", tone: "var(--c-case)", meta: "24 条 · 09-12" },
+      props: { title: "制冰机回显", tone: "var(--c-case)", meta: "24 条 · 09-12" },
     })
     expect(wrapper.classes()).toContain("sketch-card")
-    expect(wrapper.find(".sketch-card__title").text()).toBe("制冰机回归")
+    expect(wrapper.find(".sketch-card__title").text()).toBe("制冰机回显")
     expect(wrapper.find(".sketch-card__desc.is-muted").text()).toBe("暂无描述")
     expect(wrapper.find(".sketch-card__pg").text()).toBe("24 条 · 09-12")
     expect(wrapper.find(".sketch-card__kill").exists()).toBe(false)
   })
 
-  it("点击卡片触发 activate；删除不冒泡", async () => {
+  it("click activates, delete does not bubble", async () => {
     const onActivate = vi.fn()
     const onDelete = vi.fn()
     const wrapper = mount(SketchCard, {
@@ -36,7 +35,7 @@ describe("[P0] SketchCard", () => {
     expect(onActivate).toHaveBeenCalledTimes(1)
   })
 
-  it("键盘 Enter 激活进入", async () => {
+  it("keyboard Enter activates", async () => {
     const onActivate = vi.fn()
     const wrapper = mount(SketchCard, {
       props: { title: "键盘" },
@@ -46,24 +45,21 @@ describe("[P0] SketchCard", () => {
     expect(onActivate).toHaveBeenCalledTimes(1)
   })
 
-  it("不传 seed 时用默认色与默认倾斜角", () => {
+  it("uses the default accent without seed", () => {
     const style = mount(SketchCard, { props: { title: "默认" } }).attributes("style") ?? ""
     expect(style).toContain("--sketch-accent: var(--c-dashboard)")
-    expect(style).toContain("--sketch-tilt: -1.2deg")
   })
 
-  it("seed 推导卡面色与倾斜角", () => {
+  it("seed drives the accent", () => {
     const style = mount(SketchCard, { props: { title: "种子", seed: 1 } }).attributes("style") ?? ""
     expect(style).toContain("--sketch-accent: var(--c-device)")
-    expect(style).toContain("--sketch-tilt: 1deg")
   })
 
-  it("显式 tone / tilt 优先于 seed", () => {
+  it("explicit tone wins over seed", () => {
     const style =
       mount(SketchCard, {
-        props: { title: "覆盖", seed: 1, tone: "var(--c-ops)", tilt: 2 },
+        props: { title: "覆盖", seed: 1, tone: "var(--c-ops)" },
       }).attributes("style") ?? ""
     expect(style).toContain("--sketch-accent: var(--c-ops)")
-    expect(style).toContain("--sketch-tilt: 2deg")
   })
 })

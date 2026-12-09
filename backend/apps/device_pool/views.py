@@ -177,7 +177,9 @@ def disconnect_observe(request, serial):
 @api_view(["POST"])
 def lock_device(request, serial):
     locked = request.data.get("locked", True)
-    user_id = getattr(request, "user_id", "") or request.data.get("user_id", "")
+    user_id = str(getattr(request, "user_id", "") or "")
+    if not user_id:
+        return Response({"message": "请先登录"}, status=401)
 
     return Response(api.set_device_lock(serial, bool(locked), user_id))
 

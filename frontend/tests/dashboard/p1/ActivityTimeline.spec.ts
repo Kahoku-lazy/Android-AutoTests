@@ -71,7 +71,7 @@ describe("[P1] ActivityTimeline", () => {
     expect(first.text()).toContain("执行完成")
     expect(first.text()).toContain("10:00")
     expect(first.text()).toContain("冒烟测试全部通过")
-    expect(first.findAll(".timeline-item__tag")).toHaveLength(2)
+    expect(first.findAll(".timeline-item__tags .control-chip")).toHaveLength(2)
     expect(first.text()).toContain("回归")
   })
 

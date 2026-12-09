@@ -247,14 +247,14 @@ useMidnightRefresh(refreshData)
               <div class="block-title-row">
                 <h3 class="block-title">AI 用量</h3>
                 <button
-                  class="mini-btn"
+                  class="control-key control-key--sm"
                   type="button"
                   @click="currency = currency === 'CNY' ? 'USD' : 'CNY'"
                 >
                   {{ currency === "CNY" ? "人民币" : "美元" }}
                 </button>
               </div>
-              <div class="ai-cards">
+              <div class="card-grid card-grid--five dashboard-ai-grid">
                 <template v-if="loading">
                   <SkeletonCard v-for="index in 5" :key="index" />
                 </template>
@@ -262,7 +262,7 @@ useMidnightRefresh(refreshData)
                   <div
                     v-for="card in aiCards"
                     :key="card.key"
-                    class="tape-card"
+                    class="surface surface--dashed card--info tape-card"
                     :style="{ '--tape-accent': card.accent }"
                   >
                     <span class="tape-card__name">{{ card.name }}</span>

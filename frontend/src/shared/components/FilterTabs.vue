@@ -21,9 +21,7 @@ const activeIndex = computed(() => {
   return index === -1 ? 0 : index
 })
 
-const tabStyle = computed(() =>
-  props.accent ? { "--tabs-accent": props.accent } : undefined,
-)
+const tabStyle = computed(() => (props.accent ? { "--tabs-accent": props.accent } : undefined))
 
 function setTabRef(el, index) {
   if (el) tabButtons.value[index] = el

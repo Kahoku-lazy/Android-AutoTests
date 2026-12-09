@@ -433,7 +433,6 @@
   --el-font-size-base: var(--app-size-sm);
   --el-font-size-small: var(--app-size-xs);
   --el-font-size-extra-small: var(--app-size-xs);
-
 }
 
 .empty-state {

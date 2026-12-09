@@ -267,7 +267,8 @@
 
 .control-chip--status {
   padding: var(--app-space-xs) var(--app-space-sm);
-  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--comp-chip-accent, var(--ink)) 55%, var(--ink));
+  border: var(--size-stroke-hairline) solid
+    color-mix(in srgb, var(--comp-chip-accent, var(--ink)) 55%, var(--ink));
   border-radius: var(--app-radius-pill);
   color: color-mix(in srgb, var(--comp-chip-accent, var(--ink)) 78%, var(--ink));
   background: color-mix(

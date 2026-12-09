@@ -24,11 +24,7 @@ import {
   taskStatusTone,
 } from "../constants"
 import { caseHover } from "../helpers/case-identity"
-import {
-  formatTaskCost,
-  formatTaskCreator,
-  formatTaskDuration,
-} from "../helpers/task-card"
+import { formatTaskCost, formatTaskCreator, formatTaskDuration } from "../helpers/task-card"
 import { fetchTaskReport } from "../api/tasks"
 import { useTaskList } from "../composables/useTaskList"
 import TaskCreateDialog from "./TaskCreateDialog.vue"
@@ -150,9 +146,7 @@ async function openReport(task: TaskRecord) {
 
   <section class="doc-section task-table-section">
     <div class="task-toolbar">
-      <button type="button" class="control-key" @click="createOpen = true">
-        新建任务
-      </button>
+      <button type="button" class="control-key" @click="createOpen = true">新建任务</button>
       <ControlSelect
         v-model="workflowId"
         width="sm"
@@ -325,5 +319,4 @@ async function openReport(task: TaskRecord) {
   color: var(--app-text-tertiary);
   font-size: var(--app-size-xs);
 }
-
 </style>

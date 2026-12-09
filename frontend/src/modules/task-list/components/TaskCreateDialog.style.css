@@ -48,8 +48,6 @@
   margin: 0;
 }
 
-
-
 .task-create__grid {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
@@ -204,8 +202,6 @@
 .task-create__status.is-blocked {
   color: var(--app-status-danger-text);
 }
-
-
 
 @media (max-width: 1023px) {
   .task-create__grid {

@@ -34,7 +34,7 @@
 
 ### 产品边界
 
-**本期范围**：Android UI 自动化 · USB + WiFi ADB · JWT 认证 · 用例库（自动化 / 功能两库）· 已发布 SOP 工作流（设备执行 / 用例编写 / 需求拆解）· 平台助手对话 · 知识库只读检索与评测 · 运营后台（用户 / Agent / 模型）· MySQL / SQLite · 任务、报告台账与 BUG 单
+**本期范围**：Android UI 自动化 · USB + WiFi ADB · JWT 认证 · 用例库（自动化 / 功能两库）· 已发布 SOP 工作流（设备执行 / 用例编写 / 需求拆解）· 平台助手对话 · 知识库只读检索 · 运营后台（用户 / Agent / 模型）· MySQL / SQLite · 任务、报告台账与 BUG 单
 
 **非本期**：iOS、Web、API 自动化的执行引擎 · 设备云租用 · 多团队隔离 · OAuth / SSO · AI 自我修复失败用例 · 分布式执行集群 · 实时语音（知识库助手 WebSocket 已下线，`websocket_urlpatterns` 为空）
 
@@ -88,13 +88,13 @@ Django 锁在 6.0.x：6.1 的模型字段检查会在没有数据库时连 MySQL
 | **仪表盘** `dashboard` | — | — | KPI · 执行趋势 · 任务结果 · 模型用量与费用 · 活动时间线 |
 | **设备管理** `device_pool` | `dp_` | 2 | 扫描 · 连接 · 断开 · 激活 · 占用锁 · 心跳 · 释放 |
 | **用例管理** `case_manager` | `cm_` | 6 | 项目锁定库类型；自动化 / 功能用例与步骤分表；个人视图 |
-| **平台助手** `ai_assistant` | `ai_` | 13 | 模型配置、Agent 配置（执行者 / 验收者 / 规划者）、助手名片、SOP 工作流、测试对话与评测 |
+| **平台助手** `ai_assistant` | `ai_` | 13 | 模型配置、Agent 配置（执行者 / 验收者 / 规划者）、助手名片、SOP 工作流、测试对话 |
 | **用量账本** `usage_ledger` | `ai_` | 1（`ai_usage_records`） | 每次模型调用一条明细；无独立页面，仪表盘读取 |
 | **任务清单** `task_list` | `task_` | 5 | 从已发布工作流提交 / 重跑 / 关闭；同设备排队，异设备并行 |
 | **测试报告** `report_generator` | — | — | 只读台账：已生成的 SOP 报告与助手报告。正文不在本 App 下载 |
 | **串口日志** `serial_log` | `sl_` | 2 | 端口监听开关 · 当前日志只读 · 关键词对照表 |
 | **BUG 单** `bug_manager` | `bug_` | 1 | 任务失败的分类台账；删任务不删单 |
-| **知识库** `knowledge_search` | `ks_` | 3 | 模块登记、只读检索、自动评测。索引与检索在 `ae_harness/knowledge` |
+| **知识库** `knowledge_search` | `ks_` | 3 | 模块登记、只读检索。索引与检索在 `ae_harness/knowledge` |
 | **运营后台** `ops_console` | — | — | 用户停用 / 启用 / 重置密码 / 授权；Agent 配置与模型配置页面挂在这里 |
 
 ### 一次任务是怎么跑的

@@ -1,4 +1,4 @@
-﻿## 1. 令牌与皮肤
+## 1. 令牌与皮肤
 
 - [x] 1.1 在 `frontend/src/shared/styles/tokens.css` 的 `:root` 段新增模板宽度令牌 `--comp-dialog-width-sm: 440px` / `-md: 520px` / `-lg: 960px` 与 `--comp-drawer-width-md: 520px` / `-lg: 760px`；验收：`cd frontend && npm run lint:styles` 通过，五个令牌各声明一次
 - [x] 1.2 新增 `--comp-messagebox-width` / `-bg` / `-border` / `-radius` / `-shadow` / `-title-ink` / `-body-ink` 七个令牌，宽度取 `var(--comp-dialog-width-sm)`，其余取 `var(--comp-dialog-*)`、`var(--ink)`、`var(--color-ink-42)`；验收：`npm run lint:styles` 通过且 `git diff` 中没有新增色值字面量
@@ -31,7 +31,7 @@
 - [x] 4.4 `ops-console/index.vue` 的 `confirm()` 保留 `warning`（停用 / 启用、设为 / 取消运营、批量停用、重置密码），`batchPurge()` 改 `confirmInput({ severity: "danger", confirmText: "注销", expected })`；`model-configs.vue` 删除模型改 `danger`；验收：`npx vitest run tests/ops-console/p0` 通过
 - [x] 4.5 `serial-log` 3 处（端口 / 关键词 → `danger`，关闭监听 → `warning`）与 `shared/components/AppSidebar.vue` 未保存退出登录（`danger`）迁移；验收：`npx vitest run tests/serial-log tests/shared` 通过
 - [x] 4.6 `device-pool/components/DisconnectDialog.vue` 换成 `ConfirmDialog`（440、`severity="danger"`、`confirm-text="删除"`），删掉自写 `#footer`；验收：`npx vitest run tests/device-pool` 通过，删除设备确认与 MessageBox 版外观一致
-- [ ] 4.7 更新 7 个 mock 了 `ElMessageBox` 的 spec 为 mock `@/shared/components/patterns/confirm`：`tests/ai-assistant/p0/{assistant-editor,sop-workflow-editor}.spec.ts`、`tests/case-manager/p0/unsaved-guard.spec.ts`、`tests/serial-log/p0/{useLogPorts,useCustomPorts,LogKeywordPanel}.spec.ts`、`tests/ops-console/p0/ops-batch.spec.ts`；验收：`npm test` 全量通过，且 `frontend/tests` 中检索 `ElMessageBox` 命中为 0
+- [x] 4.7 更新 7 个 mock 了 `ElMessageBox` 的 spec 为 mock `@/shared/components/patterns/confirm`：`tests/ai-assistant/p0/{assistant-editor,sop-workflow-editor}.spec.ts`、`tests/case-manager/p0/unsaved-guard.spec.ts`、`tests/serial-log/p0/{useLogPorts,useCustomPorts,LogKeywordPanel}.spec.ts`、`tests/ops-console/p0/ops-batch.spec.ts`；验收：`npm test` 全量通过，且 `frontend/tests` 中检索 `ElMessageBox` 命中为 0
 
 ## 5. 抽屉迁移（5 处）
 
@@ -52,13 +52,13 @@
 - [ ] 7.1 四个模板组件统一实现 `requestClose(reason)`：按钮 / ESC / 遮罩 / 程序化四条路径都进同一入口，`emit` 携带 reason（`confirm` / `cancel` / `dismiss` / `esc` / `mask` / `programmatic` / `route` / `unmount`），`beforeClose` 返回 false 时保持打开；验收：`npx vitest run tests/shared/p0/overlay-templates.spec.ts` 断言四种 reason 与守卫拒绝
 - [ ] 7.2 新建 `frontend/src/shared/dev/overlay-guard.ts`（仿 `scroll-guard.ts`）：注册表记录 `{id, template, module, openedAt}`，关闭时记 reason；四条告警——同时打开的阻塞层 > 1、关闭后 400ms 未注销、路由变化后仍有阻塞层、关闭原因缺失；`main.ts` 仅在 `import.meta.env.DEV` 动态引入；验收：手工制造嵌套弹层与跨路由残留，控制台出现 `[overlay-guard]`，生产构建无该代码
 - [ ] 7.3 在 `frontend/src/router.ts` 的 `afterEach` 挂一个 `closeAllOverlays("route")`：路由变化时以 `route` 为 reason 关闭所有阻塞层；验收：开着确认框点侧栏跳页，弹层关闭、无残留遮罩
-- [ ] 7.4 把 `temps/_audit.mjs` 转正为 `utils/audit_overlays.mjs`，输出 dialog 数、自写 `#footer` 数、宽度种类、原生 `title` 数、模块 `:global(.el-` 数；与 `frontend/tests/overlay-baseline.json` 比对，任一指标增长即非 0 退出；验收：新增一处 `#footer` 后 `npm run audit:overlays -- --check` 失败，更新基线后通过
-- [ ] 7.5 在 `utils/check_gates.py` 加 `overlay-baseline` 门禁并写进 CI gates；验收：`.\.venv\Scripts\python.exe -m utils.check_gates --only overlay-baseline` 退出 0
-- [ ] 7.6 在 `.agents/lint/frontend-style.md` 补「关闭契约」小节：四条路径 × 六个模板的允许/拦截矩阵，以及「关闭后必须释放焦点、滚动锁与 DOM」；验收：文件内可检索到矩阵表
+- [x] 7.4 把 `temps/_audit.mjs` 转正为 `utils/audit_overlays.mjs`，输出 dialog 数、自写 `#footer` 数、宽度种类、原生 `title` 数、模块 `:global(.el-` 数；与 `frontend/tests/overlay-baseline.json` 比对，任一指标增长即非 0 退出；验收：新增一处 `#footer` 后 `npm run audit:overlays -- --check` 失败，更新基线后通过
+- [x] 7.5 在 `utils/check_gates.py` 加 `overlay-baseline` 门禁并写进 CI gates；验收：`.\.venv\Scripts\python.exe -m utils.check_gates --only overlay-baseline` 退出 0
+- [x] 7.6 在 `.agents/lint/frontend-style.md` 补「关闭契约」小节：四条路径 × 六个模板的允许/拦截矩阵，以及「关闭后必须释放焦点、滚动锁与 DOM」；验收：文件内可检索到矩阵表
 
 ## 8. 收尾验收
 
 - [ ] 8.1 逐项核对 9 处宽度变化与分类基线表一致（440→520、480→520 ×2、760→960、560→440、460→440、420→440、抽屉 460→520 ×2）；验收：`git diff` 中宽度行与表逐条对应，无表外改动
 - [ ] 8.2 手工回归 7 个决策点与 3 个模板：删除对话、删除项目、停用账号、注销账号、删除设备、关闭监听、未保存退出登录；窄表单、宽表单、提示各开一次；验收：图标 / 按钮等级 / 宽度 / 底部按钮集符合模板定义
-- [ ] 8.3 跑全量门禁 `.\.venv\Scripts\python.exe -m run check`；验收：`overlay-usage`、`overlay-baseline`、`vitest`、`vite-build`、`style-gates` 全绿
+- [x] 8.3 跑全量门禁 `.\.venv\Scripts\python.exe -m run check`；验收：`overlay-usage`、`overlay-baseline`、`vitest`、`vite-build`、`style-gates` 全绿
 - [ ] 8.4 按 `openspec` 流程归档，让 delta 合并进 `openspec/specs/frontend-l5-overlay/spec.md`；验收：`openspec validate overlay-taxonomy` 通过，归档后主 spec 含新增的 8 条需求与替换后的关闭策略需求

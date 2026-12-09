@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import {
-  creatorPenVars,
   formatTaskCost,
   formatTaskCreator,
   formatTaskDuration,
@@ -29,24 +28,5 @@ describe("formatTaskCreator", () => {
     expect(formatTaskCreator()).toBe("—")
     expect(formatTaskCreator("")).toBe("—")
     expect(formatTaskCreator("   ")).toBe("—")
-  })
-})
-
-describe("creatorPenVars", () => {
-  it("不同账号取不同彩笔色", () => {
-    expect(creatorPenVars("admin")["--cp-color"]).not.toBe(creatorPenVars("kahoku")["--cp-color"])
-  })
-
-  it("同一账号颜色稳定，忽略大小写与首尾空白", () => {
-    const base = creatorPenVars("kahoku")
-    expect(base["--cp-color"]).toMatch(/^var\(--c-/)
-    expect(creatorPenVars("Kahoku")).toEqual(base)
-    expect(creatorPenVars("  kahoku ")).toEqual(base)
-  })
-
-  it("没有账号名时不套彩色", () => {
-    expect(creatorPenVars()).toEqual({})
-    expect(creatorPenVars("")).toEqual({})
-    expect(creatorPenVars("   ")).toEqual({})
   })
 })

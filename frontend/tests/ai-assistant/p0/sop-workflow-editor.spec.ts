@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { ElMessageBox } from "element-plus"
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import SopWorkflowEditor from "@/modules/ai-assistant/components/SopWorkflowEditor.vue"
 import type { AssistantCard, SopWorkflow } from "@/modules/ai-assistant/types"
 
@@ -16,7 +16,10 @@ vi.mock("@/modules/ai-assistant/api/assistants", () => ({
 
 vi.mock("element-plus", () => ({
   ElMessage: { success: vi.fn(), error: vi.fn() },
-  ElMessageBox: { confirm: vi.fn(async () => "confirm") },
+}))
+
+vi.mock("@/shared/components/patterns/confirm", () => ({
+  confirmDecision: vi.fn(async () => true),
 }))
 
 const cards: AssistantCard[] = [
@@ -140,7 +143,7 @@ describe("工作流配置弹窗", () => {
     const wrapper = mount(SopWorkflowEditor, { props: { cards, workflow } })
     await handle(wrapper).remove()
     await flushPromises()
-    expect(ElMessageBox.confirm).toHaveBeenCalled()
+    expect(confirmDecision).toHaveBeenCalled()
     expect(removeWorkflow).toHaveBeenCalledWith(7)
     expect(wrapper.emitted("deleted")).toHaveLength(1)
   })

@@ -4,7 +4,6 @@ import AssistantEditor from "@/modules/ai-assistant/components/AssistantEditor.v
 
 const createAssistant = vi.fn(async (_payload?: unknown) => ({ assistant_id: "20261116_K3M" }))
 const deleteAssistant = vi.fn(async (_id?: string) => undefined)
-const confirm = vi.fn(async () => undefined)
 
 vi.mock("@/modules/ai-assistant/api/assistants", () => ({
   listModelOptions: vi.fn(async () => [
@@ -20,8 +19,13 @@ vi.mock("@/modules/ai-assistant/api/assistants", () => ({
 
 vi.mock("element-plus", () => ({
   ElMessage: { error: vi.fn(), success: vi.fn(), warning: vi.fn() },
-  ElMessageBox: { confirm: () => confirm() },
 }))
+
+vi.mock("@/shared/components/patterns/confirm", () => ({
+  confirmDecision: vi.fn(async () => true),
+}))
+
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 
 function handle(wrapper: ReturnType<typeof mount>): AssistantEditorHandle {
   return wrapper.vm as unknown as AssistantEditorHandle
@@ -147,7 +151,7 @@ describe("助手配置弹窗", () => {
 
   it("取消确认时不删除", async () => {
     deleteAssistant.mockClear()
-    confirm.mockRejectedValueOnce(new Error("cancel"))
+    vi.mocked(confirmDecision).mockResolvedValueOnce(false)
     const wrapper = mount(AssistantEditor, {
       props: {
         card: {

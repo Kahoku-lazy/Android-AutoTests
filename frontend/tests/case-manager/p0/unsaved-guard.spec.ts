@@ -5,7 +5,6 @@ import { defineComponent } from "vue"
 const guardSlot = vi.hoisted(() => ({
   current: null as null | ((to: { path: string }) => unknown),
 }))
-const confirmMock = vi.hoisted(() => vi.fn())
 
 vi.mock("vue-router", () => ({
   onBeforeRouteLeave: (guard: () => unknown) => {
@@ -13,10 +12,11 @@ vi.mock("vue-router", () => ({
   },
 }))
 
-vi.mock("element-plus", () => ({
-  ElMessageBox: { confirm: confirmMock },
+vi.mock("@/shared/components/patterns/confirm", () => ({
+  confirmDecision: vi.fn(),
 }))
 
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import {
   confirmLeaveUnsaved,
   useUnsavedGuard,
@@ -49,7 +49,7 @@ function fireBeforeUnload(): Event {
 
 beforeEach(() => {
   guardSlot.current = null
-  confirmMock.mockReset()
+  vi.mocked(confirmDecision).mockReset()
 })
 
 afterEach(() => {
@@ -64,31 +64,33 @@ describe("[P0] 未保存改动离开守卫", () => {
     const guard = guardSlot.current
     expect(guard).toBeTypeOf("function")
     await expect(guard?.({ path: "/cases" })).resolves.toBe(true)
-    expect(confirmMock).not.toHaveBeenCalled()
+    expect(confirmDecision).not.toHaveBeenCalled()
   })
 
   it("有改动时先弹确认，确认后放行", async () => {
-    confirmMock.mockResolvedValue("confirm")
+    vi.mocked(confirmDecision).mockResolvedValue(true)
     mountGuard(() => true)
     await expect(guardSlot.current?.({ path: "/cases" })).resolves.toBe(true)
-    expect(confirmMock).toHaveBeenCalledTimes(1)
-    expect(confirmMock).toHaveBeenCalledWith(
-      UNSAVED_LEAVE_MESSAGE,
-      UNSAVED_LEAVE_TITLE,
-      expect.objectContaining({ confirmButtonText: UNSAVED_LEAVE_CONFIRM }),
+    expect(confirmDecision).toHaveBeenCalledTimes(1)
+    expect(confirmDecision).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: UNSAVED_LEAVE_TITLE,
+        message: UNSAVED_LEAVE_MESSAGE,
+        confirmText: UNSAVED_LEAVE_CONFIRM,
+      }),
     )
   })
 
   it("有改动且用户选择留下时留在原页", async () => {
-    confirmMock.mockRejectedValue("cancel")
+    vi.mocked(confirmDecision).mockResolvedValue(false)
     mountGuard(() => true)
     await expect(guardSlot.current?.({ path: "/cases" })).resolves.toBe(false)
   })
 
   it("confirmLeaveUnsaved 把取消映射成 false", async () => {
-    confirmMock.mockRejectedValue("cancel")
+    vi.mocked(confirmDecision).mockResolvedValue(false)
     await expect(confirmLeaveUnsaved()).resolves.toBe(false)
-    confirmMock.mockResolvedValue("confirm")
+    vi.mocked(confirmDecision).mockResolvedValue(true)
     await expect(confirmLeaveUnsaved()).resolves.toBe(true)
   })
 
@@ -107,7 +109,7 @@ describe("[P0] 未保存改动离开守卫", () => {
   it("跳到登录页（退出登录）直接放行，不二次确认", async () => {
     mountGuard(() => true)
     await expect(guardSlot.current?.({ path: "/login" })).resolves.toBe(true)
-    expect(confirmMock).not.toHaveBeenCalled()
+    expect(confirmDecision).not.toHaveBeenCalled()
   })
 
   it("页面被 KeepAlive 缓存（非当前页）时不拦截 beforeunload", () => {

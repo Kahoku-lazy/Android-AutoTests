@@ -4166,9 +4166,6 @@ components:
         workflow_id:
           type: integer
           minimum: 1
-        agent_id:
-          type: integer
-          minimum: 1
         device_serial:
           type: string
           default: ''
@@ -4203,6 +4200,7 @@ components:
           nullable: true
       required:
       - title
+      - workflow_id
     Total:
       type: object
       properties:

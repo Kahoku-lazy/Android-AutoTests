@@ -4,6 +4,7 @@
 定义工作台子页在 L2 页头区内的可见回退导航：波浪面包屑与返回芯片至少其一，覆盖面包屑条、侧栏子项、列表行进入三种模版，使人始终能回到上一层而不依赖浏览器后退。
 
 ## Requirements
+
 ### Requirement: L2 plus pages expose visible back navigation
 
 深度大于单页的工作台页面（Hub 以下工作台 / 叶子、报告详情链、AI 深链）MUST 在 L2 页面 `.doc-body` 顶部提供可见回退：返回芯片、波浪面包屑，或二者并存。系统 SHALL NOT 把浏览器原生 history 当作唯一回退手段。系统 SHALL NOT 把该回退导航渲染在 `.wb-header` 内。单页模块（仪表盘、设备管理）SHALL NOT 为凑齐导航而伪造祖先链。
@@ -94,27 +95,3 @@ AI 助手只有一个侧栏入口，不再占用「侧栏子项」模版。
 - **WHEN** 某 L2 子页只传入返回芯片、不渲染祖先链
 - **THEN** 返回芯片仍位于 `.wb-crumbs` 右端
 - **AND** 激活后仍进入该芯片绑定的上一层路由
-
-### Requirement: 评测页与题库页以面包屑条承载回退
-
-评测页（`/ai-assistant/evals`）与题库页（`/ai-assistant/eval-cases`）MUST 在 `.doc-body` 顶部渲染面包屑条：祖先链靠左、返回芯片靠右，当前项不可点并带马克笔高亮。系统 MUST NOT 用与正文等宽的动作条充当回退。
-
-#### Scenario: 评测页回退到平台助手
-
-- **WHEN** 用户打开 `/ai-assistant/evals`
-- **THEN** `.doc-body` 顶部可见「平台助手 / 评测」面包屑条
-- **AND** 返回芯片位于该条右端，激活后进入 `/ai-assistant`
-- **AND** 「评测」为当前项，不可点击
-
-#### Scenario: 题库页回退到评测
-
-- **WHEN** 用户打开 `/ai-assistant/eval-cases`
-- **THEN** `.doc-body` 顶部可见「平台助手 / 评测 / 评测题库」面包屑条
-- **AND** 返回芯片位于该条右端，激活后进入 `/ai-assistant/evals`
-- **AND** 祖先两级可点击，当前项不可点击
-
-#### Scenario: 页面动作按内容宽度呈现
-
-- **WHEN** 用户打开评测页或题库页
-- **THEN** 「编辑题库」「新建题目」「开始评分」等页面动作位于工具条内、宽度按内容
-- **AND** 页面不出现与正文等宽的动作条

@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref } from "vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import AppCard from "@/shared/components/AppCard.vue"
@@ -66,7 +66,7 @@ defineExpose({ closeDialog })
           <span class="ks-module-panel__title">知识模块</span>
           <div v-if="canManage" class="ks-module-panel__actions">
             <DoodleBtn @click="openSettings">{{ KS_RETRIEVAL_ENTRY }}</DoodleBtn>
-            <DoodleBtn tone="teal" @click="openCreate">新增</DoodleBtn>
+            <DoodleBtn tone="paper" @click="openCreate">新增</DoodleBtn>
           </div>
         </div>
       </template>
@@ -102,9 +102,8 @@ defineExpose({ closeDialog })
             <DoodleBtn @click="emit('toggle-enabled', row)">
               {{ row.enabled ? "停用" : "启用" }}
             </DoodleBtn>
-            <DoodleBtn tone="teal" @click="emit('index', row.id)">预建索引</DoodleBtn>
+            <DoodleBtn tone="paper" @click="emit('index', row.id)">预建索引</DoodleBtn>
             <ConfirmButton
-              doodle
               :message="KS_DELETE_MESSAGE"
               confirm-text="删除"
               @confirm="emit('remove', row.id)"

@@ -84,7 +84,7 @@ function onSelect(row: EvalQuery) {
           {{ KS_EVAL_SYNTHETIC_LABEL }} · 正题 {{ metrics.n_pos ?? 0 }} 条 / 负样本
           {{ metrics.n_neg ?? 0 }} 条 · 模型 {{ detail.model_snapshot.model_name }}
         </p>
-        <div class="ks-report__cards">
+        <div class="card-grid card-grid--auto">
           <KpiCard
             v-for="card in cards"
             :key="card.label"
@@ -197,12 +197,6 @@ function onSelect(row: EvalQuery) {
   font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
-}
-
-.ks-report__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--app-space-md);
 }
 
 .ks-report__waiting {

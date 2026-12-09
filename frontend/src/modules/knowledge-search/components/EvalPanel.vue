@@ -51,7 +51,7 @@ async function onTrigger(payload: EvalTriggerPayload) {
     <template #header>
       <div class="ks-eval-panel__head">
         <span class="ks-eval-panel__title">{{ KS_EVAL_TITLE }}</span>
-        <DoodleBtn v-if="canManage" tone="teal" @click="dialogOpen = true">
+        <DoodleBtn v-if="canManage" tone="paper" @click="dialogOpen = true">
           {{ KS_EVAL_TRIGGER }}
         </DoodleBtn>
       </div>

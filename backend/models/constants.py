@@ -24,28 +24,6 @@ class ConnectionType(StrEnum):
     WIFI = "WIFI"
 
 
-class AgentStatus(StrEnum):
-    ACTIVE = "active"
-    INACTIVE = "inactive"
-
-
-class ConversationStatus(StrEnum):
-    ACTIVE = "active"
-    ARCHIVED = "archived"
-
-
-class MessageRole(StrEnum):
-    USER = "user"
-    ASSISTANT = "assistant"
-    SYSTEM = "system"
-
-
-class SOPStatus(StrEnum):
-    ACTIVE = "active"
-    COMPLETED = "completed"
-    CANCELLED = "cancelled"
-
-
 class TaskStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
@@ -73,22 +51,9 @@ class BugStatus(StrEnum):
     IGNORED = "ignored"
 
 
-class MemoryMode(StrEnum):
-    INMEMORY = "inmemory"
-    LONGTERM = "longterm"
-
-
-class ModelProvider(StrEnum):
-    DASHSCOPE = "dashscope"
-    DEEPSEEK = "deepseek"
-
-
 ALL_STATUS_ENUMS = {
     "device": DeviceStatus,
     "lock": LockStatus,
-    "agent": AgentStatus,
-    "conversation": ConversationStatus,
-    "sop": SOPStatus,
     "task": TaskStatus,
     "bug": BugStatus,
 }

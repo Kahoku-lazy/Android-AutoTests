@@ -6,16 +6,14 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from backend.apps.task_list.models import Task
 from backend.apps.usage_ledger.models import ModelUsage
 from backend.apps.usage_ledger.rates import DISPLAY_FX_DATE, DISPLAY_FX_USD_CNY
-from backend.models.constants import TaskKind
 
 
 def _task_qs(user_id):
-    if not user_id:
-        return Task.objects.none()
-    return Task.objects.filter(task_kind=TaskKind.ASSISTANT_SOP)
+    from backend.apps.task_list.api import visible_tasks
+
+    return visible_tasks(user_id)
 
 
 def _ledger_qs():

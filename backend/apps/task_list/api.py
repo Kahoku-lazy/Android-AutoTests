@@ -29,7 +29,7 @@ __all__ = [
     "clear_tasks",
     "save_task_run_payload",
     "task_stats",
-    "task_stats_by_agent",
+    "visible_tasks",
     "recover_orphaned_tasks",
     "sweep_stale_tasks",
     "begin_drain",
@@ -92,6 +92,12 @@ def _status_buckets(counts: dict[str, int]) -> dict:
     }
 
 
+def visible_tasks(user_id):
+    if not user_id:
+        return Task.objects.none()
+    return Task.objects.filter(task_kind=TaskKind.ASSISTANT_SOP, created_by=str(user_id))
+
+
 def task_stats(tasks, since=None) -> dict:
     annotations = {"count": Count("id")}
     if since is not None:
@@ -102,26 +108,6 @@ def task_stats(tasks, since=None) -> dict:
     if since is not None:
         stats["today"] = sum(int(row.get("today") or 0) for row in rows)
     return stats
-
-
-def task_stats_by_agent(tasks, agents) -> list[dict]:
-    grouped: dict[int, dict[str, int]] = {}
-    for row in tasks.values("agent_id", "status").annotate(count=Count("id")):
-        agent_id = int(row["agent_id"])
-        status = str(row["status"] or "")
-        bucket = grouped.setdefault(agent_id, {})
-        bucket[status] = bucket.get(status, 0) + int(row["count"])
-    names = assistant_names_by_agent([agent.id for agent in agents])
-    result: list[dict] = []
-    for agent in agents:
-        result.append(
-            {
-                "id": agent.id,
-                "name": names.get(agent.id) or agent.name,
-                **_status_buckets(grouped.get(int(agent.id), {})),
-            }
-        )
-    return result
 
 
 SWEEP_STALE_SECONDS = 45
@@ -413,7 +399,7 @@ def dispatch_device(serial: str) -> Task | None:
         def _spawn() -> None:
             from backend.apps.task_list.task_runner import spawn_task_thread
 
-            spawn_task_thread(task_id, 0)
+            spawn_task_thread(task_id)
 
         transaction.on_commit(_spawn)
         return claimed
@@ -432,7 +418,7 @@ def dispatch_case_authoring(task: Task) -> Task | None:
         def _spawn() -> None:
             from backend.apps.task_list.task_runner import spawn_task_thread
 
-            spawn_task_thread(task_id, 0)
+            spawn_task_thread(task_id)
 
         transaction.on_commit(_spawn)
         return claimed
@@ -451,7 +437,7 @@ def claim_terminal(
         locked = Task.objects.select_for_update().filter(pk=task_id).first()
         if locked is None:
             return None
-        if locked.status != TaskStatus.RUNNING:
+        if locked.status not in {TaskStatus.RUNNING, TaskStatus.PENDING}:
             _apply_usage(locked, usage, costs)
             return None
         locked.status = status
@@ -550,7 +536,7 @@ def cancel_running_task(task: Task) -> Task:
     )
     from backend.apps.task_list.task_runner import schedule_cancel_release
 
-    schedule_cancel_release(finalized.id, finalized.device_serial or "", 0)
+    schedule_cancel_release(finalized.id, finalized.device_serial or "")
     return finalized
 
 
@@ -647,11 +633,6 @@ TASK_LIST_FIELDS = (
     "finished_at",
     "cost_total",
 )
-
-
-def assistant_names_by_agent(agent_ids) -> dict[int, str]:
-    del agent_ids
-    return {}
 
 
 def _report_locator(task: Task) -> dict:
@@ -967,40 +948,6 @@ def create_task_media_link(user_id: str | None, task_id: int, media_id: int) -> 
         "expires": expires,
         "expires_at": datetime.fromtimestamp(expires, tz=dt_timezone.utc).isoformat(),
     }
-
-
-def add_usage_hourly(slot: dict, delta: dict) -> None:
-    from decimal import Decimal
-
-    from django.db import transaction
-
-    from backend.apps.task_list.models import TaskUsageHourly
-
-    with transaction.atomic():
-        row, created = TaskUsageHourly.objects.get_or_create(
-            stat_date=slot["stat_date"],
-            stat_hour=slot["stat_hour"],
-            model=slot["model"],
-            role_name=slot["role_name"],
-            agent_id=slot["agent_id"],
-            defaults={
-                "is_peak": slot["is_peak"],
-                "role_kind": slot["role_kind"],
-            },
-        )
-        if not created and row.role_kind != slot["role_kind"] and slot["role_kind"]:
-            row.role_kind = slot["role_kind"]
-        row.calls += 1
-        row.input_tokens += int(delta["input_tokens"])
-        row.cache_input_tokens += int(delta["cache_input_tokens"])
-        row.cache_miss_tokens += int(delta["cache_miss_tokens"])
-        row.output_tokens += int(delta["output_tokens"])
-        row.cost_input += Decimal(delta["cost_input"])
-        row.cost_cache += Decimal(delta["cost_cache"])
-        row.cost_output += Decimal(delta["cost_output"])
-        row.cost_total += Decimal(delta["cost_total"])
-        row.is_peak = bool(slot["is_peak"])
-        row.save()
 
 
 def summarize_ledger_cost(task_id: int) -> tuple[dict, list[str]]:

@@ -8,14 +8,13 @@ CASE_SOURCE_PLATFORM = "platform"
 
 class TaskSubmitInputSerializer(serializers.Serializer):
     title = serializers.CharField(required=True, allow_blank=False)
-    workflow_id = serializers.IntegerField(required=False, min_value=1)
-    agent_id = serializers.IntegerField(
-        required=False,
+    workflow_id = serializers.IntegerField(
+        required=True,
         min_value=1,
         error_messages={
-            "required": "请选择智能体",
-            "invalid": "智能体 id 必须为数字",
-            "min_value": "请选择智能体",
+            "required": "请从工作流提交任务",
+            "invalid": "请从工作流提交任务",
+            "min_value": "请从工作流提交任务",
         },
     )
     device_serial = serializers.CharField(
@@ -35,11 +34,6 @@ class TaskSubmitInputSerializer(serializers.Serializer):
     assistant_route = serializers.CharField(required=False, allow_blank=True, default="")
     device_label = serializers.CharField(required=False, allow_blank=True, default="")
     attachment = serializers.FileField(required=False, allow_null=True)
-
-    def validate(self, attrs):
-        if not attrs.get("workflow_id") and not attrs.get("agent_id"):
-            raise serializers.ValidationError({"agent_id": "请选择智能体"})
-        return attrs
 
     def validate_title(self, value):
         title = (value or "").strip()

@@ -16,7 +16,6 @@ function ticket(extra: Partial<BugTicket> = {}): BugTicket {
     task_title: "H6810",
     task_kind: "assistant_sop",
     task_status: "failed",
-    agent_id: 0,
     created_by: "",
     created_at: "2026-11-17T10:00:00",
     updated_at: "",

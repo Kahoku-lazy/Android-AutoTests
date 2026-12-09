@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import { formatBytes } from "@/shared/helpers/bytes"
 
 const props = withDefaults(
@@ -21,7 +22,9 @@ const sizeText = computed(() => (props.size ? formatBytes(props.size) : ""))
 <template>
   <span class="attachment-chip" :class="{ 'is-busy': busy }" :aria-busy="busy">
     <img v-if="thumb && kind === 'image'" class="attachment-chip__thumb" :src="thumb" alt="" />
-    <span class="attachment-chip__name" :title="name">{{ name }}</span>
+    <AppTooltip :content="name">
+      <span class="attachment-chip__name">{{ name }}</span>
+    </AppTooltip>
     <span v-if="sizeText" class="attachment-chip__size">{{ sizeText }}</span>
     <button
       v-if="!busy"

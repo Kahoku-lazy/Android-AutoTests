@@ -204,7 +204,11 @@ onUnmounted(() => {
                   v-for="sub in item.children"
                   :key="sub.path"
                   :to="sub.path"
-                  :class="[ 'sidebar-menu__item', 'sidebar-menu__item--sub', { active: isActive(sub.path) }, ]"
+                  :class="[
+                    'sidebar-menu__item',
+                    'sidebar-menu__item--sub',
+                    { active: isActive(sub.path) },
+                  ]"
                   :style="{
                     '--mod-color':
                       MOD_COLORS[sub.path] || MOD_COLORS[item.path] || 'var(--c-workflow)',

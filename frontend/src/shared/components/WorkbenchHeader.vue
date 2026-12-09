@@ -131,5 +131,4 @@ watch(
   gap: var(--app-space-sm);
   flex-wrap: wrap;
 }
-
 </style>

@@ -72,6 +72,7 @@ def test_stats_stays_within_query_budget_when_workflow_tasks_exist(viewer):
         task_kind="assistant_sop",
         status="completed",
         workflow_id=workflow.id,
+        created_by=str(viewer.id),
     )
 
     with CaptureQueriesContext(connection) as ctx:

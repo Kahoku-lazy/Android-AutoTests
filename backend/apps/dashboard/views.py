@@ -14,7 +14,6 @@ from rest_framework.views import APIView
 from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
 from backend.apps.case_manager.api import list_projects
 from backend.apps.dashboard.ai_usage import (
-    _task_qs,
     ai_daily_series,
     ai_usage_stats,
     ai_workflow_progress,
@@ -23,7 +22,7 @@ from backend.apps.dashboard.ai_usage import (
 from backend.apps.dashboard.serializers import DashboardStatsSerializer
 from backend.apps.device_pool.models import Device
 from backend.apps.model_config import api as model_config_api
-from backend.apps.task_list.api import task_stats
+from backend.apps.task_list.api import task_stats, visible_tasks
 from utils.logs import backend_log
 
 
@@ -116,7 +115,7 @@ def _build_stats_payload(user_id):
         cases_breakdown = _cases_breakdown(user_id)
         case_total = sum(row["total"] for row in cases_breakdown)
         today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
-        tasks = task_stats(_task_qs(user_id), since=today_start)
+        tasks = task_stats(visible_tasks(user_id), since=today_start)
         counts = _platform_counts()
 
         daily_ai = ai_daily_series(user_id)

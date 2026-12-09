@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, nextTick, watch } from "vue"
 import { staggerReveal } from "@/shared/animations"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import NoticeDialog from "@/shared/components/patterns/NoticeDialog.vue"
 import ActivityStatusPill from "./ActivityStatusPill.vue"
 import { fetchRecentActivities } from "../api"
@@ -106,9 +107,13 @@ function loadMoreHistory() {
           </div>
           <p v-if="item.detail" class="timeline-item__detail">{{ item.detail }}</p>
           <div v-if="item.tags" class="timeline-item__tags">
-            <span v-for="(tag, ti) in item.tags" :key="ti" class="timeline-item__tag">{{
-              tag
-            }}</span>
+            <ControlChip
+              v-for="(tag, ti) in item.tags"
+              :key="ti"
+              variant="type"
+              tone="neutral"
+              :label="tag"
+            />
           </div>
         </div>
       </div>
@@ -263,11 +268,6 @@ function loadMoreHistory() {
   font-variant-numeric: tabular-nums;
 }
 
-.timeline__head :deep(.doodle-btn) {
-  font-family: var(--app-font-card-title);
-  font-size: var(--app-size-18);
-}
-
 .timeline-item__detail {
   font-size: var(--dash-text);
   color: var(--app-text-secondary);
@@ -279,16 +279,6 @@ function loadMoreHistory() {
   display: flex;
   gap: var(--app-space-6);
   flex-wrap: wrap;
-}
-
-.timeline-item__tag {
-  font-size: var(--dash-meta);
-  padding: var(--app-space-2) var(--app-space-sm);
-  border-radius: var(--app-radius-pill);
-  background: var(--app-bg-subtle);
-  border: var(--size-stroke-hairline) solid var(--app-border-light);
-  color: var(--app-text-secondary);
-  font-weight: var(--app-font-weight-semibold);
 }
 
 .timeline-history__list {

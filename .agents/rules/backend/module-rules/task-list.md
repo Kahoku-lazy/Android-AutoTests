@@ -7,4 +7,4 @@
 - 终态之后才调用 `bug_manager.api.record_task_bugs`。台账登记失败只记日志，不得改变任务终态。
 - 不提供任务报告端点。报告读取走 `report_generator` 台账与 `ai_assistant` 的报告通道。
 - `dashboard` 与 `report_generator` 可以只读本 App 的 Model 和 `case_identity`。不得让它们 import 本 App 的 views、runner 或 service。
-- `event_store.py`、`TaskEventSink`、`deepseek_billing.py` 已退役。事件落库走 `api.insert_task_events()`，费用回写走 `api.rollup_task_cost()`。
+- `event_store.py`、`TaskEventSink`、`deepseek_billing.py` 不存在，不要加回。事件落库走 `api.insert_task_events()`，费用回写走 `api.rollup_task_cost()`，明细只进用量账本。

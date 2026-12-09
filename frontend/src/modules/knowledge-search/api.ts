@@ -1,9 +1,6 @@
 import djangoClient from "@/shared/api-client"
 import type {
-  EvalModelConfig,
-  EvalRun,
-  EvalRunDetail,
-  EvalTriggerPayload,
+  ModelConfigOption,
   IndexOutcome,
   KnowledgeModuleRow,
   ModulePayload,
@@ -79,38 +76,9 @@ export async function queryKnowledge(payload: {
   return data
 }
 
-export async function fetchEvalRuns(module?: string): Promise<{
+export async function fetchModelConfigs(modelKind = ""): Promise<{
   status: boolean
-  data?: { runs?: EvalRun[] }
-  message?: string
-}> {
-  const { data } = await djangoClient.get("/knowledge-search/evaluations/", {
-    params: module ? { module } : {},
-  })
-  return data
-}
-
-export async function fetchEvalRun(id: number): Promise<{
-  status: boolean
-  data?: EvalRunDetail
-  message?: string
-}> {
-  const { data } = await djangoClient.get(`/knowledge-search/evaluations/${id}/`)
-  return data
-}
-
-export async function triggerEval(payload: EvalTriggerPayload): Promise<{
-  status: boolean
-  data?: EvalRun
-  message?: string
-}> {
-  const { data } = await djangoClient.post("/knowledge-search/evaluations/", payload)
-  return data
-}
-
-export async function fetchEvalModelConfigs(modelKind = ""): Promise<{
-  status: boolean
-  data?: { configs?: EvalModelConfig[] }
+  data?: { configs?: ModelConfigOption[] }
   message?: string
 }> {
   const params: Record<string, string> = modelKind ? { model_kind: modelKind } : { selectable: "1" }

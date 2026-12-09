@@ -144,12 +144,6 @@ onMounted(load)
         <template v-else>
           <SectionBar title="AI 助手" :count="`共 ${cards.length} 位助手`">
             <template #action>
-              <DoodleBtn
-                v-if="mode === 'config' && canAuthor"
-                tone="paper"
-                @click="router.push('/ai-assistant/evals')"
-                >评测</DoodleBtn
-              >
               <DoodleBtn v-if="mode === 'config' && canAuthor" tone="paper" @click="openCreate"
                 >新建助手</DoodleBtn
               >

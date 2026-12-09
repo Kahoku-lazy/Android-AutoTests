@@ -2,7 +2,7 @@
 
 > 用途：全平台统一模块称呼。文档、代码注释、提交说明、界面文案谈到某个模块时，一律用下表的名字，不再另造别名。
 >
-> 命名口径：后端 13 个 Django App 以 `apps.py` 的 `verbose_name` 与前端侧栏文案为来源，两者冲突时按代码实际功能定名；7 个引擎包取 `engines/` 的一级子包（`ae_harness` / `eval` / `backend_bridge` / `device` / `uart_log` / `utils` / `vision`）；前端 10 个页面模块取 `frontend/src/modules/` 的目录名与该目录 `routes.ts` 覆盖的页面。
+> 命名口径：后端 13 个 Django App 以 `apps.py` 的 `verbose_name` 与前端侧栏文案为来源，两者冲突时按代码实际功能定名；6 个引擎包取 `engines/` 的一级子包（`ae_harness` / `backend_bridge` / `device` / `uart_log` / `utils` / `vision`）；前端 10 个页面模块取 `frontend/src/modules/` 的目录名与该目录 `routes.ts` 覆盖的页面。
 
 ## 业务模块（backend/apps）
 
@@ -28,20 +28,19 @@
 17. engines.uart_log 是 串口日志采集引擎
 18. engines.vision 是 页面文本识别引擎
 19. engines.utils 是 引擎内文件读写辅助
-20. engines.eval 是 评测原语层（deepeval 封装，与 ae_harness 同级且互不 import）
 
 ## 前端模块（frontend/src/modules）
 
-21. frontend.ai-assistant 是 AI助手页
-22. frontend.bug-manager 是 BUG单管理页
-23. frontend.case-manager 是 用例管理页
-24. frontend.dashboard 是 仪表盘页
-25. frontend.device-pool 是 设备管理页
-26. frontend.knowledge-search 是 知识库页
-27. frontend.ops-console 是 运营后台页
-28. frontend.report-generator 是 测试报告页
-29. frontend.serial-log 是 串口日志页
-30. frontend.task-list 是 任务清单页
+20. frontend.ai-assistant 是 AI助手页
+21. frontend.bug-manager 是 BUG单管理页
+22. frontend.case-manager 是 用例管理页
+23. frontend.dashboard 是 仪表盘页
+24. frontend.device-pool 是 设备管理页
+25. frontend.knowledge-search 是 知识库页
+26. frontend.ops-console 是 运营后台页
+27. frontend.report-generator 是 测试报告页
+28. frontend.serial-log 是 串口日志页
+29. frontend.task-list 是 任务清单页
 
 ## 易混项
 

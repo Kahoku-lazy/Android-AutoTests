@@ -43,20 +43,6 @@
       "border": 1,
       "zIndex": 0
     },
-    "modules/ai-assistant/eval-cases.vue": {
-      "spacing": 0,
-      "size": 0,
-      "typography": 0,
-      "border": 1,
-      "zIndex": 0
-    },
-    "modules/ai-assistant/evals.style.css": {
-      "spacing": 0,
-      "size": 0,
-      "typography": 0,
-      "border": 1,
-      "zIndex": 0
-    },
     "modules/bug-manager/components/BugIdentityCell.vue": {
       "spacing": 1,
       "size": 0,

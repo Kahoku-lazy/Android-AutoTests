@@ -1,27 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { onMounted, ref } from "vue"
 import { ElMessage } from "element-plus"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
-import FilterTabs from "@/shared/components/FilterTabs.vue"
 import { useAuthUser } from "@/shared/composables/useAuthUser"
 import ModulePanel from "./components/ModulePanel.vue"
-import EvalPanel from "./components/EvalPanel.vue"
 import QueryPanel from "./components/QueryPanel.vue"
 import { useKnowledgeModules } from "./composables/useKnowledgeModules"
-import {
-  KS_INDEX_DONE,
-  KS_INDEX_FAILED,
-  KS_PAGE_ICON,
-  KS_PAGE_TITLE,
-  KS_RIGHT_TABS,
-} from "./constants"
+import { KS_INDEX_DONE, KS_INDEX_FAILED, KS_PAGE_ICON, KS_PAGE_TITLE } from "./constants"
 import type { KnowledgeModuleRow, ModulePayload } from "./types"
 
 const { isSuperuser } = useAuthUser()
-const rightTab = ref("query")
-const rightTabs = computed(() =>
-  KS_RIGHT_TABS.map((tab) => ({ ...tab, panelId: `ks-panel-${tab.key}` })),
-)
 const {
   modules,
   loading,
@@ -94,23 +82,7 @@ async function onIndex(id: number) {
           @toggle-enabled="onToggleEnabled"
           @index="onIndex"
         />
-        <div class="ks-right">
-          <FilterTabs
-            v-model="rightTab"
-            :tabs="rightTabs"
-            variant="boxed"
-            semantics="tabs"
-            accent="var(--c-case)"
-          />
-          <div
-            :id="`ks-panel-${rightTab}`"
-            role="tabpanel"
-            :aria-label="rightTabs.find((tab) => tab.key === rightTab)?.label"
-          >
-            <QueryPanel v-if="rightTab === 'query'" :selected-names="selected" />
-            <EvalPanel v-else :modules="modules" :can-manage="isSuperuser" />
-          </div>
-        </div>
+        <QueryPanel :selected-names="selected" />
       </div>
     </div>
   </div>

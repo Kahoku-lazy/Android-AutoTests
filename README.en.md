@@ -33,9 +33,9 @@ The primary scenario: published **SOP workflows** (an *executor* role operates t
 
 - **Device pool** — USB / WiFi ADB, occupation locks, heartbeats; same-device serial queue, cross-device parallelism
 - **Case management** — automation / functional test libraries; project → case → steps
-- **AI assistant** — model & agent configuration (executor / verifier / planner), SOP workflows, test conversations and evaluation
+- **AI assistant** — model & agent configuration (executor / verifier / planner), SOP workflows, test conversations
 - **Task list & reports** — submit / rerun / close tasks from published workflows; read-only report ledger; failure → bug ticket
-- **Knowledge base** — module registry, read-only retrieval, automatic evaluation
+- **Knowledge base** — module registry, read-only retrieval
 - **Ops console & usage ledger** — user / agent / model administration; one record per model call, cost dashboards
 - **Security hygiene** — API keys only from root `.env` (never in UI or code); CI credential gates; secret scanning + push protection enabled
 

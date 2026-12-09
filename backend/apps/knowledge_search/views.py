@@ -1,30 +1,21 @@
 from __future__ import annotations
 
-import random
-
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
-from rest_framework.exceptions import APIException, NotFound, PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from backend.shared.users import is_superuser
 
-from . import api, eval_runner, retrieval
+from . import api, retrieval
 from .serializers import (
-    EvalQuerySerializer,
-    EvalRunSerializer,
-    EvalTriggerSerializer,
     KnowledgeModuleSerializer,
     ModulePatchSerializer,
     ModuleWriteSerializer,
     QuerySerializer,
     RetrievalSettingsSerializer,
 )
-
-
-def _retrieval_snapshot() -> dict:
-    return api.retrieval_model_snapshot()
 
 
 def _user_id(request) -> str:
@@ -144,76 +135,3 @@ class KnowledgeQueryAPIView(APIView):
             top_k=data.get("top_k"),
         )
         return Response(result)
-
-
-class EvalRunningConflict(APIException):
-    status_code = 409
-    default_detail = "该模块已有进行中的评测"
-    default_code = "eval_running"
-
-
-class EvalRunListAPIView(APIView):
-    @extend_schema(operation_id="knowledge_search_evaluations_list", responses=OpenApiTypes.OBJECT)
-    def get(self, request):
-        runs = api.list_eval_runs(request.query_params.get("module", ""))
-        return Response({"runs": EvalRunSerializer(runs, many=True).data})
-
-    @extend_schema(
-        operation_id="knowledge_search_evaluations_create",
-        request=EvalTriggerSerializer,
-        responses=OpenApiTypes.OBJECT,
-    )
-    def post(self, request):
-        _require_superuser(request)
-        serializer = EvalTriggerSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        module = api.get_module(data["module_id"])
-        if module is None:
-            raise NotFound("模块不存在")
-        if not module.enabled:
-            raise ValidationError("模块已禁用，不能评测")
-        if data["pos_count"] + data["neg_count"] > 100:
-            raise ValidationError("题量超过上限 100")
-        if api.running_eval_run(module.name) is not None:
-            raise EvalRunningConflict()
-        try:
-            model_config = api.require_chat_model(data["model_config_id"])
-        except ValueError as exc:
-            raise ValidationError(str(exc)) from exc
-        run = api.create_eval_run(
-            module_name=module.name,
-            module_snapshot={
-                "name": module.name,
-                "description": module.description,
-                "data_dir": module.data_dir,
-                "enabled": module.enabled,
-            },
-            model_config_id=model_config["id"],
-            model_snapshot={
-                "provider": model_config["provider"],
-                "api_key_env": model_config["api_key_env"],
-                "model_name": model_config["model_name"],
-                "base_url": model_config["base_url"],
-            },
-            retrieval_snapshot=_retrieval_snapshot(),
-            pos_count=data["pos_count"],
-            neg_count=data["neg_count"],
-            seed=random.randrange(1, 2**31),
-            cost_estimate=eval_runner.estimate_cost(data["pos_count"], data["neg_count"]),
-        )
-        eval_runner.start_eval_run(run.pk)
-        return Response(EvalRunSerializer(run).data, status=201)
-
-
-class EvalRunDetailAPIView(APIView):
-    @extend_schema(
-        operation_id="knowledge_search_evaluations_detail", responses=OpenApiTypes.OBJECT
-    )
-    def get(self, request, pk: int):
-        run = api.get_eval_run(int(pk))
-        if run is None:
-            raise NotFound("评测运行不存在")
-        payload = EvalRunSerializer(run).data
-        payload["queries"] = EvalQuerySerializer(run.queries.all(), many=True).data
-        return Response(payload)

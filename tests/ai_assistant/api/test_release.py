@@ -9,8 +9,6 @@ from backend.apps.ai_assistant.api import grant_assistant_author
 from backend.apps.ai_assistant.models import (
     AIAssistant,
     AISopWorkflow,
-    AssistantEvalScore,
-    AssistantEvalScoreItem,
     AssistantRelease,
 )
 from backend.apps.ai_assistant.views_drf import (
@@ -72,23 +70,6 @@ def _publish(user, assistant_id: str):
     return AssistantPublishView.as_view()(request, assistant_id=assistant_id)
 
 
-def _score(card: AIAssistant, value: str = "0.200") -> AssistantEvalScore:
-    run = AssistantEvalScore.objects.create(
-        target_kind="assistant",
-        target_id=card.assistant_id,
-        prompt_fingerprint="ignored",
-        judge_model="deepseek-chat",
-    )
-    AssistantEvalScoreItem.objects.create(
-        run=run,
-        metric_key="prompt_quality",
-        score=value,
-        reason="分数很低",
-        threshold="0.500",
-    )
-    return run
-
-
 def test_plain_user_cannot_see_draft_author_can():
     config = _config()
     author = _user("release-author", author=True)
@@ -130,32 +111,6 @@ def test_publish_keeps_old_prompt_after_assistant_changes():
     assert "api_key" not in stored.payload
     assert "secret" not in stored.payload
     assert AIAssistant.objects.get(assistant_id=assistant_id).release_state == "published"
-
-
-def test_low_score_does_not_block_publish():
-    config = _config()
-    author = _user("release-author-low", author=True)
-    created = _call(author, "post", _payload(config, display_name="低分也能发"))
-    assistant_id = created.data["assistant_id"]
-    card = AIAssistant.objects.get(assistant_id=assistant_id)
-    _score(card)
-
-    published = _publish(author, assistant_id)
-
-    assert published.status_code == 200
-    assert published.data["version"] == 1
-
-
-def test_never_scored_publish_is_allowed():
-    config = _config()
-    author = _user("release-author-none", author=True)
-    created = _call(author, "post", _payload(config, display_name="没评过也能发"))
-    assistant_id = created.data["assistant_id"]
-
-    published = _publish(author, assistant_id)
-
-    assert published.status_code == 200
-    assert AssistantEvalScore.objects.count() == 0
 
 
 def test_workflow_publish_does_not_require_scores():

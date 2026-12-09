@@ -26,9 +26,14 @@ def viewer():
     return get_user_model().objects.create_user(username="dash-task-scope", password="x")
 
 
-def _seed_tasks() -> None:
+def _seed_tasks(user) -> None:
     for status in _STATUSES:
-        Task.objects.create(title=f"task-{status}", task_kind="assistant_sop", status=status)
+        Task.objects.create(
+            title=f"task-{status}",
+            task_kind="assistant_sop",
+            status=status,
+            created_by=str(user.id),
+        )
 
 
 def _dashboard_stats(user):
@@ -46,7 +51,7 @@ def _task_list_stats(user):
 
 
 def test_dashboard_and_task_list_agree_on_task_counts(viewer):
-    _seed_tasks()
+    _seed_tasks(viewer)
 
     dashboard = _dashboard_stats(viewer).data
     task_list_response = _task_list_stats(viewer)
@@ -59,7 +64,7 @@ def test_dashboard_and_task_list_agree_on_task_counts(viewer):
 
 
 def test_six_statuses_bucket_into_running_pending_only(viewer):
-    _seed_tasks()
+    _seed_tasks(viewer)
 
     dashboard = _dashboard_stats(viewer).data
 
@@ -67,3 +72,58 @@ def test_six_statuses_bucket_into_running_pending_only(viewer):
     assert dashboard["runs"]["pending"] == 1
     assert dashboard["ai_usage"]["task_count"]["total"] == len(_STATUSES)
     assert dashboard["ai_usage"]["task_count"]["today"] == len(_STATUSES)
+
+
+def test_dashboard_hides_other_users_tasks_but_keeps_platform_cost(viewer):
+    from decimal import Decimal
+
+    from django.utils import timezone
+
+    from backend.apps.usage_ledger.api import record_usage
+
+    other = get_user_model().objects.create_user(username="dash-other", password="x")
+    Task.objects.create(
+        title="mine-running",
+        task_kind="assistant_sop",
+        status="running",
+        created_by=str(viewer.id),
+    )
+    Task.objects.create(
+        title="theirs-running",
+        task_kind="assistant_sop",
+        status="running",
+        created_by=str(other.id),
+    )
+    now = timezone.now()
+    record_usage(
+        event_id="ledger-mine",
+        provider="deepseek",
+        model="deepseek-v4-flash",
+        occurred_at=now,
+        input_tokens=10,
+        output_tokens=2,
+        cost_total=Decimal("1.00000000"),
+        pricing_status="priced",
+        source="task",
+        execution_id="mine",
+    )
+    record_usage(
+        event_id="ledger-theirs",
+        provider="deepseek",
+        model="deepseek-v4-flash",
+        occurred_at=now,
+        input_tokens=20,
+        output_tokens=4,
+        cost_total=Decimal("2.00000000"),
+        pricing_status="priced",
+        source="task",
+        execution_id="theirs",
+    )
+
+    dashboard = _dashboard_stats(viewer).data
+    activities = views.platform_activities(str(viewer.id), limit=10)
+
+    assert dashboard["runs"]["active"] == 1
+    assert dashboard["ai_usage"]["task_count"]["total"] == 1
+    assert dashboard["ai_usage"]["deepseek_cost"]["total"] == 3.0
+    assert [item["action"] for item in activities] == ["助手任务: mine-running"]

@@ -97,7 +97,7 @@ const duration = computed(() => {
   flex: 0 0 auto;
   width: var(--px-12);
   text-align: center;
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -106,10 +106,10 @@ const duration = computed(() => {
   place-items: center;
   min-width: var(--px-26);
   padding: 0 var(--app-space-xs);
-  background: var(--app-highlight);
-  border: var(--size-stroke-base) solid var(--ink);
+  background: var(--app-bg-page);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-sm);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-heavy);
 }
 
@@ -122,7 +122,7 @@ const duration = computed(() => {
 .rv-card__meta {
   margin-left: auto;
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -143,8 +143,8 @@ const duration = computed(() => {
 .rv-code {
   margin: var(--app-space-sm) 0;
   padding: var(--app-space-sm);
-  background: var(--app-bg-card);
-  border: var(--size-stroke-base) solid var(--ink);
+  background: var(--app-bg-subtle);
+  border: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   border-radius: var(--app-radius-sm);
   font-family: var(--app-font-mono);
   font-size: var(--app-size-xs);
@@ -168,13 +168,13 @@ const duration = computed(() => {
 .rv-shot {
   display: block;
   max-width: var(--px-200);
-  border: var(--size-stroke-base) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-sm);
 }
 
 .rv-shot--pending {
   padding: var(--app-space-sm);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 </style>

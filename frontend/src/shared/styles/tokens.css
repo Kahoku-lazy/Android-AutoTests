@@ -9,7 +9,7 @@
   --font-brand: var(--font-family-brand);
 
   --font-size-xs: var(--px-16);
-  --font-size-sm: var(--px-20);
+  --font-size-sm: var(--px-16);
   --font-size-md: var(--px-16);
   --font-size-14: var(--px-14);
   --font-size-18: var(--px-18);
@@ -78,10 +78,10 @@
   --size-sidebar-w: var(--px-228);
 
   --comp-card-bg: var(--app-bg-card);
-  --comp-card-border: var(--px-1) solid var(--app-border-subtle);
-  --comp-card-radius: var(--app-radius-md);
-  --comp-card-shadow: none;
-  --comp-card-accent: var(--c-dashboard);
+  --comp-card-border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
+  --comp-card-radius: var(--app-radius-lg);
+  --comp-card-shadow: 0 var(--px-8) var(--px-24) var(--color-blue-53-s53-a16-fill-ui);
+  --comp-card-accent: var(--color-blue-53-s53-fill-ui);
   --comp-card-accent-offset-1: var(--px-4);
   --comp-card-accent-offset-2: var(--px-8);
   --comp-card-accent-offset-3: var(--px-12);
@@ -108,10 +108,18 @@
   --comp-control-bg-hover: var(--app-highlight);
   --comp-control-bg-active: var(--app-bg-subtle);
   --comp-control-bg-disabled: color-mix(in srgb, var(--ink) 4%, var(--color-white-100-s00-fill-ui));
-  --comp-control-line: color-mix(in srgb, var(--ink) 22%, transparent);
-  --comp-control-line-hover: color-mix(in srgb, var(--ink) 38%, transparent);
-  --comp-control-line-strong: var(--ink);
-  --comp-control-line-disabled: color-mix(in srgb, var(--ink) 18%, transparent);
+  --comp-control-line: color-mix(
+    in srgb,
+    var(--color-blue-53-s53-fill-ui) 70%,
+    var(--color-white-100-s00-fill-ui)
+  );
+  --comp-control-line-hover: var(--color-blue-53-s53-fill-ui);
+  --comp-control-line-strong: var(--color-blue-42-s30-fill-ui);
+  --comp-control-line-disabled: color-mix(
+    in srgb,
+    var(--color-blue-82-s98-fill-ui) 55%,
+    transparent
+  );
   --comp-control-stroke: var(--px-2);
   --comp-control-radius: var(--px-3);
   --comp-chip-dot: var(--px-6);
@@ -123,7 +131,7 @@
   --comp-control-icon-nav: var(--px-20);
   --comp-ac-card-pin-shadow: var(--color-ink-00-s00-a18-fill-ui);
   --comp-kpi-radius: var(--px-2);
-  --comp-kpi-shape-border: var(--color-lime-94-s48-fill-ui);
+  --comp-kpi-shape-border: var(--color-blue-82-s98-fill-ui);
   --comp-kpi-tape-border: var(--color-indigo-13-s09-a30-fill-ui);
   --comp-kpi-tilt: var(--deg-neg-08);
   --comp-mascot-antenna-tip: var(--color-red-69-s87-fill-ui);
@@ -144,17 +152,16 @@
   --comp-skeleton-shimmer-base: var(--color-ink-00-s00-a05-fill-ui);
   --comp-skeleton-shimmer-faint: var(--color-ink-00-s00-a05-fill-ui);
   --comp-sketch-accent: var(--color-yellow-63-s92-fill-ui);
-  --comp-sketch-tilt: var(--deg-neg-12);
 
   --comp-crumb-gap: var(--space-sm);
   --comp-crumb-wave: var(--color-teal-55-s56-fill-ui);
-  --comp-crumb-marker: var(--color-yellow-62-s100-fill-ui);
+  --comp-crumb-marker: var(--color-blue-82-s98-fill-ui);
   --comp-crumb-ink: var(--color-indigo-13-s09-fill-ui);
   --comp-crumb-muted: var(--color-ink-57-s05-fill-ui);
-  --comp-crumb-back-bg: var(--color-lime-94-s48-fill-ui);
-  --comp-crumb-back-shadow: var(--px-2) var(--px-2) 0 0 var(--color-indigo-13-s09-fill-ui);
+  --comp-crumb-back-bg: var(--app-bg-page);
+  --comp-crumb-back-shadow: var(--px-2) var(--px-2) 0 0 var(--color-blue-89-s93-fill-ui);
 
-  --comp-sheet-border: var(--px-1) solid var(--color-ink-79-s03-fill-ui);
+  --comp-sheet-border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   --comp-sheet-radius: var(--px-2) var(--px-6) var(--px-2) var(--px-4);
   --comp-sheet-accent-fallback: var(--color-indigo-13-s09-fill-ui);
 
@@ -173,8 +180,9 @@
 
   --comp-table-flat-sheet-bg: var(--color-white-100-s00-fill-ui);
   --comp-table-flat-header-bg: var(--color-white-100-s00-fill-ui);
-  --comp-table-flat-header-rule: var(--px-1) solid color-mix(in srgb, var(--ink) 14%, transparent);
-  --comp-table-flat-row-rule: var(--px-1) solid color-mix(in srgb, var(--ink) 8%, transparent);
+  --comp-table-flat-header-rule: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
+  --comp-table-flat-row-rule: var(--px-1) solid
+    color-mix(in srgb, var(--color-blue-89-s93-fill-ui) 60%, transparent);
   --comp-table-flat-header-size: var(--app-size-18);
   --comp-table-flat-header-weight: var(--app-font-weight-semibold);
   --comp-table-flat-cell-size: var(--app-size-xs);
@@ -282,12 +290,17 @@
   --app-error: var(--color-red-69-s87-fill-ui);
   --app-error-bg: var(--color-red-95-s100-fill-ui);
 
-  --app-bg-card: var(--color-lime-94-s48-fill-ui);
-  --app-table-bg: var(--color-lime-92-s41-fill-ui);
-  --app-bg-input: var(--color-lime-94-s48-fill-ui);
-  --app-bg-subtle: var(--color-lime-92-s41-fill-ui);
-  --app-shadow-base: var(--color-lime-92-s41-fill-ui);
-  --app-tint-base: var(--color-lime-92-s41-fill-ui);
+  --app-bg-page: var(--color-teal-97-s50-fill-ui);
+  --app-bg-card: var(--color-white-100-s00-fill-ui);
+  --app-table-bg: color-mix(
+    in srgb,
+    var(--color-blue-89-s93-fill-ui) 65%,
+    var(--color-white-100-s00-fill-ui)
+  );
+  --app-bg-input: var(--color-white-100-s00-fill-ui);
+  --app-bg-subtle: var(--color-teal-96-s55-fill-ui);
+  --app-shadow-base: var(--app-bg-page);
+  --app-tint-base: var(--app-bg-page);
 
   --app-text: var(--ink);
   --app-text-primary: var(--ink);
@@ -295,14 +308,14 @@
   --app-text-tertiary: var(--color-ink-57-s05-fill-ui);
   --app-text-disabled: var(--color-ink-79-s03-fill-ui);
   --app-text-muted: var(--color-ink-79-s03-fill-ui);
-  --app-text-inverse: var(--color-lime-94-s48-fill-ui);
+  --app-text-inverse: var(--color-white-100-s00-fill-ui);
   --app-nav-text: var(--color-ink-34-s08-fill-ui);
 
-  --app-border-light: var(--color-lime-94-s48-fill-ui);
-  --app-border-lighter: var(--color-lime-92-s41-fill-ui);
+  --app-border-light: var(--color-blue-89-s93-fill-ui);
+  --app-border-lighter: var(--color-blue-82-s98-fill-ui);
   --app-border-subtle: color-mix(in srgb, var(--ink) 10%, transparent);
   --app-border-strong: color-mix(in srgb, var(--ink) 24%, transparent);
-  --app-highlight: var(--color-yellow-70-s96-fill-ui);
+  --app-highlight: var(--color-blue-89-s93-fill-ui);
 
   --app-timeline-dot: var(--color-ink-57-s05-fill-ui);
   --app-warning-text: var(--color-yellow-27-s88-fill-ui);
@@ -372,13 +385,17 @@
   --app-topbar-h: var(--size-topbar-h);
   --side-w: var(--size-sidebar-w);
 
-  --el-color-primary: var(--color-yellow-63-s92-fill-ui);
-  --el-color-primary-light-3: var(--color-yellow-70-s96-fill-ui);
-  --el-color-primary-light-5: var(--color-yellow-79-s93-fill-ui);
-  --el-color-primary-light-7: var(--color-yellow-87-s94-fill-ui);
-  --el-color-primary-light-8: var(--color-yellow-94-s100-fill-ui);
-  --el-color-primary-light-9: var(--color-yellow-94-s100-fill-ui);
-  --el-color-primary-dark-2: var(--color-orange-53-s69-fill-ui);
+  --el-color-primary: var(--color-blue-53-s53-fill-ui);
+  --el-color-primary-light-3: color-mix(
+    in srgb,
+    var(--color-blue-53-s53-fill-ui) 70%,
+    var(--color-white-100-s00-fill-ui)
+  );
+  --el-color-primary-light-5: var(--color-blue-82-s98-fill-ui);
+  --el-color-primary-light-7: var(--color-blue-89-s93-fill-ui);
+  --el-color-primary-light-8: var(--app-bg-page);
+  --el-color-primary-light-9: var(--app-bg-page);
+  --el-color-primary-dark-2: var(--color-blue-42-s30-fill-ui);
 
   --el-color-success: var(--color-green-61-s48-fill-ui);
   --el-color-warning: var(--color-yellow-63-s92-fill-ui);
@@ -401,11 +418,11 @@
 
   --el-bg-color: var(--app-bg-card);
   --el-bg-color-overlay: var(--app-bg-card);
-  --el-bg-color-page: var(--paper-base);
+  --el-bg-color-page: var(--app-bg-page);
   --el-fill-color: var(--color-orange-81-s20-fill-ui);
   --el-fill-color-darker: var(--color-orange-81-s20-fill-ui);
-  --el-fill-color-blank: var(--color-lime-94-s48-fill-ui);
-  --el-fill-color-light: var(--color-lime-92-s41-fill-ui);
+  --el-fill-color-blank: var(--color-white-100-s00-fill-ui);
+  --el-fill-color-light: var(--app-bg-page);
 
   --el-text-color-primary: var(--ink);
   --el-text-color-regular: var(--ink);
@@ -415,8 +432,8 @@
   --el-border-radius-small: var(--px-3) var(--px-6);
   --el-border-radius-round: var(--px-4) var(--px-10) var(--px-6) var(--px-8);
 
-  --el-border-color: var(--ink);
-  --el-border-color-light: var(--color-lime-92-s41-fill-ui);
+  --el-border-color: var(--comp-control-line-strong);
+  --el-border-color-light: var(--color-blue-89-s93-fill-ui);
 
   --el-switch-on-color: var(--app-status-success);
   --el-switch-off-color: var(--app-offline);

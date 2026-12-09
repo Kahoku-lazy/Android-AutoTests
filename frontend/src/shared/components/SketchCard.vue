@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUpdated } from "vue"
 import AppTooltip from "./AppTooltip.vue"
-import { sketchTiltAt, sketchToneAt } from "@/shared/helpers/sketchCard"
+import { sketchToneAt } from "@/shared/helpers/sketchCard"
 
 const DEFAULT_TONE = "var(--c-dashboard)"
-const DEFAULT_TILT = -1.2
 
 const props = withDefaults(
   defineProps<{
@@ -16,7 +15,6 @@ const props = withDefaults(
 
     tone?: string
 
-    tilt?: number
     deletable?: boolean
     deleteLabel?: string
 
@@ -42,15 +40,8 @@ const resolvedTone = computed(() => {
   return DEFAULT_TONE
 })
 
-const resolvedTilt = computed(() => {
-  if (props.tilt !== undefined && props.tilt !== null) return props.tilt
-  if (props.seed !== undefined && props.seed !== null) return sketchTiltAt(props.seed)
-  return DEFAULT_TILT
-})
-
 const rootStyle = computed(() => ({
   "--sketch-accent": resolvedTone.value,
-  "--sketch-tilt": `${resolvedTilt.value}deg`,
 }))
 
 function refreshIcons() {
@@ -113,34 +104,29 @@ function onDelete(e: MouseEvent) {
 <style scoped>
 .sketch-card {
   --sketch-accent: var(--comp-sketch-accent);
-  --sketch-tilt: var(--comp-sketch-tilt);
   position: relative;
   width: 100%;
   min-height: var(--px-168);
   padding: var(--app-space-md) var(--app-space-md) var(--px-28);
   text-align: left;
   cursor: pointer;
-  background: var(--color-lime-94-s48-fill-ui);
-  border: var(--size-stroke-hairline) solid var(--ink);
-  border-radius: 2px;
-  box-shadow: 4px 4px 0 0 var(--sketch-accent);
-  transform: rotate(var(--sketch-tilt));
+  background: var(--comp-card-bg);
+  border: var(--comp-card-border);
+  border-radius: var(--comp-card-radius);
+  box-shadow: var(--comp-card-shadow);
+  transform: none;
   font-family: var(--app-font-card);
   font-synthesis: weight;
-  transition:
-    transform var(--app-duration) var(--app-ease),
-    box-shadow var(--app-duration) var(--app-ease);
+  transition: border-color var(--app-duration) var(--app-ease);
 }
 
-.sketch-card:hover,
-.sketch-card:focus-visible {
-  transform: rotate(0deg) translate(-1px, -1px);
-  box-shadow: 5px 5px 0 0 var(--sketch-accent);
-  outline: none;
+.sketch-card:hover {
+  border-color: var(--comp-control-line);
 }
 
 .sketch-card:focus-visible {
-  outline: var(--size-stroke-base) solid var(--app-highlight);
+  border-color: var(--comp-control-line-strong);
+  outline: var(--size-stroke-base) solid var(--comp-control-line-strong);
   outline-offset: 3px;
 }
 
@@ -150,7 +136,7 @@ function onDelete(e: MouseEvent) {
   margin-bottom: var(--app-space-10);
   display: grid;
   place-items: center;
-  border: var(--size-stroke-sketch) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   background: var(--sketch-accent);
   color: var(--app-text-primary);
 }
@@ -166,7 +152,7 @@ function onDelete(e: MouseEvent) {
 .sketch-card__title {
   margin: 0 0 var(--app-space-6);
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-md);
+  font-size: var(--app-size-lg);
   font-weight: var(--app-font-weight-heavy);
   letter-spacing: var(--tracking-tight);
   color: var(--app-text-primary);
@@ -174,10 +160,10 @@ function onDelete(e: MouseEvent) {
 
 .sketch-card__desc {
   margin: 0;
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-snug);
-  opacity: 0.88;
-  color: var(--app-text-primary);
+  color: var(--app-text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -193,10 +179,9 @@ function onDelete(e: MouseEvent) {
   position: absolute;
   right: 12px;
   bottom: 10px;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
-  opacity: 0.45;
-  color: var(--app-text-primary);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
+  color: var(--app-text-secondary);
 }
 
 .sketch-card__kill {
@@ -221,16 +206,5 @@ function onDelete(e: MouseEvent) {
   color: var(--color-white-100-s00-fill-ui);
   opacity: 1;
   border-style: solid;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sketch-card {
-    transform: none;
-    transition: none;
-  }
-  .sketch-card:hover,
-  .sketch-card:focus-visible {
-    transform: none;
-  }
 }
 </style>

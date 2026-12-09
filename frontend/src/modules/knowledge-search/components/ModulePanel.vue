@@ -130,7 +130,7 @@ defineExpose({ closeDialog })
 }
 
 .ks-module-panel__title {
-  font-size: var(--app-size-md);
+  font-size: var(--app-size-18);
   font-weight: var(--app-font-weight-heavy);
   color: var(--app-text-primary);
 }
@@ -151,7 +151,7 @@ defineExpose({ closeDialog })
 }
 
 .ks-module {
-  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   border-radius: var(--app-radius-md);
   background: var(--app-bg-card);
   padding: var(--app-space-md);
@@ -168,12 +168,13 @@ defineExpose({ closeDialog })
 }
 
 .ks-module__name {
+  font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
 }
 
 .ks-module__state {
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-semibold);
   color: var(--app-text-secondary);
   border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 24%, transparent);

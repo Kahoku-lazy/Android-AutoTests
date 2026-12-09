@@ -13,7 +13,7 @@
 
 .pf-err {
   margin: 0;
-  min-height: var(--app-size-sm);
+  min-height: var(--px-20);
   font-size: var(--app-size-sm);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-status-danger-text);

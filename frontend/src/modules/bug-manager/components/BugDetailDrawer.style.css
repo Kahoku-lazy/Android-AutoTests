@@ -81,7 +81,7 @@
   background: var(--comp-bug-error-fill);
   border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: var(--app-radius-md);
-  box-shadow: 4px 4px 0 0 var(--ink);
+  box-shadow: var(--comp-card-shadow);
   font-family: var(--app-font-mono);
   font-size: var(--app-size-md);
   line-height: var(--app-line-height-relaxed);
@@ -101,7 +101,7 @@
   background: var(--comp-bug-error-fill);
   border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: var(--app-radius-md);
-  box-shadow: 4px 4px 0 0 var(--ink);
+  box-shadow: var(--comp-card-shadow);
   font-size: var(--app-size-md);
 }
 

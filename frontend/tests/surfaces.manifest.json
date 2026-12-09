@@ -1,0 +1,167 @@
+{
+  "expectedCounts": { "routes": 15, "subpages": 22 },
+  "routes": [
+    { "id": "dashboard", "route": "/dashboard" },
+    { "id": "ai-assistant", "route": "/ai-assistant" },
+    { "id": "ai-evals", "route": "/ai-assistant/evals" },
+    { "id": "ai-eval-cases", "route": "/ai-assistant/eval-cases" },
+    { "id": "devices", "route": "/devices" },
+    { "id": "serial-log", "route": "/serial-log" },
+    { "id": "knowledge-search", "route": "/knowledge-search" },
+    { "id": "tasks", "route": "/tasks" },
+    { "id": "cases", "route": "/cases" },
+    { "id": "case-sheet", "route": "/cases/projects/{{projectId}}" },
+    { "id": "bugs", "route": "/bugs" },
+    { "id": "reports", "route": "/reports" },
+    {
+      "id": "report-viewer",
+      "route": "/reports",
+      "open": { "type": "selector", "selector": "tr.is-report-document" },
+      "expect": "viewer"
+    },
+    { "id": "ops-users", "route": "/ops/users" },
+    { "id": "ops-model-configs", "route": "/ops/model-configs" }
+  ],
+  "subpages": [
+    {
+      "id": "ai-create-assistant",
+      "route": "/ai-assistant?mode=config",
+      "open": { "type": "button", "name": "新建助手" },
+      "expect": "dialog"
+    },
+    {
+      "id": "ai-sop-edit",
+      "route": "/ai-assistant?mode=config",
+      "open": { "type": "selector", "selector": ".sop-card .control-key" },
+      "expect": "dialog"
+    },
+    {
+      "id": "ai-eval-case-form",
+      "route": "/ai-assistant/eval-cases",
+      "skip": "题库表无稳定新建按钮选择器"
+    },
+    {
+      "id": "task-create",
+      "route": "/tasks",
+      "open": { "type": "button", "name": "新建任务" },
+      "expect": "dialog"
+    },
+    {
+      "id": "case-project-create",
+      "route": "/cases",
+      "open": { "type": "button", "name": "新建项目" },
+      "expect": "dialog"
+    },
+    {
+      "id": "knowledge-module-create",
+      "route": "/knowledge-search",
+      "open": { "type": "button", "name": "新增" },
+      "expect": "dialog"
+    },
+    {
+      "id": "knowledge-retrieval-settings",
+      "route": "/knowledge-search",
+      "open": { "type": "button", "name": "配置" },
+      "expect": "dialog"
+    },
+    {
+      "id": "knowledge-eval-trigger",
+      "route": "/knowledge-search",
+      "open": { "type": "button", "name": "自动评测" },
+      "expect": "tab"
+    },
+    {
+      "id": "serial-port-create",
+      "route": "/serial-log",
+      "open": { "type": "button", "name": "新增端口" },
+      "expect": "dialog"
+    },
+    {
+      "id": "serial-keyword-create",
+      "route": "/serial-log",
+      "open": { "type": "button", "name": "日志关键词" },
+      "expect": "tab"
+    },
+    {
+      "id": "bug-detail-drawer",
+      "route": "/bugs",
+      "open": { "type": "row" },
+      "expect": "drawer"
+    },
+    {
+      "id": "case-row-drawer",
+      "route": "/cases/projects/{{projectId}}",
+      "open": { "type": "selector", "selector": ".case-title" },
+      "expect": "drawer"
+    },
+    {
+      "id": "serial-log-drawer",
+      "route": "/serial-log",
+      "open": { "type": "button", "name": "日志查看" },
+      "expect": "drawer"
+    },
+    {
+      "id": "ops-user-drawer",
+      "route": "/ops/users",
+      "open": { "type": "button", "name": "管理" },
+      "expect": "drawer"
+    },
+    {
+      "id": "ops-model-editor",
+      "route": "/ops/model-configs",
+      "open": { "type": "aria", "name": "编辑" },
+      "expect": "drawer"
+    },
+    {
+      "id": "dashboard-history",
+      "route": "/dashboard",
+      "open": { "type": "button", "name": "查看历史" },
+      "expect": "dialog"
+    },
+    {
+      "id": "device-disconnect",
+      "route": "/devices",
+      "skip": "当前无在线设备，断开确认无法打开"
+    },
+    {
+      "id": "report-tab-overview",
+      "route": "/reports",
+      "open": { "type": "selector", "selector": "tr.is-report-document" },
+      "then": { "type": "button", "name": "概览" },
+      "expect": "tab"
+    },
+    {
+      "id": "report-tab-phases",
+      "route": "/reports",
+      "open": { "type": "selector", "selector": "tr.is-report-document" },
+      "then": { "type": "button", "name": "阶段" },
+      "expect": "tab"
+    },
+    {
+      "id": "report-tab-events",
+      "route": "/reports",
+      "open": { "type": "selector", "selector": "tr.is-report-document" },
+      "then": { "type": "button", "name": "事件流" },
+      "expect": "tab"
+    },
+    {
+      "id": "report-tab-raw",
+      "route": "/reports",
+      "open": { "type": "selector", "selector": "tr.is-report-document" },
+      "then": { "type": "button", "name": "原始记录" },
+      "expect": "tab"
+    },
+    {
+      "id": "ai-eval-target",
+      "route": "/ai-assistant/evals",
+      "open": { "type": "select", "selector": ".eval-bar .el-select" },
+      "expect": "page"
+    }
+  ],
+  "exceptions": [
+    {
+      "route": "/login",
+      "reason": "按需求保留暖白横线本；只截图，不做纸底断言"
+    }
+  ]
+}

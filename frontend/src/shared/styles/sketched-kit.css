@@ -1,5 +1,4 @@
 .sketch-kit {
-  --comp-kit-border-soft: var(--size-stroke-thin) dashed var(--comp-kit-line-soft);
   --comp-kit-border-faint: var(--size-stroke-thin) dashed var(--comp-kit-line-faint);
 }
 
@@ -36,7 +35,7 @@
 .sketch-kit .el-select__wrapper,
 .sketch-kit .el-textarea__inner {
   padding: 0 var(--app-space-sm);
-  border: var(--comp-kit-border-soft) !important;
+  border: var(--px-1) solid var(--comp-control-line) !important;
   border-radius: var(--comp-kit-radius) !important;
   background: var(--app-bg-input) !important;
   box-shadow: none !important;
@@ -53,16 +52,16 @@
 .sketch-kit .el-input__wrapper:hover,
 .sketch-kit .el-select__wrapper:hover,
 .sketch-kit .el-textarea__inner:hover {
-  border-color: var(--comp-kit-line) !important;
+  border-color: var(--comp-control-line-hover) !important;
 }
 
 .sketch-kit .el-input__wrapper:focus-within,
 .sketch-kit .el-select__wrapper:focus-within,
 .sketch-kit .el-select__wrapper.is-focused,
 .sketch-kit .el-textarea__inner:focus {
-  border-color: var(--comp-kit-line) !important;
+  border-color: var(--comp-control-line-strong) !important;
 
-  outline: var(--size-stroke-base) solid var(--c-dashboard);
+  outline: var(--size-stroke-base) solid var(--comp-control-line-strong);
   outline-offset: 2px;
   box-shadow: none !important;
 }

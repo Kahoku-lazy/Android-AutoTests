@@ -7,7 +7,7 @@
 }
 
 .toolbar-label {
-  font-size: var(--app-size-18);
+  font-size: var(--app-size-xs);
   font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
 }
@@ -78,8 +78,8 @@
   font-weight: var(--comp-table-flat-header-weight) !important;
   padding: var(--comp-table-flat-cell-pad-y) var(--comp-table-flat-cell-pad-x) !important;
   border-bottom: var(--comp-table-flat-header-rule) !important;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-widest);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .wb-shell .ac-table-wrap--flat .ac-table td.el-table__cell {

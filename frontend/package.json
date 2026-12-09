@@ -19,6 +19,7 @@
     "test:styles:selftest": "node tests/style-gates-selftest.mjs && node tests/check-unused-styles.selftest.mjs",
     "lint:overlay": "node tests/check-overlay-usage.mjs",
     "lint:float": "node tests/check-float-usage.mjs",
+    "test:surfaces": "node tests/check-surfaces.mjs",
     "lint:fonts": "node tests/check-font-rules.mjs",
     "fonts:staged": "node tests/check-font-rules.mjs --staged",
     "hooks:install": "node tests/install-hooks.mjs",

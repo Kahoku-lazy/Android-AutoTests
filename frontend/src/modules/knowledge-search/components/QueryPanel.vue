@@ -95,7 +95,7 @@ function onAsk() {
 
 <style scoped>
 .ks-query-panel__title {
-  font-size: var(--app-size-md);
+  font-size: var(--app-size-18);
   font-weight: var(--app-font-weight-heavy);
   color: var(--app-text-primary);
 }
@@ -127,7 +127,7 @@ function onAsk() {
 
 .ks-query-panel__count {
   margin: 0;
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-semibold);
   color: var(--app-text-primary);
 }

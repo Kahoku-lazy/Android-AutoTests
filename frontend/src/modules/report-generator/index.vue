@@ -58,6 +58,10 @@ const pageSizeItems = computed(() =>
 )
 
 const { openReport } = useOpenReport()
+
+function reportRowClass({ row }: { row: ReportRow }) {
+  return row.view_kind === "document" ? "is-report-document" : ""
+}
 const columns = TABLE_COLUMNS
 
 function onRowClick(row: ReportRow) {
@@ -163,6 +167,7 @@ function onRowClick(row: ReportRow) {
           accent="var(--c-report)"
           skin="flat"
           class="ac-table-wrap--clickable"
+          :row-class-name="reportRowClass"
           @row-click="onRowClick"
         >
           <template #cell-source="{ record }">

@@ -12,11 +12,6 @@
   --ops-stroke: var(--px-1);
   --ops-stroke-strong: var(--px-2);
   --stroke-control: var(--px-2);
-  --app-bg-card: var(--color-white-100-s00-fill-ui);
-  --app-bg-input: var(--color-white-100-s00-fill-ui);
-  --el-bg-color: var(--color-white-100-s00-fill-ui);
-  --el-bg-color-overlay: var(--color-white-100-s00-fill-ui);
-  --el-font-size-base: var(--app-size-xs);
   --app-bg-subtle: var(--color-white-100-s00-fill-ui);
   --app-border-light: var(--hairline-soft);
 

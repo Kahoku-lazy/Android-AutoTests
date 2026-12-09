@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import KnowledgeModule, KsEvalQuery, KsEvalRun
+from .models import KnowledgeModule
 
 
 class KnowledgeModuleSerializer(serializers.ModelSerializer):
@@ -38,51 +38,3 @@ class QuerySerializer(serializers.Serializer):
     question = serializers.CharField(allow_blank=False)
     bases = serializers.ListField(child=serializers.CharField(), allow_empty=False)
     top_k = serializers.IntegerField(required=False, min_value=1)
-
-
-class EvalTriggerSerializer(serializers.Serializer):
-    module_id = serializers.IntegerField()
-    model_config_id = serializers.IntegerField()
-    pos_count = serializers.IntegerField(required=False, min_value=1, max_value=100, default=30)
-    neg_count = serializers.IntegerField(required=False, min_value=0, max_value=100, default=10)
-
-
-class EvalRunSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = KsEvalRun
-        fields = [
-            "id",
-            "run_id",
-            "module_name",
-            "model_snapshot",
-            "pos_count",
-            "neg_count",
-            "status",
-            "phase",
-            "progress_done",
-            "progress_total",
-            "metrics",
-            "cost_estimate",
-            "error",
-            "created_at",
-            "updated_at",
-        ]
-        read_only_fields = fields
-
-
-class EvalQuerySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = KsEvalQuery
-        fields = [
-            "id",
-            "kind",
-            "question",
-            "gold_document_id",
-            "gold_source",
-            "source_chunk_index",
-            "source_text",
-            "hits",
-            "rank",
-            "is_hit",
-        ]
-        read_only_fields = fields

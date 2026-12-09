@@ -1,5 +1,3 @@
-import uuid
-
 from django.db import models
 
 
@@ -42,62 +40,3 @@ class RetrievalSettings(models.Model):
 
     def __str__(self):
         return f"epoch {self.index_epoch} / top_k {self.top_k}"
-
-
-class KsEvalRun(models.Model):
-    STATUS_PENDING = "pending"
-    STATUS_RUNNING = "running"
-    STATUS_DONE = "done"
-    STATUS_FAILED = "failed"
-
-    run_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    module_name = models.CharField(max_length=64)
-    module_snapshot = models.JSONField(default=dict)
-    model_config_id = models.IntegerField(null=True, blank=True)
-    model_snapshot = models.JSONField(default=dict)
-    pos_count = models.PositiveIntegerField(default=30)
-    neg_count = models.PositiveIntegerField(default=10)
-    seed = models.BigIntegerField(default=0)
-    status = models.CharField(max_length=16, default=STATUS_PENDING)
-    phase = models.CharField(max_length=16, default="", blank=True)
-    progress_done = models.PositiveIntegerField(default=0)
-    progress_total = models.PositiveIntegerField(default=0)
-    metrics = models.JSONField(default=dict, blank=True)
-    cost_estimate = models.JSONField(default=dict, blank=True)
-    error = models.TextField(default="", blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "ks_eval_runs"
-        ordering = ["-created_at"]
-        verbose_name = "知识库评测运行"
-        verbose_name_plural = "知识库评测运行"
-
-    def __str__(self):
-        return f"{self.module_name} [{self.status}]"
-
-
-class KsEvalQuery(models.Model):
-    KIND_POSITIVE = "positive"
-    KIND_NEGATIVE = "negative"
-
-    run = models.ForeignKey(KsEvalRun, on_delete=models.CASCADE, related_name="queries")
-    kind = models.CharField(max_length=10)
-    question = models.TextField()
-    gold_document_id = models.CharField(max_length=64, default="", blank=True)
-    gold_source = models.CharField(max_length=500, default="", blank=True)
-    source_chunk_index = models.IntegerField(default=0)
-    source_text = models.TextField(default="", blank=True)
-    hits = models.JSONField(default=list, blank=True)
-    rank = models.IntegerField(null=True, blank=True)
-    is_hit = models.BooleanField(default=False)
-
-    class Meta:
-        db_table = "ks_eval_queries"
-        ordering = ["id"]
-        verbose_name = "知识库评测题目"
-        verbose_name_plural = "知识库评测题目"
-
-    def __str__(self):
-        return f"{self.kind}: {self.question[:30]}"

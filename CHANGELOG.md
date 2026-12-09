@@ -16,6 +16,10 @@
 - 开源社区基础设施：贡献指南（CONTRIBUTING）、行为准则（CODE_OF_CONDUCT）、安全策略（SECURITY）、Issue 模板、Dependabot 依赖更新、英文 README
 - 仓库启用 Discussions、私密漏洞报告、secret scanning 与 push protection
 
+### Removed
+
+- 平台助手评测与知识库自动评测整体退役：下线 10 个接口（`/api/ai/eval-*` 8 条、`/api/knowledge-search/evaluations/` 2 条）、7 张表、2 个引擎包（`engines/eval`、`engines/backend_bridge/eval`）与 `deepeval` 依赖（见 `openspec/changes/retire-evaluation/`）
+
 ## [0.1.0] - 2026-11-19
 
 首个标记版本（早期版本，接口与功能可能变动）。

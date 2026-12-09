@@ -5,7 +5,7 @@ import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import { formatApiError } from "@/shared/types/api-error"
-import { fetchEvalModelConfigs, fetchRetrievalSettings, saveRetrievalSettings } from "../api"
+import { fetchModelConfigs, fetchRetrievalSettings, saveRetrievalSettings } from "../api"
 import {
   KS_RETRIEVAL_DIALOG_TITLE,
   KS_RETRIEVAL_LOAD_FAILED,
@@ -14,12 +14,12 @@ import {
   KS_RETRIEVAL_SAVE_FAILED,
   KS_RETRIEVAL_SAVE_REINDEX,
 } from "../constants"
-import type { EvalModelConfig, RetrievalSettings } from "../types"
+import type { ModelConfigOption, RetrievalSettings } from "../types"
 
 const visible = defineModel<boolean>({ required: true })
 
 const settings = ref<RetrievalSettings | null>(null)
-const models = ref<EvalModelConfig[]>([])
+const models = ref<ModelConfigOption[]>([])
 const loading = ref(false)
 const saving = ref(false)
 const loadError = ref("")
@@ -31,7 +31,7 @@ async function load() {
   try {
     const [current, configs] = await Promise.all([
       fetchRetrievalSettings(),
-      fetchEvalModelConfigs("embedding"),
+      fetchModelConfigs("embedding"),
     ])
     if (!current.status || !current.data) throw current
     settings.value = current.data

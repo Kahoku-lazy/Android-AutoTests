@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
-
 from django.db import IntegrityError
 
 from backend.apps.ai_assistant.models import (
@@ -9,10 +7,6 @@ from backend.apps.ai_assistant.models import (
     AIAssistantThread,
     AISopWorkflow,
     AssistantAuthorGrant,
-    AssistantEvalCase,
-    AssistantEvalCaseStep,
-    AssistantEvalScore,
-    AssistantEvalScoreItem,
     AssistantRelease,
     ModelUseGrant,
 )
@@ -93,9 +87,6 @@ __all__ = [
     "AssistantInUseError",
     "AssistantRevisionConflict",
     "publish_assistant",
-    "score_eval_target",
-    "list_eval_scores",
-    "list_eval_candidates",
     "publish_workflow",
     "AssistantRoleMissingError",
     "ThreadBusyError",
@@ -427,220 +418,6 @@ def _next_release(kind: str, target_id: str, payload: dict) -> AssistantRelease:
         version=int(latest or 0) + 1,
         payload=payload,
     )
-
-
-def _fingerprint(payload: dict) -> str:
-    import hashlib
-    import json
-
-    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
-
-
-def score_eval_target(
-    kind: str, target_id: str, *, source_ref: str = "", created_by: str = ""
-) -> dict:
-    from backend.apps.ai_assistant.services.eval_scores import run_scoring
-
-    if kind not in {"assistant", "workflow"} or not str(target_id).strip():
-        raise ValueError("请选择助手或工作流")
-    return run_scoring(kind, str(target_id), source_ref=source_ref, created_by=created_by)
-
-
-def list_eval_scores(kind: str, target_id: str = "", limit: int = 20) -> list[dict]:
-    from backend.apps.ai_assistant.services.eval_scores import list_scores
-
-    if kind not in {"assistant", "workflow"}:
-        raise ValueError("评测对象不正确")
-    return list_scores(kind, str(target_id or ""), limit=limit)
-
-
-def list_eval_candidates(kind: str, target_id: str = "") -> list[dict]:
-    from backend.apps.ai_assistant.services.eval_scores import list_candidates
-
-    if kind not in {"assistant", "workflow"}:
-        raise ValueError("评测对象不正确")
-    return list_candidates(kind, str(target_id or ""))
-
-
-def create_eval_score(
-    *,
-    kind: str,
-    target_id: str,
-    prompt_fingerprint: str,
-    source_ref: str,
-    judge_model: str,
-    created_by: str,
-    items: list[dict],
-    method_key: str = "",
-    report_html: str = "",
-    test_run_json: str = "",
-) -> AssistantEvalScore:
-    score = AssistantEvalScore.objects.create(
-        target_kind=kind,
-        target_id=target_id,
-        prompt_fingerprint=prompt_fingerprint,
-        source_ref=source_ref,
-        judge_model=judge_model,
-        method_key=method_key,
-        report_html=report_html,
-        test_run_json=test_run_json,
-        created_by=created_by,
-    )
-    rows = [
-        AssistantEvalScoreItem(
-            run=score,
-            metric_key=str(item["metric_key"]),
-            score=Decimal(str(item["score"])),
-            reason=str(item.get("reason") or ""),
-            threshold=Decimal(str(item.get("threshold") or 0)),
-        )
-        for item in items
-    ]
-    if rows:
-        AssistantEvalScoreItem.objects.bulk_create(rows)
-    return score
-
-
-def run_suite_eval(
-    target_kind: str,
-    target_id: str,
-    *,
-    case_ids: list[str],
-    serial: str,
-    owner_id: str = "",
-    created_by: str = "",
-) -> dict:
-    from backend.apps.ai_assistant.services.eval_suite import run_suite
-
-    return run_suite(
-        target_kind,
-        target_id,
-        case_ids=case_ids,
-        serial=serial,
-        owner_id=owner_id,
-        created_by=created_by,
-    )
-
-
-def list_eval_methods() -> list[dict]:
-    from engines.backend_bridge.eval import list_methods
-
-    return list_methods()
-
-
-def list_eval_cases() -> list[dict]:
-    rows = []
-    for case in AssistantEvalCase.objects.prefetch_related("steps").all():
-        rows.append(_eval_case_row(case))
-    return rows
-
-
-def _eval_case_row(case: AssistantEvalCase) -> dict:
-    return {
-        "id": case.pk,
-        "title": case.title,
-        "note": case.note,
-        "enabled": case.enabled,
-        "sort_order": case.sort_order,
-        "steps": [
-            {
-                "id": step.pk,
-                "sort_order": step.sort_order,
-                "action": step.action,
-                "assertion": step.assertion,
-                "anchor": step.anchor or {},
-            }
-            for step in case.steps.all()
-        ],
-    }
-
-
-def _replace_case_steps(case: AssistantEvalCase, steps: list[dict]) -> None:
-    case.steps.all().delete()
-    AssistantEvalCaseStep.objects.bulk_create(
-        [
-            AssistantEvalCaseStep(
-                case=case,
-                sort_order=index,
-                action=str(item.get("action") or ""),
-                assertion=str(item.get("assertion") or ""),
-                anchor=item.get("anchor") or {},
-            )
-            for index, item in enumerate(steps, start=1)
-        ]
-    )
-
-
-def create_eval_case(
-    *, title: str, note: str = "", steps: list[dict] | None = None, created_by: str = ""
-) -> dict:
-    if not str(title).strip():
-        raise ValueError("题目不能为空")
-    case = AssistantEvalCase.objects.create(
-        title=str(title).strip(), note=note, created_by=created_by
-    )
-    _replace_case_steps(case, steps or [])
-    return _eval_case_row(case)
-
-
-def update_eval_case(
-    case_id: int,
-    *,
-    title: str = "",
-    note: str | None = None,
-    enabled: bool | None = None,
-    steps: list[dict] | None = None,
-) -> dict:
-    case = AssistantEvalCase.objects.filter(pk=int(case_id)).first()
-    if case is None:
-        raise LookupError("评测题不存在")
-    if title:
-        case.title = str(title).strip()
-    if note is not None:
-        case.note = note
-    if enabled is not None:
-        case.enabled = bool(enabled)
-    case.save()
-    if steps is not None:
-        _replace_case_steps(case, steps)
-    return _eval_case_row(case)
-
-
-def delete_eval_case(case_id: int) -> None:
-    deleted, _ = AssistantEvalCase.objects.filter(pk=int(case_id)).delete()
-    if not deleted:
-        raise LookupError("评测题不存在")
-
-
-def eval_report_file(run_id: int) -> str:
-    run = AssistantEvalScore.objects.filter(pk=int(run_id)).first()
-    if run is None or not run.report_html:
-        raise LookupError("看板不存在")
-    return run.report_html
-
-
-def list_suite_scores(target_id: str = "", limit: int = 20) -> list[dict]:
-    from backend.apps.ai_assistant.services.eval_suite import suite_detail
-
-    queryset = AssistantEvalScore.objects.filter(target_kind="suite").order_by("-id")
-    if target_id:
-        queryset = queryset.filter(target_id=str(target_id))
-    rows = []
-    for run in queryset[:limit]:
-        detail = suite_detail(run.pk)
-        if detail is not None:
-            rows.append(detail)
-    return rows
-
-
-def workflow_eval_payload(workflow: AISopWorkflow) -> dict:
-    return {
-        "orchestration": workflow.orchestration,
-        "kind": workflow.kind,
-        "executor_assistant_id": workflow.executor_assistant_id,
-        "verifier_assistant_id": workflow.verifier_assistant_id,
-    }
 
 
 def publish_assistant(card: AIAssistant) -> AssistantRelease:

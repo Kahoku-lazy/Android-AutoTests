@@ -23,7 +23,7 @@ const duration = computed(() => {
 </script>
 
 <template>
-  <article class="rv-card">
+  <article class="surface surface--sketch card--step rv-card">
     <button
       type="button"
       class="rv-card__head"
@@ -66,10 +66,6 @@ const duration = computed(() => {
 <style scoped>
 .rv-card {
   margin-bottom: var(--app-space-sm);
-  background: var(--app-bg-card);
-  border: var(--size-stroke-sketch) solid var(--ink);
-  border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-sm);
 }
 
 .rv-card__head {

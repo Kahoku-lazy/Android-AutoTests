@@ -31,7 +31,11 @@ function chipTone(status: string): ChipTone {
       <ControlChip variant="status" tone="running" label="执行中" dot />
     </AppTooltip>
     <AppTooltip v-else-if="device.occupied_by" :content="device.occupied_by">
-      <ControlChip variant="status" tone="warning" :label="`占用中 · ${truncateText(device.occupied_by, 12)}`" />
+      <ControlChip
+        variant="status"
+        tone="warning"
+        :label="`占用中 · ${truncateText(device.occupied_by, 12)}`"
+      />
     </AppTooltip>
     <AppTooltip v-else-if="device.locked_by" :content="device.locked_by">
       <ControlChip

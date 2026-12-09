@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { flushPromises, mount } from "@vue/test-utils"
 import { nextTick } from "vue"
-import ElementPlus, { ElMessageBox } from "element-plus"
+import ElementPlus from "element-plus"
 
 const fetchKeywords = vi.fn()
 const createKeyword = vi.fn()
@@ -15,6 +15,11 @@ vi.mock("@/modules/serial-log/api", () => ({
   deleteLogKeyword: (...args: unknown[]) => deleteKeyword(...args),
 }))
 
+vi.mock("@/shared/components/patterns/confirm", () => ({
+  confirmDecision: vi.fn(async () => true),
+}))
+
+import { confirmDecision } from "@/shared/components/patterns/confirm"
 import LogKeywordPanel from "@/modules/serial-log/components/LogKeywordPanel.vue"
 import KeywordFormDialog from "@/modules/serial-log/components/KeywordFormDialog.vue"
 
@@ -231,14 +236,14 @@ describe("[P0] LogKeywordPanel 超管维护", () => {
   })
 
   it("删除：二次确认后调 delete(rowId) 并刷新", async () => {
-    const confirm = vi.spyOn(ElMessageBox, "confirm").mockResolvedValue("confirm" as never)
+    vi.mocked(confirmDecision).mockResolvedValueOnce(true)
     const wrapper = await mountPanel(true)
     const callsBefore = fetchKeywords.mock.calls.length
     await wrapper.find('[data-testid="log-keyword-delete-1"]').trigger("click")
     await flushPromises()
+    expect(confirmDecision).toHaveBeenCalled()
     expect(deleteKeyword).toHaveBeenCalledWith(1)
     expect(fetchKeywords.mock.calls.length).toBeGreaterThan(callsBefore)
-    confirm.mockRestore()
   })
 
   it("非超管：无新建按钮、无操作列", async () => {

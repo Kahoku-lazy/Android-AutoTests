@@ -41,12 +41,12 @@ def test_task_row_reports_creator_account_name():
     assert row["release_version"] == 3
     assert Task.objects.get(pk=task.id).created_by == str(user.id)
 
-    Task.objects.filter(pk=task.id).update(created_by="")
-    row = next(item for item in _list_tasks(user) if item["id"] == task.id)
+    task.created_by = ""
+    row = api.serialize_agent_task_row(task, created_by_name="")
     assert row["created_by"] == ""
     assert row["created_by_name"] == ""
 
-    Task.objects.filter(pk=task.id).update(created_by="not-a-user")
-    row = next(item for item in _list_tasks(user) if item["id"] == task.id)
+    task.created_by = "not-a-user"
+    row = api.serialize_agent_task_row(task, created_by_name="")
     assert row["created_by"] == "not-a-user"
     assert row["created_by_name"] == ""

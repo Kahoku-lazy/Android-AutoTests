@@ -6,7 +6,6 @@ import threading
 from pathlib import Path
 
 from django.db import close_old_connections
-from django.utils import timezone
 
 from backend.models.constants import TaskStatus
 from engines.ae_harness.middleware.control import BudgetExceeded, RunCancelled
@@ -103,61 +102,6 @@ def _record_task_usages(usages: list, task_id: int, model: str = "") -> None:
         )
     except Exception:
         backend_log.exception("usage ledger write failed task=%s", task_id)
-
-
-def _price_call_costs(usages: list[dict]) -> tuple[dict, list[str]]:
-    from decimal import Decimal
-
-    from backend.apps.usage_ledger.pricing import price_usage
-
-    totals = {
-        "cost_input": Decimal("0"),
-        "cost_cache": Decimal("0"),
-        "cost_output": Decimal("0"),
-    }
-    notes: list[str] = []
-    for index, item in enumerate(usages or [], 1):
-        model = str(item.get("model") or "").strip()
-        if not model:
-            notes.append(f"第 {index} 次调用缺少模型名，本次未计价")
-            continue
-        priced = price_usage(
-            "",
-            model,
-            input_tokens=int(item.get("input_tokens") or 0),
-            output_tokens=int(item.get("output_tokens") or 0),
-            cache_input_tokens=int(item.get("cache_input_tokens") or 0),
-            cache_creation_tokens=int(item.get("cache_creation_input_tokens") or 0),
-        )
-        for key in totals:
-            totals[key] += Decimal(str(priced.get(key) or 0))
-    totals["cost_total"] = totals["cost_input"] + totals["cost_cache"] + totals["cost_output"]
-    return totals, notes
-
-
-def _price_costs(usages: list[dict], model: str) -> dict:
-    from decimal import Decimal
-
-    from backend.apps.usage_ledger.pricing import price_usage
-
-    totals = {
-        "cost_input": Decimal("0"),
-        "cost_cache": Decimal("0"),
-        "cost_output": Decimal("0"),
-    }
-    for item in usages or []:
-        priced = price_usage(
-            "",
-            model,
-            input_tokens=int(item.get("input_tokens") or 0),
-            output_tokens=int(item.get("output_tokens") or 0),
-            cache_input_tokens=int(item.get("cache_input_tokens") or 0),
-            cache_creation_tokens=int(item.get("cache_creation_input_tokens") or 0),
-        )
-        for key in totals:
-            totals[key] += Decimal(str(priced.get(key) or 0))
-    totals["cost_total"] = totals["cost_input"] + totals["cost_cache"] + totals["cost_output"]
-    return totals
 
 
 def _report_locator(report_path) -> dict:
@@ -305,13 +249,12 @@ def stop_heartbeat(task_id: int) -> None:
 def schedule_cancel_release(
     task_id: int,
     serial: str,
-    agent_id: int,
     *,
     timeout: float = CANCEL_RELEASE_SECONDS,
 ) -> None:
     if not (serial or "").strip():
         return
-    timer = threading.Timer(timeout, _force_release_device, args=(task_id, serial, agent_id))
+    timer = threading.Timer(timeout, _force_release_device, args=(task_id, serial))
     timer.daemon = True
     _release_timers[task_id] = timer
     timer.start()
@@ -327,12 +270,12 @@ def release_device_now(task_id: int, serial: str) -> None:
         api.dispatch_device(serial)
 
 
-def _force_release_device(task_id: int, serial: str, agent_id: int) -> None:
+def _force_release_device(task_id: int, serial: str) -> None:
     try:
         close_old_connections()
         thread = _workers.get(task_id)
         if thread is not None and thread.is_alive():
-            _record_cancel_timeout(task_id, agent_id)
+            _record_cancel_timeout(task_id)
         api.dispatch_device(serial)
         _release_timers.pop(task_id, None)
     except Exception:  # noqa: BLE001 - 兜底放行失败只记日志，不能让计时器线程崩掉
@@ -341,12 +284,11 @@ def _force_release_device(task_id: int, serial: str, agent_id: int) -> None:
         close_old_connections()
 
 
-def _record_cancel_timeout(task_id: int, agent_id: int) -> None:
+def _record_cancel_timeout(task_id: int) -> None:
     backend_log.warning(
-        "取消超时：关闭后 %s 秒工作线程仍未退出，已强制放行设备 task_id=%s agent_id=%s",
+        "取消超时：关闭后 %s 秒工作线程仍未退出，已强制放行设备 task_id=%s",
         CANCEL_RELEASE_SECONDS,
         task_id,
-        agent_id,
     )
 
 
@@ -403,7 +345,7 @@ def _finish_team(task: Task, task_id: int) -> None:
     )
 
 
-def run_task_async(task_id: int, agent_id: int) -> None:
+def run_task_async(task_id: int) -> None:
     from engines.backend_bridge.workflow.cancel import bind_cancel, clear_cancel
 
     close_old_connections()
@@ -498,12 +440,6 @@ def run_task_async(task_id: int, agent_id: int) -> None:
         costs, notes = api.summarize_ledger_cost(task_id)
         if notes:
             body["unpriced"] = notes
-        if task.status == TaskStatus.PENDING:
-            task.status = _failure_status(exc)
-            task.result = api.dump_task_run_payload(body)
-            task.finished_at = timezone.now()
-            task.save(update_fields=["status", "result", "finished_at"])
-            return
         try:
             api.claim_terminal(
                 task_id,
@@ -524,10 +460,10 @@ def run_task_async(task_id: int, agent_id: int) -> None:
         close_old_connections()
 
 
-def spawn_task_thread(task_id: int, agent_id: int) -> None:
+def spawn_task_thread(task_id: int) -> None:
     thread = threading.Thread(
         target=run_task_async,
-        args=(task_id, agent_id),
+        args=(task_id,),
         daemon=True,
         name=f"ai-task-{task_id}",
     )

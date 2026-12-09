@@ -121,7 +121,7 @@ def test_success_envelope_and_missing_workflow_message(admin_user, monkeypatch):
     )
     assert missing.status_code == 400
     missing_message = _envelope(missing)["message"]
-    assert "请选择智能体" in missing_message
+    assert "工作流" in missing_message
     assert "写入失败" not in missing_message
 
 

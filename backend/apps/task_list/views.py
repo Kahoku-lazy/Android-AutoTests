@@ -191,8 +191,6 @@ class TaskSubmitAPIView(APIView):
         goal = (data.get("goal") or "").strip()
         device_serial = (data.get("device_serial") or "").strip()
         device_label = (data.get("device_label") or "").strip()
-        if not str(request.data.get("workflow_id") or "").strip():
-            raise ValidationError("请从工作流提交任务")
         return _submit_assistant_sop(request, title, goal, device_serial, device_label, user_id)
 
 
@@ -211,7 +209,7 @@ class AgentTaskListAPIView(APIView):
             return Response({"tasks": [], "workflows": []})
         workflow_id = str(request.query_params.get("workflow_id") or "").strip()
         status_name = str(request.query_params.get("status") or "").strip()
-        tasks = Task.objects.filter(task_kind=TaskKind.ASSISTANT_SOP)
+        tasks = api.visible_tasks(getattr(request, "user_id", None))
         if workflow_id:
             tasks = tasks.filter(result__contains=f'"workflow_id": {workflow_id}')
         if status_name:
@@ -240,7 +238,7 @@ class AgentTaskStatsAPIView(APIView):
     def get(self, request):
         if not getattr(request, "user_id", None):
             return Response({"total": 0, "agents": []})
-        data = api.task_stats(Task.objects.filter(task_kind=TaskKind.ASSISTANT_SOP))
+        data = api.task_stats(api.visible_tasks(getattr(request, "user_id", None)))
         return Response(data)
 
 

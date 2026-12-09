@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
-import SerialLogTabs from "./components/SerialLogTabs.vue"
+import FilterTabs from "@/shared/components/FilterTabs.vue"
 import WifiPortPanel from "./components/WifiPortPanel.vue"
 import LogKeywordPanel from "./components/LogKeywordPanel.vue"
 import { useAuthUser } from "@/shared/composables/useAuthUser"
@@ -16,6 +16,9 @@ import {
 const { isSuperuser } = useAuthUser()
 
 const activeTab = ref<string>(SERIAL_LOG_DEFAULT_TAB)
+const tabs = computed(() =>
+  SERIAL_LOG_TABS.map((tab) => ({ ...tab, panelId: `sl-panel-${tab.key}` })),
+)
 </script>
 
 <template>
@@ -30,13 +33,20 @@ const activeTab = ref<string>(SERIAL_LOG_DEFAULT_TAB)
     <div class="doc-body">
       <section class="serial-log-section" data-testid="serial-log-page">
         <div class="serial-log-section__head">
-          <SerialLogTabs
-            :items="SERIAL_LOG_TABS"
-            :model-value="activeTab"
-            @update:model-value="activeTab = $event"
+          <FilterTabs
+            v-model="activeTab"
+            :tabs="tabs"
+            variant="boxed"
+            semantics="tabs"
+            accent="var(--c-workflow)"
           />
         </div>
-        <div class="serial-log-section__body">
+        <div
+          :id="`sl-panel-${activeTab}`"
+          class="serial-log-section__body"
+          role="tabpanel"
+          :aria-label="tabs.find((tab) => tab.key === activeTab)?.label"
+        >
           <WifiPortPanel v-if="activeTab === 'ports'" :can-manage="isSuperuser" />
           <LogKeywordPanel v-else :can-manage="isSuperuser" />
         </div>

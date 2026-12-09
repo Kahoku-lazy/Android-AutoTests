@@ -8,13 +8,13 @@
       <button
         v-if="canManage"
         type="button"
-        class="sl-btn"
+        class="control-key"
         data-testid="log-keyword-add"
         @click="crud.openAdd()"
       >
         {{ KEYWORD_ADD_LABEL }}
       </button>
-      <button type="button" class="sl-btn" :disabled="loading" @click="load">
+      <button type="button" class="control-key" :disabled="loading" @click="load">
         {{ loading ? "刷新中…" : "刷新" }}
       </button>
     </div>
@@ -90,17 +90,17 @@
           <span class="lk-feature-name">{{ record.featureName }}</span>
         </template>
         <template #cell-scope="{ record }">
-          <span
-            class="lk-scope-tag"
-            :class="{ 'lk-scope-general': record.scope === SCOPE_GENERAL }"
-            >{{ scopeLabel(record.scope) }}</span
-          >
+          <ControlChip
+            variant="type"
+            :tone="record.scope === SCOPE_GENERAL ? 'neutral' : 'info'"
+            :label="scopeLabel(record.scope)"
+          />
         </template>
         <template v-if="canManage" #cell-actions="{ record }">
           <div class="lk-actions">
             <button
               type="button"
-              class="lk-action"
+              class="control-key control-key--sm"
               :data-testid="`log-keyword-edit-${record.rowId}`"
               @click="crud.openEdit(record)"
             >
@@ -108,7 +108,7 @@
             </button>
             <button
               type="button"
-              class="lk-action lk-action-danger"
+              class="control-key control-key--sm control-key--danger"
               :data-testid="`log-keyword-delete-${record.rowId}`"
               @click="crud.remove(record)"
             >
@@ -146,6 +146,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue"
 import AppTable from "@/shared/components/AppTable.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
@@ -185,7 +186,7 @@ const COLUMNS = computed(() => {
     { dataIndex: "scope", title: LOG_KEYWORD_COL_SCOPE, width: 140 },
   ]
   return props.canManage
-    ? [...base, { dataIndex: "actions", title: LOG_KEYWORD_COL_ACTIONS, width: 150 }]
+    ? [...base, { dataIndex: "actions", title: LOG_KEYWORD_COL_ACTIONS, width: 170 }]
     : base
 })
 

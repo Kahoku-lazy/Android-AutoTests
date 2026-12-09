@@ -26,13 +26,13 @@ defineProps<{
 .section-bar__title {
   margin: 0;
   color: var(--ink);
-  font-size: var(--app-size-lg);
+  font-size: var(--app-size-18);
   font-weight: var(--app-font-weight-heavy);
 }
 
 .section-bar__count {
   color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
 }
 
 .section-bar__spacer {

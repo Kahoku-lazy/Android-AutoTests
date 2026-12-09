@@ -163,11 +163,11 @@ function onFile(event: Event) {
   align-items: center;
   min-height: var(--px-36);
   padding: 0 var(--app-space-sm);
-  border: var(--size-stroke-thin) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
   white-space: nowrap;

@@ -13,7 +13,7 @@
 .case-sheet-page :deep(.el-table__body tr.is-case-group > td.el-table__cell) {
   padding: var(--app-space-xs) 0;
   background: var(--app-bg-subtle) !important;
-  border-top: var(--size-stroke-thin) solid var(--ink);
+  border-top: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
 }
 
 .case-sheet-page :deep(.el-table__body tr.is-case-group:hover > td.el-table__cell) {
@@ -21,7 +21,7 @@
 }
 
 .case-sheet-page :deep(.el-table__body tr.is-case-dirty > td.el-table__cell:first-child) {
-  box-shadow: inset 3px 0 0 0 var(--c-dashboard);
+  box-shadow: inset 3px 0 0 0 var(--app-warning-text);
 }
 
 .case-sheet-note {

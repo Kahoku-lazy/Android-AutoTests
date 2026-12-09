@@ -97,7 +97,7 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
 <style scoped>
 .case-id {
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-secondary);
   white-space: nowrap;
@@ -111,12 +111,12 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
 }
 
 .case-text {
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   color: var(--app-text-primary);
 }
 
 .case-time {
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
   white-space: nowrap;
 }

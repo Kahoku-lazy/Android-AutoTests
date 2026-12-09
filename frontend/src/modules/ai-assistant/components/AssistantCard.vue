@@ -193,8 +193,8 @@ onMounted(async () => {
   max-width: 100%;
   overflow: hidden;
   color: var(--ink);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-semibold);
   line-height: var(--app-line-height-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -226,7 +226,7 @@ onMounted(async () => {
   max-width: 100%;
   overflow: hidden;
   color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   line-height: var(--app-line-height-snug);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -262,8 +262,8 @@ onMounted(async () => {
   max-width: 100%;
   overflow: hidden;
   color: var(--ink);
-  font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-semibold);
   line-height: var(--app-line-height-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -274,7 +274,7 @@ onMounted(async () => {
   max-width: 100%;
   overflow: hidden;
   color: var(--app-text-secondary);
-  font-size: var(--app-size-sm);
+  font-size: var(--app-size-14);
   line-height: var(--app-line-height-normal);
   text-overflow: ellipsis;
   white-space: nowrap;

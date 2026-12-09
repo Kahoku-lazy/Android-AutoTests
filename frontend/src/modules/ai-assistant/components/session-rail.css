@@ -75,9 +75,9 @@
   align-items: flex-start;
   width: 100%;
   padding: var(--app-space-sm) var(--app-space-xl) var(--app-space-sm) var(--app-space-sm);
-  border: var(--size-stroke-thin) solid var(--app-border-strong);
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--session-tone) 10%, var(--color-white-100-s00-fill-ui));
+  border: var(--comp-card-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--comp-card-bg);
   color: var(--app-text-primary);
   font-size: var(--app-size-14);
   text-align: left;
@@ -89,8 +89,8 @@
 }
 
 .session-item-wrap.is-active .session-item {
-  border: var(--size-stroke-base) solid var(--ink);
-  box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--assistant-marker) 25%, transparent);
+  border: var(--px-2) solid var(--color-blue-53-s53-fill-ui);
+  box-shadow: var(--comp-card-shadow);
 }
 
 .session-dot {

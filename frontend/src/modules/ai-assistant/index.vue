@@ -236,7 +236,6 @@ onMounted(load)
 
 .ai-assistant-page.ai-shell {
   --paper: var(--color-white-100-s00-fill-ui);
-  --app-bg-card: var(--color-white-100-s00-fill-ui);
   --app-bg-subtle: var(--color-white-100-s00-fill-ui);
 }
 

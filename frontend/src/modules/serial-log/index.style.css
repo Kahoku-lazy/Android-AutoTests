@@ -16,10 +16,10 @@
 
 .serial-log-section {
   flex-shrink: 0;
-  background: var(--app-bg-card);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-sm);
+  background: var(--comp-card-bg);
+  border: var(--comp-card-border);
+  border-radius: var(--comp-card-radius);
+  box-shadow: var(--comp-card-shadow);
   overflow: hidden;
 }
 
@@ -29,7 +29,7 @@
   gap: var(--app-space-md);
   padding: var(--app-space-md) var(--app-space-lg);
   background: var(--app-bg-subtle);
-  border-bottom: var(--size-stroke-base) solid var(--ink);
+  border-bottom: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
 }
 
 .serial-log-section__body {

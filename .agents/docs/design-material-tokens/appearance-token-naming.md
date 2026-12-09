@@ -79,7 +79,7 @@
 | `brand` | `--font-brand`，App Brand | `code` 等宽代码 |
 | `num` | App Num，现在嵌在 `--font-card-number` 里 | 不把 body、title 写进类型。类型是哪一套字，功能是用在哪 |
 
-大小写像素数，不写 xs、sm。现在 `--font-size-xs` 和 `--font-size-md` 都是 16px，`--font-size-sm` 和 `--font-size-lg` 都是 20px。用名字档位会把两个不同功能写成同一个大小。
+大小写像素数，不写 xs、sm。现在 `--font-size-xs`、`--font-size-sm`、`--font-size-md` 都是 16px，`--font-size-lg` 是 20px，`--font-size-xl` 是 24px。用名字档位会把不同功能写成同一个大小。
 
 | 现在混在一起的名字 | 拆开后 |
 |---|---|

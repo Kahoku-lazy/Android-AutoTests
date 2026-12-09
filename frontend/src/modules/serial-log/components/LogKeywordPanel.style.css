@@ -30,35 +30,6 @@
   min-height: var(--px-200);
 }
 
-.sl-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--app-space-xs);
-  padding: var(--app-space-6) var(--app-space-12);
-  border-radius: var(--app-radius-sm);
-
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  border: var(--size-stroke-base) solid var(--ink);
-  cursor: pointer;
-  font-family: inherit;
-  box-shadow: 2px 2px 0 var(--ink);
-  background: var(--app-bg-card);
-  color: var(--app-text-primary);
-  transition:
-    transform var(--app-duration-fast),
-    background var(--app-duration-fast);
-}
-.sl-btn:hover {
-  background: var(--app-highlight);
-  transform: translateY(-1px);
-}
-.sl-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .lk-bar {
   display: flex;
   align-items: center;
@@ -72,12 +43,6 @@
   color: var(--app-text-secondary);
 }
 
-.lk-origin {
-  margin: 0 0 var(--app-space-sm);
-  font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
-  line-height: var(--app-line-height-normal);
-}
 .lk-origin-dim {
   color: var(--app-text-muted);
 }
@@ -99,16 +64,6 @@
   font-size: var(--app-size-md);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sl-btn {
-    transition: none;
-  }
-}
-
-.sl-cat-body :deep(.el-table__body td.el-table__cell) {
-  font-size: var(--app-size-md) !important;
 }
 
 .lk-id {
@@ -159,40 +114,10 @@
   white-space: nowrap;
 }
 
-.lk-scope-tag {
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
-  color: color-mix(in srgb, var(--c-device) 58%, var(--ink));
-}
-.lk-scope-general {
-  color: var(--app-text-secondary);
-}
-
 .lk-actions {
   display: flex;
+  align-items: center;
   gap: var(--app-space-xs);
-}
-.lk-action {
-  padding: var(--app-space-xs) var(--app-space-10);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg-card);
-  color: var(--app-text-primary);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
-  font-family: inherit;
-  cursor: pointer;
-  box-shadow: 2px 2px 0 var(--ink);
-  transition:
-    transform var(--app-duration-fast),
-    background var(--app-duration-fast);
-}
-.lk-action:hover {
-  background: var(--app-highlight);
-  transform: translateY(-1px);
-}
-.lk-action-danger {
-  color: var(--app-status-danger-text);
 }
 
 .lk-hintbar {

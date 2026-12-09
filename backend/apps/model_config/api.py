@@ -49,11 +49,11 @@ def _to_dto(config: AIModelConfig) -> ModelConfigDTO:
 
 
 def get_model_config(config_id: int) -> ModelConfigDTO:
-    return _to_dto(catalog._get_model_config(config_id))
+    return _to_dto(catalog.get_model_config(config_id))
 
 
 def list_model_configs(model_kind: str = "") -> list[ModelConfigDTO]:
-    return [_to_dto(config) for config in catalog._list_model_configs(model_kind)]
+    return [_to_dto(config) for config in catalog.list_model_configs(model_kind)]
 
 
 def count_model_configs() -> int:
@@ -61,7 +61,7 @@ def count_model_configs() -> int:
 
 
 def find_by_api_key_env(api_key_env: str) -> ModelConfigDTO | None:
-    config = catalog._find_by_api_key_env(api_key_env)
+    config = catalog.find_by_api_key_env(api_key_env)
     return _to_dto(config) if config is not None else None
 
 
@@ -70,7 +70,7 @@ def create_model_config(data: dict) -> ModelConfigDTO:
 
 
 def update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
-    config = catalog._get_model_config(config_id)
+    config = catalog.get_model_config(config_id)
     for field in (
         "provider",
         "api_protocol",
@@ -88,7 +88,7 @@ def update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
 
 
 def delete_model_config(config_id: int) -> None:
-    config = catalog._get_model_config(config_id)
+    config = catalog.get_model_config(config_id)
     try:
         config.delete()
     except ProtectedError as exc:

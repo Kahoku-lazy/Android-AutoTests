@@ -5,21 +5,21 @@ from django.db.models import QuerySet
 from backend.apps.model_config.models import AIModelConfig
 
 
-def _get_model_config(config_id: int) -> AIModelConfig:
+def get_model_config(config_id: int) -> AIModelConfig:
     config = AIModelConfig.objects.filter(id=int(config_id)).first()
     if config is None:
         raise LookupError("所选模型配置不存在")
     return config
 
 
-def _list_model_configs(model_kind: str = "") -> QuerySet[AIModelConfig]:
+def list_model_configs(model_kind: str = "") -> QuerySet[AIModelConfig]:
     configs = AIModelConfig.objects.order_by("api_key_env", "model_name", "id")
     if model_kind:
         configs = configs.filter(model_kind=model_kind)
     return configs
 
 
-def _find_by_api_key_env(api_key_env: str) -> AIModelConfig | None:
+def find_by_api_key_env(api_key_env: str) -> AIModelConfig | None:
     return AIModelConfig.objects.filter(api_key_env=api_key_env).order_by("id").first()
 
 

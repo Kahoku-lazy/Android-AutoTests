@@ -31,6 +31,21 @@
 
 非阻塞层 MUST NOT 加遮罩、MUST NOT 锁焦点、MUST NOT 承载决策与表单。
 
+### 关闭契约
+
+阻塞层的四条关闭路径 MUST 走模板的同一个入口 `requestClose(reason)`，`reason` 只允许 `action` / `dismiss` / `programmatic` / `route`（`overlay-close.ts` 的 `OverlayCloseReason`）。模块 MUST NOT 自己写 `emit("update:modelValue", false)` 绕过入口，`before-close` 返回 `false` 时必须保持打开。
+
+| 模板 | 按钮 | ESC | 遮罩 | 程序化 / 路由 |
+|---|---|---|---|---|
+| `FormDialog` | 允许 → `action` | 允许 → `dismiss` | 拦截（`close-on-click-modal=false`） | 允许 → `programmatic` / `route` |
+| `NoticeDialog` | 允许 → `action` | 允许 → `dismiss` | 允许 → `dismiss` | 允许 |
+| `ConfirmDialog` | 允许 → `action` | 允许 → `dismiss` | 拦截（决策不可误触） | 允许 |
+| `DetailDrawer` | 允许 → `action` | 允许 → `dismiss` | 只读态允许，编辑态拦截 | 允许 |
+| `ConfirmButton` | 允许 → `action` | 不涉及 | 不涉及 | 允许 |
+| `confirmDecision` / `confirmInput` | 允许 → `action` | 允许 → `dismiss` | 允许 → `dismiss` | 允许 |
+
+关闭后 MUST 释放三样东西：焦点回到触发元素、滚动锁解除、遮罩与 teleport 节点从 DOM 移除。DEV 下 `overlay-guard` 会就「同时打开的阻塞层 > 1」「关闭后 400ms 未注销」「路由变化后仍有阻塞层」「关闭原因缺失」四类情况打 `[overlay-guard]` 告警；数量类回归由 `overlay-baseline` 门禁兜底。
+
 `style-gates` 由 `npm run lint:styles` 跑，十一批都要过：
 
 1. `font-size` 不低于 14px（`--app-size-14` 是最小档）。`.vue`、`.css`、`.ts`、`.js` 都查。

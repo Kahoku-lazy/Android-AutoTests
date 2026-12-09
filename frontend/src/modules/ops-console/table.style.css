@@ -1,31 +1,6 @@
-.ops-workbench :deep(.sketch-sheet) {
-  box-shadow: none;
-  background: var(--color-white-100-s00-fill-ui);
-}
-
 .ops-workbench :deep(.el-table th.el-table__cell) {
   text-align: center;
-  padding: var(--space-cell-y) var(--space-cell-x) !important;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-regular);
-  color: var(--app-text-primary);
   white-space: nowrap;
-  background: var(--app-bg-card) !important;
-  border-bottom: var(--ops-stroke) solid var(--hairline-faint) !important;
-}
-
-.ops-workbench .th-ico {
-  margin-right: var(--app-space-xs);
-  font-weight: var(--app-font-weight-heavy);
-}
-
-.ops-workbench :deep(.el-table td.el-table__cell) {
-  font-size: var(--app-size-xs);
-  padding: var(--space-cell-y) var(--space-cell-x) !important;
-}
-
-.ops-workbench :deep(.el-table__body tr:hover > td.el-table__cell) {
-  background: color-mix(in srgb, var(--c-ops) 12%, var(--app-bg-card)) !important;
 }
 
 .ops-workbench :deep(.el-table .el-scrollbar__wrap) {
@@ -51,50 +26,11 @@
   color: var(--app-text-secondary);
 }
 
-.ops-state {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--app-space-xs);
-  padding: var(--app-space-xs) var(--ops-chip-pad-x);
-  border: var(--ops-stroke-strong) solid var(--ink);
-  border-radius: var(--radius-rect);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-regular);
-  line-height: var(--app-line-height-tight);
-  white-space: nowrap;
-}
-
-.ops-state--on {
-  background: color-mix(in srgb, var(--c-device) 32%, var(--app-bg-card));
-  color: var(--app-status-success-text);
-}
-
-.ops-state--off {
-  background: color-mix(in srgb, var(--c-runner) 45%, var(--app-bg-card));
-  color: var(--app-status-danger-text);
-}
-
 .ops-row-actions {
   display: inline-flex;
   align-items: center;
   gap: var(--app-space-xs);
   justify-content: center;
-}
-
-.ops-workbench .ops-row-actions :deep(.doodle-btn:focus-visible) {
-  outline: var(--size-stroke-base) solid var(--c-dashboard);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ops-workbench .ops-row-actions :deep(.doodle-btn) {
-    transition: none;
-  }
-
-  .ops-workbench .ops-row-actions :deep(.doodle-btn:hover:not(:disabled):not(.is-disabled)),
-  .ops-workbench .ops-row-actions :deep(.doodle-btn:active:not(:disabled):not(.is-disabled)) {
-    transform: none;
-  }
 }
 
 .ops-check {

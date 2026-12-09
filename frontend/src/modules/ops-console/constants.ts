@@ -250,17 +250,16 @@ export function modelKindLabel(kind?: string): string {
 export const OPS_GRANT_HINT = "对方将能进入运营后台，查看账号并停用、重置普通用户。"
 export const OPS_REVOKE_HINT = "对方将失去运营入口；已打开的页面会在下一次操作时失效。"
 
-export type ChipTone = "neutral" | "success" | "warning" | "danger" | "info"
+export type TypeChipTone = "neutral" | "warning" | "info"
 
-export function identityTone(identity: OpsIdentity): ChipTone {
+export function identityTone(identity: OpsIdentity): TypeChipTone {
   if (identity === "superuser") return "info"
-  if (identity === "operator") return "success"
+  if (identity === "operator") return "warning"
   return "neutral"
 }
 
-export function modelKindTone(kind?: OpsModelKind): ChipTone {
+export function modelKindTone(kind?: OpsModelKind): TypeChipTone {
   if (kind === "tts") return "warning"
-  if (kind === "realtime") return "info"
-  if (kind === "embedding") return "success"
+  if (kind === "realtime" || kind === "embedding") return "info"
   return "neutral"
 }

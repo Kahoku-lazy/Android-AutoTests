@@ -46,12 +46,15 @@ const roleHint = computed(() => {
       <div class="ops-detail__head">
         <h2 class="ops-detail__name">{{ user.username }}</h2>
         <ControlChip
+          variant="type"
           :label="OPS_IDENTITY_LABELS[user.identity]"
           :tone="identityTone(user.identity)"
         />
-        <span class="ops-state" :class="user.is_active ? 'ops-state--on' : 'ops-state--off'">
-          {{ user.is_active ? "启用中" : "已停用" }}
-        </span>
+        <ControlChip
+          variant="status"
+          :label="user.is_active ? '启用中' : '已停用'"
+          :tone="user.is_active ? 'success' : 'neutral'"
+        />
       </div>
 
       <dl class="ops-meta">
@@ -80,7 +83,7 @@ const roleHint = computed(() => {
         >
           停用账号
         </DoodleBtn>
-        <DoodleBtn v-else tone="teal" :disabled="!canManage || busy" @click="emit('toggle', user)">
+        <DoodleBtn v-else tone="paper" :disabled="!canManage || busy" @click="emit('toggle', user)">
           恢复启用
         </DoodleBtn>
         <DoodleBtn tone="paper" :disabled="!canManage || busy" @click="emit('reset', user)">
@@ -88,7 +91,7 @@ const roleHint = computed(() => {
         </DoodleBtn>
         <DoodleBtn
           v-if="canGrant && user.identity === 'user'"
-          tone="yellow"
+          tone="paper"
           :disabled="busy"
           @click="emit('grant', user, true)"
         >
@@ -195,92 +198,4 @@ const roleHint = computed(() => {
   flex-wrap: wrap;
 }
 
-.ops-detail .ops-actions :deep(.doodle-btn) {
-  min-height: var(--size-control-sm);
-  padding: 0 var(--ops-chip-pad-x);
-  border: var(--ops-stroke-strong) solid var(--ink);
-  border-radius: var(--radius-rect);
-  background: var(--color-white-100-s00-fill-ui);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-regular);
-  box-shadow: none;
-  transition: background-color var(--app-duration-fast) var(--app-ease);
-}
-
-.ops-detail .ops-actions :deep(.doodle-btn:hover:not(:disabled):not(.is-disabled)) {
-  transform: none;
-  box-shadow: none;
-  background: var(--app-highlight);
-}
-
-.ops-detail .ops-actions :deep(.doodle-btn:active:not(:disabled):not(.is-disabled)) {
-  transform: none;
-  box-shadow: none;
-  background: var(--app-bg-subtle);
-}
-
-.ops-detail .ops-actions :deep(.doodle-btn--danger) {
-  border-color: color-mix(in srgb, var(--app-status-danger-text) 72%, transparent);
-  color: var(--app-status-danger-text);
-}
-
-.ops-detail .ops-actions :deep(.doodle-btn--yellow) {
-  border-color: var(--ink);
-  background: var(--c-dashboard);
-  color: var(--app-text-primary);
-}
-
-.ops-detail .ops-actions :deep(.doodle-btn--yellow:hover:not(:disabled):not(.is-disabled)) {
-  background: var(--app-highlight);
-}
-
-.ops-detail .ops-actions :deep(.doodle-btn:disabled) {
-  border-color: var(--hairline-soft);
-  background: var(--color-white-100-s00-fill-ui);
-  color: var(--app-text-secondary);
-}
-
-.ops-identity {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--ops-chip-pad-y) var(--ops-chip-pad-x);
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-regular);
-  border-radius: var(--radius-rect);
-  border: var(--ops-stroke-strong) solid var(--ink);
-  background: color-mix(in srgb, var(--app-table-bg) 55%, var(--app-bg-card));
-  color: var(--app-text-primary);
-}
-
-.ops-identity--superuser {
-  background: color-mix(in srgb, var(--c-element) 32%, var(--app-bg-card));
-}
-
-.ops-identity--operator {
-  background: color-mix(in srgb, var(--c-ops) 30%, var(--app-bg-card));
-}
-
-.ops-identity--user {
-  border-color: var(--app-border-strong);
-}
-
-.ops-state {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--ops-chip-pad-y) var(--ops-chip-pad-x);
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-regular);
-  border-radius: var(--radius-rect);
-  border: var(--ops-stroke-strong) solid var(--ink);
-}
-
-.ops-state--on {
-  color: var(--app-status-success-text);
-  background: color-mix(in srgb, var(--c-device) 32%, var(--app-bg-card));
-}
-
-.ops-state--off {
-  color: var(--app-status-danger-text);
-  background: color-mix(in srgb, var(--c-runner) 45%, var(--app-bg-card));
-}
 </style>

@@ -1,7 +1,7 @@
 .rv-path {
   margin: 0 0 var(--app-space-sm);
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
   word-break: break-all;
 }
@@ -24,10 +24,10 @@
   flex-direction: column;
   gap: var(--app-space-xs);
   padding: var(--app-space-sm) var(--app-space-md);
-  background: var(--app-bg-card);
-  border: var(--size-stroke-sketch) solid var(--ink);
-  border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-sm);
+  background: var(--comp-card-bg);
+  border: var(--comp-card-border);
+  border-radius: var(--comp-card-radius);
+  box-shadow: var(--comp-card-shadow);
 }
 
 .rv-cell.is-danger .rv-cell__value {
@@ -35,9 +35,9 @@
 }
 
 .rv-cell__label {
-  font-size: var(--app-size-xs);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
+  font-size: var(--app-size-14);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--app-text-secondary);
 }
 
@@ -55,14 +55,15 @@
 .rv-panel {
   min-height: var(--px-160);
   padding: var(--app-space-lg);
-  background: var(--app-bg-card);
-  border: var(--size-stroke-sketch) solid var(--ink);
-  border-radius: var(--app-radius-lg);
+  background: var(--comp-card-bg);
+  border: var(--comp-card-border);
+  border-radius: var(--comp-card-radius);
+  box-shadow: var(--comp-card-shadow);
 }
 
 .rv-hint {
   margin: 0 0 var(--app-space-md);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -77,7 +78,7 @@
   width: 100%;
   padding: var(--app-space-sm);
   border: 0;
-  border-bottom: var(--size-stroke-base) solid var(--ink);
+  border-bottom: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   background: none;
   color: var(--app-text-primary);
   font-family: inherit;
@@ -97,7 +98,7 @@
 .rv-phase__meta {
   margin-left: auto;
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -138,16 +139,16 @@
 
 .rv-role__label {
   padding: 0 var(--app-space-sm);
-  background: var(--app-highlight);
-  border: var(--size-stroke-base) solid var(--ink);
+  background: var(--app-bg-page);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-pill);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-heavy);
 }
 
 .rv-role__agent {
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -159,7 +160,7 @@
   margin: 0 0 var(--app-space-sm);
   padding: var(--app-space-sm) var(--app-space-md);
   background: var(--app-bg-subtle);
-  border: var(--size-stroke-base) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   border-radius: var(--app-radius-md);
   font-size: var(--app-size-md);
   color: var(--app-text-primary);
@@ -277,7 +278,7 @@
   position: relative;
   height: var(--px-20);
   background: var(--app-bg-subtle);
-  border: var(--size-stroke-base) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   border-radius: var(--app-radius-sm);
 }
 
@@ -285,7 +286,7 @@
   position: absolute;
   top: 2px;
   bottom: 2px;
-  border: var(--size-stroke-base) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-sm);
 }
 
@@ -318,13 +319,13 @@
 }
 
 .rv-calls {
-  border: var(--size-stroke-sketch) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-md);
   overflow: hidden;
 }
 
 .rv-call {
-  border-bottom: var(--size-stroke-base) solid var(--ink);
+  border-bottom: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
 }
 
 .rv-call:last-child {
@@ -409,7 +410,7 @@
   margin: var(--app-space-xs) 0 0;
   padding: var(--app-space-sm);
   background: var(--app-bg-subtle);
-  border: var(--size-stroke-base) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   border-radius: var(--app-radius-sm);
   white-space: pre-wrap;
   word-break: break-all;
@@ -422,7 +423,7 @@
 
 .rv-foot {
   margin: var(--app-space-md) 0 0;
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
   text-align: right;
 }
@@ -441,6 +442,6 @@
   max-width: 92vw;
   max-height: 92vh;
   background: var(--app-bg-card);
-  border: var(--size-border-width) solid var(--ink);
+  border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-md);
 }

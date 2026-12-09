@@ -16,6 +16,7 @@ import DisconnectDialog from "./components/DisconnectDialog.vue"
 import NetworkConnectDialog from "./components/NetworkConnectDialog.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import { IconWifi, IconRefresh, IconSearch } from "@/shared/icons/index"
+import { truncateText } from "@/shared/helpers/text"
 import { useDevicePoolView } from "./DevicePoolView.logic"
 
 const filterOptions = computed(() =>
@@ -92,7 +93,7 @@ const {
             </button>
             <button
               type="button"
-              class="control-key control-key--primary"
+              class="control-key"
               :disabled="scanning || loading"
               @click="handleRefresh"
             >
@@ -152,17 +153,22 @@ const {
               <DeviceStatusCell :device="record" />
             </template>
             <template #cell-connection_type="{ record }">
-              <span
-                class="conn-chip"
-                :class="record.connection_type === 'WIFI' ? 'conn-chip--wifi' : 'conn-chip--usb'"
-                >{{ record.connection_type === "WIFI" ? "Wi‑Fi" : "USB" }}</span
-              >
+              <ControlChip
+                variant="type"
+                tone="info"
+                :label="record.connection_type === 'WIFI' ? 'Wi‑Fi' : 'USB'"
+              />
             </template>
             <template #cell-lock_status="{ record }">
               <AppTooltip v-if="record.locked_by" :content="`锁定者: ${record.locked_by}`">
-                <ControlChip :label="record.locked_by" tone="warning" dot />
+                <ControlChip
+                  variant="status"
+                  :label="truncateText(record.locked_by, 12)"
+                  tone="warning"
+                  dot
+                />
               </AppTooltip>
-              <ControlChip v-else label="公开" tone="success" dot />
+              <ControlChip v-else variant="status" label="公开" tone="success" dot />
             </template>
             <template #cell-screen="{ record }">
               <span v-if="record.screen" class="screen-cell">{{ record.screen }}</span>

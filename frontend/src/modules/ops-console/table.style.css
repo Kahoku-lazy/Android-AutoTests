@@ -35,8 +35,8 @@
 
 .ops-check {
   flex: none;
-  width: var(--app-size-sm);
-  height: var(--app-size-sm);
+  width: var(--px-18);
+  height: var(--px-18);
   margin: 0;
   vertical-align: middle;
   accent-color: var(--c-ops);

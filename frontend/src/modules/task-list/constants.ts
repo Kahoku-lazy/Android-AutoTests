@@ -54,6 +54,17 @@ export function taskStatusLabel(status: string): string {
   return TASK_STATUS_LABELS[(status || "").toLowerCase()] || status || "待执行"
 }
 
+export function taskStatusChipTone(
+  status: string,
+): "neutral" | "running" | "warning" | "success" | "danger" {
+  const tone = taskStatusTone(status)
+  if (tone === "running") return "running"
+  if (tone === "success") return "success"
+  if (tone === "failed") return "danger"
+  if (tone === "paused" || tone === "interrupted") return "warning"
+  return "neutral"
+}
+
 const RERUNNABLE_TONES = new Set<TaskStatusTone>(["success", "failed", "interrupted", "cancelled"])
 
 const ORCHESTRATION_LABELS: Record<string, string> = {

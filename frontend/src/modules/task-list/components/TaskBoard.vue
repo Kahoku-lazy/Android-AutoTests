@@ -4,8 +4,10 @@ import { useRouter } from "vue-router"
 import { ElMessage } from "element-plus"
 import AppTable from "@/shared/components/AppTable.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
+import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import { truncateText } from "@/shared/helpers/text"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import ConfirmButton from "@/shared/components/patterns/ConfirmButton.vue"
@@ -17,12 +19,12 @@ import {
   canRerunTask,
   orchestrationLabel,
   taskStatusLabel,
+  taskStatusChipTone,
   workflowKindLabel,
   taskStatusTone,
 } from "../constants"
 import { caseHover } from "../helpers/case-identity"
 import {
-  creatorPenVars,
   formatTaskCost,
   formatTaskCreator,
   formatTaskDuration,
@@ -148,7 +150,7 @@ async function openReport(task: TaskRecord) {
 
   <section class="doc-section task-table-section">
     <div class="task-toolbar">
-      <button type="button" class="control-key control-key--primary" @click="createOpen = true">
+      <button type="button" class="control-key" @click="createOpen = true">
         新建任务
       </button>
       <ControlSelect
@@ -166,8 +168,6 @@ async function openReport(task: TaskRecord) {
       />
       <ConfirmButton
         severity="danger"
-        type="danger"
-        plain
         message="将删除全部任务记录，且不可恢复。确认清空？"
         title="调试 · 清空任务"
         confirm-text="清空"
@@ -218,18 +218,21 @@ async function openReport(task: TaskRecord) {
       }}</template>
       <template #cell-kind="{ record }">{{ workflowKindLabel(record.kind || "") }}</template>
       <template #cell-status="{ record }">
-        <span class="status-pill" :class="`is-${taskStatusTone(record.status)}`">{{
-          taskStatusLabel(record.status)
-        }}</span>
+        <ControlChip
+          variant="status"
+          :label="taskStatusLabel(record.status)"
+          :tone="taskStatusChipTone(record.status)"
+        />
       </template>
       <template #cell-device="{ record }">{{ deviceDisplay(record) }}</template>
       <template #cell-attachment="{ record }">{{ record.attachment_filename || "—" }}</template>
       <template #cell-created_by_name="{ record }">
         <AppTooltip v-if="record.created_by_name" :content="record.created_by_name">
-          <span class="creator-tag" :style="creatorPenVars(record.created_by_name)">
-            <i class="creator-tag__dot" aria-hidden="true" />
-            <span class="creator-tag__name">{{ record.created_by_name }}</span>
-          </span>
+          <ControlChip
+            variant="type"
+            tone="neutral"
+            :label="truncateText(record.created_by_name, 14)"
+          />
         </AppTooltip>
         <span v-else>{{ formatTaskCreator(record.created_by_name) }}</span>
       </template>
@@ -250,7 +253,7 @@ async function openReport(task: TaskRecord) {
         <button
           v-if="canRerun(record)"
           type="button"
-          class="control-key control-key--primary"
+          class="control-key"
           :disabled="rerunningId === record.id"
           @click="rerun(record)"
         >
@@ -299,15 +302,11 @@ async function openReport(task: TaskRecord) {
   white-space: nowrap;
 }
 
-.task-toolbar,
-.table-toolbar {
+.task-toolbar {
   display: flex;
   align-items: center;
   gap: var(--app-space-sm);
   flex-wrap: wrap;
-}
-
-.task-toolbar {
   margin-bottom: var(--app-space-md);
 }
 .table-toolbar {
@@ -326,78 +325,5 @@ async function openReport(task: TaskRecord) {
   color: var(--app-text-tertiary);
   font-size: var(--app-size-xs);
 }
-.status-pill {
-  --sp-color: var(--app-border-strong);
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--app-space-10);
-  border: var(--size-stroke-thin) solid color-mix(in srgb, var(--sp-color) 75%, transparent);
-  border-radius: var(--app-radius-pill);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--sp-color) 20%, var(--app-bg-card)),
-    color-mix(in srgb, var(--sp-color) 5%, var(--app-bg-card))
-  );
-  color: var(--ink);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-regular);
-  white-space: nowrap;
-}
 
-.status-pill.is-pending {
-  --sp-color: var(--c-dashboard);
-}
-.status-pill.is-running {
-  --sp-color: var(--c-workflow);
-}
-.status-pill.is-paused {
-  --sp-color: var(--app-status-purple);
-}
-.status-pill.is-success {
-  --sp-color: var(--app-status-success);
-}
-.status-pill.is-failed {
-  --sp-color: var(--app-status-danger);
-}
-.status-pill.is-interrupted {
-  --sp-color: var(--c-ops);
-}
-.status-pill.is-cancelled {
-  --sp-color: var(--c-report);
-}
-
-.creator-tag {
-  --cp-color: var(--app-border-strong);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--app-space-xs);
-  max-width: 100%;
-  padding: 0 var(--app-space-sm);
-  border: var(--size-stroke-thin) solid color-mix(in srgb, var(--cp-color) 70%, var(--ink));
-  border-radius: var(--app-radius-sm);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--cp-color) 52%, var(--app-bg-card)) 0%,
-    color-mix(in srgb, var(--cp-color) 12%, var(--app-bg-card)) 58%,
-    color-mix(in srgb, var(--cp-color) 32%, var(--app-bg-card)) 100%
-  );
-  color: var(--ink);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-regular);
-}
-
-.creator-tag__dot {
-  flex: none;
-  width: var(--px-8);
-  height: var(--px-8);
-  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 55%, transparent);
-  border-radius: 50%;
-  background: var(--cp-color);
-}
-
-.creator-tag__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 </style>

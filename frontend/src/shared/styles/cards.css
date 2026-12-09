@@ -37,3 +37,74 @@
     var(--comp-card-accent-offset-3) var(--comp-card-accent-offset-3) 0 0
       color-mix(in srgb, var(--card-accent) 8%, var(--app-shadow-base));
 }
+
+.surface {
+  background: var(--app-bg-card);
+  border: var(--size-stroke-base) solid var(--ink);
+  border-radius: var(--px-2);
+  box-shadow: var(--px-4) var(--px-4) 0 0 color-mix(in srgb, var(--ink) 14%, var(--app-bg-card));
+}
+
+.surface--dashed {
+  border-style: dashed;
+}
+
+.surface--sketch {
+  border-width: var(--size-stroke-sketch);
+  box-shadow: var(--px-3) var(--px-3) 0 0 var(--ink);
+}
+
+.surface--flat {
+  box-shadow: none;
+}
+
+.card--center,
+.card--info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-sm);
+  padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
+}
+
+.card--center {
+  align-items: center;
+}
+
+.card--peer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-sm);
+  padding: var(--app-space-xl);
+}
+
+.card--step {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-grid {
+  display: grid;
+  gap: var(--app-space-md);
+}
+
+.card-grid--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1280px) {
+  .card-grid--five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .card-grid--five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card-grid--auto {
+  grid-template-columns: repeat(auto-fit, minmax(var(--px-140), 1fr));
+}

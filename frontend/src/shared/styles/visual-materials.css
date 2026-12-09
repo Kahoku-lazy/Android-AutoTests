@@ -9,10 +9,8 @@
   --color-ink-00-s00-a05-fill-ui: rgba(0, 0, 0, 0.05);
   --color-ink-00-s00-a10-fill-ui: rgba(0, 0, 0, 0.1);
   --color-ink-00-s00-a18-fill-ui: rgba(0, 0, 0, 0.18);
-  --color-ink-00-s00-a30-fill-ui: rgba(0, 0, 0, 0.3);
   --color-ink-00-s00-a06-fill-ui: rgba(0, 0, 0, 0.06);
   --color-ink-60-s00-fill-ui: #999999;
-  --color-ink-73-s00-fill-ui: #bbbbbb;
   --color-red-95-s100-fill-ui: #ffe9e8;
   --color-red-85-s67-fill-ui: #f2c0bd;
   --color-red-83-s100-fill-ui: #ffb5a7;
@@ -34,25 +32,19 @@
   --color-yellow-70-s96-fill-ui: #fcdc6b;
   --color-yellow-63-s92-fill-ui: #f7c948;
   --color-yellow-62-s100-fill-ui: #ffd93d;
-  --color-yellow-35-s100-fill-ui: #b08800;
   --color-yellow-27-s88-fill-ui: #826208;
-  --color-yellow-24-s48-fill-ui: #5a4e20;
   --color-lime-92-s41-fill-ui: #f3efe2;
-  --color-lime-45-s62-fill-ui: #6fba2c;
   --color-green-87-s69-fill-ui: #c8f5d0;
   --color-green-61-s48-fill-ui: #6bcb77;
   --color-green-49-s39-fill-ui: #4caf50;
   --color-green-33-s46-fill-ui: #2d7a31;
-  --color-green-23-s56-fill-ui: #1a5c2a;
   --color-teal-67-s72-fill-ui: #6ee7d8;
   --color-teal-55-s56-fill-ui: #4ecdc4;
   --color-teal-38-s78-fill-ui: #16aea1;
   --color-teal-30-s74-fill-ui: #14857c;
   --color-cyan-74-s77-fill-ui: #89cff0;
-  --color-cyan-40-s55-fill-ui: #2d6f9d;
   --color-blue-89-s93-fill-ui: #cbe8fd;
   --color-blue-82-s98-fill-ui: #a2d1fe;
-  --color-blue-82-s98-a18-fill-ui: rgba(162, 209, 254, 0.18);
   --color-blue-82-s98-a30-fill-ui: rgba(162, 209, 254, 0.3);
   --color-blue-68-s94-fill-ui: #60a5fa;
   --color-blue-68-s64-fill-ui: #7a8fe2;
@@ -67,7 +59,6 @@
   --color-indigo-13-s09-a18-fill-ui: rgba(30, 30, 36, 0.18);
   --color-indigo-13-s09-a30-fill-ui: rgba(30, 30, 36, 0.3);
   --color-violet-96-s91-fill-ui: #f6eafe;
-  --color-violet-89-s68-fill-ui: #e7d0f6;
   --color-purple-73-s91-fill-ui: #e879f9;
   --color-purple-56-s58-fill-ui: #c050d0;
   --color-purple-47-s46-fill-ui: #9741b0;
@@ -125,10 +116,8 @@
   --px-96: 96px;
   --px-116: 116px;
   --px-120: 120px;
-  --px-130: 130px;
   --px-140: 140px;
   --px-142: 142px;
-  --px-148: 148px;
   --px-160: 160px;
   --px-168: 168px;
   --px-180: 180px;
@@ -140,13 +129,11 @@
   --px-260: 260px;
   --px-280: 280px;
   --px-292: 292px;
-  --px-300: 300px;
   --px-320: 320px;
   --px-340: 340px;
   --px-360: 360px;
   --px-420: 420px;
   --px-440: 440px;
-  --px-460: 460px;
   --px-480: 480px;
   --px-520: 520px;
   --px-560: 560px;
@@ -183,7 +170,6 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --deg-135: 135deg;
-  --deg-180: 180deg;
   --deg-neg-08: -0.8deg;
   --deg-neg-12: -1.2deg;
   --pct-12: 12%;
@@ -191,9 +177,6 @@
   --z-1: 1;
   --z-2: 2;
   --z-10: 10;
-  --z-60: 60;
-  --z-80: 80;
-  --z-9990: 9990;
   --z-9991: 9991;
 
   --font-weight-400: 400;

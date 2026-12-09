@@ -4,6 +4,7 @@
 把 AI 任务卡片从「平台小助手」看板拆成独立的「任务清单」页，并在侧栏 AI任务 分组提供稳定入口；任务创建、筛选、重跑、关闭与详情沿用既有契约。
 
 ## Requirements
+
 ### Requirement: Task list page hosts the task board
 
 系统 SHALL 在 `/tasks` 提供「任务清单」页，页头标题 MUST 为「任务清单」。该页 MUST 承载任务卡片区块，包含筛选标签、按状态分组、新建任务、调试清空、任务卡列表与详情入口。平台小助手页 MUST NOT 再渲染任务卡片区块，只保留小助手线路与身份看板。任务提交、重跑、关闭与清空的接口契约 MUST 保持不变。
@@ -189,3 +190,18 @@
 
 - **WHEN** 同一账号在不同数据里出现为 `kahoku`、`Kahoku` 或 ` kahoku `
 - **THEN** 三者映射到同一颜色
+
+### Requirement: 提交任务只选择工作流
+
+任务提交 MUST 以已发布工作流作为执行入口。请求 MUST 携带 `workflow_id`，MUST NOT 再要求或接受 `agent_id`。缺少工作流时，错误信息 MUST 说明要选择工作流，MUST NOT 再提示「请选择智能体」。
+
+#### Scenario: 只带工作流可以提交
+
+- **WHEN** 已登录用户提交任务，请求含已发布工作流的 `workflow_id` 且不含 `agent_id`
+- **THEN** 系统创建任务并按该工作流调度
+
+#### Scenario: 旧的智能体编号不能代替工作流
+
+- **WHEN** 请求只携带 `agent_id`，没有 `workflow_id`
+- **THEN** 系统拒绝创建任务
+- **AND** 错误信息要求选择工作流

@@ -7,19 +7,25 @@
 
 ### Requirement: Task list app owns the task domain
 
-系统 SHALL 提供 Django App `apps.task_list`，拥有 `Task`、`TaskAttachment`、`TaskEvent`、`TaskMedia`、`TaskUsageHourly` 五个模型，分别使用 `task_tasks`、`task_attachments`、`task_events`、`task_media`、`task_usage_hourly` 表。`Task.agent` MUST 为指向 `ai_assistant.AIAgent` 的外键。`apps.ai_assistant` MUST NOT 再定义任务、附件、任务事件、任务媒体或任务用量模型。
+系统 SHALL 提供 Django App `apps.task_list`，拥有 `Task`、`TaskAttachment`、`TaskEvent`、`TaskMedia` 四个模型，分别使用 `task_tasks`、`task_attachments`、`task_events`、`task_media` 表。`Task` MUST NOT 再指向已删除的 `AIAgent`。`apps.ai_assistant` MUST NOT 再定义任务、附件、任务事件、任务媒体或任务用量模型。`task_usage_hourly` MUST NOT 再存在。
 
-数据库迁移 MUST 通过重命名既有 `ai_tasks`、`ai_task_attachments`、`ai_task_events`、`ai_task_media`、`ai_usage_hourly` 完成，MUST NOT 丢失任何行、外键关系或自增序列。迁移 MUST 可回滚到旧表名。
+历史迁移 MUST 通过重命名既有 `ai_tasks`、`ai_task_attachments`、`ai_task_events`、`ai_task_media`、`ai_usage_hourly` 完成，MUST NOT 丢失任何行、外键关系或自增序列。该历史迁移 MUST 可回滚到旧表名。本次删除 `task_usage_hourly` 的新迁移不改变这条历史迁移的语义。
 
 #### Scenario: Existing task rows survive the table rename
 
 - **WHEN** 迁移前数据库中存在任务、附件、事件、媒体与小时用量行
-- **THEN** 迁移后这些行分别出现在 `task_tasks`、`task_attachments`、`task_events`、`task_media`、`task_usage_hourly`，行数与关联关系不变
+- **THEN** 表名迁移后这些行分别出现在 `task_tasks`、`task_attachments`、`task_events`、`task_media`、`task_usage_hourly`，行数与关联关系不变
 
 #### Scenario: AI assistant no longer owns task models
 
-- **WHEN** 迁移完成后检查 `apps.ai_assistant` 的模型
-- **THEN** 其中不存在任务、附件、任务事件、任务媒体或任务用量模型
+- **WHEN** 检查 `apps.ai_assistant` 的模型
+- **THEN** 其中不存在任务、附件、任务事件或任务媒体模型
+
+#### Scenario: 小时用量表已删除
+
+- **WHEN** 迁移完成后检查数据库
+- **THEN** 不存在 `task_usage_hourly`
+- **AND** 任务费用仍可从用量账本读回
 
 ### Requirement: Task APIs live under /api/tasks
 
@@ -34,15 +40,6 @@
 
 - **WHEN** 客户端访问 `/api/ai/tasks/submit/` 或 `/api/ai/agent-tasks/`
 - **THEN** 返回 404，不发生任务创建或列表读取
-
-### Requirement: AI assistant keeps only assistant and route configuration
-
-`apps.ai_assistant` MUST 只保留 `AIAgent`、线路/身份配置页、`/api/ai/agents/*`、内置固定头像与配对引擎配置。它 MUST NOT 再提供任务列表、任务详情、任务创建、调度、重跑、关闭、删除、清空、任务费用或任务用量接口/页面，也 MUST NOT 再提供头像上传接口。
-
-#### Scenario: Assistant page only configures routes
-
-- **WHEN** 用户打开平台小助手页
-- **THEN** 页面只展示助手与线路/身份配置，不出现任务列表、任务详情或新建任务入口
 
 ### Requirement: Frontend task list module
 

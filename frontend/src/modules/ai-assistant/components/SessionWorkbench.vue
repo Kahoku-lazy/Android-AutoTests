@@ -43,8 +43,7 @@ const {
   sessionTone,
   assistantName,
   statusLabel,
-  statusSymbol,
-  statusClass,
+  statusTone,
   isRunning,
   attachmentSrc,
   markerVars,
@@ -81,8 +80,7 @@ const {
       :assistant-name="assistantName"
       :session-tone="sessionTone"
       :status-label="statusLabel"
-      :status-symbol="statusSymbol"
-      :status-class="statusClass"
+      :status-tone="statusTone"
       :marker-vars="markerVars"
       @update:rename-draft="renameDraft = $event"
       @collapse="railCollapsed = true"

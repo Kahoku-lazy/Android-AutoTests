@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue"
 import { ElMessage } from "element-plus"
 import { useRoute, useRouter } from "vue-router"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
+import FilterTabs from "@/shared/components/FilterTabs.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
@@ -43,6 +44,14 @@ const publishError = ref<Record<string, string>>({})
 
 const mode = computed<"chat" | "config">(() => (route.query.mode === "config" ? "config" : "chat"))
 const canAuthor = computed(() => isAssistantAuthor.value)
+const modeTabs = [
+  { key: "chat", label: "聊天模式", panelId: "ai-panel-chat" },
+  { key: "config", label: "配置模式", panelId: "ai-panel-config" },
+]
+
+function onModeChange(value: string): void {
+  setMode(value === "config" ? "config" : "chat")
+}
 
 function setMode(next: "chat" | "config"): void {
   if (mode.value === next) return
@@ -113,36 +122,35 @@ onMounted(load)
     <div class="doc-body">
       <div class="ai-shell__bar">
         <div class="ai-shell__modes">
-          <DoodleBtn
-            tone="paper"
-            :class="{ 'is-active': mode === 'chat' }"
-            @click="setMode('chat')"
-          >
-            聊天模式
-          </DoodleBtn>
-          <DoodleBtn
-            tone="paper"
-            :class="{ 'is-active': mode === 'config' }"
-            @click="setMode('config')"
-          >
-            配置模式
-          </DoodleBtn>
+          <FilterTabs
+            :model-value="mode"
+            :tabs="modeTabs"
+            variant="boxed"
+            semantics="tabs"
+            accent="var(--c-ai)"
+            @update:model-value="onModeChange"
+          />
         </div>
         <span v-if="mode === 'config'" class="ai-shell__hint">管理助手与工作流</span>
       </div>
 
-      <SessionWorkbench v-if="mode === 'chat'" :assistants="cards" />
+      <div
+        :id="`ai-panel-${mode}`"
+        role="tabpanel"
+        :aria-label="modeTabs.find((tab) => tab.key === mode)?.label"
+      >
+        <SessionWorkbench v-if="mode === 'chat'" :assistants="cards" />
 
-      <template v-else>
+        <template v-else>
         <SectionBar title="AI 助手" :count="`共 ${cards.length} 位助手`">
           <template #action>
             <DoodleBtn
               v-if="mode === 'config' && canAuthor"
-              tone="teal"
+              tone="paper"
               @click="router.push('/ai-assistant/evals')"
               >评测</DoodleBtn
             >
-            <DoodleBtn v-if="mode === 'config' && canAuthor" tone="yellow" @click="openCreate"
+            <DoodleBtn v-if="mode === 'config' && canAuthor" tone="paper" @click="openCreate"
               >新建助手</DoodleBtn
             >
           </template>
@@ -174,6 +182,7 @@ onMounted(load)
           <SopWorkflowSection :cards="cards" @loaded="workflows = $event" />
         </template>
       </template>
+      </div>
     </div>
 
     <FormDialog
@@ -204,7 +213,7 @@ onMounted(load)
           </DoodleBtn>
           <span class="editor-actions__spacer" />
           <DoodleBtn tone="paper" @click="closeEditor">取消</DoodleBtn>
-          <DoodleBtn tone="yellow" :disabled="editorRef?.saving" @click="editorRef?.save()">
+          <DoodleBtn tone="paper" :disabled="editorRef?.saving" @click="editorRef?.save()">
             {{ editing ? "保存" : "创建" }}
           </DoodleBtn>
         </div>
@@ -244,27 +253,6 @@ onMounted(load)
   display: flex;
   align-items: center;
   gap: var(--app-space-sm);
-}
-
-.ai-shell__modes :deep(.doodle-btn) {
-  border-width: var(--size-stroke-base);
-  border-radius: 2px;
-  font-weight: var(--app-font-weight-regular);
-  box-shadow: 2px 2px 0 0 var(--color-ink-34-s08-fill-ui);
-}
-
-.ai-shell__modes :deep(.doodle-btn:hover:not(:disabled):not(.is-disabled)) {
-  box-shadow: 3px 3px 0 0 var(--color-ink-34-s08-fill-ui);
-}
-
-.ai-shell__modes :deep(.doodle-btn.is-active) {
-  background: var(--c-case);
-  border-color: var(--ink);
-  box-shadow: 2px 2px 0 0 var(--color-ink-34-s08-fill-ui);
-}
-
-.ai-shell__modes :deep(.doodle-btn.is-active:hover) {
-  box-shadow: 3px 3px 0 0 var(--color-ink-34-s08-fill-ui);
 }
 
 .ai-shell__hint {

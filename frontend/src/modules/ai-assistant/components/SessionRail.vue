@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
+import StatusDot, { type StatusDotTone } from "@/shared/components/atoms/StatusDot.vue"
 import type { AssistantCard, AssistantThread } from "../types"
 
 const props = defineProps<{
@@ -13,8 +14,7 @@ const props = defineProps<{
   assistantName: (id: string) => string
   sessionTone: (index: number) => string
   statusLabel: (value: string) => string
-  statusSymbol: (value: string) => string
-  statusClass: (value: string) => string
+  statusTone: (value: string) => StatusDotTone
   markerVars: (marker: string) => Record<string, string>
 }>()
 
@@ -98,13 +98,7 @@ function displayTitle(session: AssistantThread, index: number): string {
                 {{ assistantName(session.assistant_id || "") }}
               </span>
               <AppTooltip :content="statusLabel(session.status)">
-                <span
-                  class="session-status"
-                  :class="statusClass(session.status)"
-                  :aria-label="statusLabel(session.status)"
-                >
-                  <span class="session-status__glyph">{{ statusSymbol(session.status) }}</span>
-                </span>
+                <StatusDot :tone="statusTone(session.status)" :label="statusLabel(session.status)" />
               </AppTooltip>
             </span>
             <span class="session-item__meta">

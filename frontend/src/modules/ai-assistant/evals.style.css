@@ -45,24 +45,6 @@
   gap: var(--app-space-sm);
 }
 
-.eval-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--app-space-xs);
-  border: var(--size-stroke-hairline) solid color-mix(in srgb, var(--ink) 18%, transparent);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg-card);
-  color: var(--app-text-primary);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-heavy);
-  line-height: var(--app-line-height-snug);
-}
-
-.eval-chip--warn {
-  border-color: color-mix(in srgb, var(--app-marker-red) 60%, transparent);
-  color: var(--app-marker-red);
-}
-
 .eval-meta {
   margin: 0;
   color: var(--app-text-secondary);

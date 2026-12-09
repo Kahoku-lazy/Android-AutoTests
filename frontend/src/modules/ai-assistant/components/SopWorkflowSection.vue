@@ -97,7 +97,7 @@ onMounted(load)
   <section class="sop-section" aria-label="工作流">
     <SectionBar title="工作流" :count="`共 ${workflows.length} 条`">
       <template #action>
-        <DoodleBtn v-if="isAssistantAuthor" tone="yellow" @click="openCreate">新建工作流</DoodleBtn>
+        <DoodleBtn v-if="isAssistantAuthor" tone="paper" @click="openCreate">新建工作流</DoodleBtn>
       </template>
     </SectionBar>
 
@@ -155,7 +155,7 @@ onMounted(load)
           <span class="sop-editor-actions__spacer" />
           <DoodleBtn tone="paper" @click="closeEditor">取消</DoodleBtn>
           <DoodleBtn
-            tone="yellow"
+            tone="paper"
             :disabled="editorRef?.saving || editorRef?.noCards"
             @click="editorRef?.save()"
           >

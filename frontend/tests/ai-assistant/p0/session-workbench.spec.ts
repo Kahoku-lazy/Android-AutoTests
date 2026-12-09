@@ -357,8 +357,8 @@ describe("对话卡片信息", () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain("助手甲")
-    expect(wrapper.find(".session-item__title-row .session-status").exists()).toBe(true)
-    const labels = wrapper.findAll(".session-status").map((node) => node.attributes("aria-label"))
+    expect(wrapper.find(".session-item__title-row .status-dot").exists()).toBe(true)
+    const labels = wrapper.findAll(".status-dot").map((node) => node.attributes("aria-label"))
     expect(labels).toEqual(
       expect.arrayContaining(["进行中", "已完成", "已中断", "未开始", "已取消"]),
     )

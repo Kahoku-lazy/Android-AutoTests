@@ -17,8 +17,11 @@ from backend.apps.ai_assistant.models import (
     ModelUseGrant,
 )
 from backend.apps.ai_assistant.services.assistant_attachments import (
+    THUMB_SALT,
+    THUMB_TTL_S,
     AttachmentRejectedError,
     attachment_row,
+    find_thread_attachment,
 )
 from backend.apps.ai_assistant.services.assistant_attachments import (
     delete_pending_attachment as delete_thread_attachment,
@@ -57,6 +60,11 @@ from backend.apps.ai_assistant.services.assistant_threads import (
     resolve_thread_report,
     send_message,
     sweep_stale_running,
+)
+from backend.apps.ai_assistant.services.log_ticket import (
+    LogTicketError,
+    consume_log_ticket,
+    issue_log_ticket,
 )
 from backend.apps.ai_assistant.services.sop_workflows import (
     KIND_CASE,
@@ -106,6 +114,7 @@ __all__ = [
     "cancel_thread",
     "interrupt_if_stale",
     "attachment_row",
+    "find_thread_attachment",
     "create_assistant",
     "can_select_model",
     "grant_assistant_author",
@@ -125,6 +134,11 @@ __all__ = [
     "get_assistant",
     "get_thread",
     "is_safe_report_id",
+    "issue_log_ticket",
+    "consume_log_ticket",
+    "LogTicketError",
+    "THUMB_SALT",
+    "THUMB_TTL_S",
     "get_sop_workflow",
     "list_assistants",
     "list_messages",

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { taskKindLabel } from "@/modules/task-list/constants"
+import {
+  orchestrationLabel,
+  taskKindLabel,
+  taskResultGlyph,
+  taskResultVisual,
+} from "@/modules/task-list/constants"
 import { NAV_CATEGORIES } from "@/shared/components/sidebarNavConfig"
 
 describe("任务卡类型与侧栏入口", () => {
@@ -12,5 +17,32 @@ describe("任务卡类型与侧栏入口", () => {
   it("AI任务第一项是已有任务清单", () => {
     const group = NAV_CATEGORIES.find((item) => item.key === "ai-tasks")
     expect(group?.items[0]).toMatchObject({ path: "/tasks", label: "任务清单" })
+  })
+})
+
+describe("结果列符号", () => {
+  it("成功与失败用 ✅ / ❌", () => {
+    expect(taskResultVisual("completed")).toBe("success")
+    expect(taskResultVisual("success")).toBe("success")
+    expect(taskResultGlyph("completed")).toBe("✅")
+    expect(taskResultVisual("failed")).toBe("failed")
+    expect(taskResultGlyph("failed")).toBe("❌")
+  })
+
+  it("执行中与暂停用动效，取消与中断仍是文字", () => {
+    expect(taskResultVisual("running")).toBe("spin")
+    expect(taskResultVisual("paused")).toBe("spin")
+    expect(taskResultGlyph("running")).toBe("")
+    expect(taskResultVisual("cancelled")).toBe("text")
+    expect(taskResultGlyph("cancelled")).toBe("")
+    expect(taskResultVisual("interrupted")).toBe("text")
+    expect(taskResultVisual("pending")).toBe("text")
+  })
+
+  it("编排标签用中文口径", () => {
+    expect(orchestrationLabel("sop")).toBe("SOP")
+    expect(orchestrationLabel("goal")).toBe("目标")
+    expect(orchestrationLabel("team")).toBe("团队")
+    expect(orchestrationLabel("")).toBe("—")
   })
 })

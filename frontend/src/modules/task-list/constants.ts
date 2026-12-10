@@ -90,3 +90,20 @@ export function workflowKindLabel(value: string): string {
 export function canRerunTask(status: string): boolean {
   return RERUNNABLE_TONES.has(taskStatusTone(status))
 }
+
+export type TaskResultVisual = "success" | "failed" | "spin" | "text"
+
+export function taskResultVisual(status: string): TaskResultVisual {
+  const tone = taskStatusTone(status)
+  if (tone === "success") return "success"
+  if (tone === "failed") return "failed"
+  if (tone === "running" || tone === "paused") return "spin"
+  return "text"
+}
+
+export function taskResultGlyph(status: string): string {
+  const visual = taskResultVisual(status)
+  if (visual === "success") return "✅"
+  if (visual === "failed") return "❌"
+  return ""
+}

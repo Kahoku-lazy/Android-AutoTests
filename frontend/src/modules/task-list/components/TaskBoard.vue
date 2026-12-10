@@ -17,8 +17,10 @@ import {
   TASK_PAGE_SIZE_OPTIONS,
   TASK_STATUS_LABELS,
   canRerunTask,
+  orchestrationLabel,
+  taskResultGlyph,
+  taskResultVisual,
   taskStatusLabel,
-  taskStatusChipTone,
   taskStatusTone,
 } from "../constants"
 import { caseHover } from "../helpers/case-identity"
@@ -44,8 +46,9 @@ const STATUS_OPTIONS = ["pending", "running", "success", "failed", "interrupted"
 const COLUMNS = [
   { dataIndex: "id", title: "编号", minWidth: 80, align: "center" },
   { dataIndex: "workflow_name", title: "工作流", minWidth: 180, align: "left" },
+  { dataIndex: "orchestration", title: "编排", minWidth: 96, align: "center" },
   { dataIndex: "case_label", title: "用例", minWidth: 180, align: "left" },
-  { dataIndex: "status", title: "执行状态", minWidth: 120, align: "center" },
+  { dataIndex: "status", title: "结果", minWidth: 96, align: "center" },
   { dataIndex: "device", title: "设备", minWidth: 150, align: "center" },
   { dataIndex: "created_by_name", title: "创建人", minWidth: 110, align: "center" },
   { dataIndex: "created_at", title: "创建", minWidth: 130, align: "center" },
@@ -209,11 +212,34 @@ async function openReport(task: TaskRecord) {
         </AppTooltip>
       </template>
       <template #cell-status="{ record }">
-        <ControlChip
-          variant="status"
-          :label="taskStatusLabel(record.status)"
-          :tone="taskStatusChipTone(record.status)"
-        />
+        <AppTooltip :content="taskStatusLabel(record.status)">
+          <span
+            class="task-result"
+            :class="`is-${taskResultVisual(record.status)}`"
+            role="img"
+            :aria-label="taskStatusLabel(record.status)"
+          >
+            <span
+              v-if="taskResultVisual(record.status) === 'spin'"
+              class="task-result__spin"
+              aria-hidden="true"
+            ></span>
+            <template v-else-if="taskResultGlyph(record.status)">{{
+              taskResultGlyph(record.status)
+            }}</template>
+            <template v-else>{{ taskStatusLabel(record.status) }}</template>
+          </span>
+        </AppTooltip>
+      </template>
+      <template #cell-orchestration="{ record }">
+        <AppTooltip v-if="record.orchestration" :content="String(record.orchestration)">
+          <ControlChip
+            variant="type"
+            tone="neutral"
+            :label="orchestrationLabel(record.orchestration)"
+          />
+        </AppTooltip>
+        <span v-else>—</span>
       </template>
       <template #cell-device="{ record }">{{ deviceDisplay(record) }}</template>
       <template #cell-created_at="{ record }">
@@ -376,5 +402,44 @@ async function openReport(task: TaskRecord) {
 .task-stamp__time {
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
+}
+
+.task-result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--px-20);
+  font-size: var(--app-size-md);
+  line-height: var(--app-line-height-tight);
+}
+
+.task-result.is-text {
+  color: var(--app-text-secondary);
+  font-size: var(--app-size-xs);
+  white-space: nowrap;
+}
+
+.task-result__spin {
+  display: inline-block;
+  inline-size: var(--px-18);
+  block-size: var(--px-18);
+  border-style: solid;
+  border-width: var(--size-stroke-base);
+  border-color: var(--app-border-lighter);
+  border-top-color: var(--comp-control-primary-line);
+  border-radius: 50%;
+  animation: task-result-spin 1.4s linear infinite;
+}
+
+@keyframes task-result-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-result__spin {
+    animation: none;
+  }
 }
 </style>

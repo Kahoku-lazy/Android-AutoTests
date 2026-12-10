@@ -1,8 +1,3 @@
 .ops-section {
   gap: var(--app-space-md);
 }
-
-.ops-hint {
-  font-size: var(--app-size-xs);
-  color: var(--app-text-secondary);
-}

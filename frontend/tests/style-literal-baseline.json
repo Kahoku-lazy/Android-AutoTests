@@ -89,7 +89,7 @@
       "spacing": 0,
       "size": 0,
       "typography": 0,
-      "border": 2,
+      "border": 1,
       "zIndex": 0
     },
     "shared/components/AppSidebar.style.css": {

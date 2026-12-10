@@ -44,7 +44,6 @@ export async function listAutomationProjects(): Promise<
 export async function runSopWorkflow(payload: {
   workflowId: number
   title: string
-  yaml?: File | null
   caseIds?: string[]
   serial?: string
   material?: File | null
@@ -52,8 +51,7 @@ export async function runSopWorkflow(payload: {
   const body = new FormData()
   body.set("title", payload.title)
   body.set("workflow_id", String(payload.workflowId))
-  body.set("case_source", payload.caseIds?.length ? "platform" : "yaml")
-  if (payload.yaml) body.set("config", payload.yaml)
+  body.set("case_source", "platform")
   if (payload.caseIds?.length) body.set("case_ids", JSON.stringify(payload.caseIds))
   if (payload.serial) body.set("device_serial", payload.serial)
   if (payload.material) body.set("material", payload.material)

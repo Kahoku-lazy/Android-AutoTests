@@ -3,7 +3,6 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import CasePicker from "./CasePicker.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
-import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
 import { formatApiError } from "@/shared/api-client"
 import { listDevices } from "@/shared/api/devices"
 import { deviceAddress, deviceLabel, isSelectableDevice } from "@/shared/helpers/device-address"
@@ -21,13 +20,7 @@ const emit = defineEmits<{
 const router = useRouter()
 const workflows = ref<WorkflowOption[]>([])
 const workflowId = ref<number | null>(null)
-const source = ref<"yaml" | "platform">("platform")
-const sourceItems = [
-  { label: "平台用例", value: "platform" },
-  { label: "本地 YAML", value: "yaml" },
-]
 const material = ref<File | null>(null)
-const yaml = ref<File | null>(null)
 const selectedCaseIds = ref<string[]>([])
 const projects = ref<CaseProjectGroup[]>([])
 const casesLoading = ref(false)
@@ -58,8 +51,6 @@ const blockReason = computed(() => {
     taskCreateError(
       {
         workflowId: workflowId.value,
-        source: source.value,
-        yamlName: yaml.value?.name || "",
         caseCount: selectedCaseIds.value.length,
         serial: serial.value,
       },
@@ -77,9 +68,7 @@ const canRun = computed(
 
 function resetForm(): void {
   workflowId.value = null
-  source.value = "platform"
   material.value = null
-  yaml.value = null
   selectedCaseIds.value = []
   serial.value = ""
   error.value = ""
@@ -126,10 +115,8 @@ async function load(): Promise<void> {
 
 watch(workflowId, () => {
   material.value = null
-  yaml.value = null
   selectedCaseIds.value = []
   serial.value = ""
-  source.value = "platform"
   error.value = ""
 })
 
@@ -137,23 +124,6 @@ onMounted(() => {
   resetForm()
   void load()
 })
-
-function onSourceChange(value: string | number): void {
-  switchSource(value === "yaml" ? "yaml" : "platform")
-}
-
-function switchSource(next: "yaml" | "platform"): void {
-  if (source.value === next) return
-  source.value = next
-  selectedCaseIds.value = []
-  yaml.value = null
-  error.value = ""
-}
-
-function onFile(event: Event): void {
-  yaml.value = (event.target as HTMLInputElement).files?.[0] || null
-  error.value = ""
-}
 
 function onMaterial(event: Event): void {
   material.value = (event.target as HTMLInputElement).files?.[0] || null
@@ -173,15 +143,13 @@ function goAssistant(): void {
 
 async function run(): Promise<void> {
   if (!canRun.value || !selectedWorkflow.value) return
-  if (isUi.value && source.value === "yaml" && !yaml.value) return
   running.value = true
   error.value = ""
   try {
     const created = await runSopWorkflow({
       workflowId: selectedWorkflow.value.id,
       title: selectedWorkflow.value.name,
-      yaml: source.value === "yaml" ? yaml.value : null,
-      caseIds: source.value === "platform" ? selectedCaseIds.value : [],
+      caseIds: selectedCaseIds.value,
       serial: serial.value.trim(),
       material: isUi.value ? null : material.value,
     })
@@ -205,16 +173,40 @@ async function run(): Promise<void> {
     </div>
 
     <template v-else>
-      <label class="task-create__field">
-        <span class="task-create__label">工作流</span>
-        <select v-model.number="workflowId" class="task-create__input">
-          <option :value="null">请选择已发布工作流</option>
-          <option v-for="item in workflows" :key="item.id" :value="item.id">
-            {{ item.name }}
-          </option>
-        </select>
-        <span class="task-create__hint">只列已发布工作流</span>
-      </label>
+      <div class="task-create__row" :class="{ 'is-single': !isUi }">
+        <label class="task-create__field">
+          <span class="task-create__label">工作流</span>
+          <select v-model.number="workflowId" class="task-create__input">
+            <option :value="null">请选择已发布工作流</option>
+            <option v-for="item in workflows" :key="item.id" :value="item.id">
+              {{ item.name }}
+            </option>
+          </select>
+          <span class="task-create__hint">只列已发布工作流</span>
+        </label>
+
+        <label v-if="isUi" class="task-create__field">
+          <span class="task-create__label">设备</span>
+          <select
+            v-model="serial"
+            class="task-create__input"
+            :disabled="devicesLoading || Boolean(devicesError)"
+          >
+            <option value="">请选择设备</option>
+            <option v-for="item in deviceOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </option>
+          </select>
+          <span v-if="devicesError" class="task-create__hint">
+            {{ devicesError }}，暂时不能提交
+          </span>
+          <span v-else-if="devicesLoading" class="task-create__hint"> 设备列表加载中… </span>
+          <span v-else-if="!deviceOptions.length" class="task-create__hint">
+            设备管理里还没有可连设备，暂时不能提交
+          </span>
+          <span v-else class="task-create__hint"> 只列设备管理里可连的设备，不手填序列号 </span>
+        </label>
+      </div>
 
       <template v-if="selectedWorkflow">
         <label v-if="!isUi" class="task-create__field">
@@ -234,39 +226,7 @@ async function run(): Promise<void> {
 
         <div v-else class="task-create__grid">
           <aside class="task-create__side">
-            <div class="task-create__field">
-              <span id="task-source-label" class="task-create__label">用例来源</span>
-              <ControlSeg
-                :model-value="source"
-                :items="sourceItems"
-                aria-label="用例来源"
-                @update:model-value="onSourceChange"
-              />
-            </div>
-
-            <label class="task-create__field">
-              <span class="task-create__label">设备</span>
-              <select
-                v-model="serial"
-                class="task-create__input"
-                :disabled="devicesLoading || Boolean(devicesError)"
-              >
-                <option value="">请选择设备</option>
-                <option v-for="item in deviceOptions" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </option>
-              </select>
-              <span v-if="devicesError" class="task-create__hint">
-                {{ devicesError }}，暂时不能提交
-              </span>
-              <span v-else-if="devicesLoading" class="task-create__hint"> 设备列表加载中… </span>
-              <span v-else-if="!deviceOptions.length" class="task-create__hint">
-                设备管理里还没有可连设备，暂时不能提交
-              </span>
-              <span v-else class="task-create__hint"> 只列设备管理里可连的设备，不手填序列号 </span>
-            </label>
-
-            <div v-if="source === 'platform'" class="task-create__summary">
+            <div class="task-create__summary">
               <p class="task-create__summary-k">本次选用例</p>
               <p class="task-create__summary-v">
                 <b>{{ picked.count }}</b> 条 · 覆盖 <b>{{ picked.projectCount }}</b> 个项目
@@ -288,7 +248,6 @@ async function run(): Promise<void> {
 
           <section class="task-create__main">
             <CasePicker
-              v-if="source === 'platform'"
               :projects="projects"
               :model-value="selectedCaseIds"
               :loading="casesLoading"
@@ -296,30 +255,6 @@ async function run(): Promise<void> {
               @update:model-value="selectedCaseIds = $event"
               @retry="loadCases"
             />
-
-            <div v-else class="task-create__yaml">
-              <div class="task-create__yaml-head">
-                <span class="task-create__label">里程碑 YAML</span>
-                <span class="task-create__hint">上传后按里程碑执行，不选平台用例</span>
-              </div>
-              <div class="task-create__pick-row">
-                <label class="task-create__pick">
-                  <input
-                    class="task-create__file"
-                    type="file"
-                    accept=".yaml,.yml"
-                    @change="onFile"
-                  />
-                  <span>选择文件</span>
-                </label>
-                <span class="task-create__filename">
-                  {{ yaml?.name || "未选择任何文件" }}
-                </span>
-              </div>
-              <p class="task-create__hint">
-                一份里程碑 YAML，顶层含 name 与 steps；提交时作为任务配置上传。
-              </p>
-            </div>
           </section>
         </div>
       </template>
@@ -331,10 +266,9 @@ async function run(): Promise<void> {
           <template v-if="!selectedWorkflow">先选择一条已发布工作流</template>
           <template v-else-if="devicesError && isUi"> {{ devicesError }}，暂时不能提交 </template>
           <template v-else-if="blockReason">{{ blockReason }}</template>
-          <template v-else-if="isUi && source === 'platform'">
+          <template v-else-if="isUi">
             已选 <b>{{ selectedCaseIds.length }}</b> 条用例 · 可以开始
           </template>
-          <template v-else-if="isUi">里程碑已就绪 · 可以开始</template>
           <template v-else>材料已就绪 · 可以开始</template>
         </p>
       </div>

@@ -214,12 +214,16 @@
 
 .case-picker__row input {
   flex: none;
-  width: var(--px-16);
-  height: var(--px-16);
-  margin: var(--app-space-2) 0 0;
+  inline-size: var(--px-18);
+  block-size: var(--px-18);
+  min-inline-size: var(--px-18);
+  min-block-size: var(--px-18);
+  margin: 0;
+  padding: 0;
   border: var(--size-stroke-base) solid var(--ink);
   border-radius: 2px;
   background: var(--app-bg-card);
+  box-sizing: border-box;
   appearance: none;
   display: grid;
   place-items: center;

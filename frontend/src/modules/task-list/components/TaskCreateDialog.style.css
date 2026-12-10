@@ -48,6 +48,17 @@
   margin: 0;
 }
 
+.task-create__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--app-space-lg);
+  align-items: start;
+}
+
+.task-create__row.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .task-create__grid {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
@@ -108,71 +119,6 @@
   line-height: var(--app-line-height-snug);
 }
 
-.task-create__yaml {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-md);
-  padding: var(--app-space-lg);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg-subtle);
-}
-
-.task-create__yaml-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--app-space-sm);
-}
-
-.task-create__pick-row {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  min-width: 0;
-}
-
-.task-create__pick {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--px-30);
-  padding: 0 var(--app-space-md);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: 2px;
-  background: var(--app-bg-card);
-  color: var(--ink);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-heavy);
-  cursor: pointer;
-}
-
-.task-create__pick:hover {
-  background: var(--app-highlight);
-}
-
-.task-create__pick:focus-within {
-  outline: var(--size-stroke-base) solid var(--c-dashboard);
-  outline-offset: 2px;
-}
-
-.task-create__file {
-  position: absolute;
-  width: var(--px-1);
-  height: var(--px-1);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.task-create__filename {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .task-create__hint {
   color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
@@ -204,6 +150,10 @@
 }
 
 @media (max-width: 1023px) {
+  .task-create__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .task-create__grid {
     grid-template-columns: minmax(0, 1fr);
   }

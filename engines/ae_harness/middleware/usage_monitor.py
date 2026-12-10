@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import logging
 import time
 
 from dataclasses import dataclass
 from datetime import datetime
 
-from agentscope.message import DataBlock, TextBlock, ThinkingBlock
+from agentscope.message import DataBlock, TextBlock, ThinkingBlock, ToolResultBlock
 from agentscope.middleware import MiddlewareBase
 
 __all__ = [
@@ -17,8 +18,20 @@ __all__ = [
     "usage_monitor_enabled",
 ]
 
+logger = logging.getLogger(__name__)
+
 _SINK = None
-_IMAGE_HINTS = ("image", "图像", "图片", "vision", "multimodal")
+_IMAGE_HINTS = ("image", "图像", "图片")
+_REJECT_HINTS = (
+    "not support",
+    "unsupported",
+    "does not support",
+    "invalid",
+    "do not meet",
+    "does not meet",
+    "不支持",
+    "无法识别",
+)
 
 
 def set_usage_sink(sink) -> None:
@@ -37,10 +50,18 @@ def _is_image_block(block) -> bool:
     return media.startswith("image/")
 
 
+def _iter_blocks(blocks):
+    for block in blocks or []:
+        yield block
+        if isinstance(block, ToolResultBlock) and isinstance(block.output, list):
+            for nested in block.output:
+                yield nested
+
+
 def classify_modalities(messages: list) -> dict[str, int]:
     counts = {"text": 0, "image": 0, "audio": 0, "video": 0, "file": 0, "thinking": 0}
     for msg in messages or []:
-        for block in getattr(msg, "content", []) or []:
+        for block in _iter_blocks(getattr(msg, "content", None)):
             if isinstance(block, TextBlock):
                 counts["text"] += 1
             elif isinstance(block, ThinkingBlock):
@@ -54,25 +75,36 @@ def classify_modalities(messages: list) -> dict[str, int]:
 
 def _looks_image_error(exc: Exception) -> bool:
     text = str(exc).lower()
-    return any(hint in text for hint in _IMAGE_HINTS)
+    return any(hint in text for hint in _IMAGE_HINTS) and any(
+        hint in text for hint in _REJECT_HINTS
+    )
+
+
+def _strip_blocks(blocks):
+    rebuilt = []
+    for block in blocks or []:
+        if _is_image_block(block):
+            rebuilt.append(TextBlock(text="[图片已省略：当前端点不支持图片输入]"))
+        elif isinstance(block, ToolResultBlock) and isinstance(block.output, list):
+            clone = block.model_copy(deep=True)
+            clone.output = _strip_blocks(block.output)
+            rebuilt.append(clone)
+        else:
+            rebuilt.append(block)
+    return rebuilt
 
 
 def strip_images(messages: list) -> list:
     stripped = []
     for msg in messages or []:
         content = getattr(msg, "content", None) or []
-        if not any(_is_image_block(block) for block in content):
+        has_image = any(_is_image_block(block) for block in _iter_blocks(content))
+        if not has_image:
             stripped.append(msg)
             continue
-        rebuilt = [
-            TextBlock(text="[图片已省略：当前端点不支持图片输入]")
-            if _is_image_block(block)
-            else block
-            for block in content
-        ]
         try:
             clone = msg.model_copy(deep=True)
-            clone.content = rebuilt
+            clone.content = _strip_blocks(content)
             stripped.append(clone)
         except Exception:  # noqa: BLE001 - 无法复制时保持原消息，避免破坏输入
             stripped.append(msg)
@@ -109,6 +141,15 @@ def _model_ref(model) -> tuple[int | None, str, str]:
     return ref.get("model_config_id"), provider, model_class
 
 
+def _log_failure(future) -> None:
+    try:
+        error = future.exception()
+    except Exception:  # noqa: BLE001 - 回调本身不得抛出
+        return
+    if error is not None:
+        logger.warning("model call record failed: %s", error)
+
+
 def _emit(sink, agent, model, counts, usage, start_ns, error, degraded: bool = False) -> None:
     try:
         ended_ns = time.time_ns()
@@ -134,9 +175,11 @@ def _emit(sink, agent, model, counts, usage, start_ns, error, degraded: bool = F
         except RuntimeError:
             sink(record)
             return
-        loop.run_in_executor(None, sink, record)
+        future = loop.run_in_executor(None, sink, record)
+        if future is not None:
+            future.add_done_callback(_log_failure)
     except Exception:  # noqa: BLE001 - 监控失败不得影响主流程
-        return
+        logger.warning("model call record dispatch failed", exc_info=True)
 
 
 class UsageMonitorMiddleware(MiddlewareBase):
@@ -166,16 +209,20 @@ class UsageMonitorMiddleware(MiddlewareBase):
     def _wrap(self, result, sink, agent, model, counts, start_ns, degraded):
         if inspect.isasyncgen(result):
             usage = None
+            error = None
 
             async def wrapped():
-                nonlocal usage
+                nonlocal usage, error
                 try:
                     async for chunk in result:
                         if getattr(chunk, "usage", None) is not None:
                             usage = chunk.usage
                         yield chunk
+                except Exception as exc:
+                    error = exc
+                    raise
                 finally:
-                    _emit(sink, agent, model, counts, usage, start_ns, None, degraded)
+                    _emit(sink, agent, model, counts, usage, start_ns, error, degraded)
 
             return wrapped()
         usage = getattr(result, "usage", None)

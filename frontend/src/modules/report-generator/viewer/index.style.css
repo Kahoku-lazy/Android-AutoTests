@@ -53,6 +53,7 @@
 }
 
 .rv-panel {
+  flex: 0 0 auto;
   min-height: var(--px-160);
   padding: var(--app-space-lg);
   background: var(--comp-card-bg);

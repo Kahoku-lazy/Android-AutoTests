@@ -15,7 +15,7 @@
 
 - [x] 3.1 组装时按「显式声明 → 卡片 → 纯文本」推导：`create_model` 新增 `input_types`，快照与工作流解析把它带到 `create_agent`；验证：相关套件通过
 - [x] 3.2 `POST /api/model-configs/<id>/probe-image/`（运营权限、64×64 纯色图、超时 20s、成功回填 `input_types`）；验证：本机对 `test-llm` 网关实测 200，`input_types` 回填为 `["image/png","image/jpeg"]`
-- [ ] 3.3 运行时带图 4xx 去图重试一次并记录降级（未做）
+- [x] 3.3 运行时带图 4xx 去图重试一次并记录降级：中间件识别图片相关错误后把图片块替换为占位文本重试一次，观测记录 `image_degraded=true`；验证：本地脚本实测两次调用、第二次输入无图片块、记录标记降级
 
 ## 4. 文档与回归
 

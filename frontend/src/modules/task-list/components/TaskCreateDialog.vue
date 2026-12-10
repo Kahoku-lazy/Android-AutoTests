@@ -8,7 +8,7 @@ import { formatApiError } from "@/shared/api-client"
 import { listDevices } from "@/shared/api/devices"
 import { deviceAddress, deviceLabel, isSelectableDevice } from "@/shared/helpers/device-address"
 import { listAutomationProjects, listWorkflowOptions, runSopWorkflow } from "../api/tasks"
-import { summarizePicked, type CaseProjectGroup } from "../helpers/case-picker"
+import { type CaseProjectGroup } from "../helpers/case-picker"
 import { taskCreateError } from "../helpers/task-create"
 import type { WorkflowOption } from "@/shared/types/ai"
 import type { DeviceRecord } from "@/shared/types/device"
@@ -43,7 +43,6 @@ const deviceOptions = computed(() =>
     .filter(isSelectableDevice)
     .map((device) => ({ value: deviceAddress(device), label: deviceLabel(device) })),
 )
-const picked = computed(() => summarizePicked(selectedCaseIds.value, projects.value))
 const blockReason = computed(() => {
   if (!workflows.value.length) return "还没有可执行的工作流"
   if (!selectedWorkflow.value) return "先选一条工作流"
@@ -229,39 +228,15 @@ async function run(): Promise<void> {
           </span>
         </label>
 
-        <div v-else class="task-create__grid">
-          <aside class="task-create__side">
-            <div class="task-create__summary">
-              <p class="task-create__summary-k">本次选用例</p>
-              <p class="task-create__summary-v">
-                <b>{{ picked.count }}</b> 条 · 覆盖 <b>{{ picked.projectCount }}</b> 个项目
-              </p>
-              <p v-if="picked.names.length" class="task-create__summary-list">
-                <span v-for="name in picked.names" :key="name" class="task-create__summary-item"
-                  >· {{ name }}</span
-                >
-                <span v-if="picked.rest" class="task-create__summary-item">
-                  … 还有 {{ picked.rest }} 条
-                </span>
-              </p>
-              <p v-else class="task-create__summary-list">还没有勾选用例</p>
-              <p class="task-create__summary-note">
-                每条勾选的用例各自成一个任务，按勾选顺序在同一设备上排队执行。
-              </p>
-            </div>
-          </aside>
-
-          <section class="task-create__main">
-            <CasePicker
-              :projects="projects"
-              :model-value="selectedCaseIds"
-              :loading="casesLoading"
-              :error="casesError"
-              @update:model-value="selectedCaseIds = $event"
-              @retry="loadCases"
-            />
-          </section>
-        </div>
+        <CasePicker
+          v-else
+          :projects="projects"
+          :model-value="selectedCaseIds"
+          :loading="casesLoading"
+          :error="casesError"
+          @update:model-value="selectedCaseIds = $event"
+          @retry="loadCases"
+        />
       </template>
 
       <p v-if="error" class="task-create__error">{{ error }}</p>

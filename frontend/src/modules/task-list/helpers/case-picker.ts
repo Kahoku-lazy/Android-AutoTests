@@ -9,18 +9,6 @@ export interface CaseProjectGroup {
   rows: CaseRow[]
 }
 
-export interface PickedSummary {
-  count: number
-
-  projectCount: number
-
-  names: string[]
-
-  rest: number
-}
-
-const SUMMARY_NAME_LIMIT = 4
-
 export function normalizeQuery(query: string): string {
   return query.trim().toLowerCase()
 }
@@ -69,28 +57,4 @@ export function hitbarText(input: {
     return `当前项目命中 ${input.inScope} 条，另有 ${input.elsewhere} 条在其他项目命中`
   }
   return `「${input.projectName}」没有命中，另有 ${input.elsewhere} 条在其他项目命中`
-}
-
-export function summarizePicked(selected: string[], projects: CaseProjectGroup[]): PickedSummary {
-  const rows = selected
-    .map((id) => findCase(projects, id))
-    .filter((row): row is { row: CaseRow; project: CaseProjectGroup } => row !== null)
-  const projectNames = new Set(rows.map((item) => item.project.name))
-  return {
-    count: selected.length,
-    projectCount: projectNames.size,
-    names: rows.slice(0, SUMMARY_NAME_LIMIT).map((item) => item.row.title),
-    rest: Math.max(rows.length - SUMMARY_NAME_LIMIT, 0),
-  }
-}
-
-export function findCase(
-  projects: CaseProjectGroup[],
-  caseId: string,
-): { row: CaseRow; project: CaseProjectGroup } | null {
-  for (const project of projects) {
-    const row = project.rows.find((item) => item.id === caseId)
-    if (row) return { row, project }
-  }
-  return null
 }

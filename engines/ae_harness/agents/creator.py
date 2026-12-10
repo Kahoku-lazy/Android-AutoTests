@@ -25,6 +25,7 @@ def create_agent(
     model_name: str,
     base_url: str = "",
     stream: bool = True,
+    input_types: list[str] | None = None,
     observers: list | None = None,
     skills_or_loaders: list | None = None,
 ) -> AgentBundle:
@@ -33,7 +34,14 @@ def create_agent(
     text = system_prompt.strip()
     if not text:
         raise ValueError("system_prompt 不能为空")
-    created = create_model(provider, api_key_env, model_name, base_url, stream=stream)
+    created = create_model(
+        provider,
+        api_key_env,
+        model_name,
+        base_url,
+        stream=stream,
+        input_types=input_types,
+    )
     toolkit = Toolkit(skills_or_loaders=list(skills_or_loaders)) if skills_or_loaders else None
     return AgentBundle(
         agent=Agent(

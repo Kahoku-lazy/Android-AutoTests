@@ -195,6 +195,15 @@ def _formatter_types(model_cls: type, model_name: str, declared: list[str]) -> l
     return declared or _input_types(model_cls, model_name) or ["text/plain"]
 
 
+def _attach_ref(model, config_id, provider, model_class: str = ""):
+    model.platform_ref = {
+        "provider": provider,
+        "model_class": model_class or type(model).__name__,
+        "model_config_id": config_id,
+    }
+    return model
+
+
 def create_model(
     provider: str,
     api_key_env: str,
@@ -205,6 +214,7 @@ def create_model(
     max_retries: int = 1,
     input_types: list[str] | None = None,
     parameters: dict | None = None,
+    model_config_id: int | None = None,
 ) -> CreatedModel:
     entry = ChatModel.model_validate(
         {
@@ -217,62 +227,54 @@ def create_model(
     api_key = load_secret(entry.api_key)
     if not api_key:
         raise ValueError(f"没有配置密钥 {entry.api_key}")
+    if not entry.base_url:
+        raise ValueError("模型配置缺少 API 地址")
     declared = [str(item) for item in (input_types or []) if str(item).strip()]
     resolved = entry.base_url
     if entry.provider == "deepseek":
-        return CreatedModel(
-            model=DeepSeekToolChoiceChatModel(
-                credential=DeepSeekCredential(api_key=api_key, base_url=resolved),
-                model=entry.model_name,
-                parameters=_parameters(DeepSeekToolChoiceChatModel, parameters),
-                stream=stream,
-                max_retries=max_retries,
-                formatter=DeepSeekMultiAgentFormatter(
-                    input_types=_formatter_types(DeepSeekChatModel, entry.model_name, declared)
-                ),
+        model = DeepSeekToolChoiceChatModel(
+            credential=DeepSeekCredential(api_key=api_key, base_url=resolved),
+            model=entry.model_name,
+            parameters=_parameters(DeepSeekToolChoiceChatModel, parameters),
+            stream=stream,
+            max_retries=max_retries,
+            formatter=DeepSeekMultiAgentFormatter(
+                input_types=_formatter_types(DeepSeekChatModel, entry.model_name, declared)
             ),
-            api_key_env=entry.api_key,
         )
-    if entry.provider == "dashscope":
-        credential = (
-            DashScopeCredential(api_key=api_key, base_url=resolved)
-            if resolved
-            else DashScopeCredential(api_key=api_key)
-        )
-        return CreatedModel(
-            model=DashScopeChatModel(
-                credential=credential,
-                model=entry.model_name,
-                parameters=_parameters(DashScopeChatModel, parameters),
-                stream=stream,
-                max_retries=max_retries,
-                formatter=DashScopeMultiAgentFormatter(
-                    input_types=_formatter_types(DashScopeChatModel, entry.model_name, declared)
-                ),
+    elif entry.provider == "dashscope":
+        model = DashScopeChatModel(
+            credential=DashScopeCredential(api_key=api_key, base_url=resolved),
+            model=entry.model_name,
+            parameters=_parameters(DashScopeChatModel, parameters),
+            stream=stream,
+            max_retries=max_retries,
+            formatter=DashScopeMultiAgentFormatter(
+                input_types=_formatter_types(DashScopeChatModel, entry.model_name, declared)
             ),
-            api_key_env=entry.api_key,
         )
-    if entry.provider == "openai":
-        if not resolved:
-            raise ValueError("openai 的 base_url 不能为空")
-        return CreatedModel(
-            model=OpenAIGatewayChatModel(
-                credential=OpenAICredential(api_key=api_key, base_url=resolved),
-                model=entry.model_name,
-                parameters=_parameters(OpenAIGatewayChatModel, parameters),
-                stream=stream,
-                max_retries=max_retries,
-                formatter=OpenAIGatewayFormatter(
-                    input_types=_formatter_types(OpenAIChatModel, entry.model_name, declared)
-                ),
+    elif entry.provider == "openai":
+        model = OpenAIGatewayChatModel(
+            credential=OpenAICredential(api_key=api_key, base_url=resolved),
+            model=entry.model_name,
+            parameters=_parameters(OpenAIGatewayChatModel, parameters),
+            stream=stream,
+            max_retries=max_retries,
+            formatter=OpenAIGatewayFormatter(
+                input_types=_formatter_types(OpenAIChatModel, entry.model_name, declared)
             ),
-            api_key_env=entry.api_key,
         )
-    raise ValueError(f"不支持的 provider {entry.provider!r}")
+    else:
+        raise ValueError(f"不支持的 provider {entry.provider!r}")
+    return CreatedModel(
+        model=_attach_ref(model, model_config_id, entry.provider),
+        api_key_env=entry.api_key,
+    )
 
 
 def build_model(spec: dict):
     kind = str(spec.get("model_kind") or "chat")
+    config_id = spec.get("model_config_id")
     if kind == "chat":
         return create_model(
             str(spec["provider"]),
@@ -282,6 +284,7 @@ def build_model(spec: dict):
             stream=bool(spec.get("stream", True)),
             input_types=spec.get("input_types"),
             parameters=spec.get("parameters"),
+            model_config_id=config_id,
         ).model
     if kind == "embedding":
         from ..knowledge.config import EmbeddingModelSpec
@@ -293,9 +296,10 @@ def build_model(spec: dict):
                 api_key=str(spec["api_key_env"]),
                 model_name=str(spec["model_name"]),
                 dimensions=int(spec.get("dimensions") or 1024),
+                base_url=str(spec.get("base_url") or ""),
             )
         )
-        return created.model
+        return _attach_ref(created.model, config_id, str(spec["provider"]), "dashscope_embedding")
     getter_name = _KIND_GETTER.get(kind)
     if getter_name is None:
         raise ValueError(f"不支持的模型类型 {kind!r}")
@@ -310,11 +314,18 @@ def build_model(spec: dict):
             "base_url": str(spec.get("base_url") or ""),
         }
     )
-    classes = list(getattr(credential, getter_name)() or [])
+    getter = getattr(credential, getter_name, None)
+    if getter is None:
+        raise ValueError(f"{spec['provider']} 不支持 {kind} 模型")
+    classes = list(getter() or [])
     if spec.get("model_class"):
         classes = [item for item in classes if getattr(item, "type", "") == spec["model_class"]]
     if not classes:
         raise ValueError(f"{kind} 没有可用实现")
     model_cls = classes[0]
-    parameters = model_cls.Parameters(**spec["parameters"]) if spec.get("parameters") else None
-    return model_cls(credential=credential, model=str(spec["model_name"]), parameters=parameters)
+    model = model_cls(
+        credential=credential,
+        model=str(spec["model_name"]),
+        parameters=_parameters(model_cls, spec.get("parameters")),
+    )
+    return _attach_ref(model, config_id, str(spec["provider"]))

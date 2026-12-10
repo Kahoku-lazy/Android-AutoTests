@@ -25,6 +25,7 @@ def build_agent_model(
     stream: bool = True,
     input_types: list[str] | None = None,
     parameters: dict | None = None,
+    model_config_id: int | None = None,
 ):
     if not provider or not api_key_env or not model_name:
         raise ValueError("新建 Agent 必须传入 provider、api_key_env、model_name")
@@ -38,6 +39,7 @@ def build_agent_model(
             "stream": stream,
             "input_types": input_types,
             "parameters": parameters,
+            "model_config_id": model_config_id,
         }
     )
 

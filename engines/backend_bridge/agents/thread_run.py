@@ -52,6 +52,7 @@ async def thread_agent(
         base_url=str(snapshot.get("base_url") or ""),
         input_types=[str(item) for item in snapshot.get("input_types") or []],
         parameters=dict(snapshot.get("parameters") or {}),
+        model_config_id=int(snapshot.get("model_config_id") or 0) or None,
         system_prompt=str(snapshot.get("system_prompt") or ""),
         tools=list(snapshot.get("tools") or []),
         skills=list(snapshot.get("skills") or []),

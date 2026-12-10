@@ -8,6 +8,8 @@ from typing import Final, Literal, Mapping
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from ..env import load_secret
+
 _HERE: Final[Path] = Path(__file__).resolve().parent
 INDEX_DIR: Final[Path] = _HERE / "index"
 ENV_PATH: Final[Path] = _HERE.parents[2] / ".env"
@@ -35,6 +37,7 @@ class EmbeddingModelSpec(BaseModel):
     api_key: Literal["DASHSCOPE_API_KEY"] = "DASHSCOPE_API_KEY"
     model_name: str = Field(min_length=1)
     dimensions: int = Field(default=1024, ge=1)
+    base_url: str = ""
 
 
 @dataclass(frozen=True)
@@ -94,9 +97,6 @@ def build_config(
         chunk_overlap=int(chunk_overlap),
         index_epoch=int(index_epoch),
     )
-
-
-from ..env import load_secret
 
 
 def _embedding_error(exc: ValidationError) -> str:

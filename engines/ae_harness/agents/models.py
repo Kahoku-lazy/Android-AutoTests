@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import os
-
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Literal
 
 from agentscope.credential import (
@@ -25,8 +22,9 @@ from agentscope.model import (
     OpenAIChatModel,
 )
 from agentscope.tool import ToolChoice
-from dotenv import dotenv_values
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from ..env import load_secret
 
 __all__ = [
     "ChatModel",
@@ -51,14 +49,6 @@ _KIND_GETTER = {
     "tts": "get_tts_model_classes",
     "asr": "get_asr_model_classes",
     "realtime": "get_realtime_model_classes",
-}
-
-_ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
-_ENV = dotenv_values(_ENV_PATH) if _ENV_PATH.exists() else {}
-
-_DEFAULT_BASE_URL = {
-    "deepseek": "https://api.deepseek.com",
-    "openai": "https://test-llm.lanjingerp.com/v1",
 }
 
 _API_KEY_ENV = {
@@ -186,10 +176,6 @@ class DeepSeekToolChoiceChatModel(ThinkingToolChoiceGuard, DeepSeekChatModel):
     pass
 
 
-def load_secret(name: str) -> str:
-    return str(_ENV.get(name) or os.environ.get(name, ""))
-
-
 def _input_types(model_cls: type, model_name: str) -> list[str]:
     try:
         cards = model_cls.list_models()
@@ -232,7 +218,7 @@ def create_model(
     if not api_key:
         raise ValueError(f"没有配置密钥 {entry.api_key}")
     declared = [str(item) for item in (input_types or []) if str(item).strip()]
-    resolved = entry.base_url or _DEFAULT_BASE_URL.get(entry.provider, "")
+    resolved = entry.base_url
     if entry.provider == "deepseek":
         return CreatedModel(
             model=DeepSeekToolChoiceChatModel(

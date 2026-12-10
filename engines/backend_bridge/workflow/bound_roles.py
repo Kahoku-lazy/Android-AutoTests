@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from engines.ae_harness.agents.creator import AgentBundle, create_agent
+from engines.ae_harness.agents.creator import (
+    AgentBundle,
+    build_agent_model,
+    create_agent,
+)
 from engines.ae_harness.middleware import ObservationMiddleware
 from engines.ae_harness.tools import build_adb_readonly_tools
 from engines.backend_bridge.agents.run_params import apply_run_params
@@ -52,15 +56,19 @@ async def build_bound_agent(
         if observer is not None
         else ObservationMiddleware(capture_messages=capture_messages)
     )
-    bundle = create_agent(
-        binding.run_name,
-        system_prompt=binding.system_prompt,
+    model = build_agent_model(
         provider=binding.provider,
         api_key_env=binding.api_key_env,
         model_name=binding.model_name,
         base_url=binding.base_url,
         input_types=list(binding.input_types),
         parameters=dict(binding.parameters or {}),
+    )
+    bundle = create_agent(
+        binding.run_name,
+        system_prompt=binding.system_prompt,
+        model=model,
+        api_key_env=binding.api_key_env,
         observers=[watcher, *list(controls or [])],
     )
     tools = (

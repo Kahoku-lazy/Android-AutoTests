@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from engines.ae_harness.agents.creator import AgentBundle, create_agent
+from engines.ae_harness.agents.creator import (
+    AgentBundle,
+    build_agent_model,
+    create_agent,
+)
 from engines.ae_harness.middleware import ObservationMiddleware
 from engines.ae_harness.tools import build_adb_tools
 
@@ -36,15 +40,19 @@ async def build_ui_executor(
         else ObservationMiddleware(capture_messages=capture_messages)
     )
     role = UI_EXECUTOR_ROLE
-    bundle = create_agent(
-        role.role_key,
-        system_prompt=system_prompt,
+    model = build_agent_model(
         provider=provider,
         api_key_env=api_key_env,
         model_name=model_name,
         base_url=base_url,
         input_types=input_types,
         parameters=parameters,
+    )
+    bundle = create_agent(
+        role.role_key,
+        system_prompt=system_prompt,
+        model=model,
+        api_key_env=api_key_env,
         observers=[watcher, *(controls or [])],
     )
     for tool in build_adb_tools(include_devices=False):

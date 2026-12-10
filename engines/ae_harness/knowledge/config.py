@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-import os
 import re
 
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 from typing import Final, Literal, Mapping
 
-from dotenv import dotenv_values
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 _HERE: Final[Path] = Path(__file__).resolve().parent
@@ -99,17 +96,7 @@ def build_config(
     )
 
 
-def load_secret(name: str, environ: Mapping[str, str] | None = None) -> str:
-    if environ is not None:
-        return str(environ.get(name) or "")
-    return str(_dotenv().get(name) or os.environ.get(name, ""))
-
-
-@lru_cache(maxsize=1)
-def _dotenv() -> dict[str, str]:
-    if not ENV_PATH.exists():
-        return {}
-    return {str(key): str(value or "") for key, value in dotenv_values(ENV_PATH).items()}
+from ..env import load_secret
 
 
 def _embedding_error(exc: ValidationError) -> str:

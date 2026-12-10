@@ -187,6 +187,10 @@ def _input_types(model_cls: type, model_name: str) -> list[str]:
     return []
 
 
+def _formatter_types(model_cls: type, model_name: str, declared: list[str]) -> list[str]:
+    return declared or _input_types(model_cls, model_name) or ["text/plain"]
+
+
 def create_model(
     provider: str,
     api_key_env: str,
@@ -195,6 +199,7 @@ def create_model(
     *,
     stream: bool = True,
     max_retries: int = 1,
+    input_types: list[str] | None = None,
 ) -> CreatedModel:
     entry = ChatModel.model_validate(
         {
@@ -207,6 +212,7 @@ def create_model(
     api_key = load_secret(entry.api_key)
     if not api_key:
         raise ValueError(f"没有配置密钥 {entry.api_key}")
+    declared = [str(item) for item in (input_types or []) if str(item).strip()]
     resolved = entry.base_url or _DEFAULT_BASE_URL.get(entry.provider, "")
     if entry.provider == "deepseek":
         return CreatedModel(
@@ -216,7 +222,7 @@ def create_model(
                 stream=stream,
                 max_retries=max_retries,
                 formatter=DeepSeekMultiAgentFormatter(
-                    input_types=_input_types(DeepSeekChatModel, entry.model_name) or ["text/plain"]
+                    input_types=_formatter_types(DeepSeekChatModel, entry.model_name, declared)
                 ),
             ),
             api_key_env=entry.api_key,
@@ -234,7 +240,7 @@ def create_model(
                 stream=stream,
                 max_retries=max_retries,
                 formatter=DashScopeMultiAgentFormatter(
-                    input_types=_input_types(DashScopeChatModel, entry.model_name) or ["text/plain"]
+                    input_types=_formatter_types(DashScopeChatModel, entry.model_name, declared)
                 ),
             ),
             api_key_env=entry.api_key,
@@ -249,7 +255,7 @@ def create_model(
                 stream=stream,
                 max_retries=max_retries,
                 formatter=OpenAIGatewayFormatter(
-                    input_types=_input_types(OpenAIChatModel, entry.model_name) or ["text/plain"]
+                    input_types=_formatter_types(OpenAIChatModel, entry.model_name, declared)
                 ),
             ),
             api_key_env=entry.api_key,

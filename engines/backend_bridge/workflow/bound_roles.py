@@ -20,6 +20,7 @@ class RoleBinding:
     api_key_env: str
     model_name: str
     base_url: str = ""
+    input_types: tuple[str, ...] = ()
     tools: tuple[dict, ...] = ()
 
 
@@ -57,6 +58,7 @@ async def build_bound_agent(
         api_key_env=binding.api_key_env,
         model_name=binding.model_name,
         base_url=binding.base_url,
+        input_types=list(binding.input_types),
         observers=[watcher, *list(controls or [])],
     )
     tools = (

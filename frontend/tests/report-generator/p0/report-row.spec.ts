@@ -3,7 +3,6 @@ import {
   formatReportTime,
   identitySub,
   identityTitle,
-  outcomeText,
   relationLabel,
   reportMoment,
   reportRowKey,
@@ -41,7 +40,6 @@ describe("[P0] report row identity", () => {
     expect(identityTitle(sopRow)).toBe("定时 · 共 2 条")
     expect(identitySub(sopRow)).toBe("H6810 全功能测试")
     expect(relationLabel(sopRow)).toBe("#173")
-    expect(outcomeText(sopRow)).toBe("H6810 · 3m12s")
     expect(reportMoment(sopRow)).toBe(sopRow.finished_at)
   })
 
@@ -53,7 +51,6 @@ describe("[P0] report row identity", () => {
     expect(identityTitle(agentRow)).toBe("涂鸦小助手")
     expect(identitySub(agentRow)).toBe("20261116_8PD")
     expect(relationLabel(agentRow)).toBe("53c17538d163aeb4")
-    expect(outcomeText(agentRow)).toBe("已完成回到桌面")
     expect(reportMoment(agentRow)).toBe(agentRow.created_at)
   })
 

@@ -20,13 +20,6 @@ export function relationLabel(row: ReportRow): string {
   return row.source === "sop" ? `#${row.task_id}` : row.thread_id
 }
 
-export function outcomeText(row: ReportRow): string {
-  if (row.source === "sop") {
-    return [row.device, row.duration].filter((part) => part && part !== "—").join(" · ")
-  }
-  return row.summary || "—"
-}
-
 export function reportMoment(row: ReportRow): string {
   return row.source === "sop" ? row.finished_at || row.started_at : row.created_at
 }

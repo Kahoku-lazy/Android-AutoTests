@@ -90,15 +90,6 @@
   font-size: var(--app-size-md);
 }
 
-.report-status-cell {
-  margin-right: var(--app-space-xs);
-}
-
-.report-outcome {
-  font-size: var(--app-size-md);
-  color: var(--app-text-secondary);
-}
-
 @media (max-width: 900px) {
   .kpi-row {
     grid-template-columns: repeat(1, minmax(0, 1fr));

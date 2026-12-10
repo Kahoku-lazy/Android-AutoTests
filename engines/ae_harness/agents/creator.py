@@ -7,7 +7,7 @@ from agentscope.tool import Toolkit
 
 from .models import build_model
 
-__all__ = ["AgentBundle", "create_agent"]
+__all__ = ["AgentBundle", "build_agent_model", "create_agent"]
 
 
 @dataclass(frozen=True)
@@ -16,9 +16,7 @@ class AgentBundle:
     api_key_env: str
 
 
-def create_agent(
-    name: str,
-    system_prompt: str,
+def build_agent_model(
     *,
     provider: str,
     api_key_env: str,
@@ -27,15 +25,10 @@ def create_agent(
     stream: bool = True,
     input_types: list[str] | None = None,
     parameters: dict | None = None,
-    observers: list | None = None,
-    skills_or_loaders: list | None = None,
-) -> AgentBundle:
+):
     if not provider or not api_key_env or not model_name:
         raise ValueError("新建 Agent 必须传入 provider、api_key_env、model_name")
-    text = system_prompt.strip()
-    if not text:
-        raise ValueError("system_prompt 不能为空")
-    model = build_model(
+    return build_model(
         {
             "model_kind": "chat",
             "provider": provider,
@@ -47,6 +40,20 @@ def create_agent(
             "parameters": parameters,
         }
     )
+
+
+def create_agent(
+    name: str,
+    system_prompt: str,
+    *,
+    model,
+    api_key_env: str,
+    observers: list | None = None,
+    skills_or_loaders: list | None = None,
+) -> AgentBundle:
+    text = system_prompt.strip()
+    if not text:
+        raise ValueError("system_prompt 不能为空")
     from ..middleware.usage_monitor import UsageMonitorMiddleware, usage_monitor_enabled
 
     middlewares = list(observers or [])

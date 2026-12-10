@@ -53,7 +53,12 @@ class ModelConfigSerializer(serializers.Serializer):
                 raise serializers.ValidationError("厂商与密钥环境变量不匹配")
         kind = attrs.get("model_kind") or getattr(existing, "model_kind", None) or "chat"
         if kind == "embedding":
-            if not (attrs.get("dimensions") or getattr(existing, "dimensions", None)):
+            dims = (
+                attrs["dimensions"]
+                if "dimensions" in attrs
+                else getattr(existing, "dimensions", None)
+            )
+            if not dims:
                 raise serializers.ValidationError("向量维度必须是正整数")
             attrs["base_url"] = ""
             attrs["voice"] = ""
@@ -71,7 +76,11 @@ class ModelConfigSerializer(serializers.Serializer):
             try:
                 attrs["parameters"] = validate_parameters(
                     provider,
-                    str(attrs.get("model_class") or getattr(existing, "model_class", "") or ""),
+                    str(
+                        attrs["model_class"]
+                        if "model_class" in attrs
+                        else (getattr(existing, "model_class", "") or "")
+                    ),
                     kind,
                     attrs["parameters"],
                 )
@@ -85,7 +94,11 @@ class ModelConfigSerializer(serializers.Serializer):
                 try:
                     attrs["parameters"] = validate_parameters(
                         str(provider),
-                        str(attrs.get("model_class") or getattr(existing, "model_class", "") or ""),
+                        str(
+                            attrs["model_class"]
+                            if "model_class" in attrs
+                            else (getattr(existing, "model_class", "") or "")
+                        ),
                         kind,
                         stored,
                     )

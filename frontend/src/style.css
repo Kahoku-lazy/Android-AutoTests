@@ -310,13 +310,13 @@ body {
 .el-dialog
   input:not(.el-input__inner):not(.el-checkbox__original):not(.el-radio__original):not(
     [type="file"]
-  ),
+  ):not([type="checkbox"]):not([type="radio"]),
 .el-dialog select,
 .el-dialog textarea:not(.el-textarea__inner),
 .el-drawer
   input:not(.el-input__inner):not(.el-checkbox__original):not(.el-radio__original):not(
     [type="file"]
-  ),
+  ):not([type="checkbox"]):not([type="radio"]),
 .el-drawer select,
 .el-drawer textarea:not(.el-textarea__inner) {
   min-height: var(--px-36);
@@ -328,10 +328,10 @@ body {
   font-size: var(--app-size-xs);
 }
 
-.el-dialog input:not(.el-input__inner):focus,
+.el-dialog input:not(.el-input__inner):not([type="checkbox"]):not([type="radio"]):focus,
 .el-dialog select:focus,
 .el-dialog textarea:not(.el-textarea__inner):focus,
-.el-drawer input:not(.el-input__inner):focus,
+.el-drawer input:not(.el-input__inner):not([type="checkbox"]):not([type="radio"]):focus,
 .el-drawer select:focus,
 .el-drawer textarea:not(.el-textarea__inner):focus {
   outline: none;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import {
   formatReportTime,
-  identitySub,
-  identityTitle,
+  assistantLabel,
+  caseLabel,
   relationLabel,
   reportMoment,
   reportRowKey,
@@ -36,26 +36,26 @@ const agentRow: AgentReportRow = {
 }
 
 describe("[P0] report row identity", () => {
-  it("sop row shows case label and task id", () => {
-    expect(identityTitle(sopRow)).toBe("定时 · 共 2 条")
-    expect(identitySub(sopRow)).toBe("H6810 全功能测试")
+  it("sop row splits assistant (workflow) and case name", () => {
+    expect(assistantLabel(sopRow)).toBe("H6810 全功能测试")
+    expect(caseLabel(sopRow)).toBe("定时 · 共 2 条")
     expect(relationLabel(sopRow)).toBe("#173")
     expect(reportMoment(sopRow)).toBe(sopRow.finished_at)
   })
 
-  it("sop row without case identity falls back to task title", () => {
-    expect(identityTitle({ ...sopRow, case_label: "" })).toBe("H6810 全功能测试")
+  it("sop row without case name falls back to task id", () => {
+    expect(caseLabel({ ...sopRow, case_label: "" })).toBe("#173")
   })
 
-  it("agent row shows assistant name and id", () => {
-    expect(identityTitle(agentRow)).toBe("涂鸦小助手")
-    expect(identitySub(agentRow)).toBe("20261116_8PD")
+  it("agent row splits assistant name and assistant id", () => {
+    expect(assistantLabel(agentRow)).toBe("涂鸦小助手")
+    expect(caseLabel(agentRow)).toBe("20261116_8PD")
     expect(relationLabel(agentRow)).toBe("53c17538d163aeb4")
     expect(reportMoment(agentRow)).toBe(agentRow.created_at)
   })
 
   it("deleted assistant card falls back to id", () => {
-    expect(identityTitle({ ...agentRow, assistant_name: "" })).toBe("20261116_8PD")
+    expect(assistantLabel({ ...agentRow, assistant_name: "" })).toBe("20261116_8PD")
   })
 
   it("row keys never collide across sources", () => {

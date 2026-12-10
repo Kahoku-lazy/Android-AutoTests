@@ -7,13 +7,17 @@ export function reportRowKey(row: ReportRow): string {
     : `agent:${row.thread_id}:${row.report_id}`
 }
 
-export function identityTitle(row: ReportRow): string {
-  if (row.source === "sop") return row.case_label || row.task_title || "—"
-  return row.assistant_name || row.assistant_id || "—"
+export function assistantLabel(row: ReportRow): string {
+  return row.source === "sop"
+    ? row.task_title || "—"
+    : row.assistant_name || row.assistant_id || "—"
 }
 
-export function identitySub(row: ReportRow): string {
-  return row.source === "sop" ? row.task_title : row.assistant_id
+export function caseLabel(row: ReportRow): string {
+  if (row.source === "sop") {
+    return row.case_label || (row.task_id ? `#${row.task_id}` : "—")
+  }
+  return row.assistant_id || "—"
 }
 
 export function relationLabel(row: ReportRow): string {

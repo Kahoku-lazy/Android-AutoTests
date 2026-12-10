@@ -33,17 +33,14 @@ def create_embedding_model(
         raise ValueError(f"没有配置向量模型密钥 {spec.api_key}")
     return CreatedEmbedding(
         model=DashScopeEmbeddingModel(
-            credential=DashScopeCredential(api_key=api_key),
+            credential=(
+                DashScopeCredential(api_key=api_key, base_url=spec.base_url)
+                if spec.base_url
+                else DashScopeCredential(api_key=api_key)
+            ),
             model=spec.model_name,
             dimensions=spec.dimensions,
         ),
         api_key_env=spec.api_key,
         dimensions=spec.dimensions,
     )
-
-
-if __name__ == "__main__":
-    from .config import EmbeddingModelSpec
-
-    spec = EmbeddingModelSpec(provider="dashscope", model_name="text-embedding-v4", dimensions=1024)
-    print(create_embedding_model(spec).api_key_env)  # noqa: T201

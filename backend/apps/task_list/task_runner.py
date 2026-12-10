@@ -146,6 +146,9 @@ def _binding(side: dict):
         api_key_env=side["api_key_env"],
         model_name=side["model_name"],
         base_url=side.get("base_url") or "",
+        input_types=tuple(side.get("input_types") or ()),
+        parameters=dict(side.get("parameters") or {}),
+        model_config_id=side.get("model_config_id"),
         tools=tuple(side.get("tools") or []),
     )
 

@@ -26,8 +26,12 @@ def find_by_api_key_env(api_key_env: str) -> AIModelConfig | None:
 def prepare_model_config(data: dict) -> dict:
     return {
         "provider": data["provider"],
-        "api_protocol": data.get("api_protocol") or "",
+        "model_class": data.get("model_class") or "",
         "model_kind": data.get("model_kind") or "chat",
+        "parameters": data.get("parameters") or {},
+        "input_types": data.get("input_types"),
+        "context_size": data.get("context_size"),
+        "enabled": data.get("enabled", True),
         "voice": data.get("voice") or "",
         "api_key_env": data["api_key_env"],
         "base_url": data.get("base_url") or "",

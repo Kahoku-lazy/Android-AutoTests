@@ -61,6 +61,8 @@ def _require_chat_model(model_config_id: int | None) -> None:
         config = model_config_api.get_model_config(int(model_config_id))
     except LookupError as exc:
         raise AssistantRoleMissingError("模型配置不存在") from exc
+    if not config.enabled:
+        raise ValueError("模型配置已停用")
     if config.model_kind != "chat":
         raise ValueError("助手只能绑定聊天模型")
 

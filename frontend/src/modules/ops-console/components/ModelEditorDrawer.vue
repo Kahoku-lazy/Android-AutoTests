@@ -4,7 +4,7 @@ import { ElMessage } from "element-plus"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import DetailDrawer from "@/shared/components/patterns/DetailDrawer.vue"
 import { formatApiError } from "@/shared/api-client"
-import { createModelConfig, updateModelConfig } from "../api"
+import { createModelConfig, probeModelImage, updateModelConfig } from "../api"
 import {
   defaultProviderForKind,
   keyForProvider,
@@ -12,12 +12,12 @@ import {
   OPS_DEFAULT_MODEL_KIND,
   OPS_MODEL_KIND_OPTIONS,
   OPS_OMNI_VOICES,
-  OPS_PROTOCOL_OPTIONS,
   OPS_TTS_VOICES,
   providersForKind,
 } from "../constants"
-import type { OpsModelConfig, OpsModelConfigInput } from "../types"
+import type { OpsModelConfig, OpsModelConfigInput, OpsModelKind } from "../types"
 import { useModelNameDraft } from "../composables/useModelNameDraft"
+import ModelParamsPanel from "./ModelParamsPanel.vue"
 
 const props = defineProps<{ modelValue: boolean; config: OpsModelConfig | null }>()
 
@@ -40,8 +40,9 @@ function blankForm(): OpsModelConfigInput {
   const provider = defaultProviderForKind(OPS_DEFAULT_MODEL_KIND)
   return {
     provider,
-    api_protocol: "deepseek",
     model_kind: OPS_DEFAULT_MODEL_KIND,
+    parameters: {},
+    input_types: null,
     voice: "",
     dimensions: null,
     api_key_env: keyForProvider(provider),
@@ -52,6 +53,28 @@ function blankForm(): OpsModelConfigInput {
 
 const form = ref<OpsModelConfigInput>(blankForm())
 const providerOptions = computed(() => providersForKind(form.value.model_kind))
+
+const probing = ref(false)
+
+async function probeImage(): Promise<void> {
+  const targetId = editingId.value
+  if (targetId == null) {
+    ElMessage.warning("先保存模型再探测")
+    return
+  }
+  probing.value = true
+  try {
+    const { data } = await probeModelImage(targetId)
+    if (editingId.value !== targetId || !open.value) return
+    if (!data.status || !data.data) throw data
+    form.value.input_types = data.data.input_types
+    ElMessage.success("端点支持图片，已回填能力")
+  } catch (e) {
+    ElMessage.error(formatApiError(e as never, "探测失败，该端点可能不支持图片"))
+  } finally {
+    probing.value = false
+  }
+}
 
 const {
   rows: nameRows,
@@ -71,15 +94,20 @@ watch(
   (provider) => {
     const key = keyForProvider(provider)
     if (key) form.value.api_key_env = key
+    if (provider !== "dashscope" && form.value.parameters?.top_k !== undefined) {
+      const next = { ...(form.value.parameters || {}) }
+      delete next.top_k
+      form.value.parameters = next
+    }
   },
 )
 
-watch(
-  () => form.value.model_kind,
-  (kind) => {
-    form.value.provider = normalizeProvider(kind, form.value.provider)
-  },
-)
+function onKindChange(kind: OpsModelKind): void {
+  form.value.model_kind = kind
+  form.value.provider = normalizeProvider(kind, form.value.provider)
+  form.value.parameters = {}
+  form.value.input_types = null
+}
 
 function reset(): void {
   const row = props.config
@@ -93,8 +121,9 @@ function reset(): void {
   const provider = normalizeProvider(kind, row.provider)
   form.value = {
     provider,
-    api_protocol: row.api_protocol || "openai",
     model_kind: kind,
+    parameters: { ...(row.parameters || {}) },
+    input_types: row.input_types ?? null,
     voice: row.voice || "",
     dimensions: row.dimensions ?? null,
     api_key_env: keyForProvider(provider),
@@ -123,6 +152,7 @@ async function save(): Promise<void> {
   if (
     form.value.model_kind !== "tts" &&
     form.value.model_kind !== "embedding" &&
+    form.value.model_kind !== "asr" &&
     !validApiUrl(form.value.base_url)
   ) {
     ElMessage.error(
@@ -175,7 +205,7 @@ async function save(): Promise<void> {
         <div class="sketch-form">
           <label class="sketch-field">
             <span class="sketch-field__label">模型类型</span>
-            <el-select v-model="form.model_kind">
+            <el-select :model-value="form.model_kind" @update:model-value="onKindChange">
               <el-option
                 v-for="item in OPS_MODEL_KIND_OPTIONS"
                 :key="item.value"
@@ -199,17 +229,6 @@ async function save(): Promise<void> {
                 />
               </el-select>
             </label>
-            <label class="sketch-field">
-              <span class="sketch-field__label">API 协议</span>
-              <el-select v-model="form.api_protocol">
-                <el-option
-                  v-for="item in OPS_PROTOCOL_OPTIONS"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </label>
           </div>
 
           <label class="sketch-field">
@@ -218,7 +237,11 @@ async function save(): Promise<void> {
           </label>
 
           <label
-            v-if="form.model_kind !== 'tts' && form.model_kind !== 'embedding'"
+            v-if="
+              form.model_kind !== 'tts' &&
+              form.model_kind !== 'embedding' &&
+              form.model_kind !== 'asr'
+            "
             class="sketch-field"
           >
             <span class="sketch-field__label">API 地址</span>
@@ -270,7 +293,7 @@ async function save(): Promise<void> {
               <span class="sketch-field__label">向量维度</span>
               <el-input v-model.number="form.dimensions" placeholder="例如 1024" />
             </label>
-            <label v-else class="sketch-field">
+            <label v-else-if="form.model_kind !== 'asr'" class="sketch-field">
               <span class="sketch-field__label">音色</span>
               <el-select v-model="form.voice" filterable allow-create placeholder="选择或手填音色">
                 <el-option
@@ -281,7 +304,20 @@ async function save(): Promise<void> {
                 />
               </el-select>
             </label>
+            <p v-else class="sketch-names__hint">语音识别不需要音色与 API 地址</p>
           </template>
+
+          <ModelParamsPanel
+            :model-kind="form.model_kind"
+            :provider="form.provider"
+            :parameters="form.parameters || {}"
+            :input-types="form.input_types ?? null"
+            :probing="probing"
+            :editing-id="editingId"
+            @update:parameters="(value) => (form.parameters = value)"
+            @update:input-types="(value) => (form.input_types = value)"
+            @probe="probeImage"
+          />
         </div>
       </div>
     </div>

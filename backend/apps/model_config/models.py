@@ -15,8 +15,12 @@ class AIModelConfig(models.Model):
 
     provider = models.CharField(max_length=32, choices=PROVIDER_CHOICES)
     api_key_env = models.CharField(max_length=64, choices=API_KEY_CHOICES)
-    api_protocol = models.CharField(max_length=32, default="", blank=True)
+    model_class = models.CharField(max_length=40, default="", blank=True)
     model_kind = models.CharField(max_length=32, default="chat", blank=True)
+    parameters = models.JSONField(default=dict, blank=True)
+    input_types = models.JSONField(null=True, blank=True)
+    context_size = models.PositiveIntegerField(null=True, blank=True)
+    enabled = models.BooleanField(default=True)
     voice = models.CharField(max_length=64, default="", blank=True)
     dimensions = models.PositiveIntegerField(null=True, blank=True)
     base_url = models.CharField(max_length=500, default="", blank=True)

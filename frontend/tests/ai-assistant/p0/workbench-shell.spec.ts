@@ -37,7 +37,6 @@ function card() {
     api_key_env: "DEEPSEEK_API_KEY",
     model_name: "deepseek-flash",
     base_url: "",
-    api_protocol: "openai",
     system_prompt: "提示词",
     agent_kind: "executor" as const,
     tools: [],

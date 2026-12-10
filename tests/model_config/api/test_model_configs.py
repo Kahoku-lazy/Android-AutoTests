@@ -35,7 +35,6 @@ def call(db):
 def _tts_payload(**overrides):
     payload = {
         "provider": "dashscope",
-        "api_protocol": "dashscope",
         "model_kind": "tts",
         "api_key_env": "DASHSCOPE_API_KEY",
         "base_url": "",
@@ -61,7 +60,6 @@ def test_chat_config_still_rejects_blank_base_url(call):
         "post",
         {
             "provider": "deepseek",
-            "api_protocol": "deepseek",
             "model_kind": "chat",
             "api_key_env": "DEEPSEEK_API_KEY",
             "base_url": "",
@@ -95,3 +93,25 @@ def test_tts_config_can_be_saved_again_without_base_url(call):
     assert config.model_name == "qwen3-tts-flash-2"
     assert config.voice == "Serena"
     assert config.base_url == ""
+
+
+def test_patch_rejects_unsupported_parameter(call):
+    created = call(
+        "post",
+        {
+            "provider": "deepseek",
+            "model_kind": "chat",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "base_url": "https://api.deepseek.com",
+            "model_name": "deepseek-flash",
+            "parameters": {"temperature": 0.2},
+        },
+    )
+    assert created.status_code == 201
+    pk = created.data["id"]
+
+    response = call("patch", {"parameters": {"top_k": 3}}, pk=pk)
+
+    assert response.status_code == 400
+    assert "top_k" in str(response.data)
+    assert AIModelConfig.objects.get(pk=pk).parameters == {"temperature": 0.2}

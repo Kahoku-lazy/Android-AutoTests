@@ -63,7 +63,6 @@ def test_non_operator_cannot_list_or_write_models():
         "/api/model-configs/",
         {
             "provider": "deepseek",
-            "api_protocol": "deepseek",
             "api_key_env": "DEEPSEEK_API_KEY",
             "model_name": "should-not-create",
             "base_url": "https://api.example.test",
@@ -144,7 +143,6 @@ def test_duplicate_model_is_rejected():
     _config("duplicate-catalog")
     payload = {
         "provider": "deepseek",
-        "api_protocol": "deepseek",
         "api_key_env": "DEEPSEEK_API_KEY",
         "model_name": "duplicate-catalog",
         "base_url": "https://api.example.test",
@@ -209,7 +207,6 @@ def test_discover_returns_models_without_secret(monkeypatch):
     )
     payload = {
         "provider": "deepseek",
-        "api_protocol": "deepseek",
         "api_key_env": "DEEPSEEK_API_KEY",
         "base_url": "https://api.deepseek.com",
     }

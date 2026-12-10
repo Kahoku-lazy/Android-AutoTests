@@ -22,6 +22,10 @@ RESULT_STATUS_MAP = {
 
 CANCEL_RELEASE_SECONDS = 60
 
+REPORT_DOCUMENT_SUFFIX = ".report.json"
+
+REPORT_LEGACY_SUFFIX = ".html"
+
 _workers: dict[int, threading.Thread] = {}
 _release_timers: dict[int, threading.Timer] = {}
 _heartbeat_timers: dict[int, threading.Timer] = {}
@@ -104,6 +108,21 @@ def _record_task_usages(usages: list, task_id: int, model: str = "") -> None:
         backend_log.exception("usage ledger write failed task=%s", task_id)
 
 
+def _report_artifact(run_dir: Path, name: str) -> Path | None:
+    stem = str(name or "")
+    for suffix in (REPORT_DOCUMENT_SUFFIX, REPORT_LEGACY_SUFFIX):
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)]
+            break
+    if not stem:
+        return None
+    for suffix in (REPORT_DOCUMENT_SUFFIX, REPORT_LEGACY_SUFFIX):
+        candidate = run_dir / f"{stem}{suffix}"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _report_locator(report_path) -> dict:
     from engines.backend_bridge.reports import REPORT_ROOT
 
@@ -114,13 +133,17 @@ def _report_locator(report_path) -> dict:
         parts = path.relative_to(REPORT_ROOT).parts
     except ValueError:
         return {"report_path": path.as_posix()}
+    run = parts[0] if parts else ""
+    name = parts[-1] if parts else ""
+    artifact = _report_artifact(REPORT_ROOT / run, name) if run and len(parts) > 1 else None
+    target = artifact or path
     return {
-        "report_run": parts[0] if parts else "",
-        "report_name": parts[-1] if parts else "",
-        "report_path": path.as_posix(),
-        "view_kind": ("document" if str(parts[-1]).endswith(".report.json") else "legacy_html")
-        if parts
-        else "legacy_html",
+        "report_run": run,
+        "report_name": target.name,
+        "report_path": target.as_posix(),
+        "view_kind": (
+            "document" if target.name.endswith(REPORT_DOCUMENT_SUFFIX) else "legacy_html"
+        ),
     }
 
 

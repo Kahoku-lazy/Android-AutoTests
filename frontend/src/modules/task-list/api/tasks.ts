@@ -47,7 +47,7 @@ export async function runSopWorkflow(payload: {
   caseIds?: string[]
   serial?: string
   material?: File | null
-}): Promise<{ id: number; status: string }> {
+}): Promise<{ id: number; status: string; task_ids?: number[] }> {
   const body = new FormData()
   body.set("title", payload.title)
   body.set("workflow_id", String(payload.workflowId))
@@ -57,7 +57,7 @@ export async function runSopWorkflow(payload: {
   if (payload.material) body.set("material", payload.material)
   const { data } = await djangoClient.post<{
     status?: boolean
-    data?: { id: number; status: string }
+    data?: { id: number; status: string; task_ids?: number[] }
     message?: string
   }>("/tasks/submit/", body, { headers: { "Content-Type": "multipart/form-data" } })
   if (!data.data) throw data

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router"
+import { ElMessage } from "element-plus"
 import CasePicker from "./CasePicker.vue"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 import { formatApiError } from "@/shared/api-client"
@@ -153,6 +154,10 @@ async function run(): Promise<void> {
       serial: serial.value.trim(),
       material: isUi.value ? null : material.value,
     })
+    const createdCount = created.task_ids?.length || 1
+    if (createdCount > 1) {
+      ElMessage.success(`已创建 ${createdCount} 个任务，按勾选顺序排队执行`)
+    }
     emit("submitted", created.id)
     close()
   } catch (e) {
@@ -241,7 +246,7 @@ async function run(): Promise<void> {
               </p>
               <p v-else class="task-create__summary-list">还没有勾选用例</p>
               <p class="task-create__summary-note">
-                所选用例按步骤编译成一份里程碑，作为任务配置随任务提交。
+                每条勾选的用例各自成一个任务，按勾选顺序在同一设备上排队执行。
               </p>
             </div>
           </aside>

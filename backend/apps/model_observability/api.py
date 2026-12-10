@@ -25,6 +25,7 @@ def record_model_call(payload: dict) -> ModelCallRecord:
             "cache_input_tokens": int(payload.get("cache_input_tokens") or 0),
             "cache_creation_input_tokens": int(payload.get("cache_creation_input_tokens") or 0),
             "input_modalities": dict(payload.get("input_modalities") or {}),
+            "image_degraded": bool(payload.get("image_degraded")),
             "session_id": str(payload.get("session_id") or "")[:64],
             "error": str(payload.get("error") or "")[:200],
         },

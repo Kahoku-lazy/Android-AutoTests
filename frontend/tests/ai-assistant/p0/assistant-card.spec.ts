@@ -17,7 +17,6 @@ const card: Card = {
   api_key_env: "DEEPSEEK_API_KEY",
   model_name: "deepseek-flash",
   base_url: "https://api.deepseek.com",
-  api_protocol: "deepseek",
   system_prompt: "",
   agent_kind: "executor",
   tools: [],

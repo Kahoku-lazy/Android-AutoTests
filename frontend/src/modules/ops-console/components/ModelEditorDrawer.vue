@@ -12,7 +12,6 @@ import {
   OPS_DEFAULT_MODEL_KIND,
   OPS_MODEL_KIND_OPTIONS,
   OPS_OMNI_VOICES,
-  OPS_PROTOCOL_OPTIONS,
   OPS_TTS_VOICES,
   providersForKind,
 } from "../constants"
@@ -40,7 +39,6 @@ function blankForm(): OpsModelConfigInput {
   const provider = defaultProviderForKind(OPS_DEFAULT_MODEL_KIND)
   return {
     provider,
-    api_protocol: "deepseek",
     model_kind: OPS_DEFAULT_MODEL_KIND,
     voice: "",
     dimensions: null,
@@ -93,7 +91,6 @@ function reset(): void {
   const provider = normalizeProvider(kind, row.provider)
   form.value = {
     provider,
-    api_protocol: row.api_protocol || "openai",
     model_kind: kind,
     voice: row.voice || "",
     dimensions: row.dimensions ?? null,
@@ -193,17 +190,6 @@ async function save(): Promise<void> {
               <el-select v-model="form.provider">
                 <el-option
                   v-for="item in providerOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </label>
-            <label class="sketch-field">
-              <span class="sketch-field__label">API 协议</span>
-              <el-select v-model="form.api_protocol">
-                <el-option
-                  v-for="item in OPS_PROTOCOL_OPTIONS"
                   :key="item.value"
                   :label="item.label"
                   :value="item.value"

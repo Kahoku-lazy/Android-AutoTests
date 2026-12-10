@@ -14,6 +14,10 @@ from backend.apps.ai_assistant.models import (
     AISopWorkflow,
     AssistantRelease,
 )
+from backend.apps.ai_assistant.services.sop_workflows import (
+    WorkflowBindingError,
+    WorkflowRoleMissingError,
+)
 from backend.apps.model_config.models import AIModelConfig
 from backend.apps.task_list import api as task_api
 from backend.apps.task_list import task_runner
@@ -130,7 +134,7 @@ def test_published_workflow_task_resolves_run_binding():
     stored = release.payload
     assert stored["executor"]["assistant_id"] == executor.assistant_id
     assert stored["executor"]["run_name"] == "执行名片"
-    assert stored["executor"]["base_url"] == "https://api.example.com/v1"
+    assert "base_url" not in stored["executor"]
     assert stored["verifier"]["run_name"] == "验收名片"
 
     response = _submit(user, workflow)
@@ -327,3 +331,42 @@ def test_legacy_team_release_falls_back_to_live_binding():
 
     release.refresh_from_db()
     assert release.payload == legacy
+
+
+def test_workflow_resolution_reads_live_model_config():
+    config = _config()
+    executor = _card(config, "live-exec", "执行名片")
+    verifier = _card(config, "live-verif", "验收名片", kind="verifier")
+    workflow = _workflow(executor, verifier)
+
+    assistant_api.publish_workflow(workflow)
+    stored = AssistantRelease.objects.get(target_kind="workflow", target_id=str(workflow.id))
+    assert "base_url" not in stored.payload["executor"]
+    assert "model_name" not in stored.payload["verifier"]
+
+    config.base_url = "https://changed.example.com/v2"
+    config.save(update_fields=["base_url"])
+
+    resolved = assistant_api.resolve_sop_workflow(workflow.id)
+    assert resolved["executor"]["base_url"] == "https://changed.example.com/v2"
+    assert resolved["verifier"]["base_url"] == "https://changed.example.com/v2"
+
+
+def test_workflow_resolution_rejects_unusable_model_config():
+    config = _config()
+    executor = _card(config, "bad-exec", "执行名片")
+    verifier = _card(config, "bad-verif", "验收名片", kind="verifier")
+    workflow = _workflow(executor, verifier)
+    assistant_api.publish_workflow(workflow)
+
+    executor.model_config = None
+    executor.save(update_fields=["model_config"])
+    with pytest.raises(WorkflowRoleMissingError):
+        assistant_api.resolve_sop_workflow(workflow.id)
+
+    executor.model_config = config
+    executor.save(update_fields=["model_config"])
+    config.model_kind = "embedding"
+    config.save(update_fields=["model_kind"])
+    with pytest.raises(WorkflowBindingError):
+        assistant_api.resolve_sop_workflow(workflow.id)

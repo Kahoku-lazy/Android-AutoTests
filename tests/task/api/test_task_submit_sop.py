@@ -185,6 +185,99 @@ def test_platform_cases_compile_subject_from_action(admin_user):
     assert "断言：停在详情页" in steps[0]["description"]
 
 
+def test_platform_cases_create_one_queued_task_each(admin_user, monkeypatch):
+    from backend.apps.case_manager.models import (
+        LIBRARY_AUTOMATION,
+        AutomationCase,
+        AutomationStep,
+        CaseProject,
+    )
+
+    project = CaseProject.objects.create(
+        name="灯光项目", library_kind=LIBRARY_AUTOMATION, created_by=str(admin_user.id)
+    )
+    cases = []
+    for index, (case_id, title, action) in enumerate(
+        [("case-login", "用户登录", "进入登录页"), ("case-logout", "用户登出", "点退出登录")],
+        start=1,
+    ):
+        case = AutomationCase.objects.create(
+            id=case_id,
+            project=project,
+            title=title,
+            business_type="lighting",
+            created_by=str(admin_user.id),
+        )
+        AutomationStep.objects.create(
+            case=case, sort_order=1, action=action, assertion=f"{title}完成"
+        )
+        cases.append(case)
+
+    dispatched: list[str] = []
+    monkeypatch.setattr(api, "dispatch_device", lambda serial: dispatched.append(serial))
+
+    response = _submit(
+        admin_user,
+        data={
+            "title": "UI执行",
+            "workflow_id": 7,
+            "device_serial": "R5CT62RH88F",
+            "case_source": "platform",
+            "case_ids": json.dumps(["case-login", "case-logout"]),
+        },
+    )
+
+    assert response.status_code == 200
+    task_ids = response.data["task_ids"]
+    assert len(task_ids) == 2
+    assert response.data["id"] == task_ids[0]
+    assert task_ids == sorted(task_ids)
+
+    for task_id, case in zip(task_ids, cases, strict=True):
+        task = Task.objects.get(id=task_id)
+        assert [row["id"] for row in task.case_identity["rows"]] == [case.id]
+        assert [row["title"] for row in task.case_identity["rows"]] == [case.title]
+        steps = yaml.safe_load(task.file_attachments.get(kind="config").body)["steps"]
+        assert [step["subject"] for step in steps] == [case.steps.first().action]
+
+    assert dispatched == ["R5CT62RH88F"]
+
+
+def test_platform_cases_reject_whole_batch_without_creating_tasks(admin_user):
+    from backend.apps.case_manager.models import (
+        LIBRARY_AUTOMATION,
+        AutomationCase,
+        AutomationStep,
+        CaseProject,
+    )
+
+    project = CaseProject.objects.create(
+        name="灯光项目", library_kind=LIBRARY_AUTOMATION, created_by=str(admin_user.id)
+    )
+    case = AutomationCase.objects.create(
+        id="case-ok",
+        project=project,
+        title="用户登录",
+        business_type="lighting",
+        created_by=str(admin_user.id),
+    )
+    AutomationStep.objects.create(case=case, sort_order=1, action="进入登录页", assertion="已登录")
+
+    response = _submit(
+        admin_user,
+        data={
+            "title": "UI执行",
+            "workflow_id": 7,
+            "device_serial": "R5CT62RH88F",
+            "case_source": "platform",
+            "case_ids": json.dumps(["case-ok", "missing-case"]),
+        },
+    )
+
+    assert response.status_code == 400
+    assert Task.objects.count() == 0
+
+
 def test_release_version_is_recorded_only_for_sop(admin_user, monkeypatch):
     from backend.apps.ai_assistant.models import AssistantRelease
 

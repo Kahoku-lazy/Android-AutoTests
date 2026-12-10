@@ -2,11 +2,12 @@
 
 - [x] 1.1 `model_config/models.py` 加 `model_class / parameters / input_types / context_size / enabled`，`model_kind` 增 `asr`，删 `api_protocol`；验证：迁移 `0002_model_params_and_capability` 生成，`makemigrations --check` 通过
 - [x] 1.2 序列化器与 `api.py` DTO/写入白名单同步，`parameters` 按族校验（`services/params.py`）；验证：`tests/model_config` 与相关套件 166 passed
-- [ ] 1.3 前端抽屉加参数区与能力三态（类型与 `asr` 选项已加、`api_protocol` 已移除；参数表单与三态开关待做）
+- [x] 1.3 前端抽屉加参数区与能力三态：类型加 `asr`、移除 `api_protocol`；新增「参数」区（温度 / top_p / max_tokens / top_k / 思考模式）与「能力」区（自动 / 支持 / 纯文本 + 探测按钮），并抽成 `ModelParamsPanel.vue` 保持抽屉 <500 行；验证：`npx vitest run tests/ops-console` 13 passed、`vue-tsc` 通过、文件体积门禁通过
 
 ## 2. 统一创建入口
 
-- [ ] 2.1 `build_model(spec)` 四族同构（未做：当前仍是 `create_model` 三分支）
+- [x] 2.0（先落的能力）`create_model` 接收 `parameters`，按 provider 构造官方 `Parameters` 传入模型实例；运行时把配置里的 `parameters` 经快照 / 工作流解析 / 绑定带到装配层；验证：实例属性 `parameters.temperature == 0.3` 实测通过，167 个后端用例通过
+- [ ] 2.1 `build_model(spec)` 四族同构（未做：仍是 `create_model` 三分支）
 - [ ] 2.2 `create_agent` 改收模型实例（未做）
 - [ ] 2.3 删除 `_DEFAULT_BASE_URL` / 重复 `load_secret` / `__main__` 演示（未做）
 

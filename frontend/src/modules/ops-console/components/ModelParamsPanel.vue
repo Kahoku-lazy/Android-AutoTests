@@ -32,6 +32,8 @@ function setParam(key: string, value: unknown): void {
   emit("update:parameters", next)
 }
 
+const isChat = computed(() => props.modelKind === "chat")
+
 const thinkingEnabled = computed(() => props.parameters?.thinking_enable === true)
 
 function setThinking(value: boolean): void {
@@ -65,8 +67,8 @@ const PARAM_FIELDS = [
 </script>
 
 <template>
-  <div v-if="modelKind === 'chat'" class="ops-sec">参数</div>
-  <div v-if="modelKind === 'chat'" class="ops-field-grid">
+  <div v-if="isChat" class="ops-sec">参数</div>
+  <div v-if="isChat" class="ops-field-grid">
     <label
       v-for="field in PARAM_FIELDS"
       v-show="field.key !== 'top_k' || provider === 'dashscope'"
@@ -85,13 +87,13 @@ const PARAM_FIELDS = [
       />
     </label>
   </div>
-  <label v-if="modelKind === 'chat'" class="sketch-field">
+  <label v-if="isChat" class="sketch-field">
     <span class="sketch-field__label">思考模式</span>
     <el-switch :model-value="thinkingEnabled" @update:model-value="setThinking" />
   </label>
 
-  <div v-if="modelKind === 'chat'" class="ops-sec">能力</div>
-  <div v-if="modelKind === 'chat'" class="ops-field-grid">
+  <div v-if="isChat" class="ops-sec">能力</div>
+  <div v-if="isChat" class="ops-field-grid">
     <label class="sketch-field">
       <span class="sketch-field__label">图片能力</span>
       <el-select v-model="imageCapability">

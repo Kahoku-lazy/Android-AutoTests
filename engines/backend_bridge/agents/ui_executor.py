@@ -30,6 +30,7 @@ async def build_ui_executor(
     base_url: str = "",
     input_types: list[str] | None = None,
     parameters: dict | None = None,
+    model_config_id: int | None = None,
     observer: ObservationMiddleware | None = None,
     controls: list | None = None,
     capture_messages: bool = False,
@@ -47,6 +48,7 @@ async def build_ui_executor(
         base_url=base_url,
         input_types=input_types,
         parameters=parameters,
+        model_config_id=model_config_id,
     )
     bundle = create_agent(
         role.role_key,

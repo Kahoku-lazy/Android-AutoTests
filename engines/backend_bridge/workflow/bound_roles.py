@@ -26,6 +26,7 @@ class RoleBinding:
     base_url: str = ""
     input_types: tuple[str, ...] = ()
     parameters: dict | None = None
+    model_config_id: int | None = None
     tools: tuple[dict, ...] = ()
 
 
@@ -63,6 +64,7 @@ async def build_bound_agent(
         base_url=binding.base_url,
         input_types=list(binding.input_types),
         parameters=dict(binding.parameters or {}),
+        model_config_id=binding.model_config_id,
     )
     bundle = create_agent(
         binding.run_name,

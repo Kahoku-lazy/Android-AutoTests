@@ -17,3 +17,18 @@ export function formatTaskCreator(name?: string): string {
   const text = (name || "").trim()
   return text || "—"
 }
+
+export function taskCreatedDate(value?: string): string {
+  return _splitCreated(value).date
+}
+
+export function taskCreatedTime(value?: string): string {
+  return _splitCreated(value).time
+}
+
+function _splitCreated(value?: string): { date: string; time: string } {
+  const text = (value || "").trim()
+  if (!text) return { date: "—", time: "" }
+  const [date = "", clock = ""] = text.split(/\s+/, 2)
+  return { date: date || "—", time: clock.split(".")[0] }
+}

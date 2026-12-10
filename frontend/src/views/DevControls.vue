@@ -73,6 +73,8 @@ function noop(): void {}
         <h3>按键 / Key</h3>
         <div class="row">
           <button type="button" class="control-key">普通</button>
+          <button type="button" class="control-key control-key--primary">主操作</button>
+          <button type="button" class="control-key control-key--success">成功</button>
           <button type="button" class="control-key control-key--danger">危险</button>
           <button type="button" class="control-key control-key--sm">小号</button>
           <button type="button" class="control-key control-key--lg">大号</button>

@@ -44,6 +44,11 @@ def create_agent(
         input_types=input_types,
         parameters=parameters,
     )
+    from ..middleware.usage_monitor import UsageMonitorMiddleware, usage_monitor_enabled
+
+    middlewares = list(observers or [])
+    if usage_monitor_enabled():
+        middlewares.insert(0, UsageMonitorMiddleware())
     toolkit = Toolkit(skills_or_loaders=list(skills_or_loaders)) if skills_or_loaders else None
     return AgentBundle(
         agent=Agent(
@@ -51,7 +56,7 @@ def create_agent(
             system_prompt=text,
             model=created.model,
             toolkit=toolkit,
-            middlewares=list(observers or []),
+            middlewares=middlewares,
         ),
         api_key_env=created.api_key_env,
     )

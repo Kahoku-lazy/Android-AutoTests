@@ -107,7 +107,9 @@ def test_publish_keeps_old_prompt_after_assistant_changes():
         target_kind="assistant", target_id=assistant_id, version=1
     )
     assert stored.payload["system_prompt"] == "发布时的提示词"
-    assert stored.payload["api_key_env"] == "DEEPSEEK_API_KEY"
+    assert "api_key_env" not in stored.payload
+    assert "model_name" not in stored.payload
+    assert "base_url" not in stored.payload
     assert "api_key" not in stored.payload
     assert "secret" not in stored.payload
     assert AIAssistant.objects.get(assistant_id=assistant_id).release_state == "published"

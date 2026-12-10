@@ -72,6 +72,7 @@ from backend.apps.ai_assistant.services.sop_workflows import (
     WorkflowNameError,
     WorkflowPairError,
     WorkflowRoleMissingError,
+    _side_label,
     get_workflow,
     list_workflows,
     prepare_workflow,
@@ -315,7 +316,7 @@ def resolve_sop_workflow(workflow_id: int) -> dict:
     resolved = _resolved_from_release(release)
     if not _release_covers(workflow, resolved):
         return resolve_workflow(workflow)
-    return resolved
+    return _merge_live_models(resolved)
 
 
 def resolve_sop_release(workflow_id: int, version: int) -> dict:
@@ -326,7 +327,44 @@ def resolve_sop_release(workflow_id: int, version: int) -> dict:
     ).first()
     if release is None:
         raise LookupError("任务记录的发布版本不存在")
-    return _resolved_from_release(release)
+    return _merge_live_models(_resolved_from_release(release))
+
+
+def _merge_live_models(resolved: dict) -> dict:
+    if "members" in resolved:
+        sides = [("leader", resolved.get("leader"))]
+        sides.extend(
+            (f"member:{index}", item)
+            for index, item in enumerate(resolved.get("members") or [], start=1)
+        )
+    else:
+        sides = [("executor", resolved.get("executor")), ("verifier", resolved.get("verifier"))]
+    for side_key, side in sides:
+        if not isinstance(side, dict):
+            continue
+        assistant_id = str(side.get("assistant_id") or "")
+        card = AIAssistant.objects.filter(assistant_id=assistant_id).first()
+        if card is None:
+            raise WorkflowBindingError(f"{_side_label(side_key)}名片不存在")
+        side.update(_live_model_fields(card, _side_label(side_key)))
+    return resolved
+
+
+def _live_model_fields(card: AIAssistant, label: str) -> dict:
+    if not card.model_config_id:
+        raise WorkflowRoleMissingError(label)
+    try:
+        config = model_config_api.get_model_config(card.model_config_id)
+    except LookupError as exc:
+        raise WorkflowRoleMissingError(label) from exc
+    if config.model_kind != "chat":
+        raise WorkflowBindingError(f"{label}只能绑定聊天模型")
+    return {
+        "provider": config.provider,
+        "api_key_env": config.api_key_env,
+        "model_name": config.model_name,
+        "base_url": config.base_url,
+    }
 
 
 def _resolved_from_release(release: AssistantRelease) -> dict:
@@ -387,9 +425,6 @@ def _refresh_team_run_names(leader: dict, members: list[dict]) -> None:
 
 
 def _release_payload_for_assistant(card: AIAssistant) -> dict:
-    config = (
-        model_config_api.get_model_config(card.model_config_id) if card.model_config_id else None
-    )
     return {
         "assistant_id": card.assistant_id,
         "run_name": card.display_name,
@@ -397,11 +432,6 @@ def _release_payload_for_assistant(card: AIAssistant) -> dict:
         "agent_kind": card.agent_kind,
         "tools": list(card.tools or []),
         "skills": list(card.skills or []),
-        "model_config_id": config.id if config is not None else None,
-        "model_name": config.model_name if config is not None else "",
-        "provider": config.provider if config is not None else "",
-        "api_key_env": config.api_key_env if config is not None else "",
-        "base_url": config.base_url if config is not None else "",
     }
 
 

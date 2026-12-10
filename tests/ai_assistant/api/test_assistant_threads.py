@@ -332,6 +332,32 @@ def test_send_freezes_display_name_and_agent_kind():
     assert thread.heartbeat_at is not None
 
 
+def test_send_reads_live_model_config():
+    from backend.apps.ai_assistant.services import assistant_threads
+
+    config = _config()
+    card = AIAssistant.objects.create(
+        assistant_id="20261116_LIVE",
+        display_name="小助",
+        marker="teal",
+        model_config=config,
+        system_prompt="提示词",
+        agent_kind="executor",
+        tools=[],
+        release_state="published",
+    )
+    thread = AIAssistantThread.objects.create(
+        thread_id="live-thread", assistant_id=card.assistant_id
+    )
+    config.base_url = "https://changed.example.com/v2"
+    config.save(update_fields=["base_url"])
+
+    assistant_threads.send_message(thread, "你好")
+    thread.refresh_from_db()
+
+    assert thread.snapshot["base_url"] == "https://changed.example.com/v2"
+
+
 def test_sweep_marks_only_stale_running():
     from datetime import timedelta
 

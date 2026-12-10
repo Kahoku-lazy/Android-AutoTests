@@ -5,7 +5,6 @@ import FilterTabs from "@/shared/components/FilterTabs.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSeg from "@/shared/components/controls/ControlSeg.vue"
 import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
-import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import SectionTag from "@/shared/components/atoms/SectionTag.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
@@ -18,8 +17,6 @@ import {
   KEYWORD_PLACEHOLDER,
   PAGE_HEADER,
   TABLE_COLUMNS,
-  sopStatusTone,
-  sopStatusLabel,
   sourceClass,
   sourceLabel,
 } from "./constants"
@@ -27,7 +24,6 @@ import {
   formatReportTime,
   identitySub,
   identityTitle,
-  outcomeText,
   relationLabel,
   reportMoment,
   reportRowKey,
@@ -185,17 +181,6 @@ function onRowClick(row: ReportRow) {
 
           <template #cell-relation="{ record }">
             <span class="report-relation">{{ relationLabel(record) }}</span>
-          </template>
-
-          <template #cell-outcome="{ record }">
-            <ControlChip
-              v-if="record.source === 'sop'"
-              variant="status"
-              class="report-status-cell"
-              :label="sopStatusLabel(record.status)"
-              :tone="sopStatusTone(record.status)"
-            />
-            <span class="report-outcome">{{ outcomeText(record) }}</span>
           </template>
 
           <template #cell-moment="{ record }">

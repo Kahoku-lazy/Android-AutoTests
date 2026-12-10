@@ -20,22 +20,9 @@ export const TABLE_COLUMNS = [
   { title: "来源", dataIndex: "source", width: 110, align: "center" },
   { title: "用例 / 助手", dataIndex: "identity", minWidth: 240 },
   { title: "关联", dataIndex: "relation", width: 170 },
-  { title: "结果摘要", dataIndex: "outcome", minWidth: 200 },
   { title: "生成时间", dataIndex: "moment", width: 170 },
   { title: "操作", dataIndex: "actions", width: 132, align: "center" },
 ]
-
-export const SOP_STATUS_LABELS: Record<string, string> = {
-  completed: "通过",
-  success: "通过",
-  failed: "失败",
-}
-
-export const SOP_STATUS_TONE: Record<string, "success" | "danger"> = {
-  completed: "success",
-  success: "success",
-  failed: "danger",
-}
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 50]
 export const FILTER_DEBOUNCE = 350
@@ -57,12 +44,4 @@ export function sourceLabel(source: string): string {
 
 export function sourceClass(source: string): string {
   return source === "agent" ? "is-agent" : "is-sop"
-}
-
-export function sopStatusLabel(status: string): string {
-  return SOP_STATUS_LABELS[status] || status || "—"
-}
-
-export function sopStatusTone(status: string): "success" | "danger" {
-  return SOP_STATUS_TONE[status] || "danger"
 }

@@ -5,6 +5,7 @@
 把测试报告工作台接到「已生成的报告」：SOP 报告来自带定位的终态任务，智能体报告来自正常完成的助手对话轮次。台账统计报告数量，行按来源携带用例名称与任务 ID 或助手编号与名称；点击一行打开该份 HTML 报告。
 
 ## Requirements
+
 ### Requirement: Report list is sourced from generated reports
 `GET /api/reports` MUST 返回标准信封 `{status, data}`，`data` 含 `summary`、`total`、`items`。`items` 的每一行 MUST 对应一份**已生成的报告**：新报告对应一份报告文档（`view_kind` 为 `document`，落盘为 `*.report.json`），旧报告对应一份归档 HTML（`view_kind` 为 `legacy_html`），按报告生成时间倒序。列表 MUST 只读，MUST NOT 写任何业务表，MUST NOT 扫描磁盘目录来发现报告。可见性 MUST 与任务清单模块一致。扫描与返回上限 MUST 遵守 `platform-load-budget` 的既有约束。
 
@@ -225,3 +226,18 @@
 - **WHEN** 用户把报告来源筛选为「SOP」
 - **THEN** UI 自动化、用例编写和需求拆解的报告都出现
 - **AND** 智能体报告不出现
+
+### Requirement: 报告台账列集合不含结果摘要
+
+报告台账 MUST 只展示「来源、用例 / 助手、关联、生成时间、操作」五列，MUST NOT 再展示「结果摘要」列。行内 MUST NOT 再渲染 SOP 通过/失败标识、设备与耗时，也 MUST NOT 再渲染智能体摘要文案。接口响应 MUST 保持不变：删列 MUST NOT 收缩 `GET /api/reports/` 的 `items` 字段。
+
+#### Scenario: 台账不出现结果摘要列
+
+- **WHEN** 登录用户打开 `/reports`
+- **THEN** 表头只有来源、用例 / 助手、关联、生成时间、操作
+- **AND** 行内不出现通过/失败标识、设备与耗时、摘要文案
+
+#### Scenario: 删列不改接口
+
+- **WHEN** 请求 `GET /api/reports/`
+- **THEN** `items` 仍返回原有字段（含 `summary`、`device`、`duration`、`status`）

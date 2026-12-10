@@ -43,68 +43,15 @@
 - **WHEN** 用户先选了「甲」，随后更换了 YAML 文件
 - **THEN** 已选的测试指定用例被清空，重新按新文件的标题生成
 
-### Requirement: 新建任务弹窗按用例来源提交
-
-新建任务弹窗 SHALL 包含：任务标题、智能体、用例来源、设备四项固定字段，以及随用例来源切换的用例输入区。用例来源 MUST 为单选，取值 `平台用例` 或 `本地 YAML`，默认 MUST 为 `平台用例`。来源为 `平台用例` 时，弹窗 MUST 提供「自动化项目 → 用例」的选择器（用例可多选），MUST NOT 要求选择用例文件，且 MUST NOT 要求上传 YAML。来源为 `本地 YAML` 时，弹窗 MUST 提供一份里程碑 YAML 与「测试指定用例」下拉，且 MUST NOT 要求选择平台用例。切换用例来源时 MUST 清空另一来源已做的选择，提交 MUST 只带当前来源的用例输入。任务标题、智能体、设备 MUST 为必填；平台用例来源 MUST 至少选中 1 条用例，本地 YAML 来源 MUST 已选择一份 YAML。字段缺失时提交按钮 MUST 置灰或被拒绝并说明缺少哪一项。
-
-#### Scenario: 平台用例来源不要求上传 YAML
-
-- **WHEN** 用户把用例来源选为「平台用例」
-- **THEN** 弹窗出现自动化项目与用例选择器
-- **AND** 不出现用例文件层，也不出现 YAML 上传入口
-
-#### Scenario: 本地 YAML 来源不要求选择平台用例
-
-- **WHEN** 用户把用例来源选为「本地 YAML」
-- **THEN** 弹窗出现 YAML 上传与测试指定用例下拉
-- **AND** 不要求选择平台用例
-
-#### Scenario: 切换来源清空另一侧选择
-
-- **WHEN** 用户先选了 3 条平台用例，随后把来源切到「本地 YAML」
-- **THEN** 已选的平台用例被清空
-- **AND** 切回「平台用例」时选择器为空，不保留此前的勾选
-
-#### Scenario: 未选用例时不能提交
-
-- **WHEN** 用户填好标题、智能体与设备，但平台用例来源下未选中任何用例
-- **THEN** 提交按钮置灰，或提交被拒绝并提示需要选用例
-
-### Requirement: 弹窗提交载荷按用例来源区分
-
-提交时前端 MUST 以 multipart 发送 `title`、`agent_id`、`device_serial`、`device_label` 与 `case_source`（`platform` 或 `yaml`）。来源为 `platform` 时 MUST 额外发送 `case_ids`（JSON 数组字符串），MUST NOT 发送 `config` 文件与 `case_title`。来源为 `yaml` 时 MUST 额外发送 `config` 文件与可为空的 `case_title`，MUST NOT 发送 `case_ids`。两种来源 MUST NOT 发送 `goal`、`documents`、`assistant_route`。设备下拉 MUST 展示可连地址（有型号时附带型号）。选中 USB 设备时 `device_serial` MUST 为该 USB 序列号；选中局域网设备时 `device_serial` MUST 为 `IP:端口`；提交值 MUST NOT 是从 `_adb-tls-connect._tcp` 别名拆出的硬件序列号。
-
-#### Scenario: 平台用例来源的提交字段
-
-- **WHEN** 用户选择 2 条平台用例、设备与智能体后提交
-- **THEN** 请求体含 title、agent_id、device_serial、case_source=platform 与 case_ids 数组
-- **AND** 请求体不含 config 文件与 case_title
-
-#### Scenario: 本地 YAML 来源的提交字段
-
-- **WHEN** 用户上传 YAML、选择「全部用例」后提交
-- **THEN** 请求体含 title、agent_id、device_serial、case_source=yaml、case_title 空串与 config 文件
-- **AND** 请求体不含 case_ids
-
-#### Scenario: USB 设备提交序列号
-
-- **WHEN** 用户选择地址为 `R5CT62RH88F` 的设备并提交
-- **THEN** 请求中的 device_serial 为 `R5CT62RH88F`
-
-#### Scenario: 局域网设备提交 IP 与端口
-
-- **WHEN** 用户选择地址为 `192.168.35.57:39569` 的设备并提交
-- **THEN** 请求中的 device_serial 为 `192.168.35.57:39569`
-
 ### Requirement: 平台用例来源由后端物化为执行 YAML
 
-来源为 `platform` 时，平台 SHALL 把所选自动化用例按选择顺序编译为一份里程碑 YAML，并以配置附件形式随任务保存。执行链 MUST 继续使用既有里程碑入口，MUST NOT 为平台用例新开执行分支。编译前 MUST 校验：至少 1 条用例、全部用例存在、属于当前用户、且全部属于自动化项目。编译结果 MUST 通过里程碑校验。任一条不满足时 MUST 拒绝提交并返回可读原因，MUST NOT 创建任务。任务详情 MUST 能读回该配置附件正文，供排障与重跑。
+来源为 `platform` 时，平台 SHALL 把所选的每条自动化用例各自编译为一份里程碑 YAML，按选择顺序**每条用例各建一个任务**，并把该用例的里程碑以配置附件形式随对应任务保存。编译前 MUST 校验：至少 1 条用例、全部用例存在、属于当前用户、且全部属于自动化项目；任一条不满足时 MUST 拒绝提交并返回可读原因，MUST NOT 创建任何任务。执行链 MUST 继续使用既有里程碑入口，MUST NOT 为平台用例新开执行分支。任务详情 MUST 能读回该任务自己的配置附件正文，供排障与重跑。
 
 #### Scenario: 平台用例任务生成配置附件
 
 - **WHEN** 用户提交含 2 条自动化用例的任务
-- **THEN** 任务存在一份配置附件，正文是由这 2 条用例编译出的里程碑
-- **AND** 任务按既有里程碑入口启动
+- **THEN** 生成 2 个任务，每个任务各有一份配置附件，正文只含该条用例编译出的里程碑
+- **AND** 两个任务按选择顺序创建，各自按既有里程碑入口启动
 
 #### Scenario: 功能用例不能被编译执行
 
@@ -116,7 +63,7 @@
 
 - **WHEN** 提交的 `case_ids` 中包含他人项目下的用例
 - **THEN** 接口拒绝提交并说明用例不存在或无权限
-- **AND** MUST NOT 创建任务
+- **AND** MUST NOT 创建任务，也不留下已经建好的前序任务
 
 #### Scenario: 重跑沿用同一份物化 YAML
 
@@ -126,13 +73,13 @@
 
 ### Requirement: 提交时冻结用例身份
 
-工作流任务提交成功时，系统 MUST 在任务上冻结一份用例身份，且 MUST NOT 把用例标题写入任务标题。平台来源 MUST 按 `case_ids` 的选择顺序保存每一行的项目名、行编号与提交当时的标题。上传里程碑来源 MUST 只记录来源为里程碑，行列表 MUST 为空，MUST NOT 把上传文件名写入用例身份。任一行不存在、不属于当前用户或不属于自动化项目时，MUST 按既有校验拒绝提交，且 MUST NOT 留下半份身份。提交之后用例改名、移动或删除 MUST NOT 改变已冻结的身份。
+工作流任务提交成功时，系统 MUST 在任务上冻结一份用例身份，且 MUST NOT 把用例标题写入任务标题。平台来源 MUST 为每条用例各建一个任务，并在该任务上冻结该条用例一行的身份（项目名、行编号与提交当时的标题），任务之间的先后 MUST 等于选择顺序。上传里程碑来源 MUST 只记录来源为里程碑，行列表 MUST 为空，MUST NOT 把上传文件名写入用例身份。任一行不存在、不属于当前用户或不属于自动化项目时，MUST 按既有校验拒绝提交，且 MUST NOT 留下半份身份。提交之后用例改名、移动或删除 MUST NOT 改变已冻结的身份。
 
 #### Scenario: 平台多选按选择顺序冻结
 
 - **WHEN** 用户按「乙、甲」的顺序选择两条自动化用例并提交
 - **THEN** 任务标题仍是工作流名
-- **AND** 用例身份按「乙、甲」保存两行，每行含当时的项目名、行编号与标题
+- **AND** 先生成「乙」的任务、再生成「甲」的任务，各自冻结一行的项目名、行编号与标题
 
 #### Scenario: 上传里程碑不编造用例标题
 
@@ -159,3 +106,44 @@
 
 - **WHEN** 一条没有用例身份的历史失败任务被重跑
 - **THEN** 新任务的用例身份为空
+
+### Requirement: 新建任务弹窗只有一个用例来源
+
+新建任务弹窗 SHALL 包含工作流、用例输入区与设备三项：工作流 MUST 单选，候选 MUST 只来自已发布工作流。用例输入 MUST 只有平台用例一种来源：弹窗 MUST 提供「自动化项目 → 用例」选择器（用例可多选），MUST NOT 提供本地 YAML 上传入口，MUST NOT 要求选择用例文件。切换工作流时 MUST 清空已选用例与已选设备。UI 自动化工作流 MUST 至少选中 1 条用例并选定设备；材料类工作流 MUST 上传文档材料，MUST NOT 要求设备与用例。字段缺失时提交按钮 MUST 置灰并写明缺少哪一项。
+
+#### Scenario: 只出现平台用例选择器
+
+- **WHEN** 用户选中一条 UI 自动化工作流
+- **THEN** 弹窗出现自动化项目与用例选择器
+- **AND** 不出现用例来源切换，也不出现 YAML 上传入口
+
+#### Scenario: 换工作流清空上一次的选择
+
+- **WHEN** 用户选了 3 条平台用例与一台设备，随后换了另一条工作流
+- **THEN** 已选用例与设备被清空
+- **AND** 提交按钮回到不可用
+
+#### Scenario: 未选用例时不能提交
+
+- **WHEN** 用户选好工作流与设备，但未选中任何用例
+- **THEN** 提交按钮置灰，并写明缺的是用例
+
+### Requirement: 弹窗提交载荷固定为平台用例
+
+提交时前端 MUST 以 multipart 发送 `title`、`workflow_id`、`case_source`（固定为 `platform`）、`case_ids`（JSON 数组字符串）与 `device_serial`。MUST NOT 发送 `config` 文件、`case_title`、`goal` 或 `documents`。设备下拉 MUST 展示可连地址（有型号时附带型号）。选中 USB 设备时 `device_serial` MUST 为该 USB 序列号；选中局域网设备时 `device_serial` MUST 为 `IP:端口`；提交值 MUST NOT 是从 `_adb-tls-connect._tcp` 别名拆出的硬件序列号。
+
+#### Scenario: 平台用例的提交字段
+
+- **WHEN** 用户选择 2 条平台用例与一台设备后提交
+- **THEN** 请求体含 title、workflow_id、case_source=platform、case_ids 数组与 device_serial
+- **AND** 请求体不含 config 文件与 case_title
+
+#### Scenario: USB 设备提交序列号
+
+- **WHEN** 用户选择地址为 `R5CT62RH88F` 的设备并提交
+- **THEN** 请求中的 device_serial 为 `R5CT62RH88F`
+
+#### Scenario: 局域网设备提交 IP 与端口
+
+- **WHEN** 用户选择地址为 `192.168.35.57:39569` 的设备并提交
+- **THEN** 请求中的 device_serial 为 `192.168.35.57:39569`

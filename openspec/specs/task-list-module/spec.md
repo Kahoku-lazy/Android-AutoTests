@@ -478,16 +478,22 @@
 
 任务创建弹窗 MUST 根据所选工作流的 `kind` 切换输入，MUST NOT 用同一套字段硬套所有工作流：
 
-- `ui_automation`：选择平台用例或本地 YAML，并 MUST 选择一台可用设备；
+- `ui_automation`：选择平台用例，并 MUST 选择一台可用设备；每条勾选的用例 MUST 各自建一个任务，任务按勾选顺序创建并进入该设备的 FIFO 队列，一条跑完再拉起下一条，MUST NOT 把多条用例合成一个任务；
 - `case_authoring` / `requirement_breakdown`：上传文档材料，MUST NOT 要求设备。
 
-提交 MUST 复用 `/api/tasks/submit/`，把工作流编号、用例/YAML 或文档、设备写入 `Task`；提交成功后任务清单 MUST 立即出现该任务。`sop` 任务 MUST 钉住创建时的发布版本；`goal/team` 任务 MUST NOT 钉版本，运行读最新发布版本。
+提交 MUST 复用 `/api/tasks/submit/`，把工作流编号、所选用例或文档、设备写入 `Task`；提交成功后任务清单 MUST 立即出现这批任务。`sop` 任务 MUST 钉住创建时的发布版本；`goal/team` 任务 MUST NOT 钉版本，运行读最新发布版本。
 
 #### Scenario: UI 自动化选用例与设备
 
 - **WHEN** 用户选择一条 `ui_automation` 工作流并选择 2 条平台用例和一台设备
-- **THEN** 提交成功，任务清单出现新任务
-- **AND** 任务记录带工作流编号、用例身份与设备
+- **THEN** 提交成功，任务清单出现 2 个任务
+- **AND** 每个任务带自己的工作流编号、用例身份与设备
+
+#### Scenario: 多选用例各自排队
+
+- **WHEN** 用户按「用户登录、用户登出」的顺序勾选两条用例并提交
+- **THEN** 先生成「用户登录」的任务，再生成「用户登出」的任务
+- **AND** 同一设备上只有一条在跑，前一条收尾后才拉起下一条
 
 #### Scenario: 材料类上传文档
 

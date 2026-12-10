@@ -10,7 +10,6 @@ export interface AssistantCard {
   api_key_env: string
   model_name: string
   base_url: string
-  api_protocol: string
   system_prompt: string
   agent_kind: AgentKind | ""
   tools: ToolSelection[]

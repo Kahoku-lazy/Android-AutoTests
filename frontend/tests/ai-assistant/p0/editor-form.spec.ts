@@ -18,7 +18,6 @@ const card: AssistantCard = {
   api_key_env: "DEEPSEEK_API_KEY",
   model_name: "deepseek-flash",
   base_url: "https://api.deepseek.com",
-  api_protocol: "deepseek",
   system_prompt: "你是执行者",
   agent_kind: "executor",
   tools: [{ domain: "adb", preset: "readonly", add: [], remove: ["reboot"] }],

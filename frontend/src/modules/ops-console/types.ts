@@ -1,6 +1,6 @@
 export type OpsIdentity = "superuser" | "operator" | "user"
 
-export type OpsModelKind = "chat" | "tts" | "realtime" | "embedding"
+export type OpsModelKind = "chat" | "tts" | "asr" | "realtime" | "embedding"
 
 export interface OpsUser {
   id: number
@@ -39,8 +39,12 @@ export interface OpsPurgeResult {
 export interface OpsModelConfig {
   id: number
   provider: string
-  api_protocol: string
+  model_class?: string
   model_kind?: OpsModelKind
+  parameters?: Record<string, unknown>
+  input_types?: string[] | null
+  context_size?: number | null
+  enabled?: boolean
   voice?: string
   dimensions?: number | null
   api_key_env: string
@@ -50,8 +54,12 @@ export interface OpsModelConfig {
 
 export interface OpsModelConfigInput {
   provider: string
-  api_protocol: string
+  model_class?: string
   model_kind?: OpsModelKind
+  parameters?: Record<string, unknown>
+  input_types?: string[] | null
+  context_size?: number | null
+  enabled?: boolean
   voice?: string
   dimensions?: number | null
   api_key_env: string

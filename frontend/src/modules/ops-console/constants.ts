@@ -126,6 +126,7 @@ export const OPS_MODEL_KIND_TABS: { key: OpsModelKind | "all"; label: string }[]
   { key: "chat", label: "聊天" },
   { key: "tts", label: "语音合成" },
   { key: "realtime", label: "实时语音" },
+  { key: "asr", label: "语音识别" },
   { key: "embedding", label: "向量" },
 ]
 
@@ -134,6 +135,7 @@ export const OPS_MODEL_KIND_OPTIONS: { value: OpsModelKind; label: string }[] = 
   { value: "chat", label: "聊天" },
   { value: "tts", label: "语音合成" },
   { value: "realtime", label: "实时语音" },
+  { value: "asr", label: "语音识别" },
   { value: "embedding", label: "向量" },
 ]
 export const OPS_TTS_VOICES = ["Cherry", "Serena", "Ethan", "Chelsie"]
@@ -197,12 +199,6 @@ export const OPS_OMNI_VOICES = [
   "Nofish",
   "Jada",
 ]
-export const OPS_PROTOCOL_OPTIONS = [
-  { value: "deepseek", label: "DeepSeek" },
-  { value: "dashscope", label: "DashScope" },
-  { value: "openai", label: "OpenAI 兼容" },
-]
-
 export interface OpsProviderOption {
   value: string
   label: string
@@ -215,9 +211,9 @@ export const OPS_PROVIDER_OPTIONS: OpsProviderOption[] = [
     value: "dashscope",
     label: "dashscope",
     key: "DASHSCOPE_API_KEY",
-    kinds: ["chat", "realtime", "tts", "embedding"],
+    kinds: ["chat", "realtime", "tts", "asr", "embedding"],
   },
-  { value: "openai", label: "openai", key: "OPENAI_API_KEY", kinds: ["chat"] },
+  { value: "openai", label: "openai", key: "OPENAI_API_KEY", kinds: ["chat", "asr"] },
 ]
 
 export function providersForKind(kind?: string): OpsProviderOption[] {

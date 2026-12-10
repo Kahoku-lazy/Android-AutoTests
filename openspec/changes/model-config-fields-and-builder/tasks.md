@@ -8,8 +8,8 @@
 
 - [x] 2.0（先落的能力）`create_model` 接收 `parameters`，按 provider 构造官方 `Parameters` 传入模型实例；运行时把配置里的 `parameters` 经快照 / 工作流解析 / 绑定带到装配层；验证：实例属性 `parameters.temperature == 0.3` 实测通过，167 个后端用例通过
 - [x] 2.1 `build_model(spec)` 统一入口：chat 走 `create_model`（保留既有 wrapper），embedding 走 `create_embedding_model`，tts/asr/realtime 走 `CredentialFactory` + `Parameters` 泛型；`create_agent` 改为经此入口创建；验证：chat 与 embedding 两条路径实测可构造，167 个后端用例通过
-- [ ] 2.2 `create_agent` 改收模型实例（未做：仍接收 provider/key/name/base_url，只是内部改为经 `build_model`）
-- [ ] 2.3 删 `_DEFAULT_BASE_URL` / 重复 `load_secret`（未做）；`__main__` 演示块已在 creator 与 knowledge 中删除
+- [x] 2.2 `create_agent` 改收模型实例：新增 `build_agent_model(**config)`，`create_agent(name, prompt, model=..., api_key_env=...)`；三个调用点（card_agent / ui_executor / bound_roles）改为先建模型再建 Agent；验证：167 个后端用例通过
+- [x] 2.3 删除 `_DEFAULT_BASE_URL`（端点不再由引擎兜底）与重复 `load_secret`（统一到 `engines/ae_harness/env.py`），`__main__` 演示块已删；验证：`ruff check` 与全量门禁通过
 
 ## 3. 图片能力与探测
 

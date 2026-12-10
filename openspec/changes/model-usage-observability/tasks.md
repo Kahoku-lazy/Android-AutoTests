@@ -11,4 +11,4 @@
 ## 3. 回归
 
 - [x] 3.1 `python -m run check` 34/34 通过
-- [ ] 3.2 真实链路验收：重启后端后跑一次对话与一次任务，确认观测表新增行（待做）
+- [x] 3.2 真实链路验收：重启后端后用 `create_agent` 跑一次真实 deepseek 调用，`ai_model_call_records` 新增一行（input 138 / output 15 / text 2 / 无错误）

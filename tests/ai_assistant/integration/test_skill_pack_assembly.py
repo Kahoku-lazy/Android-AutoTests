@@ -16,6 +16,13 @@ from engines.backend_bridge.skills.registry import SkillSpec, list_skills
 pytestmark = pytest.mark.integration
 
 
+@pytest.fixture(autouse=True)
+def _fake_model(monkeypatch):
+    monkeypatch.setattr(
+        card_agent_module, "build_agent_model", lambda **kwargs: types.SimpleNamespace()
+    )
+
+
 class FakePort:
     def __init__(self) -> None:
         self.calls: list[tuple] = []

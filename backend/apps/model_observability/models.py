@@ -3,7 +3,7 @@ from django.db import models
 
 class ModelCallRecord(models.Model):
     call_id = models.CharField(max_length=64, unique=True)
-    occurred_at = models.DateTimeField(db_index=True)
+    occurred_at = models.DateTimeField()
     ended_at = models.DateTimeField(null=True, blank=True)
     duration_us = models.BigIntegerField(default=0)
     model_config_id = models.IntegerField(null=True, blank=True)

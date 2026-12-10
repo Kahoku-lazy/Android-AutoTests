@@ -16,6 +16,7 @@ class ModelCallRecord(models.Model):
     cache_input_tokens = models.BigIntegerField(default=0)
     cache_creation_input_tokens = models.BigIntegerField(default=0)
     input_modalities = models.JSONField(default=dict, blank=True)
+    image_degraded = models.BooleanField(default=False)
     session_id = models.CharField(max_length=64, default="", blank=True)
     error = models.CharField(max_length=200, default="", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

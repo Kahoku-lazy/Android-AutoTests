@@ -11,7 +11,8 @@ describe("[P0] report-generator workbench copy", () => {
   it("table columns are report-inventory fields", () => {
     expect(TABLE_COLUMNS.map((c) => c.dataIndex)).toEqual([
       "source",
-      "identity",
+      "assistant",
+      "case",
       "relation",
       "moment",
       "actions",

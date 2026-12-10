@@ -4,7 +4,6 @@ import {
   filterCaseProjects,
   hitbarText,
   pickableIds,
-  summarizePicked,
   toggleAll,
   type CaseProjectGroup,
 } from "@/modules/task-list/helpers/case-picker"
@@ -96,44 +95,5 @@ describe("其他项目命中的提示文案", () => {
 
   it("没有其他项目命中时不出提示", () => {
     expect(hitbarText({ inScope: 2, elsewhere: 0, projectName: "H6810 制冰机回归" })).toBe("")
-  })
-})
-
-describe("已选摘要", () => {
-  it("统计条数与覆盖项目数，并列出用例名", () => {
-    const summary = summarizePicked(["H6810-01", "H705F-01"], PROJECTS)
-    expect(summary.count).toBe(2)
-    expect(summary.projectCount).toBe(2)
-    expect(summary.names).toEqual([
-      "H6810 定时功能测试（UI 验证）",
-      "H705F 送风口摆风角度（UI 验证）",
-    ])
-    expect(summary.rest).toBe(0)
-  })
-
-  it("超过 4 条时只列 4 条并折叠剩余条数", () => {
-    const many: CaseProjectGroup[] = [
-      {
-        id: 9,
-        name: "长项目",
-        rows: Array.from({ length: 6 }, (_, index) => ({
-          id: `CASE-${index + 1}`,
-          title: `用例 ${index + 1}`,
-        })),
-      },
-    ]
-    const summary = summarizePicked(
-      many[0].rows.map((row) => row.id),
-      many,
-    )
-    expect(summary.count).toBe(6)
-    expect(summary.projectCount).toBe(1)
-    expect(summary.names).toEqual(["用例 1", "用例 2", "用例 3", "用例 4"])
-    expect(summary.rest).toBe(2)
-  })
-
-  it("没有已选时摘要归零", () => {
-    const summary = summarizePicked([], PROJECTS)
-    expect(summary).toEqual({ count: 0, projectCount: 0, names: [], rest: 0 })
   })
 })

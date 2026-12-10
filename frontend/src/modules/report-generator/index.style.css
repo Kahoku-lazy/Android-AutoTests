@@ -62,25 +62,16 @@
   border-color: var(--c-case);
 }
 
-.report-identity {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-2);
-  min-width: 0;
-}
-
-.report-identity__title {
+.report-assistant,
+.report-case {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--app-size-md);
 }
 
-.report-identity__sub {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--app-size-xs);
+.report-case {
   color: var(--app-text-secondary);
 }
 

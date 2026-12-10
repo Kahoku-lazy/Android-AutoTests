@@ -22,8 +22,8 @@ import {
 } from "./constants"
 import {
   formatReportTime,
-  identitySub,
-  identityTitle,
+  assistantLabel,
+  caseLabel,
   relationLabel,
   reportMoment,
   reportRowKey,
@@ -59,10 +59,6 @@ function reportRowClass({ row }: { row: ReportRow }) {
   return row.view_kind === "document" ? "is-report-document" : ""
 }
 const columns = TABLE_COLUMNS
-
-function onRowClick(row: ReportRow) {
-  openReport(row)
-}
 </script>
 
 <template>
@@ -162,9 +158,7 @@ function onRowClick(row: ReportRow) {
           :empty-text="EMPTY_TEXT.noData"
           accent="var(--c-report)"
           skin="flat"
-          class="ac-table-wrap--clickable"
           :row-class-name="reportRowClass"
-          @row-click="onRowClick"
         >
           <template #cell-source="{ record }">
             <span class="report-source" :class="sourceClass(record.source)">
@@ -172,11 +166,12 @@ function onRowClick(row: ReportRow) {
             </span>
           </template>
 
-          <template #cell-identity="{ record }">
-            <span class="report-identity">
-              <span class="report-identity__title">{{ identityTitle(record) }}</span>
-              <span class="report-identity__sub">{{ identitySub(record) }}</span>
-            </span>
+          <template #cell-assistant="{ record }">
+            <span class="report-assistant">{{ assistantLabel(record) }}</span>
+          </template>
+
+          <template #cell-case="{ record }">
+            <span class="report-case">{{ caseLabel(record) }}</span>
           </template>
 
           <template #cell-relation="{ record }">

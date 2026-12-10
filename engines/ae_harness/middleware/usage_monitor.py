@@ -18,6 +18,7 @@ __all__ = [
 ]
 
 _SINK = None
+_IMAGE_HINTS = ("image", "图像", "图片", "vision", "multimodal")
 
 
 def set_usage_sink(sink) -> None:
@@ -27,6 +28,13 @@ def set_usage_sink(sink) -> None:
 
 def usage_monitor_enabled() -> bool:
     return _SINK is not None
+
+
+def _is_image_block(block) -> bool:
+    if not isinstance(block, DataBlock):
+        return False
+    media = str(getattr(getattr(block, "source", None), "media_type", "") or "")
+    return media.startswith("image/")
 
 
 def classify_modalities(messages: list) -> dict[str, int]:
@@ -42,6 +50,33 @@ def classify_modalities(messages: list) -> dict[str, int]:
                 family = media.split("/")[0]
                 counts[family if family in {"image", "audio", "video"} else "file"] += 1
     return counts
+
+
+def _looks_image_error(exc: Exception) -> bool:
+    text = str(exc).lower()
+    return any(hint in text for hint in _IMAGE_HINTS)
+
+
+def strip_images(messages: list) -> list:
+    stripped = []
+    for msg in messages or []:
+        content = getattr(msg, "content", None) or []
+        if not any(_is_image_block(block) for block in content):
+            stripped.append(msg)
+            continue
+        rebuilt = [
+            TextBlock(text="[图片已省略：当前端点不支持图片输入]")
+            if _is_image_block(block)
+            else block
+            for block in content
+        ]
+        try:
+            clone = msg.model_copy(deep=True)
+            clone.content = rebuilt
+            stripped.append(clone)
+        except Exception:  # noqa: BLE001 - 无法复制时保持原消息，避免破坏输入
+            stripped.append(msg)
+    return stripped
 
 
 @dataclass(frozen=True)
@@ -74,7 +109,7 @@ def _model_ref(model) -> tuple[int | None, str, str]:
     return ref.get("model_config_id"), provider, model_class
 
 
-def _emit(sink, agent, model, counts, usage, start_ns, error) -> None:
+def _emit(sink, agent, model, counts, usage, start_ns, error, degraded: bool = False) -> None:
     try:
         ended_ns = time.time_ns()
         config_id, provider, model_class = _model_ref(model)
@@ -89,6 +124,7 @@ def _emit(sink, agent, model, counts, usage, start_ns, error) -> None:
             "model_class": model_class,
             "is_stream": bool(getattr(model, "stream", False)),
             "input_modalities": counts,
+            "image_degraded": degraded,
             "session_id": str(getattr(getattr(agent, "state", None), "session_id", "") or ""),
             "error": "" if error is None else f"{type(error).__name__}: {error}"[:200],
             **_snapshot(usage).__dict__,
@@ -111,25 +147,37 @@ class UsageMonitorMiddleware(MiddlewareBase):
         start_ns = time.time_ns()
         model = input_kwargs.get("current_model")
         counts = classify_modalities(input_kwargs.get("messages") or [])
-        usage = None
+        degraded = False
         try:
-            result = await next_handler(**input_kwargs)
-            if inspect.isasyncgen(result):
-
-                async def wrapped():
-                    nonlocal usage
-                    try:
-                        async for chunk in result:
-                            if getattr(chunk, "usage", None) is not None:
-                                usage = chunk.usage
-                            yield chunk
-                    finally:
-                        _emit(sink, agent, model, counts, usage, start_ns, None)
-
-                return wrapped()
-            usage = getattr(result, "usage", None)
-            _emit(sink, agent, model, counts, usage, start_ns, None)
-            return result
+            try:
+                result = await next_handler(**input_kwargs)
+            except Exception as exc:
+                if not (_looks_image_error(exc) and counts.get("image")):
+                    raise
+                degraded = True
+                retry_kwargs = dict(input_kwargs)
+                retry_kwargs["messages"] = strip_images(input_kwargs.get("messages") or [])
+                result = await next_handler(**retry_kwargs)
+            return self._wrap(result, sink, agent, model, counts, start_ns, degraded)
         except Exception as exc:
-            _emit(sink, agent, model, counts, usage, start_ns, exc)
+            _emit(sink, agent, model, counts, None, start_ns, exc, degraded)
             raise
+
+    def _wrap(self, result, sink, agent, model, counts, start_ns, degraded):
+        if inspect.isasyncgen(result):
+            usage = None
+
+            async def wrapped():
+                nonlocal usage
+                try:
+                    async for chunk in result:
+                        if getattr(chunk, "usage", None) is not None:
+                            usage = chunk.usage
+                        yield chunk
+                finally:
+                    _emit(sink, agent, model, counts, usage, start_ns, None, degraded)
+
+            return wrapped()
+        usage = getattr(result, "usage", None)
+        _emit(sink, agent, model, counts, usage, start_ns, None, degraded)
+        return result

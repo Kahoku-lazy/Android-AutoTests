@@ -79,6 +79,7 @@ def create_model_config(data: dict) -> ModelConfigDTO:
 
 def update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
     config = catalog.get_model_config(config_id)
+    nullable = {"input_types", "context_size", "dimensions"}
     for field in (
         "provider",
         "model_class",
@@ -93,7 +94,7 @@ def update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
         "model_name",
         "dimensions",
     ):
-        if field in data and data[field] is not None:
+        if field in data and (data[field] is not None or field in nullable):
             setattr(config, field, data[field])
     config.save()
     return _to_dto(config)

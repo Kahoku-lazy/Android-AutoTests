@@ -4,7 +4,7 @@ from agentscope.credential import CredentialFactory
 
 __all__ = ["validate_parameters"]
 
-_SINGULAR_GETTER = {
+_KIND_GETTER = {
     "chat": "get_chat_model_classes",
     "tts": "get_tts_model_classes",
     "asr": "get_asr_model_classes",
@@ -14,7 +14,7 @@ _SINGULAR_GETTER = {
 
 
 def _model_classes(credential, model_kind: str):
-    getter_name = _SINGULAR_GETTER.get(model_kind)
+    getter_name = _KIND_GETTER.get(model_kind)
     if getter_name is None:
         return []
     getter = getattr(credential, getter_name, None)
@@ -51,7 +51,7 @@ def validate_parameters(
     if model_class:
         classes = [item for item in classes if getattr(item, "type", "") == model_class]
     if not classes:
-        return dict(parameters)
+        raise ValueError(f"{provider} 没有可用的 {model_kind} 实现")
     params_cls = getattr(classes[0], "Parameters", None)
     if params_cls is None:
         return dict(parameters)
@@ -64,4 +64,4 @@ def validate_parameters(
         validated = params_cls.model_validate(parameters)
     except Exception as exc:  # noqa: BLE001 - pydantic 校验信息直接透出
         raise ValueError(str(exc)) from exc
-    return validated.model_dump(exclude_none=True)
+    return validated.model_dump(exclude_unset=True, mode="json")

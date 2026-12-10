@@ -164,6 +164,6 @@ class ModelConfigProbeImageView(APIView):
         if response.status_code != 200:
             detail = (response.text or "")[:160]
             raise ValidationError(f"端点拒绝了图片请求：HTTP {response.status_code} {detail}")
-        types = list(dict.fromkeys([*(config.input_types or []), "image/png", "image/jpeg"]))
+        types = list(dict.fromkeys([*(config.input_types or []), "image/png"]))
         api.update_model_config(pk, {"input_types": types})
         return Response({"input_types": types})

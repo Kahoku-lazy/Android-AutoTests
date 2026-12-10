@@ -17,10 +17,11 @@ export const SOURCE_LABELS: Record<string, string> = {
 }
 
 export const TABLE_COLUMNS = [
-  { title: "来源", dataIndex: "source", width: 110, align: "center" },
-  { title: "用例 / 助手", dataIndex: "identity", minWidth: 240 },
-  { title: "关联", dataIndex: "relation", width: 170 },
-  { title: "生成时间", dataIndex: "moment", width: 170 },
+  { title: "来源", dataIndex: "source", minWidth: 110, align: "center" },
+  { title: "AI助手", dataIndex: "assistant", minWidth: 220 },
+  { title: "用例", dataIndex: "case", minWidth: 280 },
+  { title: "关联", dataIndex: "relation", minWidth: 190 },
+  { title: "生成时间", dataIndex: "moment", minWidth: 170 },
   { title: "操作", dataIndex: "actions", width: 132, align: "center" },
 ]
 

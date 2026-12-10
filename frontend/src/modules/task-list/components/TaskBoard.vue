@@ -17,14 +17,18 @@ import {
   TASK_PAGE_SIZE_OPTIONS,
   TASK_STATUS_LABELS,
   canRerunTask,
-  orchestrationLabel,
   taskStatusLabel,
   taskStatusChipTone,
-  workflowKindLabel,
   taskStatusTone,
 } from "../constants"
 import { caseHover } from "../helpers/case-identity"
-import { formatTaskCost, formatTaskCreator, formatTaskDuration } from "../helpers/task-card"
+import {
+  formatTaskCost,
+  formatTaskCreator,
+  formatTaskDuration,
+  taskCreatedDate,
+  taskCreatedTime,
+} from "../helpers/task-card"
 import { fetchTaskReport } from "../api/tasks"
 import { useTaskList } from "../composables/useTaskList"
 import TaskCreateDialog from "./TaskCreateDialog.vue"
@@ -40,17 +44,14 @@ const STATUS_OPTIONS = ["pending", "running", "success", "failed", "interrupted"
 const COLUMNS = [
   { dataIndex: "id", title: "编号", minWidth: 80, align: "center" },
   { dataIndex: "workflow_name", title: "工作流", minWidth: 180, align: "left" },
-  { dataIndex: "orchestration", title: "编排", minWidth: 90, align: "center" },
-  { dataIndex: "kind", title: "种类", minWidth: 110, align: "center" },
   { dataIndex: "case_label", title: "用例", minWidth: 180, align: "left" },
   { dataIndex: "status", title: "执行状态", minWidth: 120, align: "center" },
   { dataIndex: "device", title: "设备", minWidth: 150, align: "center" },
-  { dataIndex: "attachment", title: "附件", minWidth: 160, align: "left" },
   { dataIndex: "created_by_name", title: "创建人", minWidth: 110, align: "center" },
-  { dataIndex: "created_at", title: "创建", minWidth: 160, align: "center" },
+  { dataIndex: "created_at", title: "创建", minWidth: 130, align: "center" },
   { dataIndex: "duration", title: "耗时", minWidth: 100, align: "center" },
   { dataIndex: "cost", title: "平台费用", minWidth: 110, align: "right" },
-  { dataIndex: "actions", title: "操作", minWidth: 180, align: "center" },
+  { dataIndex: "actions", title: "操作", minWidth: 130, align: "center" },
 ]
 
 const workflowId = ref("all")
@@ -207,10 +208,6 @@ async function openReport(task: TaskRecord) {
           <span class="case-label">{{ record.case_label || "—" }}</span>
         </AppTooltip>
       </template>
-      <template #cell-orchestration="{ record }">{{
-        orchestrationLabel(record.orchestration || "")
-      }}</template>
-      <template #cell-kind="{ record }">{{ workflowKindLabel(record.kind || "") }}</template>
       <template #cell-status="{ record }">
         <ControlChip
           variant="status"
@@ -219,7 +216,12 @@ async function openReport(task: TaskRecord) {
         />
       </template>
       <template #cell-device="{ record }">{{ deviceDisplay(record) }}</template>
-      <template #cell-attachment="{ record }">{{ record.attachment_filename || "—" }}</template>
+      <template #cell-created_at="{ record }">
+        <span class="task-stamp">
+          <span>{{ taskCreatedDate(record.created_at) }}</span>
+          <span class="task-stamp__time">{{ taskCreatedTime(record.created_at) }}</span>
+        </span>
+      </template>
       <template #cell-created_by_name="{ record }">
         <AppTooltip v-if="record.created_by_name" :content="record.created_by_name">
           <ControlChip
@@ -235,32 +237,67 @@ async function openReport(task: TaskRecord) {
       }}</template>
       <template #cell-cost="{ record }">{{ formatTaskCost(record.deepseek_cost) }}</template>
       <template #cell-actions="{ record }">
-        <button
-          v-if="taskStatusTone(record.status) === 'running'"
-          type="button"
-          class="control-key control-key--danger"
-          :disabled="cancellingId === record.id"
-          @click="cancel(record)"
-        >
-          关闭
-        </button>
-        <button
-          v-if="canRerun(record)"
-          type="button"
-          class="control-key"
-          :disabled="rerunningId === record.id"
-          @click="rerun(record)"
-        >
-          重新执行
-        </button>
-        <button
-          v-if="record.report_run && record.report_name"
-          type="button"
-          class="control-key"
-          @click="openReport(record)"
-        >
-          报告
-        </button>
+        <div class="task-actions">
+          <button
+            v-if="taskStatusTone(record.status) === 'running'"
+            type="button"
+            class="control-key control-key--danger"
+            :disabled="cancellingId === record.id"
+            @click="cancel(record)"
+          >
+            关闭
+          </button>
+          <AppTooltip v-if="canRerun(record)" content="重新执行">
+            <button
+              type="button"
+              class="control-key control-key--icon control-key--primary"
+              aria-label="重新执行"
+              :disabled="rerunningId === record.id"
+              @click="rerun(record)"
+            >
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                <path d="M8 16H3v5" />
+              </svg>
+            </button>
+          </AppTooltip>
+          <AppTooltip v-if="record.report_run && record.report_name" content="报告">
+            <button
+              type="button"
+              class="control-key control-key--icon control-key--success"
+              aria-label="报告"
+              @click="openReport(record)"
+            >
+              <svg
+                class="control-key__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                <path d="M16 13H8" />
+                <path d="M16 17H8" />
+                <path d="M10 9H8" />
+              </svg>
+            </button>
+          </AppTooltip>
+        </div>
       </template>
       <template #empty>
         <EmptyState icon="☰" :text="emptyCopy.text" :hint="emptyCopy.hint" />
@@ -317,6 +354,27 @@ async function openReport(task: TaskRecord) {
 .workflow-version {
   flex: none;
   color: var(--app-text-tertiary);
+  font-size: var(--app-size-xs);
+}
+
+.task-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-sm);
+}
+
+.task-stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-space-2);
+  line-height: var(--app-line-height-tight);
+  white-space: nowrap;
+}
+
+.task-stamp__time {
+  color: var(--app-text-secondary);
   font-size: var(--app-size-xs);
 }
 </style>

@@ -5,7 +5,7 @@
     "control-select": { "kind": "select", "variants": ["--sm", "--md", "--full"], "requires": [] },
     "control-key": {
       "kind": "button",
-      "variants": ["--icon", "--lg", "--sm", "--danger"],
+      "variants": ["--icon", "--lg", "--sm", "--primary", "--success", "--danger"],
       "requires": []
     },
     "control-key__icon": { "kind": "icon", "variants": [], "requires": [] },

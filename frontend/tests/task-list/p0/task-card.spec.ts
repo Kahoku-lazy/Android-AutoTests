@@ -3,6 +3,8 @@ import {
   formatTaskCost,
   formatTaskCreator,
   formatTaskDuration,
+  taskCreatedDate,
+  taskCreatedTime,
 } from "@/modules/task-list/helpers/task-card"
 
 describe("formatTaskCost / formatTaskDuration", () => {
@@ -28,5 +30,23 @@ describe("formatTaskCreator", () => {
     expect(formatTaskCreator()).toBe("—")
     expect(formatTaskCreator("")).toBe("—")
     expect(formatTaskCreator("   ")).toBe("—")
+  })
+})
+
+describe("taskCreatedDate / taskCreatedTime", () => {
+  it("日期与时刻拆成两行，时刻截到秒", () => {
+    expect(taskCreatedDate("2026-12-10 15:55:42.666033")).toBe("2026-12-10")
+    expect(taskCreatedTime("2026-12-10 15:55:42.666033")).toBe("15:55:42")
+  })
+
+  it("没有创建时间时日期为 —、时刻为空", () => {
+    expect(taskCreatedDate()).toBe("—")
+    expect(taskCreatedTime()).toBe("")
+    expect(taskCreatedDate("   ")).toBe("—")
+  })
+
+  it("只有日期时不编造时刻", () => {
+    expect(taskCreatedDate("2026-12-10")).toBe("2026-12-10")
+    expect(taskCreatedTime("2026-12-10")).toBe("")
   })
 })

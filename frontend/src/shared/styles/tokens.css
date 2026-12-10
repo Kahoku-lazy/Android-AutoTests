@@ -129,6 +129,20 @@
   --comp-control-height-nav: var(--px-34);
   --comp-control-icon: var(--px-17);
   --comp-control-icon-nav: var(--px-20);
+  --comp-control-primary-line: var(--color-blue-53-s53-fill-ui);
+  --comp-control-primary-ink: var(--color-blue-42-s30-fill-ui);
+  --comp-control-primary-bg: color-mix(
+    in srgb,
+    var(--color-blue-53-s53-fill-ui) 12%,
+    var(--color-white-100-s00-fill-ui)
+  );
+  --comp-control-success-line: var(--color-green-33-s46-fill-ui);
+  --comp-control-success-ink: var(--color-green-33-s46-fill-ui);
+  --comp-control-success-bg: color-mix(
+    in srgb,
+    var(--color-green-33-s46-fill-ui) 12%,
+    var(--color-white-100-s00-fill-ui)
+  );
   --comp-ac-card-pin-shadow: var(--color-ink-00-s00-a18-fill-ui);
   --comp-kpi-radius: var(--px-2);
   --comp-kpi-shape-border: var(--color-blue-82-s98-fill-ui);

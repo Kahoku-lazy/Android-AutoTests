@@ -105,6 +105,26 @@
   padding: 0 var(--app-space-xs);
 }
 
+.control-key--primary {
+  border-color: var(--comp-control-primary-line);
+  color: var(--comp-control-primary-ink);
+}
+
+.control-key--primary:hover:not(:disabled),
+.control-key--primary:active:not(:disabled) {
+  background: var(--comp-control-primary-bg);
+}
+
+.control-key--success {
+  border-color: var(--comp-control-success-line);
+  color: var(--comp-control-success-ink);
+}
+
+.control-key--success:hover:not(:disabled),
+.control-key--success:active:not(:disabled) {
+  background: var(--comp-control-success-bg);
+}
+
 .control-key__icon {
   display: block;
   width: var(--comp-control-icon);

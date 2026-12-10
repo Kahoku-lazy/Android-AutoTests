@@ -357,6 +357,8 @@ def _live_model_fields(card: AIAssistant, label: str) -> dict:
         config = model_config_api.get_model_config(card.model_config_id)
     except LookupError as exc:
         raise WorkflowRoleMissingError(label) from exc
+    if not config.enabled:
+        raise WorkflowBindingError(f"{label}的模型配置已停用")
     if config.model_kind != "chat":
         raise WorkflowBindingError(f"{label}只能绑定聊天模型")
     return {
@@ -366,6 +368,7 @@ def _live_model_fields(card: AIAssistant, label: str) -> dict:
         "base_url": config.base_url,
         "input_types": list(config.input_types or []),
         "parameters": dict(config.parameters or {}),
+        "model_config_id": config.id,
     }
 
 

@@ -155,6 +155,8 @@ def _resolve_side(card: AIAssistant, side: str) -> dict:
         config = model_config_api.get_model_config(card.model_config_id)
     except LookupError as exc:
         raise WorkflowRoleMissingError(_side_label(side)) from exc
+    if not config.enabled:
+        raise WorkflowBindingError(f"{_side_label(side)}的模型配置已停用")
     return {
         "assistant_id": card.assistant_id,
         "run_name": card.display_name,
@@ -166,6 +168,7 @@ def _resolve_side(card: AIAssistant, side: str) -> dict:
         "base_url": config.base_url,
         "input_types": list(config.input_types or []),
         "parameters": dict(config.parameters or {}),
+        "model_config_id": config.id,
         "tools": list(card.tools or []),
     }
 

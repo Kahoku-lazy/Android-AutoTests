@@ -237,9 +237,7 @@ SPECTACULAR_SETTINGS = {
     ),
     "VERSION": "2.0.0",
     "SCHEMA_PATH_PREFIX": "/api",
-    "ENUM_NAME_OVERRIDES": {
-        "ApiProtocolEnum": ["deepseek", "dashscope", "openai"],
-    },
+    "ENUM_NAME_OVERRIDES": {},
     "SWAGGER_UI_DIST": "SIDECAR",
     "POSTPROCESSING_HOOKS": ["backend.shared.api_docs.describe_operations"],
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",

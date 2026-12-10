@@ -229,6 +229,7 @@ def _snapshot_for(card: AIAssistant) -> dict:
         "api_key_env": config.api_key_env,
         "model_name": config.model_name,
         "base_url": config.base_url,
+        "input_types": list(config.input_types or []),
         "system_prompt": card.system_prompt,
         "tools": list(card.tools or []),
         "skills": list(card.skills or []),

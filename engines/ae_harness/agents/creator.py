@@ -26,6 +26,7 @@ def create_agent(
     base_url: str = "",
     stream: bool = True,
     input_types: list[str] | None = None,
+    parameters: dict | None = None,
     observers: list | None = None,
     skills_or_loaders: list | None = None,
 ) -> AgentBundle:
@@ -41,6 +42,7 @@ def create_agent(
         base_url,
         stream=stream,
         input_types=input_types,
+        parameters=parameters,
     )
     toolkit = Toolkit(skills_or_loaders=list(skills_or_loaders)) if skills_or_loaders else None
     return AgentBundle(

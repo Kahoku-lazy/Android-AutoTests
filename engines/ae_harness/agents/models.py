@@ -187,6 +187,10 @@ def _input_types(model_cls: type, model_name: str) -> list[str]:
     return []
 
 
+def _parameters(model_cls: type, values: dict | None):
+    return model_cls.Parameters(**values) if values else None
+
+
 def _formatter_types(model_cls: type, model_name: str, declared: list[str]) -> list[str]:
     return declared or _input_types(model_cls, model_name) or ["text/plain"]
 
@@ -200,6 +204,7 @@ def create_model(
     stream: bool = True,
     max_retries: int = 1,
     input_types: list[str] | None = None,
+    parameters: dict | None = None,
 ) -> CreatedModel:
     entry = ChatModel.model_validate(
         {
@@ -219,6 +224,7 @@ def create_model(
             model=DeepSeekToolChoiceChatModel(
                 credential=DeepSeekCredential(api_key=api_key, base_url=resolved),
                 model=entry.model_name,
+                parameters=_parameters(DeepSeekToolChoiceChatModel, parameters),
                 stream=stream,
                 max_retries=max_retries,
                 formatter=DeepSeekMultiAgentFormatter(
@@ -237,6 +243,7 @@ def create_model(
             model=DashScopeChatModel(
                 credential=credential,
                 model=entry.model_name,
+                parameters=_parameters(DashScopeChatModel, parameters),
                 stream=stream,
                 max_retries=max_retries,
                 formatter=DashScopeMultiAgentFormatter(
@@ -252,6 +259,7 @@ def create_model(
             model=OpenAIGatewayChatModel(
                 credential=OpenAICredential(api_key=api_key, base_url=resolved),
                 model=entry.model_name,
+                parameters=_parameters(OpenAIGatewayChatModel, parameters),
                 stream=stream,
                 max_retries=max_retries,
                 formatter=OpenAIGatewayFormatter(

@@ -165,6 +165,7 @@ def _resolve_side(card: AIAssistant, side: str) -> dict:
         "model_name": config.model_name,
         "base_url": config.base_url,
         "input_types": list(config.input_types or []),
+        "parameters": dict(config.parameters or {}),
         "tools": list(card.tools or []),
     }
 

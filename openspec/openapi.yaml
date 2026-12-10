@@ -1894,6 +1894,28 @@ paths:
         '204':
           description: No response body
       summary: 删除model-configs
+  /api/model-configs/{id}/probe-image/:
+    post:
+      operationId: model_configs_probe_image_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建probe-image
   /api/model-configs/discover/:
     post:
       operationId: model_configs_discover_create
@@ -3165,9 +3187,6 @@ components:
         base_url:
           type: string
           readOnly: true
-        api_protocol:
-          type: string
-          readOnly: true
         system_prompt:
           type: string
         agent_kind:
@@ -3184,7 +3203,6 @@ components:
       required:
       - agent_kind
       - api_key_env
-      - api_protocol
       - assistant_id
       - base_url
       - created_at
@@ -3372,31 +3390,38 @@ components:
             * `dashscope` - dashscope
             * `openai` - openai
           x-spec-enum-id: cfcea91165e4fdd7
-        api_protocol:
-          enum:
-          - deepseek
-          - dashscope
-          - openai
+        model_class:
           type: string
-          description: |-
-            * `deepseek` - deepseek
-            * `dashscope` - dashscope
-            * `openai` - openai
-          x-spec-enum-id: cfcea91165e4fdd7
+          maxLength: 40
         model_kind:
           enum:
           - chat
           - tts
+          - asr
           - realtime
           - embedding
           type: string
           description: |-
             * `chat` - chat
             * `tts` - tts
+            * `asr` - asr
             * `realtime` - realtime
             * `embedding` - embedding
-          x-spec-enum-id: e4076937d1b6d2c0
+          x-spec-enum-id: d54e00d5acfee073
           default: chat
+        parameters: {}
+        input_types:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          nullable: true
+        context_size:
+          type: integer
+          minimum: 1
+          nullable: true
+        enabled:
+          type: boolean
         voice:
           type: string
           maxLength: 64
@@ -3423,7 +3448,6 @@ components:
           maxLength: 100
       required:
       - api_key_env
-      - api_protocol
       - id
       - provider
     ModelDailySeries:
@@ -3527,31 +3551,38 @@ components:
             * `dashscope` - dashscope
             * `openai` - openai
           x-spec-enum-id: cfcea91165e4fdd7
-        api_protocol:
-          enum:
-          - deepseek
-          - dashscope
-          - openai
+        model_class:
           type: string
-          description: |-
-            * `deepseek` - deepseek
-            * `dashscope` - dashscope
-            * `openai` - openai
-          x-spec-enum-id: cfcea91165e4fdd7
+          maxLength: 40
         model_kind:
           enum:
           - chat
           - tts
+          - asr
           - realtime
           - embedding
           type: string
           description: |-
             * `chat` - chat
             * `tts` - tts
+            * `asr` - asr
             * `realtime` - realtime
             * `embedding` - embedding
-          x-spec-enum-id: e4076937d1b6d2c0
+          x-spec-enum-id: d54e00d5acfee073
           default: chat
+        parameters: {}
+        input_types:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          nullable: true
+        context_size:
+          type: integer
+          minimum: 1
+          nullable: true
+        enabled:
+          type: boolean
         voice:
           type: string
           maxLength: 64

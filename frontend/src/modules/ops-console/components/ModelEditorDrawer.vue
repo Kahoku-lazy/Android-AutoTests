@@ -15,7 +15,7 @@ import {
   OPS_TTS_VOICES,
   providersForKind,
 } from "../constants"
-import type { OpsModelConfig, OpsModelConfigInput } from "../types"
+import type { OpsModelConfig, OpsModelConfigInput, OpsModelKind } from "../types"
 import { useModelNameDraft } from "../composables/useModelNameDraft"
 import ModelParamsPanel from "./ModelParamsPanel.vue"
 
@@ -94,17 +94,20 @@ watch(
   (provider) => {
     const key = keyForProvider(provider)
     if (key) form.value.api_key_env = key
+    if (provider !== "dashscope" && form.value.parameters?.top_k !== undefined) {
+      const next = { ...(form.value.parameters || {}) }
+      delete next.top_k
+      form.value.parameters = next
+    }
   },
 )
 
-watch(
-  () => form.value.model_kind,
-  (kind) => {
-    form.value.provider = normalizeProvider(kind, form.value.provider)
-    form.value.parameters = {}
-    form.value.input_types = null
-  },
-)
+function onKindChange(kind: OpsModelKind): void {
+  form.value.model_kind = kind
+  form.value.provider = normalizeProvider(kind, form.value.provider)
+  form.value.parameters = {}
+  form.value.input_types = null
+}
 
 function reset(): void {
   const row = props.config
@@ -149,6 +152,7 @@ async function save(): Promise<void> {
   if (
     form.value.model_kind !== "tts" &&
     form.value.model_kind !== "embedding" &&
+    form.value.model_kind !== "asr" &&
     !validApiUrl(form.value.base_url)
   ) {
     ElMessage.error(
@@ -201,7 +205,7 @@ async function save(): Promise<void> {
         <div class="sketch-form">
           <label class="sketch-field">
             <span class="sketch-field__label">模型类型</span>
-            <el-select v-model="form.model_kind">
+            <el-select :model-value="form.model_kind" @update:model-value="onKindChange">
               <el-option
                 v-for="item in OPS_MODEL_KIND_OPTIONS"
                 :key="item.value"
@@ -233,7 +237,11 @@ async function save(): Promise<void> {
           </label>
 
           <label
-            v-if="form.model_kind !== 'tts' && form.model_kind !== 'embedding'"
+            v-if="
+              form.model_kind !== 'tts' &&
+              form.model_kind !== 'embedding' &&
+              form.model_kind !== 'asr'
+            "
             class="sketch-field"
           >
             <span class="sketch-field__label">API 地址</span>

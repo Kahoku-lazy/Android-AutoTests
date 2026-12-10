@@ -6,9 +6,9 @@
 python -m run check
 ```
 
-本地 **34** 条。退出码只看阻塞项，当前 **33** 条阻塞、**1** 条告警。
+本地 **37** 条。退出码只看阻塞项，当前 **34** 条阻塞、**3** 条告警。
 
-CI 是 `.github/workflows/ci-phase1.yml`，只在推送 `Kahoku` 和指向它的 pull request 时跑。`python`、`frontend` 两个 job 共点名 **30** 条。
+CI 是 `.github/workflows/ci-phase1.yml`，只在推送 `Kahoku` 和指向它的 pull request 时跑。`python`、`frontend` 两个 job 共点名 **34** 条，与本地 34 条阻塞项一一对应。
 
 | 文件 | 内容 |
 |---|---|
@@ -20,14 +20,13 @@ CI 是 `.github/workflows/ci-phase1.yml`，只在推送 `Kahoku` 和指向它的
 | [credentials.md](credentials.md) | 硬编码凭据 |
 | [boundaries.md](boundaries.md) | 跨 App 边界与模块依赖 |
 
-## 不进 CI 的 4 条
+## 不进 CI 的 3 条
 
 | 门禁 | 原因 |
 |---|---|
 | `cred-default-pwd` | 命中也返回通过，只打印 |
 | `inline-style` | 同上 |
 | `engines-agents-style` | 告警。命令非 0 记 WARN，不改退出码 |
-| `font-rules` | 会失败，但 CI 没点名。`npm run dev` / `npm run build` 的前置会跑它 |
 
 `check-fonts` 不在这 34 条里。它挂在 `dev` / `build` 前置，失败会中止构建，说明见 [frontend-style.md](frontend-style.md)。
 

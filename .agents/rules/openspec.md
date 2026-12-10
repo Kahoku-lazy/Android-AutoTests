@@ -34,4 +34,4 @@ openspec/changes/archive/<YYYY-MM-DD>-<change-id>/     # 归档后
 
 - 改红线、禁止事项、准入清单、依赖方向、钱与配额：先按根 `AGENTS.md` 提变更申请，获批后再开 OpenSpec。
 - 纯风格修复、docstring 补齐、局部文档勘误，不开变更。
-- 提交仍走 [`github.md`](github.md)：`python -m run check`，再提 PR。
+- 提交仍走 [`github.md`](github.md) 的验证分级：高风险改动先跑 `python -m run check`，低风险改动跑受影响门禁，全量以 CI 双 job 为准。

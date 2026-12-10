@@ -1,19 +1,17 @@
 from __future__ import annotations
 
-import os
 import re
 
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 from typing import Final, Literal, Mapping
 
-from dotenv import dotenv_values
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from ..env import load_secret
 
 _HERE: Final[Path] = Path(__file__).resolve().parent
 INDEX_DIR: Final[Path] = _HERE / "index"
-ENV_PATH: Final[Path] = _HERE.parents[2] / ".env"
 DEFAULT_TOP_K: Final[int] = 4
 DEFAULT_SCORE_THRESHOLD: Final[float] = 0.55
 DEFAULT_CHUNK_SIZE: Final[int] = 400
@@ -21,7 +19,6 @@ DEFAULT_CHUNK_OVERLAP: Final[int] = 60
 _NAME_RE: Final[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9_]*$")
 
 __all__ = [
-    "ENV_PATH",
     "INDEX_DIR",
     "EmbeddingModelSpec",
     "KnowledgeBaseSpec",
@@ -38,6 +35,7 @@ class EmbeddingModelSpec(BaseModel):
     api_key: Literal["DASHSCOPE_API_KEY"] = "DASHSCOPE_API_KEY"
     model_name: str = Field(min_length=1)
     dimensions: int = Field(default=1024, ge=1)
+    base_url: str = ""
 
 
 @dataclass(frozen=True)
@@ -97,19 +95,6 @@ def build_config(
         chunk_overlap=int(chunk_overlap),
         index_epoch=int(index_epoch),
     )
-
-
-def load_secret(name: str, environ: Mapping[str, str] | None = None) -> str:
-    if environ is not None:
-        return str(environ.get(name) or "")
-    return str(_dotenv().get(name) or os.environ.get(name, ""))
-
-
-@lru_cache(maxsize=1)
-def _dotenv() -> dict[str, str]:
-    if not ENV_PATH.exists():
-        return {}
-    return {str(key): str(value or "") for key, value in dotenv_values(ENV_PATH).items()}
 
 
 def _embedding_error(exc: ValidationError) -> str:

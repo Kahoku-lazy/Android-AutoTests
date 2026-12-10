@@ -26,8 +26,12 @@ class ModelConfigDTO:
     id: int
     provider: str
     api_key_env: str
-    api_protocol: str
+    model_class: str
     model_kind: str
+    parameters: dict
+    input_types: list | None
+    context_size: int | None
+    enabled: bool
     voice: str
     dimensions: int | None
     base_url: str
@@ -39,8 +43,12 @@ def _to_dto(config: AIModelConfig) -> ModelConfigDTO:
         id=config.id,
         provider=config.provider,
         api_key_env=config.api_key_env,
-        api_protocol=config.api_protocol,
+        model_class=config.model_class,
         model_kind=config.model_kind,
+        parameters=dict(config.parameters or {}),
+        input_types=config.input_types,
+        context_size=config.context_size,
+        enabled=config.enabled,
         voice=config.voice,
         dimensions=config.dimensions,
         base_url=config.base_url,
@@ -71,17 +79,22 @@ def create_model_config(data: dict) -> ModelConfigDTO:
 
 def update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
     config = catalog.get_model_config(config_id)
+    nullable = {"input_types", "context_size", "dimensions"}
     for field in (
         "provider",
-        "api_protocol",
+        "model_class",
         "model_kind",
+        "parameters",
+        "input_types",
+        "context_size",
+        "enabled",
         "voice",
         "api_key_env",
         "base_url",
         "model_name",
         "dimensions",
     ):
-        if field in data and data[field] is not None:
+        if field in data and (data[field] is not None or field in nullable):
             setattr(config, field, data[field])
     config.save()
     return _to_dto(config)

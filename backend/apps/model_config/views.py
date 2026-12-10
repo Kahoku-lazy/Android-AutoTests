@@ -1,5 +1,14 @@
+from __future__ import annotations
+
+import base64
+import io
+import os
+
+import httpx
+
 from django.db import IntegrityError, transaction
 from drf_spectacular.utils import OpenApiTypes, extend_schema
+from PIL import Image
 from rest_framework import status, viewsets
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -10,6 +19,15 @@ from backend.shared.users import is_operator
 from . import api
 from .models import AIModelConfig
 from .serializers import ModelConfigSerializer
+
+PROBE_TIMEOUT_SECONDS = 20
+
+
+def _probe_png_data_url() -> str:
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 64), (220, 30, 30)).save(buffer, format="PNG")
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
 
 
 def _user_id(request) -> str:
@@ -54,7 +72,13 @@ class ModelConfigViewSet(viewsets.ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs):
         self._require_operator(request)
-        serializer = ModelConfigSerializer(data=request.data, partial=True)
+        try:
+            existing = api.get_model_config(self.kwargs["pk"])
+        except LookupError as exc:
+            raise NotFound(str(exc)) from exc
+        serializer = ModelConfigSerializer(
+            data=request.data, partial=True, context={"existing": existing}
+        )
         serializer.is_valid(raise_exception=True)
         try:
             with transaction.atomic():
@@ -95,3 +119,51 @@ class ModelConfigDiscoverView(APIView):
         except ValueError as exc:
             raise ValidationError(str(exc)) from exc
         return Response(found)
+
+
+class ModelConfigProbeImageView(APIView):
+    @extend_schema(request=None, responses=OpenApiTypes.OBJECT)
+    def post(self, request, pk: int):
+        if not is_operator(_user_id(request)):
+            raise PermissionDenied("Forbidden")
+        try:
+            config = api.get_model_config(pk)
+        except LookupError as exc:
+            raise NotFound(str(exc)) from exc
+        if config.model_kind != "chat":
+            raise ValidationError("只有聊天模型支持图片探测")
+        base = (config.base_url or "").rstrip("/")
+        if not base:
+            raise ValidationError("该模型没有配置 API 地址")
+        api_key = os.environ.get(config.api_key_env, "")
+        if not api_key:
+            raise ValidationError(f"没有配置密钥 {config.api_key_env}")
+        body = {
+            "model": config.model_name,
+            "max_tokens": 16,
+            "stream": False,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "这张图是什么颜色？只回一个颜色词。"},
+                        {"type": "image_url", "image_url": {"url": _probe_png_data_url()}},
+                    ],
+                }
+            ],
+        }
+        try:
+            response = httpx.post(
+                f"{base}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json=body,
+                timeout=PROBE_TIMEOUT_SECONDS,
+            )
+        except Exception as exc:  # noqa: BLE001 - 网络异常统一转 400
+            raise ValidationError(f"探测请求失败：{exc}") from exc
+        if response.status_code != 200:
+            detail = (response.text or "")[:160]
+            raise ValidationError(f"端点拒绝了图片请求：HTTP {response.status_code} {detail}")
+        types = list(dict.fromkeys([*(config.input_types or []), "image/png"]))
+        api.update_model_config(pk, {"input_types": types})
+        return Response({"input_types": types})

@@ -39,8 +39,9 @@ class ModelConfigSerializer(serializers.Serializer):
     model_name = serializers.CharField(required=False, allow_blank=True, max_length=100)
 
     def validate(self, attrs):
-        provider = attrs.get("provider")
-        key = attrs.get("api_key_env")
+        existing = self.context.get("existing")
+        provider = attrs.get("provider") or getattr(existing, "provider", None)
+        key = attrs.get("api_key_env") or getattr(existing, "api_key_env", None)
         if provider and key:
             from engines.backend_bridge.models.catalog import expected_key
 
@@ -50,7 +51,7 @@ class ModelConfigSerializer(serializers.Serializer):
                 raise serializers.ValidationError(str(exc)) from exc
             if key != expected:
                 raise serializers.ValidationError("厂商与密钥环境变量不匹配")
-        kind = attrs.get("model_kind") or "chat"
+        kind = attrs.get("model_kind") or getattr(existing, "model_kind", None) or "chat"
         if kind == "embedding":
             if not attrs.get("dimensions"):
                 raise serializers.ValidationError("向量维度必须是正整数")
@@ -70,7 +71,7 @@ class ModelConfigSerializer(serializers.Serializer):
             try:
                 attrs["parameters"] = validate_parameters(
                     provider,
-                    str(attrs.get("model_class") or ""),
+                    str(attrs.get("model_class") or getattr(existing, "model_class", "") or ""),
                     kind,
                     attrs["parameters"],
                 )

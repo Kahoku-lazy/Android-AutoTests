@@ -72,7 +72,13 @@ class ModelConfigViewSet(viewsets.ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs):
         self._require_operator(request)
-        serializer = ModelConfigSerializer(data=request.data, partial=True)
+        try:
+            existing = api.get_model_config(self.kwargs["pk"])
+        except LookupError as exc:
+            raise NotFound(str(exc)) from exc
+        serializer = ModelConfigSerializer(
+            data=request.data, partial=True, context={"existing": existing}
+        )
         serializer.is_valid(raise_exception=True)
         try:
             with transaction.atomic():

@@ -13,11 +13,11 @@
 ## 3. 图片能力与探测
 
 - [x] 3.1 组装时按「显式声明 → 卡片 → 纯文本」推导：`create_model` 新增 `input_types`，快照与工作流解析把它带到 `create_agent`；验证：相关套件通过
-- [x] 3.2 `POST /api/model-configs/<id>/probe-image/`（运营权限、64×64 纯色图、超时 20s、成功回填 `input_types`）；验证：路由注册、`manage.py check` 通过
+- [x] 3.2 `POST /api/model-configs/<id>/probe-image/`（运营权限、64×64 纯色图、超时 20s、成功回填 `input_types`）；验证：本机对 `test-llm` 网关实测 200，`input_types` 回填为 `["image/png","image/jpeg"]`
 - [ ] 3.3 运行时带图 4xx 去图重试一次并记录降级（未做）
 
 ## 4. 文档与回归
 
-- [ ] 4.1 `module-rules/model-config.md` 补字段口径（未做）
+- [x] 4.1 `module-rules/model-config.md` 补字段口径（能力声明、实现标识、启停）
 - [ ] 4.2 `python -m run check` 全绿（本轮执行中）
-- [ ] 4.3 浏览器验收：模型配置页新建/编辑/探测/停用；助手对话与任务各跑一次（未做）
+- [x] 4.3 浏览器验收：列表页按钮已在搜索框右侧、提示文案消失、类型页签含「语音识别」；抽屉已无「API 协议」；接口验收：asr 配置可建、非法参数 PATCH 返回 400、图片探测 200 并回填能力

@@ -221,6 +221,8 @@ def _snapshot_for(card: AIAssistant) -> dict:
         config = model_config_api.get_model_config(card.model_config_id)
     except LookupError as exc:
         raise AssistantRoleMissingError("助手模型配置不存在") from exc
+    if not config.enabled:
+        raise AssistantRoleMissingError("助手模型配置已停用")
     return {
         "name": card.display_name,
         "role_name": card.agent_kind,
@@ -231,6 +233,7 @@ def _snapshot_for(card: AIAssistant) -> dict:
         "base_url": config.base_url,
         "input_types": list(config.input_types or []),
         "parameters": dict(config.parameters or {}),
+        "model_config_id": config.id,
         "system_prompt": card.system_prompt,
         "tools": list(card.tools or []),
         "skills": list(card.skills or []),

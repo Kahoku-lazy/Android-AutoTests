@@ -148,6 +148,7 @@ def _binding(side: dict):
         base_url=side.get("base_url") or "",
         input_types=tuple(side.get("input_types") or ()),
         parameters=dict(side.get("parameters") or {}),
+        model_config_id=side.get("model_config_id"),
         tools=tuple(side.get("tools") or []),
     )
 

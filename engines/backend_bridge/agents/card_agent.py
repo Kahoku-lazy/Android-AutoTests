@@ -24,6 +24,7 @@ async def build_card_agent(
     model_name: str,
     base_url: str = "",
     input_types: list[str] | None = None,
+    parameters: dict | None = None,
     system_prompt: str = "",
     tools: list[dict] | None = None,
     skills: list[str] | None = None,
@@ -40,6 +41,7 @@ async def build_card_agent(
         model_name=model_name,
         base_url=base_url,
         input_types=input_types,
+        parameters=parameters,
         observers=list(observers or []),
         skills_or_loaders=[skill.dir for skill in chosen],
     )

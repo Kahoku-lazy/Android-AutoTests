@@ -25,6 +25,7 @@ async def build_ui_executor(
     model_name: str,
     base_url: str = "",
     input_types: list[str] | None = None,
+    parameters: dict | None = None,
     observer: ObservationMiddleware | None = None,
     controls: list | None = None,
     capture_messages: bool = False,
@@ -43,6 +44,7 @@ async def build_ui_executor(
         model_name=model_name,
         base_url=base_url,
         input_types=input_types,
+        parameters=parameters,
         observers=[watcher, *(controls or [])],
     )
     for tool in build_adb_tools(include_devices=False):

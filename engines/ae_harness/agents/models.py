@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from agentscope.credential import (
+    CredentialFactory,
     DashScopeCredential,
     DeepSeekCredential,
     OpenAICredential,
@@ -34,10 +35,23 @@ __all__ = [
     "OpenAIGatewayChatModel",
     "OpenAIGatewayFormatter",
     "ThinkingToolChoiceGuard",
+    "build_model",
     "create_model",
     "is_thinking_tool_choice_rejection",
     "load_secret",
 ]
+
+_CREDENTIAL_TYPE = {
+    "deepseek": "deepseek_credential",
+    "dashscope": "dashscope_credential",
+    "openai": "openai_credential",
+}
+
+_KIND_GETTER = {
+    "tts": "get_tts_model_classes",
+    "asr": "get_asr_model_classes",
+    "realtime": "get_realtime_model_classes",
+}
 
 _ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
 _ENV = dotenv_values(_ENV_PATH) if _ENV_PATH.exists() else {}
@@ -269,3 +283,52 @@ def create_model(
             api_key_env=entry.api_key,
         )
     raise ValueError(f"不支持的 provider {entry.provider!r}")
+
+
+def build_model(spec: dict):
+    kind = str(spec.get("model_kind") or "chat")
+    if kind == "chat":
+        return create_model(
+            str(spec["provider"]),
+            str(spec["api_key_env"]),
+            str(spec["model_name"]),
+            str(spec.get("base_url") or ""),
+            stream=bool(spec.get("stream", True)),
+            input_types=spec.get("input_types"),
+            parameters=spec.get("parameters"),
+        ).model
+    if kind == "embedding":
+        from ..knowledge.config import EmbeddingModelSpec
+        from ..knowledge.models import create_embedding_model
+
+        created = create_embedding_model(
+            EmbeddingModelSpec(
+                provider=str(spec["provider"]),
+                api_key=str(spec["api_key_env"]),
+                model_name=str(spec["model_name"]),
+                dimensions=int(spec.get("dimensions") or 1024),
+            )
+        )
+        return created.model
+    getter_name = _KIND_GETTER.get(kind)
+    if getter_name is None:
+        raise ValueError(f"不支持的模型类型 {kind!r}")
+    try:
+        credential_type = _CREDENTIAL_TYPE[str(spec["provider"])]
+    except KeyError as exc:
+        raise ValueError(f"不支持的 provider {spec.get('provider')!r}") from exc
+    credential = CredentialFactory.from_dict(
+        {
+            "type": credential_type,
+            "api_key": load_secret(str(spec["api_key_env"])),
+            "base_url": str(spec.get("base_url") or ""),
+        }
+    )
+    classes = list(getattr(credential, getter_name)() or [])
+    if spec.get("model_class"):
+        classes = [item for item in classes if getattr(item, "type", "") == spec["model_class"]]
+    if not classes:
+        raise ValueError(f"{kind} 没有可用实现")
+    model_cls = classes[0]
+    parameters = model_cls.Parameters(**spec["parameters"]) if spec.get("parameters") else None
+    return model_cls(credential=credential, model=str(spec["model_name"]), parameters=parameters)

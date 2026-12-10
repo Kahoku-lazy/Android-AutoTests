@@ -57,13 +57,15 @@ const providerOptions = computed(() => providersForKind(form.value.model_kind))
 const probing = ref(false)
 
 async function probeImage(): Promise<void> {
-  if (editingId.value == null) {
+  const targetId = editingId.value
+  if (targetId == null) {
     ElMessage.warning("先保存模型再探测")
     return
   }
   probing.value = true
   try {
-    const { data } = await probeModelImage(editingId.value)
+    const { data } = await probeModelImage(targetId)
+    if (editingId.value !== targetId || !open.value) return
     if (!data.status || !data.data) throw data
     form.value.input_types = data.data.input_types
     ElMessage.success("端点支持图片，已回填能力")
@@ -99,6 +101,8 @@ watch(
   () => form.value.model_kind,
   (kind) => {
     form.value.provider = normalizeProvider(kind, form.value.provider)
+    form.value.parameters = {}
+    form.value.input_types = null
   },
 )
 
@@ -281,7 +285,7 @@ async function save(): Promise<void> {
               <span class="sketch-field__label">向量维度</span>
               <el-input v-model.number="form.dimensions" placeholder="例如 1024" />
             </label>
-            <label v-else class="sketch-field">
+            <label v-else-if="form.model_kind !== 'asr'" class="sketch-field">
               <span class="sketch-field__label">音色</span>
               <el-select v-model="form.voice" filterable allow-create placeholder="选择或手填音色">
                 <el-option
@@ -292,10 +296,12 @@ async function save(): Promise<void> {
                 />
               </el-select>
             </label>
+            <p v-else class="sketch-names__hint">语音识别不需要音色与 API 地址</p>
           </template>
 
           <ModelParamsPanel
             :model-kind="form.model_kind"
+            :provider="form.provider"
             :parameters="form.parameters || {}"
             :input-types="form.input_types ?? null"
             :probing="probing"

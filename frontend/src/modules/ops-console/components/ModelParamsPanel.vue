@@ -4,6 +4,7 @@ import DoodleBtn from "@/shared/components/DoodleBtn.vue"
 
 const props = defineProps<{
   modelKind?: string
+  provider?: string
   parameters: Record<string, unknown>
   inputTypes: string[] | null
   probing: boolean
@@ -34,7 +35,7 @@ function setParam(key: string, value: unknown): void {
 const thinkingEnabled = computed(() => props.parameters?.thinking_enable === true)
 
 function setThinking(value: boolean): void {
-  setParam("thinking_enable", value ? true : null)
+  setParam("thinking_enable", value)
 }
 
 const imageCapability = computed({
@@ -45,7 +46,8 @@ const imageCapability = computed({
   },
   set: (mode: string) => {
     if (mode === "support") {
-      emit("update:inputTypes", ["text/plain", "image/png", "image/jpeg"])
+      const merged = [...(props.inputTypes || []), "text/plain", "image/png", "image/jpeg"]
+      emit("update:inputTypes", Array.from(new Set(merged)))
     } else if (mode === "unsupported") {
       emit("update:inputTypes", ["text/plain"])
     } else {
@@ -63,30 +65,33 @@ const PARAM_FIELDS = [
 </script>
 
 <template>
-  <template v-if="modelKind === 'chat'">
-    <div class="ops-sec">参数</div>
-    <div class="ops-field-grid">
-      <label v-for="field in PARAM_FIELDS" :key="field.key" class="sketch-field">
-        <span class="sketch-field__label">{{ field.label }}</span>
-        <el-input-number
-          :model-value="paramValue(field.key)"
-          :min="field.min"
-          :max="field.max"
-          :step="field.step"
-          :precision="field.precision"
-          controls-position="right"
-          @update:model-value="setParam(field.key, $event)"
-        />
-      </label>
-    </div>
-    <label class="sketch-field">
-      <span class="sketch-field__label">思考模式</span>
-      <el-switch :model-value="thinkingEnabled" @update:model-value="setThinking" />
+  <div v-if="modelKind === 'chat'" class="ops-sec">参数</div>
+  <div v-if="modelKind === 'chat'" class="ops-field-grid">
+    <label
+      v-for="field in PARAM_FIELDS"
+      v-show="field.key !== 'top_k' || provider === 'dashscope'"
+      :key="field.key"
+      class="sketch-field"
+    >
+      <span class="sketch-field__label">{{ field.label }}</span>
+      <el-input-number
+        :model-value="paramValue(field.key)"
+        :min="field.min"
+        :max="field.max"
+        :step="field.step"
+        :precision="field.precision"
+        controls-position="right"
+        @update:model-value="setParam(field.key, $event)"
+      />
     </label>
-  </template>
+  </div>
+  <label v-if="modelKind === 'chat'" class="sketch-field">
+    <span class="sketch-field__label">思考模式</span>
+    <el-switch :model-value="thinkingEnabled" @update:model-value="setThinking" />
+  </label>
 
-  <div class="ops-sec">能力</div>
-  <div class="ops-field-grid">
+  <div v-if="modelKind === 'chat'" class="ops-sec">能力</div>
+  <div v-if="modelKind === 'chat'" class="ops-field-grid">
     <label class="sketch-field">
       <span class="sketch-field__label">图片能力</span>
       <el-select v-model="imageCapability">

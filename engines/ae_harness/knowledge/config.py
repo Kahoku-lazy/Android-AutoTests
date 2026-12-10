@@ -12,7 +12,6 @@ from ..env import load_secret
 
 _HERE: Final[Path] = Path(__file__).resolve().parent
 INDEX_DIR: Final[Path] = _HERE / "index"
-ENV_PATH: Final[Path] = _HERE.parents[2] / ".env"
 DEFAULT_TOP_K: Final[int] = 4
 DEFAULT_SCORE_THRESHOLD: Final[float] = 0.55
 DEFAULT_CHUNK_SIZE: Final[int] = 400
@@ -20,7 +19,6 @@ DEFAULT_CHUNK_OVERLAP: Final[int] = 60
 _NAME_RE: Final[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9_]*$")
 
 __all__ = [
-    "ENV_PATH",
     "INDEX_DIR",
     "EmbeddingModelSpec",
     "KnowledgeBaseSpec",

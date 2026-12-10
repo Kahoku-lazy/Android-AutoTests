@@ -307,10 +307,13 @@ def build_model(spec: dict):
         credential_type = _CREDENTIAL_TYPE[str(spec["provider"])]
     except KeyError as exc:
         raise ValueError(f"不支持的 provider {spec.get('provider')!r}") from exc
+    api_key = load_secret(str(spec["api_key_env"]))
+    if not api_key:
+        raise ValueError(f"没有配置密钥 {spec['api_key_env']}")
     credential = CredentialFactory.from_dict(
         {
             "type": credential_type,
-            "api_key": load_secret(str(spec["api_key_env"])),
+            "api_key": api_key,
             "base_url": str(spec.get("base_url") or ""),
         }
     )

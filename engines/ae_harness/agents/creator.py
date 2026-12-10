@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from agentscope.agent import Agent
+from agentscope.model import ChatModelBase
 from agentscope.tool import Toolkit
 
 from .models import build_model
@@ -48,7 +49,7 @@ def create_agent(
     name: str,
     system_prompt: str,
     *,
-    model,
+    model: ChatModelBase,
     api_key_env: str,
     observers: list | None = None,
     skills_or_loaders: list | None = None,

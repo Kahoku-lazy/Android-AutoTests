@@ -8,31 +8,39 @@
 调用方传入提示词正文与连接参数
   │
   ▼
-models.py        校验连接参数，造聊天模型
+models.py        build_model 统一入口：校验连接参数，按类型造模型
   │
   ▼
-creator.py       模型 + 提示词正文 → Agent
+creator.py       build_agent_model 造模型 → create_agent 把模型与提示词组合成 Agent
 ```
 
 | 文件 | 只做一件事 |
 | --- | --- |
 | `config.py` | `load_log_keywords` 按型号读日志关键词 |
-| `models.py` | `ChatModel` 字段声明即校验；`create_model` 按调用方传入的连接参数造模型，并顺带交出用的是哪把密钥 |
-| `creator.py` | `create_agent` 把调用方传入的提示词正文和模型包装成 Agent，连同密钥环境变量名一起返回；只创建不回复 |
+| `models.py` | `ChatModel` 字段声明即校验；`build_model(spec)` 是唯一的创建入口（chat / embedding / tts / asr / realtime），`create_model` 只负责 chat |
+| `creator.py` | `build_agent_model` 把连接参数交给 `build_model`；`create_agent` 只接收**模型实例**与提示词正文，返回 Agent 与密钥环境变量名 |
+| `../middleware/` | `UsageMonitorMiddleware` 记录每次调用的 token 与输入模态，可选挂载 |
 | `../tools/adb/` | adb 设备工具：设备查询、点击、滑动、长按、输入、按键、装卸载、息屏、解锁、截图、UI dump |
 
 ## 如何创建 Agent
 
 ```python
-from engines.ae_harness.agents.creator import create_agent
+from engines.ae_harness.agents.creator import build_agent_model, create_agent
 
-bundle = create_agent(
-    name="ui_executor",  # 智能体名字，出现在消息里
-    system_prompt="你是 UI 执行者。",  # 平台运营配置传入的正文
+model = build_agent_model(
     provider="openai",
     api_key_env="OPENAI_API_KEY",
     model_name="deepseek-flash",
     base_url="https://test-llm.lanjingerp.com/v1",
+    parameters={"temperature": 0.3},  # 可选，按官方 Parameters 校验
+    model_config_id=12,  # 可选，观测表按它归因
+)
+
+bundle = create_agent(
+    name="ui_executor",  # 智能体名字，出现在消息里
+    system_prompt="你是 UI 执行者。",  # 平台运营配置传入的正文
+    model=model,
+    api_key_env="OPENAI_API_KEY",
 )
 
 agent = bundle.agent  # 挂工具、跑任务都从这里拿
@@ -48,19 +56,32 @@ print(bundle.api_key_env)  # OPENAI_API_KEY，供用量记账归组
 | `agent` | 装配好的智能体，工具包为空 |
 | `api_key_env` | 本次使用的密钥环境变量名，只有名字、没有值 |
 
-`api_key_env` 是「用了哪把密钥」的回执，不是角色能力——角色本身仍只有名称、模型、系统提示词三样。它由 `models.create_model` 在造模型时顺带交出，因此不需要再解析一遍配置表；用量记账按这个名字归组。
+`api_key_env` 是「用了哪把密钥」的回执，不是角色能力——角色本身仍只有名称、模型、系统提示词三样。它由调用方与模型一起传入，用量记账按这个名字归组。
 
 ### 参数
+
+`build_agent_model`：
+
+| 参数 | 必填 | 说明 |
+| --- | --- | --- |
+| `provider` | 是 | 厂商名：`deepseek` / `dashscope` / `openai` |
+| `api_key_env` | 是 | 密钥环境变量名，必须与厂商成对 |
+| `model_name` | 是 | 厂商正式模型名 |
+| `base_url` | 是 | 基础地址；**空串会被拒绝**，地址由配置给出 |
+| `stream` | 否 | 默认 `True` |
+| `parameters` | 否 | 官方 `Parameters` 的字段，创建时校验 |
+| `model_config_id` | 否 | 配置行 id，写进实例的 `platform_ref` 供观测归因 |
+
+`create_agent`：
 
 | 参数 | 必填 | 说明 |
 | --- | --- | --- |
 | `name` | 是 | 智能体名字 |
 | `system_prompt` | 是 | 系统提示词正文，由调用方传入 |
-| `provider` | 是 | 厂商名：`deepseek` / `dashscope` / `openai` |
-| `api_key_env` | 是 | 密钥环境变量名，必须与厂商成对 |
-| `model_name` | 是 | 厂商正式模型名 |
-| `base_url` | 否 | 基础地址；空串时用厂商默认 |
-| `stream` | 否 | 默认 `True` |
+| `model` | 是 | 已创建的模型实例（`build_agent_model` 或 `build_model` 的产物） |
+| `api_key_env` | 是 | 密钥环境变量名，随模型一起给出 |
+| `observers` | 否 | 额外的中间件 |
+| `skills_or_loaders` | 否 | 技能目录，交给 `Toolkit` |
 
 工具不在参数里，创建后挂载，见下文「工具」。
 
@@ -94,27 +115,31 @@ asyncio.run(main())
 
 | provider | api_key_env | base_url |
 | --- | --- | --- |
-| `deepseek` | `DEEPSEEK_API_KEY` | 不写用 `https://api.deepseek.com` |
-| `dashscope` | `DASHSCOPE_API_KEY` | 不用 |
-| `openai` | `OPENAI_API_KEY` | 固定 `https://test-llm.lanjingerp.com/v1` |
+| `deepseek` | `DEEPSEEK_API_KEY` | 必填，如 `https://api.deepseek.com` |
+| `dashscope` | `DASHSCOPE_API_KEY` | 必填，按控制台给出的地址 |
+| `openai` | `OPENAI_API_KEY` | 必填，如 `https://test-llm.lanjingerp.com/v1` |
 
-`base_url` 不需要时传空串，由 `models.py` 用厂商默认地址。
+`base_url` 不再有引擎默认值：空串直接报错，避免「以为连官方、实际连网关」。
 
 ## 工具
 
 工具不属于角色三要素，`create_agent` 不接收工具。拿到智能体之后再挂：
 
 ```python
-from engines.ae_harness.agents.creator import create_agent
+from engines.ae_harness.agents.creator import build_agent_model, create_agent
 from engines.ae_harness.tools import build_adb_tools
 
-bundle = create_agent(
-    "ui_executor",
-    "你是 UI 执行者。",
+model = build_agent_model(
     provider="openai",
     api_key_env="OPENAI_API_KEY",
     model_name="deepseek-flash",
     base_url="https://test-llm.lanjingerp.com/v1",
+)
+bundle = create_agent(
+    "ui_executor",
+    "你是 UI 执行者。",
+    model=model,
+    api_key_env="OPENAI_API_KEY",
 )
 
 for tool in build_adb_tools():

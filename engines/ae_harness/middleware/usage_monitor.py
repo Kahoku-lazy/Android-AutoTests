@@ -143,6 +143,8 @@ def _model_ref(model) -> tuple[int | None, str, str]:
 
 def _log_failure(future) -> None:
     try:
+        if future.cancelled():
+            return
         error = future.exception()
     except Exception:  # noqa: BLE001 - 回调本身不得抛出
         return
@@ -218,6 +220,9 @@ class UsageMonitorMiddleware(MiddlewareBase):
                         if getattr(chunk, "usage", None) is not None:
                             usage = chunk.usage
                         yield chunk
+                except asyncio.CancelledError as exc:
+                    error = exc
+                    raise
                 except Exception as exc:
                     error = exc
                     raise

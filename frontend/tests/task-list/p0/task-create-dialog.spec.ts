@@ -166,7 +166,7 @@ describe("Task create dialog", () => {
     await flushPromises()
     expect(wrapper.text()).not.toContain("本地 YAML")
     expect(wrapper.text()).not.toContain("里程碑 YAML")
-    expect(wrapper.text()).toContain("每条勾选的用例各自成一个任务")
+    expect(wrapper.text()).not.toContain("本次选用例")
   })
 
   it("puts workflow and device on one row, material workflows single", async () => {

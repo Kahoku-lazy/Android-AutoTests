@@ -75,7 +75,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--app-space-2);
-  max-height: var(--px-320);
+  max-height: var(--px-420);
   overflow-y: auto;
   padding: var(--app-space-xs);
   border: var(--size-stroke-base) solid var(--ink);
@@ -162,7 +162,7 @@
 
 .case-picker__list {
   flex: 1 1 auto;
-  max-height: var(--px-320);
+  max-height: var(--px-420);
   overflow-y: auto;
   padding: var(--app-space-xs);
 }

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from agentscope.agent import Agent
 from agentscope.tool import Toolkit
 
-from .models import create_model
+from .models import build_model
 
 __all__ = ["AgentBundle", "create_agent"]
 
@@ -35,14 +35,17 @@ def create_agent(
     text = system_prompt.strip()
     if not text:
         raise ValueError("system_prompt 不能为空")
-    created = create_model(
-        provider,
-        api_key_env,
-        model_name,
-        base_url,
-        stream=stream,
-        input_types=input_types,
-        parameters=parameters,
+    model = build_model(
+        {
+            "model_kind": "chat",
+            "provider": provider,
+            "api_key_env": api_key_env,
+            "model_name": model_name,
+            "base_url": base_url,
+            "stream": stream,
+            "input_types": input_types,
+            "parameters": parameters,
+        }
     )
     from ..middleware.usage_monitor import UsageMonitorMiddleware, usage_monitor_enabled
 
@@ -54,21 +57,9 @@ def create_agent(
         agent=Agent(
             name=name,
             system_prompt=text,
-            model=created.model,
+            model=model,
             toolkit=toolkit,
             middlewares=middlewares,
         ),
-        api_key_env=created.api_key_env,
-    )
-
-
-if __name__ == "__main__":
-    print(  # noqa: T201
-        create_agent(
-            "probe",
-            "你是探针。",
-            provider="openai",
-            api_key_env="OPENAI_API_KEY",
-            model_name="deepseek-flash",
-        ).api_key_env
+        api_key_env=api_key_env,
     )

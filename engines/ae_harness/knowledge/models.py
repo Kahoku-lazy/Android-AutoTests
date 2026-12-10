@@ -40,10 +40,3 @@ def create_embedding_model(
         api_key_env=spec.api_key,
         dimensions=spec.dimensions,
     )
-
-
-if __name__ == "__main__":
-    from .config import EmbeddingModelSpec
-
-    spec = EmbeddingModelSpec(provider="dashscope", model_name="text-embedding-v4", dimensions=1024)
-    print(create_embedding_model(spec).api_key_env)  # noqa: T201

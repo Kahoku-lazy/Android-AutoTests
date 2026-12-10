@@ -60,6 +60,12 @@ export function deleteModelConfig(
   return client.delete(`/model-configs/${configId}/`)
 }
 
+export function probeModelImage(
+  configId: number,
+): Promise<{ data: DjangoResponse<{ input_types: string[] }> }> {
+  return client.post(`/model-configs/${configId}/probe-image/`)
+}
+
 export function disableOpsUsers(
   userIds: number[],
 ): Promise<{ data: DjangoResponse<OpsBatchDisableResult> }> {

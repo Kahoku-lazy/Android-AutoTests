@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "backend.apps.serial_log",
     "backend.apps.dashboard",
     "backend.apps.usage_ledger",
+    "backend.apps.model_observability",
     "backend.apps.ops_console",
     "backend.apps.knowledge_search",
 ]

@@ -139,38 +139,56 @@ def _submit_assistant_sop(
     source = str(request.data.get("case_source") or "yaml")
     try:
         if source == "platform":
-            prepared, identity = _platform_milestone(_case_ids(request), str(user_id or ""))
+            units = [
+                _platform_milestone([case_id], str(user_id or "")) for case_id in _case_ids(request)
+            ]
         else:
-            prepared = collect_milestone_file(request.FILES.getlist("config"))
-            identity = {"source": "milestone", "rows": []}
+            units = [
+                (
+                    collect_milestone_file(request.FILES.getlist("config")),
+                    {"source": "milestone", "rows": []},
+                )
+            ]
     except AttachmentError as exc:
         raise ValidationError(str(exc)) from exc
+    release_version = _pinned_release_version(workflow)
+    tasks: list[Task] = []
     with transaction.atomic():
-        task = api.create_task(
-            title=title,
-            goal=goal,
-            device_serial=device_serial,
-            device_label=device_label,
-            case_identity=identity,
-            task_kind=TaskKind.ASSISTANT_SOP,
-            created_by=str(user_id or ""),
-            workflow_id=workflow.id,
-            release_version=_pinned_release_version(workflow),
-            orchestration=workflow.orchestration,
-            kind=workflow.kind,
-        )
-        api.save_task_run_payload(task, {"workflow_id": workflow.id})
-        api.add_task_attachment(
-            task,
-            kind=prepared.kind,
-            filename=prepared.filename,
-            body=prepared.body,
-            sort_order=0,
-            stored_path=_store_attachment(prepared.filename, prepared.content),
-        )
+        for prepared, identity in units:
+            task = api.create_task(
+                title=title,
+                goal=goal,
+                device_serial=device_serial,
+                device_label=device_label,
+                case_identity=identity,
+                task_kind=TaskKind.ASSISTANT_SOP,
+                created_by=str(user_id or ""),
+                workflow_id=workflow.id,
+                release_version=release_version,
+                orchestration=workflow.orchestration,
+                kind=workflow.kind,
+            )
+            api.save_task_run_payload(task, {"workflow_id": workflow.id})
+            api.add_task_attachment(
+                task,
+                kind=prepared.kind,
+                filename=prepared.filename,
+                body=prepared.body,
+                sort_order=0,
+                stored_path=_store_attachment(prepared.filename, prepared.content),
+            )
+            tasks.append(task)
     api.dispatch_device(device_serial)
-    task.refresh_from_db()
-    return Response({"id": task.id, "status": task.status, "result": ""})
+    first = tasks[0]
+    first.refresh_from_db()
+    return Response(
+        {
+            "id": first.id,
+            "status": first.status,
+            "result": "",
+            "task_ids": [task.id for task in tasks],
+        }
+    )
 
 
 def _visible_task(request, task_id: int) -> Task | None:

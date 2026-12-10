@@ -364,6 +364,7 @@ def _live_model_fields(card: AIAssistant, label: str) -> dict:
         "api_key_env": config.api_key_env,
         "model_name": config.model_name,
         "base_url": config.base_url,
+        "input_types": list(config.input_types or []),
     }
 
 

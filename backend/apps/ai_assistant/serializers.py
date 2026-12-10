@@ -45,7 +45,6 @@ class AssistantOutputSerializer(serializers.Serializer):
     api_key_env = serializers.SerializerMethodField()
     model_name = serializers.SerializerMethodField()
     base_url = serializers.SerializerMethodField()
-    api_protocol = serializers.SerializerMethodField()
     system_prompt = serializers.CharField()
     agent_kind = serializers.CharField()
     tools = serializers.JSONField()
@@ -75,10 +74,6 @@ class AssistantOutputSerializer(serializers.Serializer):
     def get_base_url(self, obj) -> str:
         config = self._config(obj)
         return config.base_url if config else ""
-
-    def get_api_protocol(self, obj) -> str:
-        config = self._config(obj)
-        return config.api_protocol if config else ""
 
 
 class SopWorkflowInputSerializer(serializers.Serializer):

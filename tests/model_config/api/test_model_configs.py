@@ -35,7 +35,6 @@ def call(db):
 def _tts_payload(**overrides):
     payload = {
         "provider": "dashscope",
-        "api_protocol": "dashscope",
         "model_kind": "tts",
         "api_key_env": "DASHSCOPE_API_KEY",
         "base_url": "",
@@ -61,7 +60,6 @@ def test_chat_config_still_rejects_blank_base_url(call):
         "post",
         {
             "provider": "deepseek",
-            "api_protocol": "deepseek",
             "model_kind": "chat",
             "api_key_env": "DEEPSEEK_API_KEY",
             "base_url": "",

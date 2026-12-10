@@ -54,12 +54,6 @@ vi.mock("@/shared/api/devices", () => ({
   ]),
 }))
 
-function button(wrapper: ReturnType<typeof mount>, text: string) {
-  const found = wrapper.findAll("button").find((node) => node.text() === text)
-  if (!found) throw new Error(`missing button: ${text}`)
-  return found
-}
-
 interface TaskCreateHandle {
   run: () => Promise<void>
   canRun: boolean
@@ -89,14 +83,6 @@ async function selectWorkflow(wrapper: ReturnType<typeof mount>, id: number): Pr
 async function pickCases(wrapper: ReturnType<typeof mount>, total = 1): Promise<void> {
   const boxes = wrapper.findAll('input[type="checkbox"]')
   for (let index = 0; index < total; index += 1) await boxes[index].setValue(true)
-}
-
-async function pickYaml(wrapper: ReturnType<typeof mount>, name = "milestone.yaml"): Promise<void> {
-  const file = new File(["name: milestone\nsteps: []"], name, { type: "text/yaml" })
-  await button(wrapper, "本地 YAML").trigger("click")
-  const input = wrapper.find('input[type="file"]')
-  Object.defineProperty(input.element, "files", { value: [file], configurable: true })
-  await input.trigger("change")
 }
 
 async function pickMaterial(
@@ -136,7 +122,6 @@ describe("Task create dialog", () => {
         workflowId: 7,
         caseIds: ["TC-1", "TC-2"],
         serial: "192.168.35.57:39569",
-        yaml: null,
         material: null,
       }),
     )
@@ -167,11 +152,37 @@ describe("Task create dialog", () => {
     const wrapper = mount(TaskCreateDialog)
     await flushPromises()
     await selectWorkflow(wrapper, 7)
-    await pickYaml(wrapper)
+    await pickCases(wrapper, 1)
     await flushPromises()
     expect(handle(wrapper).canRun).toBe(false)
     expect(wrapper.text()).toContain("先选择设备")
     expect(runWorkflow).not.toHaveBeenCalled()
+  })
+
+  it("has no local YAML source on the UI workflow form", async () => {
+    const wrapper = mount(TaskCreateDialog)
+    await flushPromises()
+    await selectWorkflow(wrapper, 7)
+    await flushPromises()
+    expect(wrapper.text()).not.toContain("本地 YAML")
+    expect(wrapper.text()).not.toContain("里程碑 YAML")
+  })
+
+  it("puts workflow and device on one row, material workflows single", async () => {
+    const wrapper = mount(TaskCreateDialog)
+    await flushPromises()
+
+    await selectWorkflow(wrapper, 7)
+    await flushPromises()
+    const uiRow = wrapper.find(".task-create__row")
+    expect(uiRow.classes()).not.toContain("is-single")
+    expect(uiRow.findAll("select")).toHaveLength(2)
+
+    await selectWorkflow(wrapper, 8)
+    await flushPromises()
+    const materialRow = wrapper.find(".task-create__row")
+    expect(materialRow.classes()).toContain("is-single")
+    expect(materialRow.findAll("select")).toHaveLength(1)
   })
 
   it("shows an empty state when no published workflow exists", async () => {

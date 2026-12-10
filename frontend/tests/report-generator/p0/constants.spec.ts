@@ -4,8 +4,6 @@ import {
   PAGE_HEADER,
   SOURCE_TABS,
   TABLE_COLUMNS,
-  sopStatusLabel,
-  sopStatusTone,
   sourceLabel,
 } from "@/modules/report-generator/constants"
 
@@ -15,7 +13,6 @@ describe("[P0] report-generator workbench copy", () => {
       "source",
       "identity",
       "relation",
-      "outcome",
       "moment",
       "actions",
     ])
@@ -25,14 +22,6 @@ describe("[P0] report-generator workbench copy", () => {
     expect(SOURCE_TABS.map((tab) => tab.key)).toEqual(["all", "sop", "agent"])
     expect(sourceLabel("sop")).toBe("SOP")
     expect(sourceLabel("agent")).toBe("智能体")
-  })
-
-  it("sop terminal statuses map to pass / fail only", () => {
-    expect(sopStatusLabel("completed")).toBe("通过")
-    expect(sopStatusLabel("success")).toBe("通过")
-    expect(sopStatusLabel("failed")).toBe("失败")
-    expect(sopStatusTone("completed")).toBe("success")
-    expect(sopStatusTone("failed")).toBe("danger")
   })
 
   it("empty copy explains reports appear after completion", () => {

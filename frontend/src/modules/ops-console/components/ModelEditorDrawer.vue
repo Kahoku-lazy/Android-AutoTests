@@ -17,6 +17,7 @@ import {
 } from "../constants"
 import type { OpsModelConfig, OpsModelConfigInput } from "../types"
 import { useModelNameDraft } from "../composables/useModelNameDraft"
+import ModelParamsPanel from "./ModelParamsPanel.vue"
 
 const props = defineProps<{ modelValue: boolean; config: OpsModelConfig | null }>()
 
@@ -54,44 +55,6 @@ const form = ref<OpsModelConfigInput>(blankForm())
 const providerOptions = computed(() => providersForKind(form.value.model_kind))
 
 const probing = ref(false)
-
-function paramValue(key: string): number | null {
-  const value = form.value.parameters?.[key]
-  return typeof value === "number" ? value : null
-}
-
-function setParam(key: string, value: unknown): void {
-  const next: Record<string, unknown> = { ...(form.value.parameters || {}) }
-  if (value === null || value === undefined || value === "" || Number.isNaN(value)) {
-    delete next[key]
-  } else {
-    next[key] = value
-  }
-  form.value.parameters = next
-}
-
-const thinkingEnabled = computed(() => form.value.parameters?.thinking_enable === true)
-
-function setThinking(value: boolean): void {
-  setParam("thinking_enable", value ? true : null)
-}
-
-const imageCapability = computed({
-  get: () => {
-    const types = form.value.input_types
-    if (types == null) return "auto"
-    return types.some((item) => item.startsWith("image/")) ? "support" : "unsupported"
-  },
-  set: (mode: string) => {
-    if (mode === "support") {
-      form.value.input_types = ["text/plain", "image/png", "image/jpeg"]
-    } else if (mode === "unsupported") {
-      form.value.input_types = ["text/plain"]
-    } else {
-      form.value.input_types = null
-    }
-  },
-})
 
 async function probeImage(): Promise<void> {
   if (editingId.value == null) {
@@ -312,60 +275,6 @@ async function save(): Promise<void> {
             </div>
           </div>
 
-          <template v-if="form.model_kind === 'chat'">
-            <div class="ops-sec">参数</div>
-            <div class="ops-field-grid">
-              <label class="sketch-field">
-                <span class="sketch-field__label">温度</span>
-                <el-input-number
-                  :model-value="paramValue('temperature')"
-                  :min="0"
-                  :max="2"
-                  :step="0.1"
-                  :precision="2"
-                  controls-position="right"
-                  @update:model-value="setParam('temperature', $event)"
-                />
-              </label>
-              <label class="sketch-field">
-                <span class="sketch-field__label">top_p</span>
-                <el-input-number
-                  :model-value="paramValue('top_p')"
-                  :min="0"
-                  :max="1"
-                  :step="0.05"
-                  :precision="2"
-                  controls-position="right"
-                  @update:model-value="setParam('top_p', $event)"
-                />
-              </label>
-              <label class="sketch-field">
-                <span class="sketch-field__label">最大输出 token</span>
-                <el-input-number
-                  :model-value="paramValue('max_tokens')"
-                  :min="1"
-                  :step="256"
-                  controls-position="right"
-                  @update:model-value="setParam('max_tokens', $event)"
-                />
-              </label>
-              <label class="sketch-field">
-                <span class="sketch-field__label">top_k（dashscope）</span>
-                <el-input-number
-                  :model-value="paramValue('top_k')"
-                  :min="1"
-                  :step="1"
-                  controls-position="right"
-                  @update:model-value="setParam('top_k', $event)"
-                />
-              </label>
-            </div>
-            <label class="sketch-field">
-              <span class="sketch-field__label">思考模式</span>
-              <el-switch :model-value="thinkingEnabled" @update:model-value="setThinking" />
-            </label>
-          </template>
-
           <template v-if="form.model_kind !== 'chat'">
             <div class="ops-sec">{{ form.model_kind === "embedding" ? "向量" : "语音" }}</div>
             <label v-if="form.model_kind === 'embedding'" class="sketch-field">
@@ -385,23 +294,16 @@ async function save(): Promise<void> {
             </label>
           </template>
 
-          <div class="ops-sec">能力</div>
-          <div class="ops-field-grid">
-            <label class="sketch-field">
-              <span class="sketch-field__label">图片能力</span>
-              <el-select v-model="imageCapability">
-                <el-option value="auto" label="自动（按模型卡片）" />
-                <el-option value="support" label="支持图片" />
-                <el-option value="unsupported" label="纯文本" />
-              </el-select>
-            </label>
-            <label v-if="editingId != null" class="sketch-field">
-              <span class="sketch-field__label">探测端点</span>
-              <DoodleBtn tone="paper" :disabled="probing" @click="probeImage">
-                {{ probing ? "探测中…" : "测试图片能力" }}
-              </DoodleBtn>
-            </label>
-          </div>
+          <ModelParamsPanel
+            :model-kind="form.model_kind"
+            :parameters="form.parameters || {}"
+            :input-types="form.input_types ?? null"
+            :probing="probing"
+            :editing-id="editingId"
+            @update:parameters="(value) => (form.parameters = value)"
+            @update:input-types="(value) => (form.input_types = value)"
+            @probe="probeImage"
+          />
         </div>
       </div>
     </div>

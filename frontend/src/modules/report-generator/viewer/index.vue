@@ -7,6 +7,8 @@ import AppTooltip from "@/shared/components/AppTooltip.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
+import KpiCard from "@/shared/components/KpiCard.vue"
+import { orchestrationLabel } from "@/shared/helpers/orchestration"
 import { fetchReportDocument } from "../api"
 import ReportTree from "./ReportTree.vue"
 import ReportFrames from "./ReportFrames.vue"
@@ -47,7 +49,18 @@ const tabs = [
 const tabItems = computed(() => tabs.map((tab) => ({ ...tab, panelId: `rv-panel-${tab.key}` })))
 const viewLabel = computed(() => tabs.find((tab) => tab.key === view.value)?.label || "报告详情")
 
-const title = computed(() => meta.value?.meta.title || meta.value?.meta.task || "报告详情")
+const title = computed(() => {
+  const data = meta.value
+  if (!data) return "报告详情"
+  return (
+    data.case?.case_label ||
+    data.case?.task_title ||
+    data.meta.title ||
+    data.meta.task ||
+    "报告详情"
+  )
+})
+const orchestration = computed(() => meta.value?.case?.orchestration || "")
 const subtitle = computed(() => `${run.value} / ${name.value}`)
 const supported = computed(() => !meta.value || meta.value.schema === "agent-report/1")
 const failed = computed(() => (meta.value?.meta.ok === false ? "是" : "否"))
@@ -56,12 +69,42 @@ const summaryCells = computed(() => {
   const data = meta.value
   if (!data) return []
   return [
-    { label: "结论", value: data.meta.verdict || "—" },
-    { label: "耗时", value: `${Number(data.summary.cost_s || 0).toFixed(2)}s` },
-    { label: "工具", value: String(data.summary.tool_calls || 0) },
-    { label: "失败", value: String(data.summary.failed || 0) },
-    { label: "截图", value: String(data.summary.screenshots || 0) },
-    { label: "Token", value: Number(data.summary.tokens?.total || 0).toLocaleString() },
+    {
+      label: "结论",
+      value: data.meta.verdict || "—",
+      color: data.meta.ok === false ? "var(--c-runner)" : "var(--c-device)",
+      shape: "circle" as const,
+    },
+    {
+      label: "耗时",
+      value: `${Number(data.summary.cost_s || 0).toFixed(2)}s`,
+      color: "var(--c-report)",
+      shape: "diamond" as const,
+    },
+    {
+      label: "工具",
+      value: String(data.summary.tool_calls || 0),
+      color: "var(--c-workflow)",
+      shape: "square" as const,
+    },
+    {
+      label: "失败",
+      value: String(data.summary.failed || 0),
+      color: "var(--c-runner)",
+      shape: "triangle" as const,
+    },
+    {
+      label: "截图",
+      value: String(data.summary.screenshots || 0),
+      color: "var(--c-case)",
+      shape: "diamond" as const,
+    },
+    {
+      label: "Token",
+      value: Number(data.summary.tokens?.total || 0).toLocaleString(),
+      color: "var(--c-ai)",
+      shape: "square" as const,
+    },
   ]
 })
 
@@ -175,13 +218,21 @@ watch([run, name], async () => {
 <template>
   <div class="doc-page doc-page--fixed wb-shell report-workbench">
     <WorkbenchHeader :title="title" :subtitle="subtitle" icon="file-bar-chart">
-      <template #actions>
-        <DoodleBtn tone="paper" @click="backToList">返回报告列表</DoodleBtn>
+      <template #title-extra>
+        <ControlChip
+          v-if="orchestration"
+          variant="type"
+          tone="info"
+          :label="orchestrationLabel(orchestration)"
+        />
       </template>
     </WorkbenchHeader>
 
     <div class="doc-body">
-      <p class="rv-path">{{ subtitle }}</p>
+      <div class="rv-bar">
+        <p class="rv-path">{{ subtitle }}</p>
+        <DoodleBtn tone="paper" @click="backToList">返回报告列表</DoodleBtn>
+      </div>
 
       <div v-if="loading" class="rv-state">正在读取报告…</div>
 
@@ -192,16 +243,17 @@ watch([run, name], async () => {
       </div>
 
       <template v-else>
-        <div class="rv-summary">
-          <div
+        <div class="kpi-row">
+          <KpiCard
             v-for="cell in summaryCells"
             :key="cell.label"
-            class="rv-cell"
-            :class="{ 'is-danger': cell.label === '失败' && failed === '是' }"
-          >
-            <span class="rv-cell__label">{{ cell.label }}</span>
-            <span class="rv-cell__value">{{ cell.value }}</span>
-          </div>
+            :value="cell.value"
+            :label="cell.label"
+            :color="cell.color"
+            :shape="cell.shape"
+            skin="flat"
+            :clickable="false"
+          />
         </div>
 
         <FilterTabs

@@ -41,6 +41,13 @@ const META = {
   media: { dir: "media" },
   events_digest: { total: 3, by_type: {} },
   parts: { report: true, trace: true, events: true, raw: true },
+  case: {
+    case_label: "H6810 定时功能测试（UI 验证）",
+    task_title: "UI执行",
+    orchestration: "sop",
+    workflow_kind: "ui_automation",
+    device: "R5CT62RH88F",
+  },
 }
 
 const REPORT = {
@@ -140,10 +147,14 @@ describe("[P0] report viewer", () => {
     ) => answer(part)) as never)
   })
 
-  it("renders header and the folded report tree", async () => {
+  it("renders header with the case label and orchestration tag", async () => {
     const wrapper = await mountViewer()
 
-    expect(wrapper.text()).toContain("登录并下单")
+    expect(wrapper.find(".brand-title").text()).toBe("H6810 定时功能测试（UI 验证）")
+    expect(wrapper.find(".brand-text .control-chip").text()).toBe("SOP")
+    expect(wrapper.find(".wb-header").findAll("button")).toHaveLength(0)
+    expect(wrapper.find(".rv-bar").find("button").text()).toBe("返回报告列表")
+    expect(wrapper.findAll(".kpi-row .kpi-card")).toHaveLength(6)
     expect(wrapper.text()).toContain("通过")
     expect(wrapper.findAll(".rv-phase")).toHaveLength(1)
     expect(wrapper.findAll(".rv-role")).toHaveLength(0)

@@ -131,6 +131,14 @@ export interface ReportSpan {
   step: number
 }
 
+export interface ReportCaseInfo {
+  case_label: string
+  task_title: string
+  orchestration: string
+  workflow_kind: string
+  device: string
+}
+
 export interface ReportMetaPart {
   schema: string
   meta: ReportMeta
@@ -139,6 +147,7 @@ export interface ReportMetaPart {
   media: { dir: string }
   events_digest: { total: number; by_type: Record<string, number> }
   parts: Record<string, boolean>
+  case?: ReportCaseInfo
 }
 
 export interface ReportReportPart {

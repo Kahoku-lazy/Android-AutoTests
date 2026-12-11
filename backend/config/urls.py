@@ -8,6 +8,10 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from backend.apps.task_list.media_views import SignedTaskMediaAPIView
 from backend.apps.task_list.views import TaskDrainAPIView
+from backend.apps.task_list.views_report_cleanup import (
+    ReportClearAPIView,
+    ReportDeleteAPIView,
+)
 
 urlpatterns = [
     path("", lambda r: JsonResponse({"status": True, "service": "Android-AutoTests API"})),
@@ -20,6 +24,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/devices/", include("backend.apps.device_pool.urls")),
     path("api/cases/", include("backend.apps.case_manager.urls")),
+    path("api/reports/delete/", ReportDeleteAPIView.as_view(), name="report_delete"),
+    path("api/reports/clear/", ReportClearAPIView.as_view(), name="report_clear"),
     path("api/reports/", include("backend.apps.report_generator.urls")),
     path("api/auth/", include("backend.apps.accounts.urls")),
     path("api/model-configs/", include("backend.apps.model_config.urls")),

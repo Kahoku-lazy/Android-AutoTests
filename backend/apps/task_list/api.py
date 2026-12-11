@@ -2,6 +2,8 @@ import base64
 import json
 import re
 
+from collections.abc import Iterable
+
 from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
@@ -25,6 +27,11 @@ __all__ = [
     "claim_terminal",
     "cancel_running_task",
     "delete_task",
+    "detach_report_locators",
+    "detach_report_runs",
+    "locate_report_tasks",
+    "report_deletable",
+    "report_locator_key",
     "clear_agent_tasks",
     "clear_tasks",
     "save_task_run_payload",
@@ -589,6 +596,77 @@ def clear_agent_tasks(agent=None) -> int:
 def clear_tasks() -> int:
     deleted, _ = Task.objects.all().delete()
     return deleted
+
+
+_REPORT_STEM_SUFFIXES = (".report.json", ".html")
+_REPORT_DELETABLE_STATUSES = frozenset(
+    {"completed", "success", "failed", "cancelled", "interrupted"}
+)
+
+
+def _report_stem(name: str) -> str:
+    text = str(name or "")
+    for suffix in _REPORT_STEM_SUFFIXES:
+        if text.endswith(suffix):
+            return text[: -len(suffix)]
+    return text
+
+
+def report_locator_key(run: str, name: str) -> tuple[str, str]:
+    return str(run or ""), _report_stem(name)
+
+
+def report_deletable(task: Task) -> bool:
+    return str(task.status or "").lower() in _REPORT_DELETABLE_STATUSES
+
+
+def locate_report_tasks(locators: Iterable[tuple[str, str]]) -> dict[tuple[str, str], list[Task]]:
+    wanted = {report_locator_key(run, name) for run, name in locators}
+    wanted = {key for key in wanted if key[0] and key[1]}
+    found: dict[tuple[str, str], list[Task]] = {}
+    if not wanted:
+        return found
+    query = Q()
+    for run, _stem in wanted:
+        query |= Q(result__contains=run)
+    for task in Task.objects.filter(query).only("id", "result", "status"):
+        payload = parse_task_result(task.result)
+        key = report_locator_key(payload.get("report_run") or "", payload.get("report_name") or "")
+        if key in wanted:
+            found.setdefault(key, []).append(task)
+    return found
+
+
+def _clear_report_locators(rows) -> int:
+    changed: list[Task] = []
+    for task in rows:
+        payload = parse_task_result(task.result)
+        if not payload.get("report_run") and not payload.get("report_name"):
+            continue
+        payload.pop("report_run", None)
+        payload.pop("report_name", None)
+        task.result = dump_task_run_payload(payload)
+        changed.append(task)
+    if changed:
+        Task.objects.bulk_update(changed, ["result"])
+    return len(changed)
+
+
+def detach_report_locators(task_ids: Iterable[int] | None = None) -> int:
+    rows = Task.objects.only("id", "result")
+    if task_ids is not None:
+        rows = rows.filter(id__in=list(task_ids))
+    return _clear_report_locators(rows)
+
+
+def detach_report_runs(runs: Iterable[str]) -> int:
+    names = [str(run or "") for run in runs if str(run or "")]
+    if not names:
+        return 0
+    query = Q()
+    for name in names:
+        query |= Q(result__contains=name)
+    return _clear_report_locators(Task.objects.filter(query).only("id", "result"))
 
 
 def merge_task_result(current: str, incoming: str) -> str:

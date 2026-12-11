@@ -5,17 +5,14 @@ import { ElMessage } from "element-plus"
 import AppTable from "@/shared/components/AppTable.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
-import ControlSelect from "@/shared/components/controls/ControlSelect.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import { truncateText } from "@/shared/helpers/text"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
-import ConfirmButton from "@/shared/components/patterns/ConfirmButton.vue"
 import { usePagination } from "@/shared/composables/usePagination"
 import {
   TASK_DEFAULT_PAGE_SIZE,
   TASK_PAGE_SIZE_OPTIONS,
-  TASK_STATUS_LABELS,
   canRerunTask,
   orchestrationLabel,
   taskResultGlyph,
@@ -36,14 +33,15 @@ import { useTaskList } from "../composables/useTaskList"
 import TaskCreateDialog from "./TaskCreateDialog.vue"
 import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import TaskStatsStrip from "./TaskStatsStrip.vue"
+import TaskTableToolbar from "./TaskTableToolbar.vue"
 import { reportRoute, reportViewKind } from "@/shared/helpers/report-view"
 import { openSandboxedReport } from "@/shared/helpers/report-html"
 import type { TaskRecord } from "@/shared/types/ai"
 
 const router = useRouter()
 
-const STATUS_OPTIONS = ["pending", "running", "success", "failed", "interrupted", "cancelled"]
 const COLUMNS = [
+  { type: "selection", width: 48, align: "center", reserveSelection: true },
   { dataIndex: "id", title: "编号", minWidth: 80, align: "center" },
   { dataIndex: "workflow_name", title: "工作流", minWidth: 180, align: "left" },
   { dataIndex: "orchestration", title: "编排", minWidth: 96, align: "center" },
@@ -60,6 +58,7 @@ const COLUMNS = [
 const workflowId = ref("all")
 const statusFilter = ref("")
 const createOpen = ref(false)
+const selectedRows = ref<TaskRecord[]>([])
 
 interface TaskCreateHandle {
   run: () => Promise<void>
@@ -81,6 +80,7 @@ const {
   filteredItems,
   emptyCopy,
   clearAll,
+  removeSelected,
   rerun,
   cancel,
 } = useTaskList()
@@ -94,9 +94,19 @@ const workflowOptions = computed(() =>
   workflowTabs.value.map((tab) => ({ label: tab.label, value: tab.key })),
 )
 
-const statusOptions = computed(() =>
-  STATUS_OPTIONS.map((key) => ({ label: TASK_STATUS_LABELS[key], value: key })),
-)
+function onSelectionChange(rows: TaskRecord[]) {
+  selectedRows.value = rows
+}
+
+async function removeSelectedTasks() {
+  const result = await removeSelected(selectedRows.value.map((task) => task.id))
+  if (result && !result.failed) selectedRows.value = []
+}
+
+async function clearAllTasks() {
+  await clearAll()
+  selectedRows.value = []
+}
 
 const visibleTasks = computed(() =>
   filteredItems.value.filter((task) => {
@@ -149,31 +159,16 @@ async function openReport(task: TaskRecord) {
   </section>
 
   <section class="doc-section task-table-section">
-    <div class="task-toolbar">
-      <button type="button" class="control-key" @click="createOpen = true">新建任务</button>
-      <ControlSelect
-        v-model="workflowId"
-        width="sm"
-        :options="workflowOptions"
-        placeholder="工作流"
-      />
-      <ControlSelect
-        v-model="statusFilter"
-        width="sm"
-        clearable
-        :options="statusOptions"
-        placeholder="执行状态"
-      />
-      <ConfirmButton
-        severity="danger"
-        message="将删除全部任务记录，且不可恢复。确认清空？"
-        title="调试 · 清空任务"
-        confirm-text="清空"
-        :disabled="!tasks.length"
-        @confirm="clearAll"
-        >调试 · 清空</ConfirmButton
-      >
-    </div>
+    <TaskTableToolbar
+      v-model:workflow-id="workflowId"
+      v-model:status-filter="statusFilter"
+      :workflow-options="workflowOptions"
+      :total="tasks.length"
+      :selected-count="selectedRows.length"
+      @create="createOpen = true"
+      @delete-selected="removeSelectedTasks"
+      @clear-all="clearAllTasks"
+    />
 
     <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
@@ -197,6 +192,7 @@ async function openReport(task: TaskRecord) {
       accent="var(--c-ai)"
       skin="flat"
       empty-text="暂无数据"
+      @selection-change="onSelectionChange"
     >
       <template #cell-workflow_name="{ record }">
         <span class="workflow-cell">
@@ -359,13 +355,6 @@ async function openReport(task: TaskRecord) {
   white-space: nowrap;
 }
 
-.task-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  flex-wrap: wrap;
-  margin-bottom: var(--app-space-md);
-}
 .table-toolbar {
   margin-top: var(--app-space-sm);
   margin-bottom: var(--app-space-md);

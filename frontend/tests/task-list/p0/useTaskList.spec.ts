@@ -10,6 +10,7 @@ vi.mock("@/modules/task-list/api/tasks", () => ({
   submitTask: vi.fn(),
   listDevices: vi.fn(),
   deleteTask: vi.fn(),
+  deleteTasks: vi.fn(),
   clearTasks: vi.fn(),
   rerunTask: vi.fn(),
   getTaskStats: vi.fn(),
@@ -271,5 +272,27 @@ describe("[P0] useTaskList", () => {
 
     wrapper.unmount()
     vi.useRealTimers()
+  })
+
+  it("removeSelected 批量删除后重载列表并回报条数", async () => {
+    vi.mocked(taskApi.listTasks).mockResolvedValue({
+      status: true,
+      data: { tasks: [makeTask(1), makeTask(2)] },
+    })
+    vi.mocked(taskApi.deleteTasks).mockResolvedValue({
+      status: true,
+      data: { deleted: 2, failed: 0 },
+    })
+
+    const { result, wrapper } = await mountComposable(() => useTaskList())
+    await flushPromises()
+
+    const outcome = await result.removeSelected([1, 2])
+
+    expect(outcome).toEqual({ deleted: 2, failed: 0 })
+    expect(vi.mocked(taskApi.deleteTasks)).toHaveBeenCalledWith([1, 2])
+    expect(vi.mocked(taskApi.listTasks)).toHaveBeenCalledTimes(2)
+
+    wrapper.unmount()
   })
 })

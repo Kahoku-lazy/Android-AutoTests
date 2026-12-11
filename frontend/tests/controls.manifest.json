@@ -91,6 +91,10 @@
     "modules/device-pool/index.vue": { "owner": "device", "accepted": "2026-12-04" },
     "modules/report-generator/index.vue": { "owner": "report", "accepted": "2026-12-04" },
     "modules/task-list/components/TaskBoard.vue": { "owner": "task", "accepted": "2026-12-04" },
+    "modules/task-list/components/TaskTableToolbar.vue": {
+      "owner": "task",
+      "accepted": "2026-12-11"
+    },
     "modules/dashboard/index.vue": { "owner": "dashboard", "accepted": "2026-12-07" },
     "modules/serial-log/components/WifiPortPanel.vue": {
       "owner": "serial",

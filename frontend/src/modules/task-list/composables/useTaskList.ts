@@ -3,6 +3,7 @@ import { ElMessage } from "element-plus"
 import {
   listTasks,
   deleteTask,
+  deleteTasks,
   clearTasks,
   rerunTask,
   cancelTask,
@@ -149,6 +150,30 @@ export function useTaskList() {
     }
   }
 
+  async function removeSelected(
+    ids: number[],
+  ): Promise<{ deleted: number; failed: number } | null> {
+    if (!ids.length) return null
+    try {
+      const data = await deleteTasks(ids)
+      if (!data.status) {
+        ElMessage.error(data.message || "删除失败")
+        return null
+      }
+      const result = { deleted: data.data?.deleted ?? 0, failed: data.data?.failed ?? 0 }
+      await load()
+      if (result.failed) {
+        ElMessage.warning(`已删除 ${result.deleted} 条，${result.failed} 条失败`)
+      } else {
+        ElMessage.success(`已删除 ${result.deleted} 条任务`)
+      }
+      return result
+    } catch {
+      ElMessage.error("删除失败，请检查网络连接")
+      return null
+    }
+  }
+
   async function rerun(task: TaskRecord) {
     if (rerunningId.value != null) return
     if (!canRerunTask(task.status)) {
@@ -223,6 +248,7 @@ export function useTaskList() {
     expandedGroups,
     emptyCopy,
     remove,
+    removeSelected,
     clearAll,
     rerun,
     cancel,

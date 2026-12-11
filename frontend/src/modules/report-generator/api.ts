@@ -1,5 +1,11 @@
 import client, { type DjangoResponse } from "@/shared/api-client"
-import type { ReportDocumentData, ReportListData, ReportPart } from "./types"
+import type {
+  ReportDeleteItem,
+  ReportDeleteResult,
+  ReportDocumentData,
+  ReportListData,
+  ReportPart,
+} from "./types"
 
 export interface ReportListParams {
   source?: string
@@ -33,4 +39,14 @@ export function fetchReportDocument<T extends ReportDocumentData = ReportDocumen
 export function reportMediaPath(run: string, name: string, key: string): string {
   const segment = encodeURIComponent(key)
   return `/reports/${encodeURIComponent(run)}/${encodeURIComponent(name)}/media/${segment}/`
+}
+
+export function deleteReports(
+  items: ReportDeleteItem[],
+): Promise<{ data: DjangoResponse<ReportDeleteResult> }> {
+  return client.post("/reports/delete/", { items })
+}
+
+export function clearReports(): Promise<{ data: DjangoResponse<ReportDeleteResult> }> {
+  return client.post("/reports/clear/")
 }

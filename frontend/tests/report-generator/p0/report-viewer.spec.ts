@@ -34,7 +34,7 @@ const META = {
     tool_calls: 2,
     failed: 0,
     screenshots: 1,
-    tokens: { input: 10, output: 5, cache_hit: 3, total: 15 },
+    tokens: { input: 2_951_743, output: 31_979, cache_hit: 2_692_736, total: 2_983_722 },
     by_tool: [["adb_tap", 2]],
   },
   checks: [{ subject: "登录成功", description: "首页出现" }],
@@ -56,6 +56,8 @@ const REPORT = {
       name: "登录",
       count: 2,
       roles: 2,
+      model_ms: 5_420_000,
+      tool_ms: 1_820_000,
       blocks: [
         {
           role: "executor",
@@ -120,9 +122,16 @@ const REPORT = {
   ],
 }
 
-function answer(part: string) {
-  const payload = part === "meta" ? META : part === "report" ? REPORT : {}
-  return Promise.resolve({ data: { status: true, data: payload } })
+const REPORT_WITHOUT_TIME = {
+  ...REPORT,
+  phases: REPORT.phases.map(({ model_ms: _model, tool_ms: _tool, ...rest }) => rest),
+}
+
+function answerWith(report: unknown, meta: unknown = META) {
+  return (_run: string, _name: string, part: string) => {
+    const payload = part === "meta" ? meta : part === "report" ? report : {}
+    return Promise.resolve({ data: { status: true, data: payload } })
+  }
 }
 
 async function mountViewer() {
@@ -140,14 +149,10 @@ async function openTab(wrapper: ReturnType<typeof mount>, label: string) {
 describe("[P0] report viewer", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(fetchReportDocument).mockImplementation(((
-      _run: string,
-      _name: string,
-      part: string,
-    ) => answer(part)) as never)
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(REPORT) as never)
   })
 
-  it("renders header with the case label and orchestration tag", async () => {
+  it("renders header, six cards and the overview panel first", async () => {
     const wrapper = await mountViewer()
 
     expect(wrapper.find(".brand-title").text()).toBe("H6810 定时功能测试（UI 验证）")
@@ -155,28 +160,87 @@ describe("[P0] report viewer", () => {
     expect(wrapper.find(".wb-header").findAll("button")).toHaveLength(0)
     expect(wrapper.find(".rv-bar").find("button").text()).toBe("返回报告列表")
     expect(wrapper.findAll(".kpi-row .kpi-card")).toHaveLength(6)
-    expect(wrapper.text()).toContain("通过")
-    expect(wrapper.findAll(".rv-phase")).toHaveLength(1)
-    expect(wrapper.findAll(".rv-role")).toHaveLength(0)
+    expect(wrapper.find(".kpi-row").text()).toContain("PASS")
+    expect(wrapper.find(".kpi-row").text()).toContain("词元")
+    expect(wrapper.find(".kpi-row").text()).toContain("2.98M")
+    expect(wrapper.find("#rv-panel-overview").exists()).toBe(true)
+    expect(wrapper.findAll(".rv-phase")).toHaveLength(0)
+    expect(wrapper.find(".rv-foot").text()).toContain("共 2 次工具调用")
   })
 
-  it("expands phase then role to reveal step cards", async () => {
+  it("orders three tabs as overview, shots and report", async () => {
     const wrapper = await mountViewer()
 
+    const tabs = wrapper.findAll(".filter-tab").map((tab) => tab.text())
+    expect(tabs).toEqual(["概览", "截图", "报告"])
+    expect(wrapper.find(".filter-tab.active").text()).toBe("概览")
+  })
+
+  it("shows model and tool time on the phase head", async () => {
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    expect(wrapper.find(".rv-phase__meta").text()).toBe(
+      "模型时间 1h30min20s · 工具时间 30min20s · 2 次调用 · 2 个角色",
+    )
+  })
+
+  it("falls back to call and role counts when phase time is missing", async () => {
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(REPORT_WITHOUT_TIME) as never)
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    expect(wrapper.find(".rv-phase__meta").text()).toBe("2 次调用 · 2 个角色")
+  })
+
+  it("hides zero phase time instead of printing 0s", async () => {
+    const zeroTime = {
+      ...REPORT,
+      phases: REPORT.phases.map((phase) => ({ ...phase, model_ms: 0, tool_ms: 0 })),
+    }
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(zeroTime) as never)
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    expect(wrapper.find(".rv-phase__meta").text()).toBe("2 次调用 · 2 个角色")
+  })
+
+  it("falls back to the raw verdict when ok is missing", async () => {
+    const meta = { ...META, meta: { ...META.meta, verdict: "运行中断：设备掉线" } }
+    delete (meta.meta as Record<string, unknown>).ok
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(REPORT, meta) as never)
+    const wrapper = await mountViewer()
+
+    const cards = wrapper.find(".kpi-row").text()
+    expect(cards).toContain("运行中断：设备掉线")
+    expect(cards).not.toContain("PASS")
+  })
+
+  it("expands phase then role to reveal step cards with duration", async () => {
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
     await wrapper.find(".rv-phase__head").trigger("click")
     expect(wrapper.find(".rv-phase__head").attributes("aria-expanded")).toBe("true")
     expect(wrapper.findAll(".rv-role")).toHaveLength(2)
 
     await wrapper.find(".rv-role__head").trigger("click")
     expect(wrapper.findAll(".rv-card")).toHaveLength(2)
+    expect(wrapper.findAll(".rv-card__meta").map((node) => node.text())).toEqual([
+      "100 ms",
+      "120 ms",
+    ])
   })
 
-  it("shows call and role counts on the phase head and only three tabs", async () => {
+  it("renders verdict detail and token scale on the overview panel", async () => {
     const wrapper = await mountViewer()
 
-    const tabs = wrapper.findAll(".filter-tab").map((tab) => tab.text())
-    expect(tabs).toEqual(["报告", "截图", "概览"])
-    expect(wrapper.find(".rv-phase__meta").text()).toBe("2 次调用 · 2 个角色")
+    const overview = wrapper.find("#rv-panel-overview")
+    expect(overview.text()).toContain("PASS")
+    expect(overview.text()).toContain("通过")
+    expect(overview.text()).toContain("输入 2.95M")
+    expect(overview.text()).toContain("输出 32.0K")
+    expect(overview.text()).toContain("缓存 2.69M")
   })
 
   it("opens a screenshot frame detail from the shots tab", async () => {

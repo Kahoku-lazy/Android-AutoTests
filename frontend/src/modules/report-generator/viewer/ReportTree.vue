@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from "vue"
 import OrdinalMark from "@/shared/components/OrdinalMark.vue"
+import { formatDuration } from "@/shared/helpers/duration"
 import StepCard from "./StepCard.vue"
 import type { ReportPhase, ReportStep } from "../types"
 
@@ -26,6 +27,23 @@ function toggleRole(key: string): void {
   if (openRoles.has(key)) openRoles.delete(key)
   else openRoles.add(key)
 }
+
+function phaseTime(value: number | undefined): string {
+  const ms = Number(value ?? Number.NaN)
+  if (!Number.isFinite(ms)) return ""
+  const text = formatDuration(ms)
+  return text === "0s" ? "" : text
+}
+
+function phaseMeta(phase: ReportPhase): string {
+  const parts: string[] = []
+  const model = phaseTime(phase.model_ms)
+  const tool = phaseTime(phase.tool_ms)
+  if (model) parts.push(`模型时间 ${model}`)
+  if (tool) parts.push(`工具时间 ${tool}`)
+  parts.push(`${phase.count} 次调用`, `${phase.roles} 个角色`)
+  return parts.join(" · ")
+}
 </script>
 
 <template>
@@ -40,7 +58,7 @@ function toggleRole(key: string): void {
       <span class="rv-caret" aria-hidden="true">{{ openPhases.has(pi) ? "▾" : "▸" }}</span>
       <OrdinalMark :value="pi + 1" label="子目标" />
       <span class="rv-phase__name">{{ phase.name }}</span>
-      <span class="rv-phase__meta">{{ phase.count }} 次调用 · {{ phase.roles }} 个角色</span>
+      <span class="rv-phase__meta">{{ phaseMeta(phase) }}</span>
     </button>
 
     <div v-if="openPhases.has(pi)" class="rv-phase__body">

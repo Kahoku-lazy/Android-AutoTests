@@ -17,6 +17,7 @@ export const SOURCE_LABELS: Record<string, string> = {
 }
 
 export const TABLE_COLUMNS = [
+  { type: "selection", width: 48, align: "center", reserveSelection: true },
   { title: "来源", dataIndex: "source", minWidth: 110, align: "center" },
   { title: "AI助手", dataIndex: "assistant", minWidth: 220 },
   { title: "用例", dataIndex: "case", minWidth: 280 },
@@ -37,6 +38,8 @@ export const REPORT_MESSAGES = {
   missing: "报告不存在",
   openFailed: "报告打开失败",
   loadFailed: "加载报告失败，请检查服务状态",
+  deleteFailed: "删除报告失败，请检查网络连接",
+  clearFailed: "清空报告失败，请检查网络连接",
 }
 
 export function sourceLabel(source: string): string {

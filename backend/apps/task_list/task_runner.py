@@ -445,13 +445,32 @@ def run_task_async(task_id: int) -> None:
             release_device=False,
         )
     except RunCancelled:
+        payload = {
+            "status": "cancelled",
+            "reason": "用户关闭",
+            **_report_locator(failure.get("report_path")),
+        }
+        usage = failure.get("usage") or {}
+        _record_task_usages(usage.get("usages") or [], task_id, str(usage.get("model") or ""))
+        costs, notes = api.summarize_ledger_cost(task_id)
+        if notes:
+            payload["unpriced"] = notes
         try:
-            api.claim_terminal(
+            claimed = api.claim_terminal(
                 task_id,
                 status=TaskStatus.CANCELLED,
-                result=api.dump_task_run_payload({"status": "cancelled", "reason": "用户关闭"}),
+                result=api.dump_task_run_payload(payload),
+                usage=_usage_totals(usage.get("tokens") or {}),
+                costs=costs,
                 release_device=False,
             )
+            if claimed is None:
+                api.attach_run_report(
+                    task_id,
+                    result=api.dump_task_run_payload(payload),
+                    usage=_usage_totals(usage.get("tokens") or {}),
+                    costs=costs,
+                )
         except Exception:
             backend_log.exception("finalize cancelled task failed id=%s", task_id)
     except Exception as exc:

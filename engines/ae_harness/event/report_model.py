@@ -523,11 +523,18 @@ def _aligned_meta(document: dict, run: dict, replies: list[dict]) -> dict:
         for block in (reply.get("msg") or {}).get("content") or []:
             if block.get("type") == "tool_result" and not _result_ok(_state(block)):
                 failed += 1
+    aborted = str(run.get("运行中断") or "").strip()
+    if aborted:
+        verdict = f"运行中断：{aborted}"
+        ok = False
+    else:
+        verdict = "通过" if failed == 0 else f"失败 {failed} 次"
+        ok = failed == 0
     return {
         "task": str(inputs.get("user_message") or run.get("thread_id") or ""),
         "title": str(run.get("report_title") or ""),
-        "verdict": "通过" if failed == 0 else f"失败 {failed} 次",
-        "ok": failed == 0,
+        "verdict": verdict,
+        "ok": ok,
         "cost_s": round(float(summary.get("cost_s") or 0.0), 2),
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "source": "aligned",

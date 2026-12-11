@@ -221,6 +221,7 @@ class _SopCapture:
                 }
             )
             self._raw.close()
+            self._aligned.document.setdefault("run", {})["运行中断"] = reason
             self._aligned.end(
                 {
                     "cost_s": record.cost_s,
@@ -235,7 +236,6 @@ class _SopCapture:
                     **paths,
                 }
             )
-            self._aligned.document["run"]["运行中断"] = reason
             write_report(
                 build_aligned_report(self._aligned.document, media_dir=self._aligned.media_dir),
                 self._aligned.report_path,
@@ -298,7 +298,15 @@ async def run_bound_sop(
                 role_models=role_models,
                 observations=roles.observer.records,
             )
-    except (RunCancelled, BudgetExceeded):
+    except RunCancelled as exc:
+        report_path, usage = capture.abort(exc)
+        if on_abort is not None:
+            try:
+                on_abort(report_path, exc, usage)
+            except Exception:
+                agent_event_log.exception("SOP 取消回调执行失败")
+        raise
+    except BudgetExceeded:
         raise
     except Exception as exc:
         report_path, usage = capture.abort(exc)

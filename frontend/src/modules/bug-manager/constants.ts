@@ -68,6 +68,15 @@ export const BUG_SYNC = {
   done: "历史错误已同步",
 }
 
+export const BUG_CLEAR = {
+  title: "调试 · 清空 BUG",
+  action: "调试 · 清空",
+  message: "将删除全部 BUG 单，且不可恢复；可用「同步历史错误」重新补录。确认清空？",
+  confirmText: "清空",
+  done: "已清空 BUG 单",
+  failed: "清空 BUG 单失败，请检查网络连接",
+}
+
 export function bugStatusClass(status: string): string {
   return `is-${status || "open"}`
 }

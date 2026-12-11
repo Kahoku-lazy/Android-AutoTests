@@ -1,47 +1,41 @@
 ## 背景
 
-报告文档已经能给到全部素材：`phases[].blocks[].items[]`（角色与顺序）、`items[].step`（步骤号）、`steps[].tool/input/output/images`（工具、坐标、截图）。这次只换呈现，不改接口与数据结构。
+报告文档已经能给到全部素材：`phases[].blocks[].items[]`（角色与顺序）、`items[].step`（步骤号）、`steps[].tool/input/output/images`（工具、坐标、截图）。本次不动接口与数据结构。
 
-## D1 配对规则：动作取它前面那张截图
+## D1 报告页签保留，不替换
 
-一次交互是「截图 → 想 → 点 → 截图核对」。动作步骤本身不带图，所以：
+三层折叠是读报告的入口（子目标 → 角色 → 工具卡），保留原行为。为了 `index.vue` 不超过 500 行体积门禁，把这段折叠结构整体搬进 `ReportTree.vue`：`openPhases` / `openRoles` / `StepCard` 一起搬，DOM 与类名不变，行为零变化。
 
-- 对每个非截图动作，向前找**同一角色块**里最近的一张 `adb_screenshot`；块内没有才退到 `adb_screenshot_grid`（带网格的图，噪但不空）。
-- 多个动作共用同一张截图时**不合并**：它们是两次不同的点击，各自成帧（原型里 04/05 就是同一屏的两次点按）。
-- `GenerateStructuredOutput` 不算动作（那是交卷/断言），不生成执行帧，只用于取验收断言。
+## D2 新增「截图」页签
 
-## D2 标注几何
+页签顺序：报告 / **截图** / 概览 / 阶段 / 事件流 / 原始记录。截图页签三列：
 
-统一用 `viewBox="0 0 100 100"` + `preserveAspectRatio="none"` 叠加：直接把归一化坐标乘 100 当坐标，与截图宽高无关。
+- 第一列子目标（编号 + 名称 + 帧数），点击切换；
+- 第二列执行/验收（档内帧数），点击切换；
+- 第三列截图墙（宽屏 6 列，1500/1100/900 逐级降 4/3/2）。
 
-- 点按：实心点 r=2.6 + 外圈 r=5.4。
-- 滑动：起点实心点、终点外圈、`marker-end` 箭头。
-- 颜色用 `--app-status-danger-text`（既有状态色），不新增令牌。开关关掉时整层 `display:none`。
+墙上的每格只有截图 + 一句意图标题（便于扫读），**不再塞输出与 Think**——那些在详情里。
 
-## D3 懒加载
+## D3 点开截图看详情
 
-`FrameCard` 用 `IntersectionObserver`：进入视口才调 `urlFor(key)` 把 blob URL 赋给 `<img src>`。未进入视口的帧不请求媒体接口，符合「截图按需加载」；组件卸载时断开 observer。
+`FrameCard` 是按钮，点击 `aria-label="打开截图：…"`，打开 `FrameDetail`：
 
-## D4 拆分与体积
+- 左：大图（归一化标注按比例缩放，点/箭头线宽按图像尺寸换算到 viewBox 100）；
+- 右：工具 chip、意图、输出（或验收断言）、Think（或结论）。
+- Esc / 点遮罩 / 关闭键关闭；`role="dialog" aria-modal="true"`。
 
-`index.vue` 已 500 行（体积门禁 <500）。拆成：
+## D4 配对与标注规则（不变）
 
-- `frames.ts`：纯函数（配对、标注、输出文案），可单测；
-- `FrameCard.vue`：单帧（懒加载 + 标注 + 四行文案）；
-- `ReportFrames.vue`：三列壳（子目标列、执行/验收列、网格、图例、标注开关）；
-- `index.vue` 只留 `<ReportFrames>` 与既有页签/媒体/缩放胶水。
+- 动作取它前面那张干净截图（`adb_screenshot`，块内没有才退 `adb_screenshot_grid`）；`GenerateStructuredOutput` 不算执行帧。
+- tap 归一化点、swipe 起终点 + 虚线箭头；标注只读、`pointer-events: none`。
+- 验收帧：绿色语义边框 + 「验收」角标，不画断言框。
 
-`StepCard.vue` 只被旧报告页签使用，删除；对应 `.rv-card*` 样式随之消失。
+## D5 懒加载
 
-## D5 复用既有件
-
-- 子目标编号沿用 `OrdinalMark`（手绘 SVG 两位数字，主 spec 要求），不新画序号。
-- 提示与空态沿用 `.rv-hint` 与 `EmptyState`/`ErrorState` 的既有样式口径。
-- 缩放沿用页面既有的 `.rv-zoom` 覆盖层，不新做查看器。
+`FrameCard` 用 `IntersectionObserver`，进入视口才请求媒体；`FrameDetail` 打开时直接请求（用户已明确要看）。
 
 ## 风险
 
-- [帧数多导致首屏请求暴涨] → 懒加载 + 网格按列宽渲染，只有可视区内的帧会请求。
-- [同一截图重复出现] → 这是真实交互（同一屏连点两处），保留比合并更诚实。
-- [验收没有 bbox 却想画框] → 明确不画，写进 spec；将来自证 bbox 再另开变更。
-- [删除 StepCard 影响其它页签] → 已确认只有报告页签引用；轨迹页签用 `rv-call`/`rv-code`。
+- [报告页签搬到子组件后行为变化] → DOM/类名/状态全搬，`report-viewer.spec.ts` 保留原折叠用例作回归。
+- [截图墙帧多导致请求暴涨] → 懒加载 + 详情才请求大图。
+- [轨迹页签缺失] → 现状代码没有轨迹页签入口（`view === 'trace'` 不可达），本次不动，属既有漂移。

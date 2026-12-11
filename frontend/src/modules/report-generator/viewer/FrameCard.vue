@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue"
-import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import type { ReportFrame } from "./frames"
 
 const props = defineProps<{
@@ -9,14 +8,13 @@ const props = defineProps<{
   marks: boolean
 }>()
 
-const emit = defineEmits<{ zoom: [src: string] }>()
+const emit = defineEmits<{ select: [frame: ReportFrame] }>()
 
 const host = ref<HTMLElement | null>(null)
 const visible = ref(false)
 let observer: IntersectionObserver | null = null
 
 const src = computed(() => (visible.value ? props.urlFor(props.frame.shotKey) : ""))
-
 const mark = computed(() => (props.marks ? props.frame.mark : null))
 
 onMounted(() => {
@@ -44,22 +42,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <article ref="host" class="frame" :class="{ 'is-verify': frame.verify }">
-    <header class="frame__head">
-      <span class="frame__title">{{ frame.intent }}</span>
-      <ControlChip v-if="frame.verify" variant="type" tone="success" label="验收" />
-    </header>
-
-    <div class="frame__shot">
-      <img
-        v-if="src"
-        class="frame__image"
-        :src="src"
-        :alt="frame.verify ? '验收截图' : '执行截图'"
-        @click="emit('zoom', src)"
-      />
+  <button
+    ref="host"
+    type="button"
+    class="frame"
+    :class="{ 'is-verify': frame.verify }"
+    :aria-label="`打开截图：${frame.intent}`"
+    @click="emit('select', frame)"
+  >
+    <span class="frame__shot">
+      <img v-if="src" class="frame__image" :src="src" alt="" />
       <span v-else class="frame__pending">截图加载中…</span>
-
       <svg
         v-if="mark"
         class="frame__mark"
@@ -83,32 +76,25 @@ onBeforeUnmount(() => {
           <circle class="frame__ring" :cx="mark.x * 100" :cy="mark.y * 100" r="5.4" />
         </template>
       </svg>
-    </div>
-
-    <p class="frame__line">
-      <b>{{ frame.verify ? "断言" : "输出" }}</b>
-      <span>{{ frame.verify ? frame.assertion || "—" : frame.output }}</span>
-    </p>
-    <p class="frame__line frame__line--muted">
-      <b>{{ frame.verify ? "结论" : "Think" }}</b>
-      <span>{{ frame.verify ? "通过 · 无 bbox 可画框" : frame.think || "—" }}</span>
-    </p>
-
-    <div class="frame__tools">
-      <ControlChip variant="type" tone="neutral" :label="frame.tool" />
-      <ControlChip v-if="frame.actionTool" variant="type" tone="info" :label="frame.actionTool" />
-    </div>
-  </article>
+      <span v-if="frame.verify" class="frame__flag">验收</span>
+    </span>
+    <span class="frame__caption">{{ frame.intent }}</span>
+  </button>
 </template>
 
 <style scoped>
 .frame {
   display: flex;
   flex-direction: column;
+  gap: var(--app-space-2);
   min-width: 0;
+  padding: 0;
   border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
+  font-family: inherit;
+  text-align: left;
+  cursor: zoom-in;
   overflow: hidden;
 }
 
@@ -116,27 +102,13 @@ onBeforeUnmount(() => {
   border-color: var(--app-status-success-text);
 }
 
-.frame__head {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-xs);
-  padding: var(--app-space-xs) var(--app-space-sm);
-  border-bottom: var(--size-stroke-hairline) solid var(--app-border-subtle);
-}
-
-.frame__title {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.frame:hover {
+  box-shadow: var(--px-2) var(--px-2) 0 0 var(--app-border-strong);
 }
 
 .frame__shot {
   position: relative;
+  display: block;
   line-height: 0;
   background: var(--app-bg-subtle);
 }
@@ -144,7 +116,6 @@ onBeforeUnmount(() => {
 .frame__image {
   display: block;
   width: 100%;
-  cursor: zoom-in;
 }
 
 .frame__pending {
@@ -180,36 +151,27 @@ onBeforeUnmount(() => {
   stroke-dasharray: 2 1.4;
 }
 
-.frame__line {
-  display: flex;
-  gap: var(--app-space-xs);
-  margin: 0;
-  padding: var(--app-space-xs) var(--app-space-sm) 0;
+.frame__flag {
+  position: absolute;
+  top: var(--app-space-xs);
+  right: var(--app-space-xs);
+  padding: 0 var(--app-space-xs);
+  border-radius: var(--px-2);
+  background: var(--app-status-success-text);
+  color: var(--app-bg-card);
   font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-bold);
   line-height: var(--app-line-height-snug);
 }
 
-.frame__line b {
-  flex: none;
-  color: var(--app-text-tertiary);
-  font-weight: var(--app-font-weight-regular);
-}
-
-.frame__line span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.frame__line--muted {
-  padding-bottom: var(--app-space-xs);
-  border-bottom: var(--size-stroke-hairline) solid var(--app-border-subtle);
-  color: var(--app-text-secondary);
-}
-
-.frame__tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--app-space-2);
-  padding: var(--app-space-xs) var(--app-space-sm) var(--app-space-sm);
+.frame__caption {
+  display: block;
+  padding: 0 var(--app-space-xs) var(--app-space-xs);
+  overflow: hidden;
+  font-size: var(--app-size-xs);
+  font-weight: var(--app-font-weight-bold);
+  line-height: var(--app-line-height-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

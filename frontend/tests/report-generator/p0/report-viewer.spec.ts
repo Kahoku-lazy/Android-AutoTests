@@ -113,20 +113,8 @@ const REPORT = {
   ],
 }
 
-const EVENTS = {
-  items: [
-    { event: "reply_start", t_ms: 0 },
-    { event: "ToolCallEndEvent", t_ms: 12 },
-  ],
-  cursor: "2",
-  limit: 100,
-}
-
-const EVENTS_MORE = { items: [{ event: "ToolResultEndEvent", t_ms: 30 }], cursor: "", limit: 100 }
-
 function answer(part: string) {
-  const payload =
-    part === "meta" ? META : part === "report" ? REPORT : part === "events" ? EVENTS : {}
+  const payload = part === "meta" ? META : part === "report" ? REPORT : {}
   return Promise.resolve({ data: { status: true, data: payload } })
 }
 
@@ -172,11 +160,11 @@ describe("[P0] report viewer", () => {
     expect(wrapper.findAll(".rv-card")).toHaveLength(2)
   })
 
-  it("shows call and role counts on the phase head and drops the stage tab", async () => {
+  it("shows call and role counts on the phase head and only three tabs", async () => {
     const wrapper = await mountViewer()
 
     const tabs = wrapper.findAll(".filter-tab").map((tab) => tab.text())
-    expect(tabs).toEqual(["报告", "截图", "概览", "事件流", "原始记录"])
+    expect(tabs).toEqual(["报告", "截图", "概览"])
     expect(wrapper.find(".rv-phase__meta").text()).toBe("2 次调用 · 2 个角色")
   })
 
@@ -191,26 +179,5 @@ describe("[P0] report viewer", () => {
     expect(dialog.exists()).toBe(true)
     expect(dialog.text()).toContain("点 (0.5, 0.5)")
     expect(dialog.text()).toContain("点登录按钮")
-  })
-
-  it("pages events through the cursor", async () => {
-    const wrapper = await mountViewer()
-    vi.mocked(fetchReportDocument).mockImplementation(((
-      _run: string,
-      _name: string,
-      part: string,
-      params: { cursor?: string } = {},
-    ) =>
-      Promise.resolve({
-        data: { status: true, data: params.cursor ? EVENTS_MORE : EVENTS },
-      })) as never)
-
-    await openTab(wrapper, "事件流")
-    expect(wrapper.findAll(".rv-event")).toHaveLength(2)
-
-    const more = wrapper.findAll("button").find((button) => button.text().includes("加载更多"))
-    await more!.trigger("click")
-    await flushPromises()
-    expect(wrapper.findAll(".rv-event")).toHaveLength(3)
   })
 })

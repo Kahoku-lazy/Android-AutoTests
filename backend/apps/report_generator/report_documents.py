@@ -58,9 +58,11 @@ def _cancelled_row(user_id: object, run: str, stem: str) -> dict | None:
     from backend.apps.task_list.models import Task
     from backend.models.constants import TaskStatus
 
-    rows = Task.objects.filter(created_by=str(user_id), status=TaskStatus.CANCELLED).order_by(
-        "-id"
-    )[:200]
+    rows = Task.objects.filter(
+        created_by=str(user_id),
+        status=TaskStatus.CANCELLED,
+        result__contains=run,
+    ).order_by("-id")[:20]
     for task in rows:
         try:
             payload = json.loads(task.result or "{}")

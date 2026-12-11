@@ -20,7 +20,6 @@ export interface ReportFrame {
 export interface PhaseFrames {
   index: number
   name: string
-  calls: number
   exec: ReportFrame[]
   verify: ReportFrame[]
 }
@@ -30,6 +29,14 @@ const SHOT_TOOLS = new Set(["adb_screenshot", "adb_screenshot_grid"])
 const PLAIN_SHOT = "adb_screenshot"
 
 const TEXT_KINDS = new Set(["text", "thinking", "hint"])
+
+const TITLE_LIMIT = 24
+
+const THINK_LIMIT = 110
+
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value))
+}
 
 function argsOf(step?: ReportStep): Record<string, unknown> {
   if (!step?.input) return {}
@@ -52,7 +59,7 @@ export function frameMark(step?: ReportStep): FrameMark | null {
   if (step.tool === "adb_tap") {
     const x = coord(args.nx)
     const y = coord(args.ny)
-    return x === null || y === null ? null : { kind: "dot", x, y }
+    return x === null || y === null ? null : { kind: "dot", x: clamp01(x), y: clamp01(y) }
   }
   if (step.tool === "adb_swipe") {
     const x = coord(args.nx1)
@@ -60,7 +67,7 @@ export function frameMark(step?: ReportStep): FrameMark | null {
     const x2 = coord(args.nx2)
     const y2 = coord(args.ny2)
     if (x === null || y === null || x2 === null || y2 === null) return null
-    return { kind: "swipe", x, y, x2, y2 }
+    return { kind: "swipe", x: clamp01(x), y: clamp01(y), x2: clamp01(x2), y2: clamp01(y2) }
   }
   return null
 }
@@ -117,7 +124,7 @@ function trim(text: string, limit: number): string {
 
 function frameTitle(text: string): string {
   const head = flat(text).split(/[。？！]/)[0] || "（模型未写意图）"
-  return trim(head, 24)
+  return trim(head, TITLE_LIMIT)
 }
 
 function verifierFrame(
@@ -191,7 +198,7 @@ export function buildPhaseFrames(phases: ReportPhase[], steps: ReportStep[]): Ph
             actionTool: step.tool,
             intent: frameTitle(intent),
             output: frameOutput(step),
-            think: trim(intent, 110),
+            think: trim(intent, THINK_LIMIT),
             shotKey: shotKeyOf(shot),
             mark: frameMark(step),
             verify: false,
@@ -201,6 +208,6 @@ export function buildPhaseFrames(phases: ReportPhase[], steps: ReportStep[]): Ph
         pending = []
       })
     })
-    return { index: phaseIndex, name: phase.name, calls: phase.count, exec, verify }
+    return { index: phaseIndex, name: phase.name, exec, verify }
   })
 }

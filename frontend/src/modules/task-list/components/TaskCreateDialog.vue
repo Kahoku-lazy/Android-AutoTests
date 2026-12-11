@@ -143,12 +143,14 @@ function goAssistant(): void {
 
 const DEVICE_GONE = "选中的设备已断开，任务无法开始"
 
-async function deviceStillConnected(): Promise<boolean> {
-  if (!isUi.value) return true
+async function deviceStillConnected(): Promise<string> {
+  if (!isUi.value) return ""
   const picked = serial.value.trim()
-  if (!picked) return true
+  if (!picked) return ""
   await loadDevices()
-  return deviceOptions.value.some((option) => option.value === picked)
+  if (devicesError.value) return devicesError.value
+  const online = deviceOptions.value.some((option) => option.value === picked)
+  return online ? "" : DEVICE_GONE
 }
 
 async function run(): Promise<void> {
@@ -156,8 +158,9 @@ async function run(): Promise<void> {
   running.value = true
   error.value = ""
   try {
-    if (!(await deviceStillConnected())) {
-      error.value = DEVICE_GONE
+    const deviceProblem = await deviceStillConnected()
+    if (deviceProblem) {
+      error.value = deviceProblem
       return
     }
     const created = await runSopWorkflow({

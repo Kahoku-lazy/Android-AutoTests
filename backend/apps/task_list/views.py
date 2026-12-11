@@ -19,7 +19,13 @@ from backend.shared.users import usernames_by_id
 def _require_connectable_device(device_serial: str) -> None:
     from backend.apps.device_pool.api import list_connectable_serials
 
-    if device_serial and device_serial in list_connectable_serials():
+    if not device_serial:
+        return
+    try:
+        serials = list_connectable_serials()
+    except Exception as exc:
+        raise ValidationError(f"设备服务不可用，暂时无法校验设备：{exc}") from exc
+    if device_serial in serials:
         return
     raise ValidationError("选中的设备已断开，任务无法开始")
 

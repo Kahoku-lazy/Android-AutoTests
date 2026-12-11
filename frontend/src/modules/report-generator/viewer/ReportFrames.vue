@@ -153,7 +153,14 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 }
 
 .rv-frames__defs {
-  display: none;
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.rv-frames__defs path {
+  fill: var(--app-status-danger-text);
 }
 
 .rv-frames__rail {

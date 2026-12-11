@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from "vue"
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue"
 import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import type { ReportFrame } from "./frames"
 
@@ -10,6 +10,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ close: [] }>()
+
+const closeBtn = useTemplateRef<HTMLButtonElement>("closeBtn")
+let lastFocused: HTMLElement | null = null
 
 const src = computed(() => props.urlFor(props.frame.shotKey))
 const mark = computed(() => (props.marks ? props.frame.mark : null))
@@ -29,8 +32,18 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape") emit("close")
 }
 
-onMounted(() => document.addEventListener("keydown", onKeydown))
-onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown))
+onMounted(() => {
+  lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  document.addEventListener("keydown", onKeydown)
+  document.body.style.overflow = "hidden"
+  closeBtn.value?.focus()
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener("keydown", onKeydown)
+  document.body.style.overflow = ""
+  lastFocused?.focus()
+})
 </script>
 
 <template>
@@ -59,6 +72,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown))
               :y1="mark.y * 100"
               :x2="mark.x2 * 100"
               :y2="mark.y2 * 100"
+              marker-end="url(#rv-frame-arrow)"
             />
             <circle class="frame-detail__dot" :cx="mark.x * 100" :cy="mark.y * 100" r="1.8" />
             <circle class="frame-detail__ring" :cx="mark.x2 * 100" :cy="mark.y2 * 100" r="2.4" />
@@ -80,6 +94,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown))
             :label="frame.actionTool"
           />
           <button
+            ref="closeBtn"
             type="button"
             class="frame-detail__close"
             aria-label="关闭"

@@ -63,7 +63,6 @@ const title = computed(() => {
 const orchestration = computed(() => meta.value?.case?.orchestration || "")
 const subtitle = computed(() => `${run.value} / ${name.value}`)
 const supported = computed(() => !meta.value || meta.value.schema === "agent-report/1")
-const failed = computed(() => (meta.value?.meta.ok === false ? "是" : "否"))
 
 const summaryCells = computed(() => {
   const data = meta.value

@@ -14,9 +14,7 @@ import OverviewPanel from "./OverviewPanel.vue"
 import { useReportMedia } from "./useReportMedia"
 import "./index.style.css"
 import type {
-  ReportEventsPart,
   ReportMetaPart,
-  ReportRawPart,
   ReportReportPart,
   ReportSpan,
   ReportStep,
@@ -33,13 +31,8 @@ const error = ref("")
 const meta = ref<ReportMetaPart | null>(null)
 const reportPart = ref<ReportReportPart | null>(null)
 const tracePart = ref<ReportTracePart | null>(null)
-const rawPart = ref<ReportRawPart | null>(null)
 const view = ref("report")
 const openCalls = reactive(new Set<number>())
-const events = ref<Record<string, unknown>[]>([])
-const eventCursor = ref("")
-const eventsLoading = ref(false)
-const eventsDone = ref(false)
 const zoomSrc = ref("")
 const media = useReportMedia(
   () => run.value,
@@ -50,8 +43,6 @@ const tabs = [
   { key: "report", label: "报告" },
   { key: "shots", label: "截图" },
   { key: "overview", label: "概览" },
-  { key: "events", label: "事件流" },
-  { key: "raw", label: "原始记录" },
 ]
 const tabItems = computed(() => tabs.map((tab) => ({ ...tab, panelId: `rv-panel-${tab.key}` })))
 const viewLabel = computed(() => tabs.find((tab) => tab.key === view.value)?.label || "报告详情")
@@ -144,36 +135,10 @@ async function ensureTrace() {
   if (data.data) tracePart.value = data.data
 }
 
-async function ensureRaw() {
-  if (rawPart.value) return
-  const { data } = await fetchReportDocument<ReportRawPart>(run.value, name.value, "raw")
-  if (data.data) rawPart.value = data.data
-}
-
-async function loadEvents(reset = false) {
-  if (eventsLoading.value || eventsDone.value) return
-  eventsLoading.value = true
-  try {
-    const { data } = await fetchReportDocument<ReportEventsPart>(run.value, name.value, "events", {
-      cursor: reset ? "" : eventCursor.value,
-      limit: "100",
-    })
-    const part = data.data
-    if (!part) return
-    events.value = reset ? part.items : [...events.value, ...part.items]
-    eventCursor.value = part.cursor
-    if (!part.cursor) eventsDone.value = true
-  } finally {
-    eventsLoading.value = false
-  }
-}
-
 async function switchView(key: string) {
   view.value = key
   if (key === "report" || key === "shots") await ensureReport()
   if (key === "trace") await ensureTrace()
-  if (key === "raw") await ensureRaw()
-  if (key === "events" && !events.value.length) await loadEvents(true)
 }
 
 function toggleCall(index: number) {
@@ -195,24 +160,6 @@ function errorMessage(value: unknown): string {
   return "报告不存在或无法读取"
 }
 
-function fieldRows(row: Record<string, unknown>) {
-  return Object.entries(row)
-    .filter(([key]) => !["event", "type", "t_ms"].includes(key))
-    .map(([key, value]) => {
-      const text = typeof value === "string" ? value : JSON.stringify(value)
-      return { key, text: text ?? "", long: (text ?? "").length > 120 }
-    })
-}
-
-function eventLabel(row: Record<string, unknown>) {
-  return String(row.event || row.type || "事件")
-}
-
-function eventTime(row: Record<string, unknown>) {
-  const value = row.t_ms ?? row.recv_ms ?? row.at ?? ""
-  return typeof value === "number" ? `${value} ms` : String(value ?? "")
-}
-
 onMounted(async () => {
   await loadMeta()
   if (!error.value) await switchView(view.value)
@@ -220,10 +167,6 @@ onMounted(async () => {
 watch([run, name], async () => {
   reportPart.value = null
   tracePart.value = null
-  rawPart.value = null
-  events.value = []
-  eventCursor.value = ""
-  eventsDone.value = false
   await loadMeta()
   if (!error.value) await switchView(view.value)
 })
@@ -371,61 +314,6 @@ watch([run, name], async () => {
               </div>
             </div>
           </template>
-        </section>
-
-        <section
-          v-else-if="view === 'events'"
-          id="rv-panel-events"
-          role="tabpanel"
-          :aria-label="viewLabel"
-          class="rv-panel"
-        >
-          <p class="rv-hint">事件逐条列出；长字段折叠后展开看全文。</p>
-          <div class="rv-events">
-            <div v-for="(row, index) in events" :key="index" class="rv-event">
-              <span class="rv-event__time">{{ eventTime(row) }}</span>
-              <span class="rv-event__type">{{ eventLabel(row) }}</span>
-              <div class="rv-event__fields">
-                <template v-for="field in fieldRows(row)" :key="field.key">
-                  <details v-if="field.long" class="rv-kv">
-                    <summary>{{ field.key }}</summary>
-                    <pre>{{ field.text }}</pre>
-                  </details>
-                  <span v-else class="rv-kv"
-                    ><i>{{ field.key }}</i
-                    >{{ field.text }}</span
-                  >
-                </template>
-              </div>
-            </div>
-            <p v-if="!events.length && !eventsLoading" class="rv-state">本轮没有可展示的事件。</p>
-          </div>
-          <div class="rv-more">
-            <DoodleBtn
-              v-if="!eventsDone"
-              tone="paper"
-              :disabled="eventsLoading"
-              @click="loadEvents(false)"
-            >
-              {{ eventsLoading ? "加载中…" : "加载更多" }}
-            </DoodleBtn>
-          </div>
-        </section>
-
-        <section
-          v-else-if="view === 'raw'"
-          id="rv-panel-raw"
-          role="tabpanel"
-          :aria-label="viewLabel"
-          class="rv-panel"
-        >
-          <p class="rv-hint">记录原文的定位；需要全文时按文件名到运行目录取。</p>
-          <div v-if="!rawPart" class="rv-state">正在读取定位…</div>
-          <div v-else class="rv-grid">
-            <div v-for="(value, key) in rawPart" :key="key" class="rv-grid__row">
-              <span>{{ key }}</span><b>{{ value }}</b>
-            </div>
-          </div>
         </section>
 
         <p class="rv-foot">

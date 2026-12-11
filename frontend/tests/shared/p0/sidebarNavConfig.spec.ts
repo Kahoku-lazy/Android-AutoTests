@@ -9,17 +9,18 @@ function toIconKey(name: string): string {
     .join("")
 }
 
-describe("[P0] 侧栏 AI任务 导航", () => {
-  it("顺序为 任务清单 / 用例管理 / BUG单管理 / 测试报告", () => {
+describe("[P0] 侧栏「结果」分组导航", () => {
+  it("分组标题为「结果」，顺序为 用例管理 / 任务清单 / 测试报告 / BUG单管理", () => {
     const group = NAV_CATEGORIES.find((category) => category.key === "ai-tasks")
 
+    expect(group?.label).toBe("结果")
     expect(group?.items.map((item) => item.label)).toEqual([
-      "任务清单",
       "用例管理",
-      "BUG单管理",
+      "任务清单",
       "测试报告",
+      "BUG单管理",
     ])
-    expect(group?.items.map((item) => item.path)).toEqual(["/tasks", "/cases", "/bugs", "/reports"])
+    expect(group?.items.map((item) => item.path)).toEqual(["/cases", "/tasks", "/reports", "/bugs"])
   })
 
   it("任务清单有独立模块色，避免与 AI 助手共用高亮", () => {
@@ -38,16 +39,17 @@ describe("[P0] 侧栏 AI任务 导航", () => {
 })
 
 describe("[P0] 侧栏入口配色互不重复", () => {
-  it("数据组的设备管理与串口日志不同色", () => {
+  it("功能组的设备管理与串口日志不同色", () => {
     expect(MOD_COLORS["/devices"]).not.toBe(MOD_COLORS["/serial-log"])
   })
 
-  it("数据组末尾有知识库入口，且与同组两项不同色", () => {
+  it("功能组标题为「功能」，顺序为 设备管理 / 知识库 / 串口日志且三色互不相同", () => {
     const group = NAV_CATEGORIES.find((category) => category.key === "data")
+    expect(group?.label).toBe("功能")
     expect(group?.items.map((item) => item.path)).toEqual([
       "/devices",
-      "/serial-log",
       "/knowledge-search",
+      "/serial-log",
     ])
     const dataColors = ["/devices", "/serial-log", "/knowledge-search"].map(
       (path) => MOD_COLORS[path],

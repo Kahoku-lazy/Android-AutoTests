@@ -32,21 +32,21 @@ export const NAV_CATEGORIES: NavCategory[] = [
   },
   {
     key: "data",
-    label: "数据",
+    label: "功能",
     items: [
       { path: "/devices", icon: "smartphone", label: "设备管理" },
-      { path: "/serial-log", icon: "terminal", label: "串口日志" },
       { path: "/knowledge-search", icon: "book-open", label: "知识库" },
+      { path: "/serial-log", icon: "terminal", label: "串口日志" },
     ],
   },
   {
     key: "ai-tasks",
-    label: "AI任务",
+    label: "结果",
     items: [
-      { path: "/tasks", icon: "clipboard-list", label: "任务清单" },
       { path: "/cases", icon: "layers", label: "用例管理" },
-      { path: "/bugs", icon: "bug", label: "BUG单管理" },
+      { path: "/tasks", icon: "clipboard-list", label: "任务清单" },
       { path: "/reports", icon: "file-bar-chart", label: "测试报告" },
+      { path: "/bugs", icon: "bug", label: "BUG单管理" },
     ],
   },
   {
@@ -54,8 +54,8 @@ export const NAV_CATEGORIES: NavCategory[] = [
     label: "运营",
     requiresOperator: true,
     items: [
-      { path: "/ops/users", icon: "users-admin", label: "用户管理" },
       { path: "/ops/model-configs", icon: "model-chip", label: "模型配置" },
+      { path: "/ops/users", icon: "users-admin", label: "用户管理" },
     ],
   },
 ]

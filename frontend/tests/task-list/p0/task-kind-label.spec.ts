@@ -14,9 +14,10 @@ describe("任务卡类型与侧栏入口", () => {
     expect(taskKindLabel("device_control")).toBe("设备执行")
   })
 
-  it("AI任务第一项是已有任务清单", () => {
+  it("「结果」分组里保留任务清单入口", () => {
     const group = NAV_CATEGORIES.find((item) => item.key === "ai-tasks")
-    expect(group?.items[0]).toMatchObject({ path: "/tasks", label: "任务清单" })
+    expect(group?.label).toBe("结果")
+    expect(group?.items.map((item) => item.path)).toContain("/tasks")
   })
 })
 

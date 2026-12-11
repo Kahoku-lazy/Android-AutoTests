@@ -25,7 +25,7 @@ describe("[P0] 侧栏运营入口", () => {
 
   it("入口路径与模块色已登记", () => {
     const ops = NAV_CATEGORIES.find((cat) => cat.key === "ops")
-    expect(ops?.items.map((item) => item.path)).toEqual([OPS_PATH, "/ops/model-configs"])
+    expect(ops?.items.map((item) => item.path)).toEqual(["/ops/model-configs", OPS_PATH])
 
     expect(MOD_COLORS[OPS_PATH]).toBe("var(--c-account)")
     expect(MOD_COLORS["/ops/model-configs"]).toBe("var(--c-ops)")

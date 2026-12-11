@@ -67,6 +67,7 @@ onBeforeUnmount(() => {
             :y1="mark.y * 100"
             :x2="mark.x2 * 100"
             :y2="mark.y2 * 100"
+            marker-end="url(#rv-frame-arrow)"
           />
           <circle class="frame__dot" :cx="mark.x * 100" :cy="mark.y * 100" r="2.6" />
           <circle class="frame__ring" :cx="mark.x2 * 100" :cy="mark.y2 * 100" r="3.4" />

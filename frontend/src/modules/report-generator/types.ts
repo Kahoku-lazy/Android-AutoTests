@@ -46,6 +46,21 @@ export interface ReportListData {
   items: ReportRow[]
 }
 
+export interface ReportDeleteItem {
+  source: "sop" | "agent"
+  run?: string
+  name?: string
+  task_id?: number
+  assistant_id?: string
+  thread_id?: string
+  report_id?: string
+}
+
+export interface ReportDeleteResult {
+  deleted: number
+  failed: number
+}
+
 export interface ReportMeta {
   task: string
   title: string
@@ -118,6 +133,8 @@ export interface ReportPhase {
   name: string
   count: number
   roles: number
+  model_ms?: number
+  tool_ms?: number
   blocks: ReportBlock[]
 }
 

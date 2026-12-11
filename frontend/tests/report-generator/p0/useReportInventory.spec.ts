@@ -3,10 +3,12 @@ import { flushPromises } from "@vue/test-utils"
 import * as reportApi from "@/modules/report-generator/api"
 import { useReportInventory } from "@/modules/report-generator/composables/useReportInventory"
 import { mountComposable } from "../../helpers/mountComposable"
-import type { ReportListData } from "@/modules/report-generator/types"
+import type { ReportListData, ReportRow } from "@/modules/report-generator/types"
 
 vi.mock("@/modules/report-generator/api", () => ({
   listReports: vi.fn(),
+  deleteReports: vi.fn(),
+  clearReports: vi.fn(),
 }))
 
 function payload(overrides: Partial<ReportListData> = {}): {
@@ -22,6 +24,23 @@ function payload(overrides: Partial<ReportListData> = {}): {
         ...overrides,
       },
     },
+  }
+}
+
+function sopRow(): ReportRow {
+  return {
+    source: "sop",
+    report_run: "20261203_190000",
+    report_name: "20261203_190000_sop_bound.report.json",
+    view_kind: "document",
+    task_id: 7,
+    task_title: "登录并下单",
+    case_label: "登录",
+    device: "R5CT62RH88F",
+    status: "completed",
+    started_at: "2026-12-03T19:00:00",
+    finished_at: "2026-12-03T19:05:00",
+    duration: "5m",
   }
 }
 
@@ -84,6 +103,66 @@ describe("[P0] useReportInventory", () => {
 
     expect(result.error.value).toBe("网络错误")
     expect(result.loading.value).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it("removeSelected posts locators and reloads the ledger", async () => {
+    vi.mocked(reportApi.listReports).mockResolvedValue(payload())
+    vi.mocked(reportApi.deleteReports).mockResolvedValue({
+      data: { status: true, data: { deleted: 1, failed: 0 } },
+    })
+
+    const { result, wrapper } = await mountComposable(() => useReportInventory())
+    await flushPromises()
+
+    const outcome = await result.removeSelected([sopRow()])
+
+    expect(outcome).toEqual({ deleted: 1, failed: 0 })
+    expect(vi.mocked(reportApi.deleteReports)).toHaveBeenCalledWith([
+      {
+        source: "sop",
+        run: "20261203_190000",
+        name: "20261203_190000_sop_bound.report.json",
+        task_id: 7,
+      },
+    ])
+    expect(vi.mocked(reportApi.listReports)).toHaveBeenCalledTimes(2)
+
+    wrapper.unmount()
+  })
+
+  it("removeSelected keeps rows when the server rejects", async () => {
+    vi.mocked(reportApi.listReports).mockResolvedValue(payload())
+    vi.mocked(reportApi.deleteReports).mockResolvedValue({
+      data: { status: false, message: "失败", data: undefined as never },
+    })
+
+    const { result, wrapper } = await mountComposable(() => useReportInventory())
+    await flushPromises()
+
+    const outcome = await result.removeSelected([sopRow()])
+
+    expect(outcome).toBeNull()
+    expect(vi.mocked(reportApi.listReports)).toHaveBeenCalledTimes(1)
+
+    wrapper.unmount()
+  })
+
+  it("clearAll posts the clear endpoint and reloads", async () => {
+    vi.mocked(reportApi.listReports).mockResolvedValue(payload())
+    vi.mocked(reportApi.clearReports).mockResolvedValue({
+      data: { status: true, data: { deleted: 5, failed: 0 } },
+    })
+
+    const { result, wrapper } = await mountComposable(() => useReportInventory())
+    await flushPromises()
+
+    const outcome = await result.clearAll()
+
+    expect(outcome).toEqual({ deleted: 5, failed: 0 })
+    expect(vi.mocked(reportApi.clearReports)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(reportApi.listReports)).toHaveBeenCalledTimes(2)
 
     wrapper.unmount()
   })

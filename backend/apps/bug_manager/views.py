@@ -100,3 +100,14 @@ class BugSyncAPIView(APIView):
     )
     def post(self, request):
         return Response(api.sync_visible_tasks(_user_id(request)))
+
+
+class BugClearAPIView(APIView):
+    @extend_schema(
+        tags=["bugs"],
+        operation_id="bug_ticket_clear",
+        request=None,
+        responses=OpenApiTypes.OBJECT,
+    )
+    def post(self, request):
+        return Response({"deleted": api.clear_bugs()})

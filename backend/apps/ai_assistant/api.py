@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from django.db import IntegrityError
+from django.db.models import Q
 
 from backend.apps.ai_assistant.models import (
     AIAssistant,
+    AIAssistantMessage,
     AIAssistantThread,
     AISopWorkflow,
     AssistantAuthorGrant,
@@ -147,6 +149,8 @@ __all__ = [
     "send_message",
     "update_assistant",
     "update_sop_workflow",
+    "detach_reports",
+    "locate_report_messages",
 ]
 
 
@@ -545,3 +549,44 @@ def create_thread(assistant_id: str = "", user_id: str = ""):
     if assistant_id and not AIAssistant.objects.filter(assistant_id=assistant_id).exists():
         raise AIAssistant.DoesNotExist(assistant_id)
     return AIAssistantThread.objects.create(**new_thread_fields(assistant_id, user_id=user_id))
+
+
+def detach_reports(pairs: list[tuple[str, str]] | None = None) -> int:
+    rows = AIAssistantMessage.objects.exclude(report_id="")
+    if pairs is not None:
+        query = Q()
+        for thread_id, report_id in pairs:
+            query |= Q(thread__thread_id=str(thread_id), report_id=str(report_id))
+        if not query:
+            return 0
+        rows = rows.filter(query)
+    return rows.update(report_id="")
+
+
+def locate_report_messages(
+    pairs: list[tuple[str, str]],
+) -> dict[tuple[str, str], list[tuple[str, str, str]]]:
+    wanted = {
+        (str(thread_id), str(report_id))
+        for thread_id, report_id in pairs
+        if str(thread_id or "") and str(report_id or "")
+    }
+    found: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
+    if not wanted:
+        return found
+    query = Q()
+    for thread_id, report_id in wanted:
+        query |= Q(thread__thread_id=thread_id, report_id=report_id)
+    rows = (
+        AIAssistantMessage.objects.filter(query)
+        .exclude(report_id="")
+        .values_list("thread__thread_id", "report_id", "thread__assistant_id")
+        .distinct()
+    )
+    for thread_id, report_id, assistant_id in rows:
+        key = (str(thread_id), str(report_id))
+        entry = (str(assistant_id or ""), key[0], key[1])
+        bucket = found.setdefault(key, [])
+        if entry not in bucket:
+            bucket.append(entry)
+    return found

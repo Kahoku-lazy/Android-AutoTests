@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
@@ -8,6 +8,7 @@ import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import SectionTag from "@/shared/components/atoms/SectionTag.vue"
 import KpiCard from "@/shared/components/KpiCard.vue"
 import AppTable from "@/shared/components/AppTable.vue"
+import ConfirmButton from "@/shared/components/patterns/ConfirmButton.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import { useReportInventory } from "./composables/useReportInventory"
@@ -47,6 +48,8 @@ const {
   setPageSize,
   goPage,
   load,
+  removeSelected,
+  clearAll,
 } = useReportInventory()
 
 const pageSizeItems = computed(() =>
@@ -54,6 +57,27 @@ const pageSizeItems = computed(() =>
 )
 
 const { openReport } = useOpenReport()
+
+const selectedRows = ref<ReportRow[]>([])
+
+const deleteMessage = computed(
+  () =>
+    `将删除所选 ${selectedRows.value.length} 份报告（含报告 JSON、截图与事件日志），且不可恢复。确认删除？`,
+)
+
+function onSelectionChange(rows: ReportRow[]) {
+  selectedRows.value = rows
+}
+
+async function removeSelectedReports() {
+  const result = await removeSelected(selectedRows.value)
+  if (result && !result.failed) selectedRows.value = []
+}
+
+async function clearAllReports() {
+  const result = await clearAll()
+  if (result) selectedRows.value = []
+}
 
 function reportRowClass({ row }: { row: ReportRow }) {
   return row.view_kind === "document" ? "is-report-document" : ""
@@ -127,6 +151,27 @@ const columns = TABLE_COLUMNS
           </div>
         </div>
 
+        <div class="report-actions">
+          <ConfirmButton
+            severity="danger"
+            :message="deleteMessage"
+            title="删除所选报告"
+            confirm-text="删除"
+            :disabled="!selectedRows.length"
+            @confirm="removeSelectedReports"
+            >删除所选（{{ selectedRows.length }}）</ConfirmButton
+          >
+          <ConfirmButton
+            severity="danger"
+            message="将删除全部报告产物（含报告 JSON、截图与事件日志），且不可恢复。确认清空？"
+            title="调试 · 清空报告"
+            confirm-text="清空"
+            :disabled="!total"
+            @confirm="clearAllReports"
+            >调试 · 清空</ConfirmButton
+          >
+        </div>
+
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />
 
         <div class="table-toolbar table-toolbar--spaced">
@@ -159,6 +204,7 @@ const columns = TABLE_COLUMNS
           accent="var(--c-report)"
           skin="flat"
           :row-class-name="reportRowClass"
+          @selection-change="onSelectionChange"
         >
           <template #cell-source="{ record }">
             <span class="report-source" :class="sourceClass(record.source)">

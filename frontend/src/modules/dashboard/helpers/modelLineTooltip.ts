@@ -1,7 +1,7 @@
 import { formatSignificant } from "@/shared/animations"
 import { escapeHtml } from "@/shared/helpers/html"
 import { CHART_COST_LINE, CHART_TOKEN_TEXT } from "./chartTheme"
-import { tokenParts } from "./valueParts"
+import { tokenParts } from "@/shared/helpers/units"
 import type { ModelDailySeries } from "@/shared/types/dashboard"
 
 export const COST_SERIES = "每日费用"

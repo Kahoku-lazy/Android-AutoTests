@@ -124,6 +124,11 @@ def update_bug_status(user_id: str | None, bug_id: int, status: str) -> dict | N
     return serialize_bug(row, detail=True, owner_name=_owner_name(row.created_by))
 
 
+def clear_bugs() -> int:
+    deleted, _ = BugTicket.objects.all().delete()
+    return deleted
+
+
 def batch_update_bug_status(user_id: str | None, bug_ids: list[int], status: str) -> dict:
     status = _clean(status)
     if status not in _STATUS_VALUES:

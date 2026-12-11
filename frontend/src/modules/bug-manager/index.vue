@@ -13,6 +13,7 @@ import AppTable from "@/shared/components/AppTable.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
+import ConfirmButton from "@/shared/components/patterns/ConfirmButton.vue"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
 import BugDetailDrawer from "./components/BugDetailDrawer.vue"
 import BugDistributionChart from "./components/BugDistributionChart.vue"
@@ -22,6 +23,7 @@ import { openBugReport } from "./helpers/openBugReport"
 import { useBugList } from "./composables/useBugList"
 import {
   BUG_CATEGORY_OPTIONS,
+  BUG_CLEAR,
   BUG_EMPTY_TEXT,
   BUG_KEYWORD_PLACEHOLDER,
   BUG_PAGE_HEADER,
@@ -67,6 +69,7 @@ const {
   goPage,
   load,
   sync,
+  clearAll,
 } = useBugList()
 const pageSizeItems = computed(() =>
   PAGE_SIZE_OPTIONS.map((size) => ({ label: String(size), value: size })),
@@ -139,6 +142,11 @@ async function openTaskReport(row: BugTicket) {
   if (result === "running") ElMessage.info("任务进行中，报告未生成")
   else if (result === "missing") ElMessage.warning("报告不存在")
   else if (result === "error") ElMessage.error("报告打开失败")
+}
+
+async function clearAllBugs() {
+  await clearAll()
+  clearSelection()
 }
 
 async function openDetail(row: BugTicket, column?: { type?: string }, event?: Event) {
@@ -266,6 +274,15 @@ function errorMessage(error: unknown, fallback: string): string {
           <button type="button" class="control-key" :disabled="syncing" @click="sync">
             {{ syncing ? BUG_SYNC.running : "同步历史错误" }}
           </button>
+          <ConfirmButton
+            severity="danger"
+            :message="BUG_CLEAR.message"
+            :title="BUG_CLEAR.title"
+            :confirm-text="BUG_CLEAR.confirmText"
+            :disabled="!total"
+            @confirm="clearAllBugs"
+            >{{ BUG_CLEAR.action }}</ConfirmButton
+          >
         </div>
 
         <ErrorState v-if="error && !loading" :message="error" @retry="load" />

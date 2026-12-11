@@ -67,3 +67,7 @@ export interface BugSyncResult {
   updated: number
   skipped: number
 }
+
+export interface BugClearResult {
+  deleted: number
+}

@@ -91,6 +91,15 @@ export async function clearTasks(): Promise<TaskDeleteResponse & { data?: { dele
   return data
 }
 
+export async function deleteTasks(
+  ids: number[],
+): Promise<TaskDeleteResponse & { data?: { deleted?: number; failed?: number } }> {
+  const { data } = await djangoClient.post<
+    TaskDeleteResponse & { data?: { deleted?: number; failed?: number } }
+  >("/tasks/delete/", { ids })
+  return data
+}
+
 export async function getTask(taskId: number): Promise<TaskDetailResponse> {
   const { data } = await djangoClient.get<TaskDetailResponse>(`/tasks/${taskId}/`)
   return data

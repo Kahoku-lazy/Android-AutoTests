@@ -36,6 +36,14 @@
   padding: 0 var(--app-space-md) var(--app-space-md);
 }
 
+.report-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--app-space-sm);
+}
+
 .report-field--date {
   width: var(--px-280);
 }

@@ -8,8 +8,9 @@ import {
 } from "@/modules/report-generator/constants"
 
 describe("[P0] report-generator workbench copy", () => {
-  it("table columns are report-inventory fields", () => {
-    expect(TABLE_COLUMNS.map((c) => c.dataIndex)).toEqual([
+  it("table columns are a checkbox plus report-inventory fields", () => {
+    expect(TABLE_COLUMNS[0]).toMatchObject({ type: "selection", reserveSelection: true })
+    expect(TABLE_COLUMNS.slice(1).map((c) => c.dataIndex)).toEqual([
       "source",
       "assistant",
       "case",

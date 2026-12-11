@@ -9,3 +9,8 @@ export function tokenParts(value: number): ValueParts {
   if (value >= 1_000) return { num: (value / 1_000).toFixed(1), unit: "K" }
   return { num: String(value), unit: "" }
 }
+
+export function formatToken(value: number): string {
+  const parts = tokenParts(value)
+  return `${parts.num}${parts.unit}`
+}

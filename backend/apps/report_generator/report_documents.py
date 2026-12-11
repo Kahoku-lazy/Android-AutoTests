@@ -53,6 +53,35 @@ def report_paths(run: str, name: str) -> dict | None:
     }
 
 
+def _cancelled_row(user_id: object, run: str, stem: str) -> dict | None:
+    from backend.apps.task_list.case_identity import case_identity_label
+    from backend.apps.task_list.models import Task
+    from backend.models.constants import TaskStatus
+
+    rows = Task.objects.filter(created_by=str(user_id), status=TaskStatus.CANCELLED).order_by(
+        "-id"
+    )[:200]
+    for task in rows:
+        try:
+            payload = json.loads(task.result or "{}")
+        except ValueError:
+            continue
+        if not isinstance(payload, dict):
+            continue
+        if str(payload.get("report_run") or "") != run:
+            continue
+        if _stem(str(payload.get("report_name") or "")) != stem:
+            continue
+        return {
+            "case_label": case_identity_label(task.case_identity),
+            "task_title": task.title or "",
+            "orchestration": task.orchestration or "",
+            "workflow_kind": task.kind or "",
+            "device": (task.device_label or task.device_serial or "").strip(),
+        }
+    return None
+
+
 def report_row(user_id: object, run: str, name: str) -> dict | None:
     if not user_id:
         return None
@@ -65,7 +94,7 @@ def report_row(user_id: object, run: str, name: str) -> dict | None:
             continue
         if _stem(str(item.get("report_name") or "")) == stem:
             return item
-    return None
+    return _cancelled_row(user_id, run, stem)
 
 
 def visible_report(user_id: object, run: str, name: str) -> bool:

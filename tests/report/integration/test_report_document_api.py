@@ -176,3 +176,48 @@ def test_media_rejects_traversal_and_missing_key(auth_client, report_root):
 
     assert traversal.status_code in {400, 404}
     assert missing.status_code == 404
+
+
+def test_cancelled_task_report_visible_to_owner_only(auth_client, report_root):
+    from backend.models.constants import TaskStatus
+
+    run = "20261203_200000"
+    stem = f"{run}_sop_bound"
+    name = f"{stem}.report.json"
+    run_dir = report_root / run
+    run_dir.mkdir(parents=True)
+    (run_dir / name).write_text(
+        json.dumps(
+            {
+                "schema": "agent-report/1",
+                "meta": {"task": "取消的运行", "title": "", "verdict": "通过", "ok": True},
+                "summary": {"tool_calls": 1, "failed": 0, "screenshots": 0, "tokens": {"total": 0}},
+                "checks": [],
+                "media": {"dir": f"{stem}.media"},
+                "phases": [],
+                "steps": [],
+                "spans": [],
+                "events_digest": {"total": 0, "by_type": {}},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    owner = get_user_model().objects.create_user(username="cancel-owner", password="x")
+    Task.objects.create(
+        title="取消的运行",
+        task_kind=TaskKind.ASSISTANT_SOP,
+        status=TaskStatus.CANCELLED,
+        created_by=str(owner.pk),
+        result=json.dumps({"status": "cancelled", "report_run": run, "report_name": name}),
+    )
+    owner_client = Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(owner.pk)))
+
+    owned = owner_client.get(f"/api/reports/{run}/{name}/document/?part=meta")
+    stranger = auth_client.get(f"/api/reports/{run}/{name}/document/?part=meta")
+    meta = owner_client.get(f"/api/reports/{run}/{name}/document/?part=report")
+
+    assert owned.status_code == 200
+    assert owned.json()["data"]["case"]["task_title"] == "取消的运行"
+    assert meta.status_code == 200
+    assert stranger.status_code == 404

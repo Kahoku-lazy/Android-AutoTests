@@ -16,7 +16,7 @@ import CategoryBarChart from "./components/CategoryBarChart.vue"
 import WorkflowProgressChart from "./components/WorkflowProgressChart.vue"
 import ActivityTimeline from "./components/ActivityTimeline.vue"
 import { useMidnightRefresh } from "./composables/useMidnightRefresh"
-import { tokenParts, type ValueParts } from "./helpers/valueParts"
+import { tokenParts, type ValueParts } from "@/shared/helpers/units"
 
 const {
   loading,

@@ -190,8 +190,8 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 .rv-frames__phase-name {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-snug);
   overflow-wrap: anywhere;
 }
@@ -199,8 +199,8 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 .rv-frames__phase-count {
   flex: none;
   color: var(--app-text-tertiary);
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-family: var(--app-font);
+  font-size: var(--app-size-14);
 }
 
 .rv-frames__roles {
@@ -212,7 +212,7 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 .rv-frames__label {
   margin: 0 0 var(--app-space-xs);
   color: var(--app-text-tertiary);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
 }
 
 .rv-frames__role {
@@ -226,8 +226,8 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
   background: var(--app-bg-card);
   color: var(--app-text-primary);
   font-family: inherit;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   cursor: pointer;
 }
 
@@ -239,7 +239,7 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 .rv-frames__note {
   margin: var(--app-space-xs) 0 0;
   color: var(--app-text-tertiary);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   line-height: var(--app-line-height-snug);
 }
 
@@ -254,7 +254,7 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
   gap: var(--app-space-sm);
   margin-bottom: var(--app-space-sm);
   color: var(--app-text-secondary);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
 }
 
 .rv-frames__legend {
@@ -292,8 +292,8 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
   background: var(--app-bg-card);
   color: var(--app-text-primary);
   font-family: inherit;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   cursor: pointer;
 }
 

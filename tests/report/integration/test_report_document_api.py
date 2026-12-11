@@ -98,6 +98,7 @@ def report_root(tmp_path, monkeypatch):
     (run_dir / _NAME).write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
     Task.objects.create(
         title="登录并下单",
+        orchestration="sop",
         task_kind=TaskKind.ASSISTANT_SOP,
         status=TaskStatus.COMPLETED,
         result=json.dumps(
@@ -120,6 +121,8 @@ def test_document_meta_is_default_part(auth_client, report_root):
     assert body["meta"]["task"] == "登录并下单"
     assert body["summary"]["tokens"]["total"] == 15
     assert body["parts"] == {"report": True, "trace": True, "events": True, "raw": True}
+    assert body["case"]["task_title"] == "登录并下单"
+    assert body["case"]["orchestration"] == "sop"
     assert "phases" not in body
 
 

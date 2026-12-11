@@ -140,7 +140,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown))
   display: block;
   padding: var(--app-space-xl);
   color: var(--app-text-secondary);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   line-height: var(--app-line-height-snug);
 }
 
@@ -202,12 +202,12 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown))
 
 .frame-detail__rows dt {
   color: var(--app-text-tertiary);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
 }
 
 .frame-detail__rows dd {
   margin: 0 0 var(--app-space-xs);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   line-height: var(--app-line-height-snug);
   overflow-wrap: anywhere;
 }

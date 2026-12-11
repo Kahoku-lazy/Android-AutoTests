@@ -53,9 +53,9 @@ def report_paths(run: str, name: str) -> dict | None:
     }
 
 
-def visible_report(user_id: object, run: str, name: str) -> bool:
+def report_row(user_id: object, run: str, name: str) -> dict | None:
     if not user_id:
-        return False
+        return None
     stem = _stem(name)
     inventory = build_report_inventory(str(user_id))
     for item in inventory.get("items") or []:
@@ -64,8 +64,12 @@ def visible_report(user_id: object, run: str, name: str) -> bool:
         if str(item.get("report_run") or "") != run:
             continue
         if _stem(str(item.get("report_name") or "")) == stem:
-            return True
-    return False
+            return item
+    return None
+
+
+def visible_report(user_id: object, run: str, name: str) -> bool:
+    return report_row(user_id, run, name) is not None
 
 
 def _load(path: Path) -> dict | None:
@@ -138,8 +142,20 @@ def _event_rows(path: Path, cursor: int, limit: int) -> tuple[list[dict], str]:
     return rows, str(cursor + len(rows)) if has_more else ""
 
 
-def _meta_part(paths: dict, document: dict) -> dict:
+def _case_part(row: dict | None) -> dict:
+    if not row:
+        return {}
     return {
+        "case_label": str(row.get("case_label") or ""),
+        "task_title": str(row.get("task_title") or ""),
+        "orchestration": str(row.get("orchestration") or ""),
+        "workflow_kind": str(row.get("workflow_kind") or ""),
+        "device": str(row.get("device") or ""),
+    }
+
+
+def _meta_part(paths: dict, document: dict, row: dict | None = None) -> dict:
+    payload = {
         "schema": document.get("schema", ""),
         "meta": document.get("meta") or {},
         "summary": document.get("summary") or {},
@@ -153,6 +169,10 @@ def _meta_part(paths: dict, document: dict) -> dict:
             "raw": True,
         },
     }
+    case = _case_part(row)
+    if case:
+        payload["case"] = case
+    return payload
 
 
 def _raw_part(paths: dict) -> dict:
@@ -173,6 +193,7 @@ def document_part(
     *,
     cursor: str = "",
     limit: str = "",
+    row: dict | None = None,
 ) -> dict | None:
     if part not in _PARTS:
         raise ValueError(f"未知分段：{part}")
@@ -183,7 +204,7 @@ def document_part(
     if document is None:
         return None
     if part == "meta":
-        return _meta_part(paths, document)
+        return _meta_part(paths, document, row)
     if part == "report":
         return {"phases": document.get("phases") or [], "steps": document.get("steps") or []}
     if part == "trace":

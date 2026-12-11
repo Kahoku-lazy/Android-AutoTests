@@ -44,6 +44,7 @@ watch(
         </span>
         <div class="brand-text">
           <h1 class="brand-title">{{ title }}</h1>
+          <slot name="title-extra" />
         </div>
       </div>
       <div v-if="$slots.actions" class="header-actions">

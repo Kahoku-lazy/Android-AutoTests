@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from backend.apps.report_generator.report_documents import (
     document_part,
     media_file,
+    report_row,
     visible_report,
 )
 from backend.apps.report_generator.report_inventory import build_report_inventory
@@ -70,7 +71,8 @@ class ReportDocumentView(APIView):
         responses=OpenApiTypes.OBJECT,
     )
     def get(self, request, run: str, name: str):
-        if not visible_report(getattr(request, "user_id", None), run, name):
+        row = report_row(getattr(request, "user_id", None), run, name)
+        if row is None:
             return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
         query = request.query_params
         try:
@@ -80,6 +82,7 @@ class ReportDocumentView(APIView):
                 (query.get("part") or "meta").strip() or "meta",
                 cursor=(query.get("cursor") or "").strip(),
                 limit=(query.get("limit") or "").strip(),
+                row=row,
             )
         except ValueError as exc:
             return Response({"message": str(exc)}, status=status.HTTP_400_BAD_REQUEST)

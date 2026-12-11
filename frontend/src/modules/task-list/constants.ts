@@ -67,21 +67,13 @@ export function taskStatusChipTone(
 
 const RERUNNABLE_TONES = new Set<TaskStatusTone>(["success", "failed", "interrupted", "cancelled"])
 
-const ORCHESTRATION_LABELS: Record<string, string> = {
-  sop: "SOP",
-  goal: "目标",
-  team: "团队",
-}
-
 const KIND_LABELS: Record<string, string> = {
   ui_automation: "UI 自动化",
   case_authoring: "用例编写",
   requirement_breakdown: "需求拆解",
 }
 
-export function orchestrationLabel(value: string): string {
-  return ORCHESTRATION_LABELS[value] || "—"
-}
+export { orchestrationLabel } from "@/shared/helpers/orchestration"
 
 export function workflowKindLabel(value: string): string {
   return KIND_LABELS[value] || "—"

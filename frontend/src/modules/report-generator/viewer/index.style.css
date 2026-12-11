@@ -1,7 +1,9 @@
 .rv-path {
-  margin: 0 0 var(--app-space-sm);
-  font-family: var(--app-font-mono);
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
   word-break: break-all;
 }
@@ -12,40 +14,30 @@
   font-size: var(--app-size-md);
 }
 
-.rv-summary {
+.rv-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-md);
+  margin-bottom: var(--app-space-md);
+}
+
+.kpi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--app-space-sm);
   margin-bottom: var(--app-space-md);
 }
 
-.rv-cell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-xs);
-  padding: var(--app-space-sm) var(--app-space-md);
-  background: var(--comp-card-bg);
-  border: var(--comp-card-border);
-  border-radius: var(--comp-card-radius);
-  box-shadow: var(--comp-card-shadow);
+@media (max-width: 1400px) {
+  .kpi-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-.rv-cell.is-danger .rv-cell__value {
-  color: var(--app-status-danger-text);
-}
-
-.rv-cell__label {
-  font-size: var(--app-size-14);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--app-text-secondary);
-}
-
-.rv-cell__value {
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-heavy);
-  color: var(--app-text-primary);
+@media (max-width: 900px) {
+  .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .rv-tabs {
@@ -92,13 +84,13 @@
 }
 
 .rv-phase__name {
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-bold);
 }
 
 .rv-phase__meta {
   margin-left: auto;
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font);
   font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
@@ -111,7 +103,7 @@
   flex: 0 0 auto;
   width: var(--px-12);
   text-align: center;
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -144,11 +136,11 @@
   border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-pill);
   font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .rv-role__agent {
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font);
   font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
@@ -180,8 +172,8 @@
 }
 
 .rv-text--misc {
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-family: var(--app-font);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -204,8 +196,7 @@
 }
 
 .rv-grid__row b {
-  font-family: var(--app-font-mono);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   text-align: right;
   word-break: break-all;
 }
@@ -216,8 +207,8 @@
 
 .rv-subtitle {
   margin: 0 0 var(--app-space-sm);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-bold);
 }
 
 .rv-checks ol {
@@ -251,7 +242,7 @@
 }
 
 .rv-timeline__label {
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
   text-align: right;
 }
@@ -289,8 +280,8 @@
 .rv-timeline__ticks {
   position: relative;
   height: var(--px-16);
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-family: var(--app-font);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -333,14 +324,14 @@
 }
 
 .rv-call__name {
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font);
   font-size: var(--app-size-md);
 }
 
 .rv-call__meta {
   margin-left: auto;
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-family: var(--app-font);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
 
@@ -371,4 +362,18 @@
   background: var(--app-bg-card);
   border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-md);
+}
+
+.report-workbench .wb-header .brand-text {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+  min-width: 0;
+}
+
+.report-workbench .wb-header .brand-title {
+  font-family: var(--app-font);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-bold);
+  color: var(--app-text-primary);
 }

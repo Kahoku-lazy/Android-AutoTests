@@ -64,8 +64,8 @@ defineProps<{ meta: ReportMetaPart | null }>()
 }
 
 .rv-grid__row b {
-  font-family: var(--app-font-mono);
-  font-weight: var(--app-font-weight-bold);
+  font-family: var(--app-font);
+  font-weight: var(--app-font-weight-regular);
   text-align: right;
   word-break: break-all;
 }
@@ -77,7 +77,7 @@ defineProps<{ meta: ReportMetaPart | null }>()
 .rv-subtitle {
   margin: 0 0 var(--app-space-sm);
   font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .rv-checks ol {
@@ -114,6 +114,6 @@ defineProps<{ meta: ReportMetaPart | null }>()
 }
 
 .rv-list li b {
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font);
 }
 </style>

@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
   display: block;
   padding: var(--app-space-lg) 0;
   color: var(--app-text-tertiary);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   line-height: var(--app-line-height-snug);
   text-align: center;
 }
@@ -159,8 +159,8 @@ onBeforeUnmount(() => {
   border-radius: var(--px-2);
   background: var(--app-status-success-text);
   color: var(--app-bg-card);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-snug);
 }
 
@@ -168,8 +168,8 @@ onBeforeUnmount(() => {
   display: block;
   padding: 0 var(--app-space-xs) var(--app-space-xs);
   overflow: hidden;
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-snug);
   text-overflow: ellipsis;
   white-space: nowrap;

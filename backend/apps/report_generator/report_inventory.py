@@ -123,6 +123,7 @@ def _fetch_sop_candidates() -> list[dict]:
             "device_label",
             "case_identity",
             "kind",
+            "orchestration",
             "result",
             "started_at",
             "finished_at",
@@ -139,6 +140,7 @@ def _fetch_sop_candidates() -> list[dict]:
             "device_label": row.device_label or "",
             "case_identity": row.case_identity,
             "kind": row.kind or "",
+            "orchestration": row.orchestration or "",
             "result": row.result or "",
             "started_at": row.started_at,
             "finished_at": row.finished_at,
@@ -195,6 +197,7 @@ def _sop_item(row: dict) -> dict | None:
         if row.get("kind") in {"case_authoring", "requirement_breakdown"}
         else (row.get("device_label") or "").strip() or (row.get("device_serial") or "").strip(),
         "workflow_kind": row.get("kind") or "",
+        "orchestration": row.get("orchestration") or "",
         "module_count": _module_count(row.get("result")),
         "status": status,
         "started_at": _iso(started or row.get("created_at")),

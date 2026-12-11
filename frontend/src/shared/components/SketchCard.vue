@@ -86,15 +86,17 @@ function onDelete(e: MouseEvent) {
   >
     <AppTooltip v-if="deletable" :content="deleteLabel">
       <button type="button" class="sketch-card__kill" :aria-label="deleteLabel" @click="onDelete">
-        ×
+        <i data-lucide="trash-2" aria-hidden="true"></i>
       </button>
     </AppTooltip>
-    <div class="sketch-card__icon" aria-hidden="true">
-      <slot name="icon">
-        <i :data-lucide="icon"></i>
-      </slot>
+    <div class="sketch-card__head">
+      <div class="sketch-card__icon" aria-hidden="true">
+        <slot name="icon">
+          <i :data-lucide="icon"></i>
+        </slot>
+      </div>
+      <h3 class="sketch-card__title">{{ title }}</h3>
     </div>
-    <h3 class="sketch-card__title">{{ title }}</h3>
     <p v-if="description" class="sketch-card__desc">{{ description }}</p>
     <p v-else class="sketch-card__desc is-muted">暂无描述</p>
     <span v-if="meta" class="sketch-card__pg">{{ meta }}</span>
@@ -130,10 +132,18 @@ function onDelete(e: MouseEvent) {
   outline-offset: 3px;
 }
 
+.sketch-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+  margin-bottom: var(--app-space-10);
+  padding-right: var(--px-32);
+}
+
 .sketch-card__icon {
   width: var(--px-34);
   height: var(--px-34);
-  margin-bottom: var(--app-space-10);
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
   border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
@@ -150,11 +160,15 @@ function onDelete(e: MouseEvent) {
 }
 
 .sketch-card__title {
-  margin: 0 0 var(--app-space-6);
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
   font-family: var(--app-font-card-title);
   font-size: var(--app-size-lg);
   font-weight: var(--app-font-weight-heavy);
   letter-spacing: var(--tracking-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--app-text-primary);
 }
 
@@ -186,25 +200,28 @@ function onDelete(e: MouseEvent) {
 
 .sketch-card__kill {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: var(--app-space-xs);
+  right: var(--app-space-xs);
   width: var(--px-26);
-  height: var(--px-22);
+  height: var(--px-24);
   display: grid;
   place-items: center;
-  border: var(--size-stroke-hairline) solid var(--ink);
-  background: transparent;
-  color: var(--app-text-primary);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-heavy);
-  opacity: 0.45;
+  border: var(--size-stroke-hairline) solid var(--app-status-danger-text);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-status-danger-text);
+  color: var(--color-white-100-s00-fill-ui);
   cursor: pointer;
 }
 
-.sketch-card__kill:hover {
-  background: var(--app-marker-red);
+.sketch-card__kill :deep(svg) {
+  width: var(--px-14);
+  height: var(--px-14);
+  stroke: var(--color-white-100-s00-fill-ui);
   color: var(--color-white-100-s00-fill-ui);
-  opacity: 1;
-  border-style: solid;
+}
+
+.sketch-card__kill:hover {
+  background: var(--c-runner);
+  border-color: var(--c-runner);
 }
 </style>

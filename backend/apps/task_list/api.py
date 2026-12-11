@@ -424,6 +424,28 @@ def dispatch_case_authoring(task: Task) -> Task | None:
         return claimed
 
 
+def attach_run_report(
+    task_id: int,
+    *,
+    result: str = "",
+    usage: dict | None = None,
+    costs: dict | None = None,
+) -> Task | None:
+    with transaction.atomic():
+        locked = Task.objects.select_for_update().filter(pk=task_id).first()
+        if locked is None or locked.status != TaskStatus.CANCELLED:
+            return None
+        fields: list[str] = []
+        if result:
+            locked.result = merge_task_result(locked.result, result)
+            fields.append("result")
+        fields.extend(_apply_usage(locked, usage, costs))
+        if not fields:
+            return None
+        locked.save(update_fields=fields)
+    return Task.objects.get(pk=task_id)
+
+
 def claim_terminal(
     task_id: int,
     *,

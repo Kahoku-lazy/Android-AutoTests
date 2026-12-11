@@ -16,6 +16,14 @@ from backend.models.constants import TaskKind, TaskStatus
 from backend.shared.users import usernames_by_id
 
 
+def _require_connectable_device(device_serial: str) -> None:
+    from backend.apps.device_pool.api import list_connectable_serials
+
+    if device_serial and device_serial in list_connectable_serials():
+        return
+    raise ValidationError("选中的设备已断开，任务无法开始")
+
+
 def _case_ids(request) -> list[str]:
     raw_ids = request.data.get("case_ids") or "[]"
     try:
@@ -136,6 +144,7 @@ def _submit_assistant_sop(
         return _submit_material_workflow(request, workflow, title, user_id)
     if not device_serial:
         raise ValidationError("请选择设备")
+    _require_connectable_device(device_serial)
     source = str(request.data.get("case_source") or "yaml")
     try:
         if source == "platform":
@@ -296,6 +305,7 @@ class AgentTaskRerunAPIView(APIView):
             TaskStatus.CANCELLED,
         }:
             raise ValidationError("待执行或执行中的任务不能重新执行")
+        _require_connectable_device(task.device_serial or "")
         new_task = api.rerun_task(task)
         if new_task.kind in {"case_authoring", "requirement_breakdown"}:
             api.dispatch_case_authoring(new_task)

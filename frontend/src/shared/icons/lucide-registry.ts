@@ -18,6 +18,7 @@ import {
   Square,
   StickyNote,
   Terminal,
+  Trash2,
   Wrench,
 } from "lucide"
 
@@ -63,6 +64,7 @@ export const lucideIconSubset = {
   Square,
   StickyNote,
   Terminal,
+  Trash2,
   Wrench,
   UsersAdmin,
   ModelChip,

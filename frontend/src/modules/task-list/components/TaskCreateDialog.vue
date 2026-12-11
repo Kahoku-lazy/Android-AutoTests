@@ -141,11 +141,25 @@ function goAssistant(): void {
   void router.push("/ai-assistant")
 }
 
+const DEVICE_GONE = "选中的设备已断开，任务无法开始"
+
+async function deviceStillConnected(): Promise<boolean> {
+  if (!isUi.value) return true
+  const picked = serial.value.trim()
+  if (!picked) return true
+  await loadDevices()
+  return deviceOptions.value.some((option) => option.value === picked)
+}
+
 async function run(): Promise<void> {
   if (!canRun.value || !selectedWorkflow.value) return
   running.value = true
   error.value = ""
   try {
+    if (!(await deviceStillConnected())) {
+      error.value = DEVICE_GONE
+      return
+    }
     const created = await runSopWorkflow({
       workflowId: selectedWorkflow.value.id,
       title: selectedWorkflow.value.name,

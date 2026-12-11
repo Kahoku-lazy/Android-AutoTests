@@ -20,7 +20,14 @@
 
 ## 4. 测试与门禁
 
-- [x] 4.1 `tests/report-generator`：31 passed（报告折叠、标题行计数、截图页签、点开详情、frames 纯函数、事件流翻页）
+- [x] 4.1 `tests/report-generator`：30 passed（报告折叠、标题行计数、截图页签、点开详情、frames 纯函数）
 - [x] 4.2 `npm run typecheck`、`npm run lint:styles`、`npm run lint:lines`、eslint、prettier 通过
-- [x] 4.3 真实页面：报告页签折叠如旧、标题行带角色数；截图页签三列与标注；点开截图出详情
+- [x] 4.3 真实页面：页签仅剩报告/截图/概览；报告页签折叠如旧、标题行带角色数；截图页签三列与标注；点开截图出详情
 - [x] 4.4 `python -m run check` 34/34
+
+## 5. 下线事件流与原始记录页签
+
+- [x] 5.1 `index.vue`：删除「事件流」「原始记录」两个页签、两个面板，以及只为它们存在的 `events` / `rawPart` 状态、`loadEvents` / `ensureRaw`、`fieldRows` / `eventLabel` / `eventTime`
+- [x] 5.2 `index.style.css`：删掉随之无引用的 `.rv-events` / `.rv-event*` / `.rv-kv*` / `.rv-more`
+- [x] 5.3 后端与落盘不动：`?part=events` 仍返回 3 条、`?part=raw` 仍返回 `aligned/document/record`
+- [x] 5.4 页脚仍显示「共 N 次工具调用 · 事件 M 条」（数字来自 `meta.events_digest`，不依赖被删的页签）

@@ -21,9 +21,9 @@
 
 ## 4. 门禁
 
-- [ ] 4.1 `pytest tests/task tests/report`、ruff、engines 风格与 docstring 检查
-- [ ] 4.2 前端 `vitest` / typecheck / lint:styles / prettier
-- [ ] 4.3 `python -m run check` 34/34
+- [x] 4.1 `pytest tests/task tests/report`、ruff、engines 风格与 docstring 检查
+- [x] 4.2 前端 `vitest` / typecheck / lint:styles / prettier
+- [x] 4.3 `python -m run check` 34/34
 
 ## 5. OCR 复查后的修复
 

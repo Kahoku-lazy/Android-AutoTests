@@ -5,6 +5,7 @@
 定义前端共享撕纸入口卡（资源网格：项目）在 Hand-Drawn Doodle 主题下的可见行为、cycle 配色与无障碍要求，保证用例项目列表使用同一组件。
 
 ## Requirements
+
 ### Requirement: Shared sketch card uses torn-paper doodle shell
 
 系统 MUST 通过共享 `SketchCard` 呈现可进入的资源网格项。默认外观 SHALL 采用撕纸卡壳：2.5px 虚线墨色描边、近直角、无模糊的色块硬偏移阴影、34px 墨线图标方块填充 accent；SHALL NOT 再使用顶部实色 accent 条 + 大圆角实线边作为这三处列表的默认卡片。
@@ -50,3 +51,18 @@
 - **THEN** 每张卡为 `SketchCard` 撕纸壳
 - **AND** 点击卡片进入该项目工作台
 - **AND** 删除控件不冒泡为进入
+
+### Requirement: 项目卡片标题与删除键
+
+案例项目卡片 MUST 把标题放在图标同一行的右侧，MUST NOT 让标题另起一行。删除键 MUST 使用平台的通用删除图标（垃圾桶）并带红色填充，MUST NOT 用淡化的纯文字 `×`。删除键 MUST 仍然带可读的 `aria-label` 与提示文案，点击 MUST NOT 触发卡片进入。
+
+#### Scenario: 卡片标题在图标右侧
+
+- **WHEN** 用户打开用例管理的项目列表
+- **THEN** 每张卡片的标题与图标在同一行，标题紧跟图标之后
+
+#### Scenario: 删除键是红色删除图标
+
+- **WHEN** 用户查看任一项目卡片
+- **THEN** 右上角是带红色填充的垃圾桶图标，而不是淡化的 `×`
+- **AND** 悬停有提示、点击弹出删除确认，不会进入项目

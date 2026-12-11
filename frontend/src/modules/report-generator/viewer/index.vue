@@ -6,10 +6,9 @@ import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
-import OrdinalMark from "@/shared/components/OrdinalMark.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import { fetchReportDocument } from "../api"
-import StepCard from "./StepCard.vue"
+import ReportFrames from "./ReportFrames.vue"
 import OverviewPanel from "./OverviewPanel.vue"
 import { useReportMedia } from "./useReportMedia"
 import "./index.style.css"
@@ -35,8 +34,6 @@ const reportPart = ref<ReportReportPart | null>(null)
 const tracePart = ref<ReportTracePart | null>(null)
 const rawPart = ref<ReportRawPart | null>(null)
 const view = ref("report")
-const openPhases = reactive(new Set<number>())
-const openRoles = reactive(new Set<string>())
 const openCalls = reactive(new Set<number>())
 const events = ref<Record<string, unknown>[]>([])
 const eventCursor = ref("")
@@ -178,16 +175,6 @@ async function switchView(key: string) {
   if (key === "events" && !events.value.length) await loadEvents(true)
 }
 
-function togglePhase(index: number) {
-  if (openPhases.has(index)) openPhases.delete(index)
-  else openPhases.add(index)
-}
-
-function toggleRole(key: string) {
-  if (openRoles.has(key)) openRoles.delete(key)
-  else openRoles.add(key)
-}
-
 function toggleCall(index: number) {
   if (openCalls.has(index)) openCalls.delete(index)
   else openCalls.add(index)
@@ -290,63 +277,17 @@ watch([run, name], async () => {
           class="rv-panel"
         >
           <p class="rv-hint">
-            按子目标分组；点标题逐层展开（子目标 → 角色 → 工具卡），截图按需加载。
+            三列：子目标（步骤名）→ 执行/验收 →
+            帧网格。帧上标出点按位置与滑动方向，截图按视口懒加载。
           </p>
           <div v-if="!reportPart" class="rv-state">正在读取报告正文…</div>
-          <template v-else>
-            <div v-for="(phase, pi) in reportPart.phases" :key="pi" class="rv-phase">
-              <button
-                type="button"
-                class="rv-phase__head"
-                :aria-expanded="openPhases.has(pi) ? 'true' : 'false'"
-                @click="togglePhase(pi)"
-              >
-                <span class="rv-caret" aria-hidden="true">{{
-                  openPhases.has(pi) ? "▾" : "▸"
-                }}</span>
-                <OrdinalMark :value="pi + 1" label="子目标" />
-                <span class="rv-phase__name">{{ phase.name }}</span>
-                <span class="rv-phase__meta">{{ phase.count }} 次调用</span>
-              </button>
-
-              <div v-if="openPhases.has(pi)" class="rv-phase__body">
-                <div v-for="(block, bi) in phase.blocks" :key="bi" class="rv-role">
-                  <button
-                    v-if="block.label"
-                    type="button"
-                    class="rv-role__head"
-                    :aria-expanded="openRoles.has(`${pi}-${bi}`) ? 'true' : 'false'"
-                    @click="toggleRole(`${pi}-${bi}`)"
-                  >
-                    <span class="rv-caret" aria-hidden="true">{{
-                      openRoles.has(`${pi}-${bi}`) ? "▾" : "▸"
-                    }}</span>
-                    <span class="rv-role__label">{{ block.label }}</span>
-                    <span class="rv-role__agent">{{ block.agent }}</span>
-                  </button>
-
-                  <div v-if="!block.label || openRoles.has(`${pi}-${bi}`)" class="rv-role__body">
-                    <template v-for="(item, ii) in block.items" :key="ii">
-                      <StepCard
-                        v-if="item.kind === 'tool' && stepMap.get(Number(item.step))"
-                        :step="stepMap.get(Number(item.step))!"
-                        :url-for="media.urlFor"
-                        @zoom="zoomSrc = $event"
-                      />
-                      <p v-else-if="item.kind === 'text'" class="rv-text">{{ item.text }}</p>
-                      <p v-else-if="item.kind === 'thinking'" class="rv-text rv-text--think">
-                        {{ item.text }}
-                      </p>
-                      <p v-else-if="item.kind === 'hint'" class="rv-text rv-text--hint">
-                        {{ item.text }}
-                      </p>
-                      <p v-else class="rv-text rv-text--misc">{{ item.type || "未识别内容" }}</p>
-                    </template>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </template>
+          <ReportFrames
+            v-else
+            :phases="reportPart.phases"
+            :steps="reportPart.steps"
+            :url-for="media.urlFor"
+            @zoom="zoomSrc = $event"
+          />
         </section>
 
         <section

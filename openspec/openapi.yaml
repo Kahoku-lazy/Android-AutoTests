@@ -272,7 +272,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 创建对话栏
+      summary: 发送消息
     patch:
       operationId: ai_assistants_threads_partial_update
       parameters:
@@ -307,7 +307,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 更新对话栏
+      summary: 重命名对话栏
     delete:
       operationId: ai_assistants_threads_destroy
       parameters:
@@ -453,7 +453,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 运行日志
+      summary: 运行日志列表
     post:
       operationId: ai_assistant_thread_log_ticket
       parameters:
@@ -474,7 +474,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 运行日志
+      summary: 签发日志票据
   /api/ai/assistants/threads/{thread_id}/logs/{report_id}/:
     get:
       operationId: ai_assistant_thread_log_file
@@ -502,7 +502,7 @@ paths:
                 type: string
                 format: binary
           description: ''
-      summary: 对话栏详情
+      summary: 读取日志文件
     post:
       operationId: ai_assistants_threads_logs_create
       parameters:
@@ -529,7 +529,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 创建对话栏
+      summary: 签发日志票据
   /api/ai/assistants/threads/{thread_id}/stream/:
     get:
       operationId: ai_assistant_thread_stream
@@ -937,6 +937,22 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 创建bug 单
+  /api/bugs/clear/:
+    post:
+      operationId: bug_ticket_clear
+      tags:
+      - bugs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 清空 BUG 单
   /api/bugs/sync/:
     post:
       operationId: bug_ticket_sync
@@ -1145,7 +1161,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 维护用例行
+      summary: 新增用例行
   /api/cases/projects/{id}/rows/{case_id}/:
     patch:
       operationId: cases_projects_rows_partial_update
@@ -1187,7 +1203,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 更新用例项目
+      summary: 更新用例行
     delete:
       operationId: cases_projects_rows_destroy
       parameters:
@@ -1209,7 +1225,7 @@ paths:
       responses:
         '204':
           description: No response body
-      summary: 删除用例项目
+      summary: 删除用例行
   /api/cases/projects/{id}/view/:
     put:
       operationId: cases_projects_view_update
@@ -1341,7 +1357,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 创建设备
+      summary: 连接设备
   /api/devices/{serial}/activate/:
     post:
       operationId: devices_activate_create
@@ -2179,7 +2195,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 停用账号
+      summary: 批量停用账号
   /api/ops/users/purge/:
     post:
       operationId: ops_users_purge
@@ -2209,7 +2225,7 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 注销账号
+      summary: 批量注销账号
   /api/reports/:
     get:
       operationId: report_list
@@ -2323,6 +2339,52 @@ paths:
                 format: binary
           description: ''
       summary: 测试报告详情
+  /api/reports/clear/:
+    post:
+      operationId: report_clear
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 清空测试报告
+  /api/reports/delete/:
+    post:
+      operationId: report_delete
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 批量删除测试报告
   /api/schema/:
     get:
       operationId: schema_retrieve
@@ -2856,7 +2918,7 @@ paths:
                 type: string
                 format: binary
           description: ''
-      summary: 任务详情
+      summary: 读取任务媒体
   /api/tasks/{task_id}/media/{media_id}/link/:
     post:
       operationId: task_media_link
@@ -2922,6 +2984,36 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 清空任务
+  /api/tasks/delete/:
+    post:
+      operationId: task_delete_bulk
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 批量删除任务
   /api/tasks/stats/:
     get:
       operationId: tasks_stats_retrieve
@@ -3049,7 +3141,7 @@ paths:
                 type: string
                 format: binary
           description: ''
-      summary: 任务媒体详情
+      summary: 读取签名媒体
 components:
   schemas:
     Activity:

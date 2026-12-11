@@ -10,7 +10,6 @@ const props = defineProps<{
 const emit = defineEmits<{ zoom: [src: string] }>()
 
 const open = ref(false)
-const tilt = computed(() => ["-0.6deg", "0.8deg", "-1.1deg", "1.2deg"][(props.step.index - 1) % 4])
 const accent = computed(() => (props.step.index % 2 ? "var(--c-case)" : "var(--c-workflow)"))
 const failed = computed(() => {
   const state = String(props.step.state || "").toLowerCase()
@@ -28,7 +27,7 @@ const duration = computed(() => {
       type="button"
       class="rv-card__head"
       :class="{ 'is-failed': failed }"
-      :style="{ 'transform': `rotate(${tilt})`, '--rv-accent': accent }"
+      :style="{ '--rv-accent': accent }"
       :aria-expanded="open ? 'true' : 'false'"
       @click="open = !open"
     >
@@ -66,6 +65,7 @@ const duration = computed(() => {
 <style scoped>
 .rv-card {
   margin-bottom: var(--app-space-sm);
+  box-shadow: none;
 }
 
 .rv-card__head {

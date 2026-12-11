@@ -110,18 +110,18 @@ const duration = computed(() => {
   border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-sm);
   font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .rv-card__tool {
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font);
   font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .rv-card__meta {
   margin-left: auto;
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font);
   font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }
@@ -146,8 +146,8 @@ const duration = computed(() => {
   background: var(--app-bg-subtle);
   border: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   border-radius: var(--app-radius-sm);
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-family: var(--app-font);
+  font-size: var(--app-size-14);
   white-space: pre-wrap;
   word-break: break-all;
 }
@@ -155,7 +155,7 @@ const duration = computed(() => {
 .rv-code b {
   margin-right: var(--app-space-xs);
   font-family: inherit;
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-regular);
 }
 
 .rv-shots {

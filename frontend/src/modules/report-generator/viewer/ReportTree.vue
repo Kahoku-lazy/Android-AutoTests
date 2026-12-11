@@ -40,7 +40,7 @@ function toggleRole(key: string): void {
       <span class="rv-caret" aria-hidden="true">{{ openPhases.has(pi) ? "▾" : "▸" }}</span>
       <OrdinalMark :value="pi + 1" label="子目标" />
       <span class="rv-phase__name">{{ phase.name }}</span>
-      <span class="rv-phase__meta">{{ phase.count }} 次调用</span>
+      <span class="rv-phase__meta">{{ phase.count }} 次调用 · {{ phase.roles }} 个角色</span>
     </button>
 
     <div v-if="openPhases.has(pi)" class="rv-phase__body">

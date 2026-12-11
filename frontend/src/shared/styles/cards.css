@@ -79,6 +79,11 @@
   padding: var(--app-space-xl);
 }
 
+.card--step {
+  display: flex;
+  flex-direction: column;
+}
+
 .card-grid {
   display: grid;
   gap: var(--app-space-md);

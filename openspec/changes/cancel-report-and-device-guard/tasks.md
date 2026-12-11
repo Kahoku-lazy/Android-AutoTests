@@ -24,3 +24,13 @@
 - [ ] 4.1 `pytest tests/task tests/report`、ruff、engines 风格与 docstring 检查
 - [ ] 4.2 前端 `vitest` / typecheck / lint:styles / prettier
 - [ ] 4.3 `python -m run check` 34/34
+
+## 5. OCR 复查后的修复
+
+- [x] 5.1 `views.py`：设备校验对空序列号放行（非设备任务不再被误杀），adb 不可用时报「设备服务不可用」
+- [x] 5.2 `report_documents.py`：取消报告兜底查询用 `result__contains` 下推，去掉「最近 200 条」窗口
+- [x] 5.3 `FrameCard.vue` / `FrameDetail.vue` / `ReportFrames.vue`：滑动标注补箭头（marker-end），`<defs>` 改零尺寸不再 `display:none`
+- [x] 5.4 `FrameDetail.vue`：打开时聚焦关闭键并锁滚动，关闭归还焦点
+- [x] 5.5 清死代码：`index.vue` 的 `failed`、`frames.ts` 的 `calls`；截断长度提成常量；标注坐标夹到 [0,1]
+- [x] 5.6 `TaskCreateDialog.vue`：设备列表加载失败时透出真实错误，不再说成「设备已断开」
+- [x] 5.7 新增 `tests/task/api/test_task_rerun_device_guard.py`：素材任务重跑放行、UI 任务断连被拒

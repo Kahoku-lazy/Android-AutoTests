@@ -2,7 +2,8 @@
 import { computed, ref } from "vue"
 import OrdinalMark from "@/shared/components/OrdinalMark.vue"
 import FrameCard from "./FrameCard.vue"
-import { buildPhaseFrames } from "./frames"
+import FrameDetail from "./FrameDetail.vue"
+import { buildPhaseFrames, type ReportFrame } from "./frames"
 import type { ReportPhase, ReportStep } from "../types"
 
 const props = defineProps<{
@@ -10,8 +11,6 @@ const props = defineProps<{
   steps: ReportStep[]
   urlFor: (key: string) => string
 }>()
-
-const emit = defineEmits<{ zoom: [src: string] }>()
 
 const rows = computed(() => buildPhaseFrames(props.phases || [], props.steps || []))
 
@@ -23,6 +22,7 @@ const firstPhase = computed(() => {
 const activePhase = ref(0)
 const role = ref<"exec" | "verify">("exec")
 const marks = ref(true)
+const selected = ref<ReportFrame | null>(null)
 
 const current = computed(() => rows.value[activePhase.value] || null)
 const execCount = computed(() => current.value?.exec.length || 0)
@@ -129,10 +129,18 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
           :frame="frame"
           :url-for="urlFor"
           :marks="marks"
-          @zoom="emit('zoom', $event)"
+          @select="selected = $event"
         />
       </div>
     </section>
+
+    <FrameDetail
+      v-if="selected"
+      :frame="selected"
+      :url-for="urlFor"
+      :marks="marks"
+      @close="selected = null"
+    />
   </div>
 </template>
 

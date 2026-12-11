@@ -8,6 +8,7 @@ import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import FilterTabs from "@/shared/components/FilterTabs.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import { fetchReportDocument } from "../api"
+import ReportTree from "./ReportTree.vue"
 import ReportFrames from "./ReportFrames.vue"
 import OverviewPanel from "./OverviewPanel.vue"
 import { useReportMedia } from "./useReportMedia"
@@ -47,6 +48,7 @@ const media = useReportMedia(
 
 const tabs = [
   { key: "report", label: "报告" },
+  { key: "shots", label: "截图" },
   { key: "overview", label: "概览" },
   { key: "stage", label: "阶段" },
   { key: "events", label: "事件流" },
@@ -169,7 +171,7 @@ async function loadEvents(reset = false) {
 
 async function switchView(key: string) {
   view.value = key
-  if (key === "report" || key === "stage") await ensureReport()
+  if (key === "report" || key === "shots" || key === "stage") await ensureReport()
   if (key === "trace") await ensureTrace()
   if (key === "raw") await ensureRaw()
   if (key === "events" && !events.value.length) await loadEvents(true)
@@ -276,17 +278,29 @@ watch([run, name], async () => {
           :aria-label="viewLabel"
           class="rv-panel"
         >
-          <p class="rv-hint">
-            三列：子目标（步骤名）→ 执行/验收 →
-            帧网格。帧上标出点按位置与滑动方向，截图按视口懒加载。
-          </p>
+          <div v-if="!reportPart" class="rv-state">正在读取报告正文…</div>
+          <ReportTree
+            v-else
+            :phases="reportPart.phases"
+            :steps="reportPart.steps"
+            :url-for="media.urlFor"
+            @zoom="zoomSrc = $event"
+          />
+        </section>
+
+        <section
+          v-else-if="view === 'shots'"
+          id="rv-panel-shots"
+          role="tabpanel"
+          :aria-label="viewLabel"
+          class="rv-panel"
+        >
           <div v-if="!reportPart" class="rv-state">正在读取报告正文…</div>
           <ReportFrames
             v-else
             :phases="reportPart.phases"
             :steps="reportPart.steps"
             :url-for="media.urlFor"
-            @zoom="zoomSrc = $event"
           />
         </section>
 

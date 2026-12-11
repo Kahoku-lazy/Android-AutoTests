@@ -66,7 +66,6 @@ const REPORT = {
           label: "验收者",
           agent: "verifier-agent",
           items: [
-            { kind: "thinking", text: "需要确认首页出现。" },
             { kind: "tool", step: 3 },
             { kind: "tool", step: 4 },
           ],
@@ -137,6 +136,12 @@ async function mountViewer() {
   return wrapper
 }
 
+async function openTab(wrapper: ReturnType<typeof mount>, label: string) {
+  const tab = wrapper.findAll(".filter-tab").find((item) => item.text() === label)
+  await tab!.trigger("click")
+  await flushPromises()
+}
+
 describe("[P0] report viewer", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -147,31 +152,37 @@ describe("[P0] report viewer", () => {
     ) => answer(part)) as never)
   })
 
-  it("renders header, summary and the first phase frames", async () => {
+  it("renders header and the folded report tree", async () => {
     const wrapper = await mountViewer()
 
     expect(wrapper.text()).toContain("登录并下单")
     expect(wrapper.text()).toContain("通过")
-    expect(wrapper.findAll(".rv-frames__phase")).toHaveLength(1)
+    expect(wrapper.findAll(".rv-phase")).toHaveLength(1)
+    expect(wrapper.findAll(".rv-role")).toHaveLength(0)
+  })
+
+  it("expands phase then role to reveal step cards", async () => {
+    const wrapper = await mountViewer()
+
+    await wrapper.find(".rv-phase__head").trigger("click")
+    expect(wrapper.find(".rv-phase__head").attributes("aria-expanded")).toBe("true")
+    expect(wrapper.findAll(".rv-role")).toHaveLength(2)
+
+    await wrapper.find(".rv-role__head").trigger("click")
+    expect(wrapper.findAll(".rv-card")).toHaveLength(2)
+  })
+
+  it("opens a screenshot frame detail from the shots tab", async () => {
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "截图")
     expect(wrapper.findAll(".frame")).toHaveLength(1)
-    expect(wrapper.text()).toContain("点 (0.5, 0.5)")
-  })
 
-  it("marks the tap position and can hide marks", async () => {
-    const wrapper = await mountViewer()
-
-    expect(wrapper.findAll(".frame__dot")).toHaveLength(1)
-    await wrapper.find(".rv-frames__toggle").trigger("click")
-    expect(wrapper.findAll(".frame__dot")).toHaveLength(0)
-  })
-
-  it("switches to verifier frames with the assertion text", async () => {
-    const wrapper = await mountViewer()
-
-    const verify = wrapper.findAll(".rv-frames__role")[1]
-    await verify.trigger("click")
-    expect(wrapper.findAll(".frame.is-verify")).toHaveLength(1)
-    expect(wrapper.text()).toContain("首页已出现")
+    await wrapper.find(".frame").trigger("click")
+    const dialog = wrapper.find('[role="dialog"]')
+    expect(dialog.exists()).toBe(true)
+    expect(dialog.text()).toContain("点 (0.5, 0.5)")
+    expect(dialog.text()).toContain("点登录按钮")
   })
 
   it("pages events through the cursor", async () => {
@@ -186,9 +197,7 @@ describe("[P0] report viewer", () => {
         data: { status: true, data: params.cursor ? EVENTS_MORE : EVENTS },
       })) as never)
 
-    const eventsTab = wrapper.findAll(".filter-tab").find((tab) => tab.text() === "事件流")
-    await eventsTab!.trigger("click")
-    await flushPromises()
+    await openTab(wrapper, "事件流")
     expect(wrapper.findAll(".rv-event")).toHaveLength(2)
 
     const more = wrapper.findAll("button").find((button) => button.text().includes("加载更多"))

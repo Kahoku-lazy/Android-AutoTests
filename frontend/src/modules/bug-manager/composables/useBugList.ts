@@ -1,8 +1,8 @@
 import { onMounted, onUnmounted, ref, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { usePagination } from "@/shared/composables/usePagination"
-import { listBugs, syncBugs } from "../api"
-import { BUG_PAGE_SIZE_OPTIONS, BUG_SYNC } from "../constants"
+import { clearBugs, listBugs, syncBugs } from "../api"
+import { BUG_CLEAR, BUG_PAGE_SIZE_OPTIONS, BUG_SYNC } from "../constants"
 import type { BugOwner, BugStatus, BugSummary, BugTicket } from "../types"
 
 const EMPTY_SUMMARY: BugSummary = {
@@ -76,6 +76,24 @@ export function useBugList() {
   const { PAGE_SIZE_OPTIONS, pageSize, currentPage, totalPages, pagedItems, setPageSize, goPage } =
     usePagination(tickets, { options: BUG_PAGE_SIZE_OPTIONS })
 
+  function clampPage() {
+    const last = Math.max(totalPages.value, 1)
+    if (currentPage.value > last) goPage(last)
+  }
+
+  async function clearAll() {
+    try {
+      const { data } = await clearBugs()
+      if (!data.status) throw new Error(data.message || BUG_CLEAR.failed)
+      const deleted = data.data?.deleted ?? 0
+      await load()
+      clampPage()
+      ElMessage.success(`${BUG_CLEAR.done}：${deleted} 张`)
+    } catch (e) {
+      ElMessage.error(errorMessage(e, BUG_CLEAR.failed))
+    }
+  }
+
   watch([category, status], () => {
     currentPage.value = 1
     load()
@@ -113,6 +131,7 @@ export function useBugList() {
     goPage,
     load,
     sync,
+    clearAll,
   }
 }
 

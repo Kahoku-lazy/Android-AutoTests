@@ -11,6 +11,7 @@ from backend.apps.bug_manager import api as bug_api
 from backend.apps.bug_manager.models import BugTicket
 from backend.apps.bug_manager.views import (
     BugBatchStatusAPIView,
+    BugClearAPIView,
     BugDetailAPIView,
     BugListAPIView,
     BugSyncAPIView,
@@ -265,3 +266,24 @@ def test_list_distribution_follows_filters(user, task):
     assert filtered.data["distribution"]["total"] == 0
     assert filtered.data["distribution"]["case_authoring"] == 0
     assert filtered.data["owners"] == []
+
+
+def test_clear_bugs_removes_all_and_keeps_tasks(user, task):
+    bug_api.record_task_bugs(task)
+    assert BugTicket.objects.count() >= 1
+
+    response = _call(BugClearAPIView, "post", user, path="/api/bugs/clear/")
+
+    assert response.status_code == 200
+    assert response.data["deleted"] >= 1
+    assert BugTicket.objects.count() == 0
+    assert Task.objects.filter(pk=task.pk).exists()
+
+    listed = _call(BugListAPIView, "get", user, data=None)
+    assert listed.data["total"] == 0
+    assert listed.data["summary"]["total"] == 0
+
+    resync = _call(BugSyncAPIView, "post", user, path="/api/bugs/sync/")
+    assert resync.status_code == 200
+    assert resync.data["created"] >= 1
+    assert BugTicket.objects.count() >= 1

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from .phase_time import annotate
 from .record import RunRecord, StepRecord
 
 __all__ = [
@@ -246,6 +247,21 @@ def _run_summary(record: RunRecord) -> dict:
 
 def build_run_report(record: RunRecord, *, media_dir: Path) -> dict:
     failed = _int(record.summary.get("failed"))
+    steps = [_run_step(step, media_dir) for step in record.steps]
+    spans = [
+        {
+            "kind": "model" if span.get("kind") == "model" else "tool",
+            "name": str(span.get("name") or "tool"),
+            "round": _int(span.get("round")),
+            "start_ms": round(float(span.get("start_ms") or 0.0), 1),
+            "end_ms": round(float(span.get("end_ms") or 0.0), 1),
+            "state": str(span.get("state") or ""),
+            "step": _int(span.get("step")),
+        }
+        for span in record.spans
+    ]
+    phases = _run_phases(record.steps)
+    annotate(phases, steps, spans)
     return {
         "schema": SCHEMA,
         "meta": {
@@ -260,20 +276,9 @@ def build_run_report(record: RunRecord, *, media_dir: Path) -> dict:
         "summary": _run_summary(record),
         "checks": [_check(item) for item in record.sop_steps],
         "media": {"dir": media_dir.name},
-        "phases": _run_phases(record.steps),
-        "steps": [_run_step(step, media_dir) for step in record.steps],
-        "spans": [
-            {
-                "kind": "model" if span.get("kind") == "model" else "tool",
-                "name": str(span.get("name") or "tool"),
-                "round": _int(span.get("round")),
-                "start_ms": round(float(span.get("start_ms") or 0.0), 1),
-                "end_ms": round(float(span.get("end_ms") or 0.0), 1),
-                "state": str(span.get("state") or ""),
-                "step": _int(span.get("step")),
-            }
-            for span in record.spans
-        ],
+        "phases": phases,
+        "steps": steps,
+        "spans": spans,
         "events_digest": _digest([str(row.get("event") or "") for row in record.events]),
         "final_text": str(record.final_text or ""),
     }
@@ -560,15 +565,18 @@ def build_aligned_report(document: dict, *, media_dir: Path) -> dict:
         if reply.get("agent")
     }
     steps, call_of = _aligned_steps(replies)
+    spans = _aligned_spans(document, call_of)
+    phases = _aligned_phases(replies, _step_of(document), call_of, role_of)
+    annotate(phases, steps, spans)
     return {
         "schema": SCHEMA,
         "meta": _aligned_meta(document, run, replies),
         "summary": _aligned_summary(document, replies, steps),
         "checks": [_check(item) for item in document.get("steps") or [] if isinstance(item, dict)],
         "media": {"dir": media_dir.name},
-        "phases": _aligned_phases(replies, _step_of(document), call_of, role_of),
+        "phases": phases,
         "steps": steps,
-        "spans": _aligned_spans(document, call_of),
+        "spans": spans,
         "events_digest": _digest(
             [
                 str(row.get("type") or "")

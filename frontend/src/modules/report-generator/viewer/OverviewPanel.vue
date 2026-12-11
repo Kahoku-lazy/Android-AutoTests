@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { computed } from "vue"
+import { formatToken } from "@/shared/helpers/units"
 import type { ReportMetaPart } from "../types"
 
-defineProps<{ meta: ReportMetaPart | null }>()
+const props = defineProps<{ meta: ReportMetaPart | null }>()
+
+const verdict = computed(() => (props.meta?.meta.ok === false ? "FAIL" : "PASS"))
+const verdictDetail = computed(() => String(props.meta?.meta.verdict || ""))
 </script>
 
 <template>
@@ -11,17 +16,21 @@ defineProps<{ meta: ReportMetaPart | null }>()
       <span>任务</span><b>{{ meta?.meta.task || "—" }}</b>
     </div>
     <div class="rv-grid__row">
-      <span>结论</span><b>{{ meta?.meta.verdict || "—" }}</b>
+      <span>结论</span>
+      <b>
+        {{ verdict }}
+        <span v-if="verdictDetail" class="rv-grid__note">· {{ verdictDetail }}</span>
+      </b>
     </div>
     <div class="rv-grid__row">
       <span>生成时间</span><b>{{ meta?.meta.generated_at || "—" }}</b>
     </div>
     <div class="rv-grid__row">
-      <span>Token</span>
+      <span>词元</span>
       <b>
-        输入 {{ meta?.summary.tokens?.input ?? 0 }} · 输出 {{ meta?.summary.tokens?.output ?? 0 }} ·
-        缓存
-        {{ meta?.summary.tokens?.cache_hit ?? 0 }}
+        输入 {{ formatToken(Number(meta?.summary.tokens?.input ?? 0)) }} · 输出
+        {{ formatToken(Number(meta?.summary.tokens?.output ?? 0)) }} · 缓存
+        {{ formatToken(Number(meta?.summary.tokens?.cache_hit ?? 0)) }}
       </b>
     </div>
   </div>
@@ -68,6 +77,10 @@ defineProps<{ meta: ReportMetaPart | null }>()
   font-weight: var(--app-font-weight-regular);
   text-align: right;
   word-break: break-all;
+}
+
+.rv-grid__note {
+  color: var(--app-text-secondary);
 }
 
 .rv-checks {

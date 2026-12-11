@@ -1,5 +1,5 @@
 import client, { type DjangoResponse } from "@/shared/api-client"
-import type { BugListData, BugStatus, BugSyncResult, BugTicket } from "./types"
+import type { BugClearResult, BugListData, BugStatus, BugSyncResult, BugTicket } from "./types"
 
 export interface BugListParams {
   category?: string
@@ -38,4 +38,8 @@ export function batchUpdateBugStatus(
 
 export function syncBugs(): Promise<{ data: DjangoResponse<BugSyncResult> }> {
   return client.post("/bugs/sync/")
+}
+
+export function clearBugs(): Promise<{ data: DjangoResponse<BugClearResult> }> {
+  return client.post("/bugs/clear/")
 }

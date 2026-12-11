@@ -76,6 +76,10 @@ TAILS = {
 }
 
 OVERRIDES = {
+    ("post", "api/bugs/clear/"): "清空 BUG 单",
+    ("post", "api/reports/clear/"): "清空测试报告",
+    ("post", "api/reports/delete/"): "批量删除测试报告",
+    ("post", "api/tasks/delete/"): "批量删除任务",
     ("post", "api/ai/assistants/threads/{thread_id}/logs/"): "签发日志票据",
     ("post", "api/ai/assistants/threads/{thread_id}/logs/{report_id}/"): "签发日志票据",
     ("get", "api/ai/assistants/threads/{thread_id}/logs/{report_id}/"): "读取日志文件",
@@ -104,6 +108,9 @@ def _normalize(path: str) -> str:
     return path.strip("/")
 
 
+_OVERRIDES = {(_method, _normalize(_path)): _text for (_method, _path), _text in OVERRIDES.items()}
+
+
 def _resource(path: str) -> str:
     segments = [part for part in path.split("/") if part]
     if segments and segments[0] == "api":
@@ -118,8 +125,8 @@ def _resource(path: str) -> str:
 
 def _summary(method: str, path: str) -> str:
     normalized = _normalize(path)
-    if (method, normalized) in OVERRIDES:
-        return OVERRIDES[(method, normalized)]
+    if (method, normalized) in _OVERRIDES:
+        return _OVERRIDES[(method, normalized)]
 
     segments = [part for part in normalized.split("/") if part]
     if segments and segments[0] == "api":

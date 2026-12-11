@@ -14,6 +14,9 @@ from backend.apps.task_list.models import Task
 from backend.apps.task_list.serializers import TaskSubmitInputSerializer
 from backend.models.constants import TaskKind, TaskStatus
 from backend.shared.users import usernames_by_id
+from utils.logs import backend_log
+
+_MAX_BULK_DELETE = 200
 
 
 def _require_connectable_device(device_serial: str) -> None:
@@ -283,6 +286,43 @@ class AgentTaskDeleteAPIView(APIView):
             raise NotFound("任务不存在")
         api.delete_task(task)
         return Response({})
+
+
+class AgentTaskBulkDeleteAPIView(APIView):
+    @extend_schema(
+        request=OpenApiTypes.OBJECT,
+        responses=OpenApiTypes.OBJECT,
+        operation_id="task_delete_bulk",
+    )
+    def post(self, request):
+        raw_ids = request.data.get("ids") if isinstance(request.data, dict) else None
+        if not isinstance(raw_ids, list) or not raw_ids:
+            raise ValidationError("缺少要删除的任务")
+        ids: list[int] = []
+        for raw in raw_ids:
+            if isinstance(raw, bool) or not isinstance(raw, int) or raw <= 0:
+                raise ValidationError("任务 id 必须是正整数")
+            if raw not in ids:
+                ids.append(raw)
+        if len(ids) > _MAX_BULK_DELETE:
+            raise ValidationError(f"一次最多删除 {_MAX_BULK_DELETE} 条任务")
+        visible = api.visible_tasks(getattr(request, "user_id", None))
+        rows = {task.id: task for task in visible.filter(id__in=ids)}
+        deleted = 0
+        failed = 0
+        for task_id in ids:
+            task = rows.get(task_id)
+            if task is None:
+                failed += 1
+                continue
+            try:
+                api.delete_task(task)
+            except Exception as exc:  # noqa: BLE001 - 单条失败不阻断整批
+                backend_log.warning("批量删除任务失败 %s: %s", task_id, exc)
+                failed += 1
+                continue
+            deleted += 1
+        return Response({"deleted": deleted, "failed": failed})
 
 
 class AgentTaskCancelAPIView(APIView):

@@ -238,25 +238,6 @@
   color: var(--app-text-secondary);
 }
 
-.rv-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rv-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--app-space-md);
-  padding: var(--app-space-xs) 0;
-  border-bottom: var(--size-stroke-hairline) solid var(--app-border-strong);
-  font-size: var(--app-size-md);
-}
-
-.rv-list li b {
-  font-family: var(--app-font-mono);
-}
-
 .rv-timeline {
   margin-bottom: var(--app-space-md);
 }

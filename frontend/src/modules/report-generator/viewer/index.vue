@@ -50,7 +50,6 @@ const tabs = [
   { key: "report", label: "报告" },
   { key: "shots", label: "截图" },
   { key: "overview", label: "概览" },
-  { key: "stage", label: "阶段" },
   { key: "events", label: "事件流" },
   { key: "raw", label: "原始记录" },
 ]
@@ -171,7 +170,7 @@ async function loadEvents(reset = false) {
 
 async function switchView(key: string) {
   view.value = key
-  if (key === "report" || key === "shots" || key === "stage") await ensureReport()
+  if (key === "report" || key === "shots") await ensureReport()
   if (key === "trace") await ensureTrace()
   if (key === "raw") await ensureRaw()
   if (key === "events" && !events.value.length) await loadEvents(true)
@@ -312,23 +311,6 @@ watch([run, name], async () => {
           class="rv-panel"
         >
           <OverviewPanel :meta="meta" />
-        </section>
-
-        <section
-          v-else-if="view === 'stage'"
-          id="rv-panel-stage"
-          role="tabpanel"
-          :aria-label="viewLabel"
-          class="rv-panel"
-        >
-          <p class="rv-hint">按子目标分组；展开看该分组下的调用与内容。</p>
-          <div v-if="!reportPart" class="rv-state">正在读取阶段…</div>
-          <ul v-else class="rv-list">
-            <li v-for="(phase, pi) in reportPart.phases" :key="pi">
-              <span>{{ pi + 1 }}. {{ phase.name }}</span>
-              <b>{{ phase.count }} 次调用 · {{ phase.roles }} 个角色</b>
-            </li>
-          </ul>
         </section>
 
         <section v-else-if="view === 'trace'" role="tabpanel" aria-label="轨迹" class="rv-panel">

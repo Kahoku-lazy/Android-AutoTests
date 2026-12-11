@@ -172,6 +172,14 @@ describe("[P0] report viewer", () => {
     expect(wrapper.findAll(".rv-card")).toHaveLength(2)
   })
 
+  it("shows call and role counts on the phase head and drops the stage tab", async () => {
+    const wrapper = await mountViewer()
+
+    const tabs = wrapper.findAll(".filter-tab").map((tab) => tab.text())
+    expect(tabs).toEqual(["报告", "截图", "概览", "事件流", "原始记录"])
+    expect(wrapper.find(".rv-phase__meta").text()).toBe("2 次调用 · 2 个角色")
+  })
+
   it("opens a screenshot frame detail from the shots tab", async () => {
     const wrapper = await mountViewer()
 

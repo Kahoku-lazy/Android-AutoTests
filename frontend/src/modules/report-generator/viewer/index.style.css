@@ -113,6 +113,16 @@
   padding: var(--app-space-sm) 0 0 var(--app-space-md);
 }
 
+.rv-attempt {
+  margin-bottom: var(--app-space-sm);
+}
+
+.rv-attempt__head {
+  margin: 0 0 var(--app-space-xs);
+  font-size: var(--app-size-sm);
+  color: var(--app-text-secondary);
+}
+
 .rv-caret {
   flex: 0 0 auto;
   width: var(--px-12);

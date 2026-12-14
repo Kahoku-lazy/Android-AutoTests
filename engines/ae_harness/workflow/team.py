@@ -4,14 +4,13 @@ import time
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from agentscope.pipeline import TeamMember, TeamPipeline
 
 from engines.ae_harness.agents.messages import user_message
 from engines.ae_harness.event import (
     AgentEventRecorder,
-    HtmlReportRenderer,
     RunRecord,
     write_run_document,
 )
@@ -41,9 +40,9 @@ async def run_team(
     reset_members: bool = True,
     log_dir: Path | None = None,
     role: str = "team",
-    renderer: HtmlReportRenderer | None = None,
     api_key_env: str = "",
     observations: list | None = None,
+    verdict_of: Callable[[str], dict] | None = None,
 ) -> TeamResult:
     pipeline = TeamPipeline(
         leader=leader,
@@ -67,6 +66,11 @@ async def run_team(
             if content:
                 reply = str(content)
     record = recorder.finish(round(time.perf_counter() - begin, 2))
-    (renderer or HtmlReportRenderer()).save(record)
-    write_run_document(record)
+    injected = None
+    if verdict_of is not None:
+        try:
+            injected = verdict_of(reply)
+        except Exception:  # noqa: BLE001 - 结论回调失败不该毁掉报告，退回工具异常口径
+            injected = None
+    write_run_document(record, verdict=injected)
     return TeamResult(reply=reply, record=record)

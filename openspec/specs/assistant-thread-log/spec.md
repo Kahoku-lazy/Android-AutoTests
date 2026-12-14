@@ -36,7 +36,7 @@ TBD - created by archiving change assistant-chat-time-and-log-card. Update Purpo
 - **AND** 该轮状态为用户取消
 
 ### Requirement: 对话栏只打开本栏的 HTML 报告
-对话栏 MUST 提供日志入口，列出该栏各轮的时间与一句话结果。点开一轮 MUST 打开该轮报告：新报告在 `/reports` 内以查询参数打开报告视图，旧版 HTML 归档 MUST 沿一次性 ticket 通道以只读方式打开。MUST NOT 把磁盘绝对路径返回前端。进行中的一轮 MUST 显示仍在写入，MUST NOT 提供可打开的半份报告。读取 MUST 要求登录。请求路径越出该助手、该对话栏目录时 MUST 拒绝。
+对话栏 MUST 提供日志入口，列出该栏各轮的时间与一句话结果。点开一轮 MUST 打开该轮报告：新报告 MUST 进入 `/reports/{run}/{name}` 打开报告视图（`run`、`name` 为路径参数），旧版 HTML 归档 MUST 沿一次性 ticket 通道以只读方式打开。MUST NOT 把磁盘绝对路径返回前端。进行中的一轮 MUST 显示仍在写入，MUST NOT 提供可打开的半份报告。读取 MUST 要求登录。请求路径越出该助手、该对话栏目录时 MUST 拒绝。
 
 #### Scenario: 从对话栏打开完成的一轮
 

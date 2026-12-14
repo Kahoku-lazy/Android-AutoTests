@@ -42,17 +42,17 @@ const router = useRouter()
 
 const COLUMNS = [
   { type: "selection", width: 48, align: "center", reserveSelection: true },
-  { dataIndex: "id", title: "编号", minWidth: 80, align: "center" },
-  { dataIndex: "workflow_name", title: "工作流", minWidth: 180, align: "left" },
-  { dataIndex: "orchestration", title: "编排", minWidth: 96, align: "center" },
-  { dataIndex: "case_label", title: "用例", minWidth: 180, align: "left" },
-  { dataIndex: "status", title: "结果", minWidth: 96, align: "center" },
-  { dataIndex: "device", title: "设备", minWidth: 150, align: "center" },
-  { dataIndex: "created_by_name", title: "创建人", minWidth: 110, align: "center" },
-  { dataIndex: "created_at", title: "创建", minWidth: 130, align: "center" },
-  { dataIndex: "duration", title: "耗时", minWidth: 100, align: "center" },
-  { dataIndex: "cost", title: "平台费用", minWidth: 110, align: "right" },
-  { dataIndex: "actions", title: "操作", minWidth: 130, align: "center" },
+  { dataIndex: "id", title: "编号", minWidth: 60, align: "center" },
+  { dataIndex: "workflow_name", title: "工作流", minWidth: 132, align: "left" },
+  { dataIndex: "orchestration", title: "编排", minWidth: 80, align: "center" },
+  { dataIndex: "case_label", title: "用例", minWidth: 132, align: "left" },
+  { dataIndex: "status", title: "结果", minWidth: 80, align: "center" },
+  { dataIndex: "device", title: "设备", minWidth: 128, align: "center" },
+  { dataIndex: "created_by_name", title: "创建人", minWidth: 88, align: "center" },
+  { dataIndex: "created_at", title: "创建", minWidth: 104, align: "center" },
+  { dataIndex: "duration", title: "耗时", minWidth: 86, align: "center" },
+  { dataIndex: "cost", title: "平台费用", minWidth: 100, align: "center" },
+  { dataIndex: "actions", title: "操作", minWidth: 94, align: "center" },
 ]
 
 const workflowId = ref("all")
@@ -257,7 +257,9 @@ async function openReport(task: TaskRecord) {
       <template #cell-duration="{ record }">{{
         formatTaskDuration(record.started_at, record.finished_at)
       }}</template>
-      <template #cell-cost="{ record }">{{ formatTaskCost(record.deepseek_cost) }}</template>
+      <template #cell-cost="{ record }">
+        <span class="task-cost">{{ formatTaskCost(record.deepseek_cost) }}</span>
+      </template>
       <template #cell-actions="{ record }">
         <div class="task-actions">
           <button
@@ -370,6 +372,12 @@ async function openReport(task: TaskRecord) {
   flex: none;
   color: var(--app-text-tertiary);
   font-size: var(--app-size-xs);
+}
+
+.task-cost {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .task-actions {

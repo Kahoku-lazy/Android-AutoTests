@@ -64,6 +64,16 @@ const verdictLabel = computed(() => {
 })
 const verdictDetail = computed(() => String(meta.value?.meta.verdict || ""))
 
+const stepFailed = computed(
+  () => (meta.value?.checks || []).filter((check) => check.state === "failed").length,
+)
+const hasStepState = computed(() => (meta.value?.checks || []).some((check) => check.state))
+const failedValue = computed(() => {
+  const data = meta.value
+  if (!data) return "0"
+  return String(hasStepState.value ? stepFailed.value : data.summary.failed || 0)
+})
+
 const summaryCells = computed(() => {
   const data = meta.value
   if (!data) return []
@@ -91,7 +101,7 @@ const summaryCells = computed(() => {
     },
     {
       label: "失败",
-      value: String(data.summary.failed || 0),
+      value: failedValue.value,
       note: "",
       color: "var(--c-runner)",
       shape: "triangle" as const,
@@ -264,6 +274,7 @@ watch([run, name], async () => {
             v-else
             :phases="reportPart.phases"
             :steps="reportPart.steps"
+            :checks="meta?.checks || []"
             :url-for="media.urlFor"
             @zoom="zoomSrc = $event"
           />

@@ -420,7 +420,7 @@ BUG 列表关键字 MUST 额外匹配用例展示文案。匹配用例文案时 
 - **AND** 不出现空白的四问卡
 
 ### Requirement: 有报告才提供查看入口
-BUG 单详情在来源任务仍有报告定位时 MUST 提供「查看报告」，并 MUST 打开该任务本次运行的报告：定位到报告文档时 MUST 在 `/reports` 内以 `run`、`name` 查询参数打开报告视图；定位到旧版 HTML 归档时 MUST 以只读方式打开归档。没有报告定位，或来源任务已删除时，MUST 只显示任务编号，MUST NOT 链到 `/tasks/:id`，也 MUST NOT 显示不可用的报告按钮。报告入口 MUST NOT 把报告正文复制进 BUG 单，MUST NOT 回读报告正文来补全失败步骤。
+BUG 单详情在来源任务仍有报告定位时 MUST 提供「查看报告」，并 MUST 打开该任务本次运行的报告：定位到报告文档时 MUST 进入 `/reports/{run}/{name}` 打开报告视图（`run`、`name` 为路径参数）；定位到旧版 HTML 归档时 MUST 以只读方式打开归档。没有报告定位，或来源任务已删除时，MUST 只显示任务编号，MUST NOT 链到 `/tasks/:id`，也 MUST NOT 显示不可用的报告按钮。报告入口 MUST NOT 把报告正文复制进 BUG 单，MUST NOT 回读报告正文来补全失败步骤。
 
 #### Scenario: 有报告时可以打开
 

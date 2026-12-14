@@ -1,12 +1,26 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import { formatToken } from "@/shared/helpers/units"
-import type { ReportMetaPart } from "../types"
+import type { ReportCheck, ReportMetaPart } from "../types"
 
 const props = defineProps<{ meta: ReportMetaPart | null }>()
 
 const verdict = computed(() => (props.meta?.meta.ok === false ? "FAIL" : "PASS"))
 const verdictDetail = computed(() => String(props.meta?.meta.verdict || ""))
+
+function checkText(check: ReportCheck): string {
+  if (!check.state) return ""
+  if (check.state === "unrun") return "未执行"
+  const attempts = Number(check.attempts ?? 0)
+  const tail = check.state === "passed" ? "通过" : "未通过"
+  return attempts > 1 ? `第 ${attempts} 次尝试${tail}` : tail
+}
+
+function stateClass(check: ReportCheck): string {
+  if (check.state === "passed") return "is-passed"
+  if (check.state === "failed") return "is-failed"
+  return "is-unrun"
+}
 </script>
 
 <template>
@@ -38,8 +52,16 @@ const verdictDetail = computed(() => String(props.meta?.meta.verdict || ""))
     <h4 class="rv-subtitle">验收事项</h4>
     <ol>
       <li v-for="(check, i) in meta.checks" :key="i">
-        <b>{{ check.subject }}</b>
+        <b>
+          {{ check.subject }}
+          <span v-if="checkText(check)" class="rv-check__state" :class="stateClass(check)"
+            >· {{ checkText(check) }}</span
+          >
+        </b>
         <span>{{ check.description }}</span>
+        <span v-if="check.state === 'failed' && check.message" class="rv-grid__note">
+          驳回：{{ check.message }}
+        </span>
       </li>
     </ol>
   </div>
@@ -81,6 +103,18 @@ const verdictDetail = computed(() => String(props.meta?.meta.verdict || ""))
 
 .rv-grid__note {
   color: var(--app-text-secondary);
+}
+
+.rv-check__state {
+  color: var(--app-text-secondary);
+}
+
+.rv-check__state.is-passed {
+  color: var(--app-status-success-text);
+}
+
+.rv-check__state.is-failed {
+  color: var(--app-status-danger-text);
 }
 
 .rv-checks {

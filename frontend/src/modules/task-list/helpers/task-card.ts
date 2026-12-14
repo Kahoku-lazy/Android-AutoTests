@@ -9,8 +9,14 @@ export function formatTaskDuration(start?: string, end?: string): string {
   return `≈ ${m}m ${s}s`
 }
 
+const COST_DECIMALS = 4
+
 export function formatTaskCost(cost?: number): string {
-  return `${Number(cost ?? 0).toFixed(4)} 元`
+  const value = Number(cost ?? 0)
+  const safe = Number.isFinite(value) && value > 0 ? value : 0
+  const factor = 10 ** COST_DECIMALS
+  const rounded = Math.round(safe * factor) / factor
+  return `${rounded.toFixed(COST_DECIMALS)} 元`
 }
 
 export function formatTaskCreator(name?: string): string {

@@ -36,7 +36,7 @@ class TestAlignedRecordContract:
     def test_run_writes_document_and_event_copy(self):
         content = ALIGNED.read_text(encoding="utf-8")
         assert "write_report(build_aligned_report(" in content
-        assert "_write_events(" in content
+        assert '"events"' in content
         assert ".html" not in content
 
 
@@ -70,7 +70,19 @@ class TestReportDocumentContract:
         assert "def write_run_document(" in content
         assert "def write_report(" in content
 
-    def test_renderers_are_gone(self):
-        event_dir = ROOT / "engines" / "ae_harness" / "event"
-        for name in ("render.py", "render_aligned.py", "render_blocks.py"):
-            assert not (event_dir / name).exists(), f"{name} 应已删除"
+    def test_report_path_does_not_render_html(self):
+        goal = (ROOT / "engines" / "ae_harness" / "workflow" / "goal.py").read_text(
+            encoding="utf-8"
+        )
+        team = (ROOT / "engines" / "ae_harness" / "workflow" / "team.py").read_text(
+            encoding="utf-8"
+        )
+        bound = (ROOT / "engines" / "backend_bridge" / "workflow" / "bound_sop.py").read_text(
+            encoding="utf-8"
+        )
+        for name, content in (("goal.py", goal), ("team.py", team)):
+            assert "HtmlReportRenderer" not in content, f"{name} 的跑完收尾不该再渲染 HTML"
+            assert "write_run_document(record" in content, f"{name} 必须写报告文档"
+        assert "render_report=False" in bound
+        model = MODEL.read_text(encoding="utf-8")
+        assert 'with_suffix(".html")' not in model

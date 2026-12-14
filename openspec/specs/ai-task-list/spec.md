@@ -101,7 +101,7 @@
 
 任务行状态为 `failed` 且结果里带 `report_run` 与 `report_name` 时，任务清单 MUST 在该行提供「报告」入口，点击 MUST 直接打开本次运行生成的报告，MUST NOT 要求先进入任务详情页。该入口 MUST 以图标键呈现，MUST 带可读名「报告」（`aria-label` 与悬浮提示），MUST 使用成功绿色档，MUST NOT 只在按钮上写文字。两个行内图标键之间 MUST 留有间距。
 
-打开方式 MUST 与报告形态一致：结果定位到报告文档时 MUST 在 `/reports` 内以 `run`、`name` 查询参数打开报告视图；定位到旧版 HTML 归档时 MUST 以只读方式打开归档。
+打开方式 MUST 与报告形态一致：结果定位到报告文档时 MUST 进入 `/reports/{run}/{name}` 打开报告视图（`run`、`name` 为路径参数）；定位到旧版 HTML 归档时 MUST 以只读方式打开归档。
 
 结果里缺少任一定位时，该行 MUST NOT 显示「报告」入口，MUST NOT 报错，也 MUST NOT 留下点击无反应的空白操作。
 

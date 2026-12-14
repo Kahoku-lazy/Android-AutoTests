@@ -75,10 +75,17 @@ class TestSopReportContract:
 
     def test_document_groups_phases_by_step_and_role(self):
         content = MODEL.read_text(encoding="utf-8")
-        assert "def _step_of(" in content
+        assert "def resolve_step_of(" in content
+        assert "SOP_STEP_STARTED" in content
         assert "def _aligned_phases(" in content
         assert "role_of" in content
         assert '"phases"' in content
+
+    def test_verdict_comes_from_run_conclusion(self):
+        content = MODEL.read_text(encoding="utf-8")
+        assert "def resolve_verdict(" in content
+        assert "def _verdict_of_checks(" in content
+        assert "未通过" in content
 
     def test_failed_tool_result_marks_the_report(self):
         content = MODEL.read_text(encoding="utf-8")

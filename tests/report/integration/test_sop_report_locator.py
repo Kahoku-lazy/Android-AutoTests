@@ -63,9 +63,13 @@ def _document() -> dict:
 
 
 @pytest.fixture
-def auth_client(db):
-    user = get_user_model().objects.create_user(username="locator-user", password="x")
-    return Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(user.pk)))
+def auth_user(db):
+    return get_user_model().objects.create_user(username="locator-user", password="x")
+
+
+@pytest.fixture
+def auth_client(auth_user):
+    return Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(auth_user.pk)))
 
 
 @pytest.fixture
@@ -77,13 +81,14 @@ def report_root(tmp_path, monkeypatch):
     return tmp_path
 
 
-def _task() -> Task:
+def _task(owner_id: int) -> Task:
     return Task.objects.create(
         title=_TITLE,
         task_kind=TaskKind.ASSISTANT_SOP,
         orchestration="sop",
         status=TaskStatus.RUNNING,
         device_serial="",
+        created_by=str(owner_id),
         result=json.dumps({"workflow_id": 1}),
     )
 
@@ -110,8 +115,10 @@ def _patch_failed_run(monkeypatch) -> None:
     )
 
 
-def test_failed_sop_task_reports_the_document_that_exists(auth_client, report_root, monkeypatch):
-    task = _task()
+def test_failed_sop_task_reports_the_document_that_exists(
+    auth_client, report_root, monkeypatch, auth_user
+):
+    task = _task(auth_user.id)
     _patch_failed_run(monkeypatch)
 
     task_runner.run_task_async(task.id)

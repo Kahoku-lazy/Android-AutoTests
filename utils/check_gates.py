@@ -605,6 +605,141 @@ def build_gates() -> list[Gate]:
     ]
 
 
+PROFILES: dict[str, tuple[str, ...]] = {
+    "backend": (
+        "django-check",
+        "ruff-format",
+        "ruff-lint",
+        "makemigrations-check",
+        "pytest-collect",
+        "openapi-schema",
+        "openapi-coverage",
+        "silent-except",
+        "cred-password",
+        "cred-apikey",
+        "cred-secret",
+        "boundary",
+        "linting",
+        "vue-file-size",
+        "mock-data",
+    ),
+    "frontend": (
+        "vitest",
+        "vite-build",
+        "bundle-budget",
+        "prettier",
+        "prettier-ts",
+        "eslint",
+        "vue-tsc",
+        "dashed-whitelist",
+        "overlay-usage",
+        "overlay-baseline",
+        "float-usage",
+        "style-gates",
+        "font-rules",
+        "cred-frontend",
+    ),
+    "engines": (
+        "ruff-engines-format",
+        "ruff-engines-lint",
+        "business-asset",
+        "engines-agents-retirement",
+        "single-agent-constructor",
+        "engines-agents-style",
+    ),
+}
+
+API_PATH_HINTS = ("urls.py", "views", "serializers.py", "api.py")
+
+
+def _git_lines(*args: str) -> list[str]:
+    proc = subprocess.run(
+        ["git", *args],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return (
+        [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+        if proc.returncode == 0
+        else []
+    )
+
+
+def _git_raw_lines(*args: str) -> list[str]:
+    proc = subprocess.run(
+        ["git", *args],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return proc.stdout.splitlines() if proc.returncode == 0 else []
+
+
+def changed_paths(base: str) -> list[str]:
+    paths = set(_git_lines("diff", "--name-only", f"{base}...HEAD"))
+    for line in _git_raw_lines("status", "--porcelain"):
+        if len(line) < 4:
+            continue
+        path = line[3:].strip()
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        paths.add(path.strip('"'))
+    return sorted(path for path in paths if path)
+
+
+def profiles_for_paths(paths: list[str]) -> tuple[set[str], bool]:
+    profiles: set[str] = set()
+    touches_api = False
+    for raw in paths:
+        path = raw.replace("\\", "/")
+        if path.startswith("frontend/"):
+            profiles.add("frontend")
+        elif path.startswith("engines/"):
+            profiles.add("engines")
+            profiles.add("backend")
+        elif path.startswith(("backend/", "tests/", "utils/", "run.py")):
+            profiles.add("backend")
+            if path.startswith("backend/") and any(hint in path for hint in API_PATH_HINTS):
+                touches_api = True
+    return profiles, touches_api
+
+
+def select_gate_names(
+    *, profile: str, changed: str, only: str, gates: list[Gate]
+) -> tuple[list[str] | None, str]:
+    known = {gate.name for gate in gates}
+    if only:
+        wanted = [name.strip() for name in only.split(",") if name.strip()]
+        unknown = sorted(set(wanted) - known)
+        if unknown:
+            return None, f"未知门禁：{', '.join(unknown)}"
+        return wanted, ""
+    if profile and profile != "all":
+        names = PROFILES.get(profile)
+        if names is None:
+            return None, f"未知 profile：{profile}（可用：all, {', '.join(sorted(PROFILES))}）"
+        return list(names), ""
+    if changed:
+        paths = changed_paths(changed)
+        if not paths:
+            return None, f"未检测到改动（基线 {changed} 不可用？）——按全量执行"
+        profiles, touches_api = profiles_for_paths(paths)
+        if not profiles:
+            return [], f"改动仅涉及文档或未跟踪目录（{len(paths)} 个路径），无需门禁"
+        names: list[str] = []
+        for area in sorted(profiles):
+            names.extend(PROFILES[area])
+        if "backend" in profiles and not touches_api:
+            names = [name for name in names if name not in {"openapi-schema", "openapi-coverage"}]
+        return list(dict.fromkeys(names)), f"本次改动识别为：{', '.join(sorted(profiles))}"
+    return None, ""
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -612,18 +747,53 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="本地质量门禁执行器")
     parser.add_argument("--only", default="", help="只运行指定门禁，逗号分隔（供 CI 单独调用某项）")
+    parser.add_argument(
+        "--profile", default="", help="按区域跑子集：all（默认）/backend/frontend/engines"
+    )
+    parser.add_argument(
+        "--changed",
+        nargs="?",
+        const="origin/Kahoku",
+        default="",
+        help="按 git 改动自动选门禁，可指定基线（默认 origin/Kahoku）",
+    )
+    parser.add_argument("--list", action="store_true", help="列出门禁与 profile，不执行")
+    parser.add_argument("--dry-run", action="store_true", help="只打印将运行的门禁，不执行")
     args = parser.parse_args()
 
     gates = build_gates()
-    if args.only:
-        wanted = {name.strip() for name in args.only.split(",") if name.strip()}
-        known = {gate.name for gate in gates}
-        unknown = wanted - known
-        if unknown:
-            print(f"未知门禁：{', '.join(sorted(unknown))}")
-            print(f"可用门禁：{', '.join(sorted(known))}")
+    if args.list:
+        print("profile：")
+        for name in ("all", *sorted(PROFILES)):
+            if name == "all":
+                print(f"  {name:<10} 全部 {len(gates)} 条")
+                continue
+            print(f"  {name:<10} {len(PROFILES[name])} 条：{', '.join(PROFILES[name])}")
+        print("\n门禁：")
+        for gate in gates:
+            mark = "阻塞" if gate.blocking else "告警"
+            print(f"  [{mark}] {gate.name:<24} {gate.desc}")
+        return 0
+
+    names, note = select_gate_names(
+        profile=args.profile, changed=args.changed, only=args.only, gates=gates
+    )
+    if names is None and note:
+        print(note)
+        if args.profile or args.changed:
+            print(f"可用门禁：{', '.join(sorted(gate.name for gate in gates))}")
             return 2
+    if note:
+        print(note)
+    if names is not None:
+        wanted = set(names)
         gates = [gate for gate in gates if gate.name in wanted]
+    if args.dry_run:
+        for gate in gates:
+            mark = "阻塞" if gate.blocking else "告警"
+            print(f"  [{mark}] {gate.name}")
+        print(f"\n共 {len(gates)} 条")
+        return 0
 
     results: list[tuple[Gate, bool, list[str]]] = []
     for gate in gates:

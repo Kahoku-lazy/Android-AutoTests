@@ -29,3 +29,5 @@
 
 - [x] 5.1 文档：`.agents/docs/` 无「用例项目按创建者隔离」的描述，无需改；口径变化只落在 `openspec/specs/`。
 - [ ] 5.2 归档：`openspec archive case-sheet-scroll-and-admin-scope`（等需求方看过实际页面）。
+- [x] 5.3 存量授权洞同步收紧：`_visible_project` 增加 `include_all`，`get_sheet` / `save_sheet_view` 透传；View 层统一 `include_all=_include_all(request)`。验证：普通账号读他人项目 `LookupError`（集成测试 `test_project_sheet_reads_are_scoped_to_owner`），超管读他人项目 12 行正常。
+

@@ -213,12 +213,19 @@ class AssistantThreadLogFileView(APIView):
 
     @extend_schema(request=None, responses=OpenApiTypes.OBJECT)
     def post(self, request, thread_id: str, report_id: str = ""):
-        thread = api.get_thread(thread_id)
+        user_id = _user_id(request)
+        if not user_id:
+            return Response({"message": "请先登录"}, status=status.HTTP_401_UNAUTHORIZED)
+        thread = _visible_thread(thread_id, user_id)
         if thread is None:
             return Response({"message": "对话栏不存在"}, status=status.HTTP_404_NOT_FOUND)
         if thread.status == "running" or not report_id:
             return Response({"message": "还在写"}, status=status.HTTP_409_CONFLICT)
-        return Response({"ticket": api.issue_log_ticket(thread_id, report_id)})
+        try:
+            ticket = api.issue_log_ticket(thread_id, report_id)
+        except api.LogTicketError as exc:
+            return Response({"message": str(exc)}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        return Response({"ticket": ticket})
 
 
 class AssistantThreadStreamView(APIView):
@@ -483,15 +490,31 @@ class WorkflowPublishView(APIView):
         return Response({"id": workflow_id, "version": release.version})
 
 
+def _safe_segment(value: str) -> bool:
+    text = str(value or "")
+    if not text or text in {".", ".."}:
+        return False
+    if "/" in text or "\\" in text:
+        return False
+    return text == text.strip()
+
+
 class AgentReportView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request, run: str, name: str):
         from engines.backend_bridge.reports import REPORT_ROOT
 
+        user_id = _user_id(request)
+        if not user_id:
+            return Response({"message": "请先登录"}, status=status.HTTP_401_UNAUTHORIZED)
+        if not _safe_segment(run) or not _safe_segment(name):
+            return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
         root = REPORT_ROOT.resolve()
-        path = (root / run / name).resolve()
+        run_dir = (root / run).resolve()
+        path = (run_dir / name).resolve()
         if (
-            path.parent != (root / run).resolve()
+            run_dir.parent != root
+            or path.parent != run_dir
             or not path.is_file()
             or path.suffix.lower() != ".html"
         ):

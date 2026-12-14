@@ -241,3 +241,22 @@ def test_unknown_skill_is_rejected_and_keeps_old_list():
     assert response.status_code == 400
     assert "nope" in str(response.data)
     assert AIAssistant.objects.get(assistant_id=assistant_id).skills == ["device-management"]
+
+
+def test_avatar_with_oversized_pixels_is_rejected(monkeypatch):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from backend.apps.ai_assistant.services import assistant_cards
+
+    monkeypatch.setattr(assistant_cards, "AVATAR_MAX_PIXELS", 10)
+    config = _config()
+
+    response = call(
+        _author(),
+        "post",
+        _payload(config),
+        files={"avatar": SimpleUploadedFile("avatar.png", _png())},
+    )
+
+    assert response.status_code == 400
+    assert "像素过大" in str(response.data)

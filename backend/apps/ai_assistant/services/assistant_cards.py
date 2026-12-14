@@ -12,6 +12,7 @@ from backend.apps.model_config import api as model_config_api
 MARKERS = ("teal", "ink", "amber", "rose", "moss")
 AVATAR_MAX_EDGE = 128
 AVATAR_MAX_CHARS = 12 * 1024
+AVATAR_MAX_PIXELS = 10_000_000
 
 
 class AssistantRevisionConflict(Exception):
@@ -40,8 +41,12 @@ def next_marker(latest: str | None) -> str:
 def compress_avatar(raw: bytes) -> str:
     try:
         image = Image.open(io.BytesIO(raw))
+        if image.width * image.height > AVATAR_MAX_PIXELS:
+            raise AvatarRejectedError("头像像素过大")
         image = image.convert("RGB")
-    except (UnidentifiedImageError, OSError) as exc:
+    except AvatarRejectedError:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise AvatarRejectedError("头像无法识别") from exc
     image.thumbnail((AVATAR_MAX_EDGE, AVATAR_MAX_EDGE))
     encoded = ""

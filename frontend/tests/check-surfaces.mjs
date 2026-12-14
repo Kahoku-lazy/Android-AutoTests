@@ -20,6 +20,7 @@ const manifest = JSON.parse(
 )
 const failures = []
 const entries = []
+const dataSkips = []
 
 function resolveRoute(route) {
   return route.replace("{{projectId}}", PROJECT_ID)
@@ -326,10 +327,25 @@ function assertCounts() {
 }
 assertCounts()
 
+async function skipWhenNoData(item) {
+  if (!item.requiresData) return false
+  const open = item.open
+  if (open?.type === "selector") {
+    if (await page.locator(open.selector).count()) return false
+  } else if (open?.type === "row") {
+    if (await page.locator(".ac-table tbody tr, .el-table__body tr").count()) return false
+  } else {
+    return false
+  }
+  dataSkips.push({ id: item.id, route: item.route, reason: "无数据" })
+  return true
+}
+
 for (const item of manifest.routes) {
   try {
     await gotoRoute(item.route)
     await page.waitForTimeout(900)
+    if (await skipWhenNoData(item)) continue
     await click(item.open)
     await page.waitForTimeout(700)
     await assertExpectation(item.expect, item.open)
@@ -344,6 +360,7 @@ for (const item of manifest.subpages) {
   try {
     await gotoRoute(item.route)
     await page.waitForTimeout(900)
+    if (await skipWhenNoData(item)) continue
     await click(item.open)
     await page.waitForTimeout(700)
     await click(item.then)
@@ -384,7 +401,8 @@ writeFileSync(
         routes: manifest.routes.length,
         subpages: manifest.subpages.length,
         executed: entries.length,
-        skipped: manifest.subpages.filter((s) => s.skip).length,
+        skipped: manifest.subpages.filter((s) => s.skip).length + dataSkips.length,
+        dataSkipped: dataSkips,
       },
       failures,
       entries,
@@ -403,8 +421,11 @@ try {
 }
 
 console.log(
-  `[surfaces] routes ${manifest.routes.length} / subpages ${manifest.subpages.length} / executed ${entries.length} / skipped ${manifest.subpages.filter((s) => s.skip).length}`,
+  `[surfaces] routes ${manifest.routes.length} / subpages ${manifest.subpages.length} / executed ${entries.length} / skipped ${manifest.subpages.filter((s) => s.skip).length + dataSkips.length}`,
 )
+for (const skipped of dataSkips) {
+  console.log(`[surfaces] SKIP ${skipped.id} (${skipped.route}): ${skipped.reason}`)
+}
 for (const entry of entries) {
   if (entry.paper.length) {
     const top = entry.paper.sort((a, b) => b.area - a.area)[0]

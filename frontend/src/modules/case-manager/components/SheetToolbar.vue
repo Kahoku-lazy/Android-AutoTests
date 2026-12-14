@@ -166,9 +166,8 @@ function onFile(event: Event) {
   border: var(--px-1) solid var(--color-blue-82-s98-fill-ui);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-card);
-  font-family: var(--app-font-mono);
   font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-primary);
   white-space: nowrap;
 }

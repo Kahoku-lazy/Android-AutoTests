@@ -39,6 +39,7 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
     row-key="id"
     accent="var(--c-case)"
     skin="flat"
+    height="100%"
     :span-method="spanMethod"
     :row-class-name="rowClassName"
     @row-click="emit('open', $event)"
@@ -97,21 +98,21 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
 <style scoped>
 .case-id {
   font-family: var(--app-font-mono);
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
   white-space: nowrap;
 }
 
 .case-title {
   display: block;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-primary);
 }
 
 .case-text {
-  font-size: var(--app-size-14);
+  font-size: var(--app-size-md);
   color: var(--app-text-primary);
 }
 

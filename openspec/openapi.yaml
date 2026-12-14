@@ -2307,6 +2307,33 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 测试报告列表
+  /api/reports/{run}/{name}/file/:
+    get:
+      operationId: report_legacy
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: run
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 测试报告列表
   /api/reports/{run}/{name}/media/{key}/:
     get:
       operationId: report_media

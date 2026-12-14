@@ -25,7 +25,7 @@ OCR 对 `backend/apps/ai_assistant` 与 `backend/apps/model_config` 做了整文
 
 ### Modified Capabilities
 
-无。现有能力规格保持不变；本单新增横切硬化能力，集中约束本次修复的安全与一致性行为。
+- `report-ai-task-list`: 历史 HTML 报告读取通道从 `GET /api/ai/agent-reports/{run}/{name}/` 迁到 `GET /api/reports/{run}/{name}/file/`，并补作者可见性与路径 containment；台账列与行字段不变。
 
 ## Impact
 

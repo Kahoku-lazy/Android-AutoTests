@@ -11,6 +11,9 @@ describe("formatTaskCost / formatTaskDuration", () => {
   it("费用四位小数带元，缺省为 0.0000 元", () => {
     expect(formatTaskCost()).toBe("0.0000 元")
     expect(formatTaskCost(0.01234)).toBe("0.0123 元")
+    expect(formatTaskCost(0.02745456)).toBe("0.0275 元")
+    expect(formatTaskCost(0.78620544)).toBe("0.7862 元")
+    expect(formatTaskCost(-1)).toBe("0.0000 元")
   })
 
   it("缺开始或结束时耗时为 —", () => {

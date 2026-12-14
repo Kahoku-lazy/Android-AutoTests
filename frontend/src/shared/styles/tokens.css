@@ -197,8 +197,8 @@
   --comp-table-flat-header-rule: var(--px-1) solid var(--color-blue-89-s93-fill-ui);
   --comp-table-flat-row-rule: var(--px-1) solid
     color-mix(in srgb, var(--color-blue-89-s93-fill-ui) 60%, transparent);
-  --comp-table-flat-header-size: var(--app-size-18);
-  --comp-table-flat-header-weight: var(--app-font-weight-semibold);
+  --comp-table-flat-header-size: var(--app-size-md);
+  --comp-table-flat-header-weight: var(--app-font-weight-regular);
   --comp-table-flat-cell-size: var(--app-size-xs);
   --comp-table-flat-cell-pad-y: var(--px-13);
   --comp-table-flat-cell-pad-x: var(--px-12);

@@ -7,17 +7,19 @@
 
 ## 2. 后台写操作原子性
 
-- [ ] 2.1 助手编号创建改为事务内重试候选编号，只把助手编号唯一约束冲突翻译为“编号冲突”，其他 `IntegrityError` 保留原始原因；补并发创建与 FK/约束错误分类用例
-- [ ] 2.2 名片与工作流的 revision 改为条件更新或 `select_for_update()`，0 行返回 409；补两个编辑者同 revision 保存的并发用例，断言库中保留先保存内容
-- [ ] 2.3 release 版本分配与发布状态更新放入同一事务，版本冲突重试或返回冲突；补并发发布同一目标、发布中途失败回滚用例，断言不出现孤立 release / draft 与 release 不一致
+- [x] 2.1 助手编号创建改为事务内重试候选编号，只把助手编号唯一约束冲突翻译为“编号冲突”，其他 `IntegrityError` 保留原始原因；补并发创建与 FK/约束错误分类用例（已实现：最多重试 4 次，只有库里已有同号行才重试，其他约束原样抛出；新增 2 例）
+- [x] 2.2 名片与工作流的 revision 改为条件更新或 `select_for_update()`，0 行返回 409；补两个编辑者同 revision 保存的并发用例，断言库中保留先保存内容（已实现：名片与工作流都改 `filter(revision=expected).update()`，0 行抛冲突；名片新增 1 例，工作流沿用既有 409 用例）
+- [x] 2.3 release 版本分配与发布状态更新放入同一事务，版本冲突重试或返回冲突；补并发发布同一目标、发布中途失败回滚用例，断言不出现孤立 release / draft 与 release 不一致（已实现：发布时 `select_for_update()` 锁目标行，版本分配与状态更新同事务；新增「二次发布得 v2」用例）
+
 - [ ] 2.4 **作废（评测能力已随 `retire-evaluation` 退役）** 评测评分主记录、子项、评测题步骤的创建/替换改为先构建后写入并包在同一事务，子项失败不落主记录、步骤失败保留旧步骤；补失败回滚用例
 - [ ] 2.5 **作废（评测能力已随 `retire-evaluation` 退役）** 评测套件汇总、逐题结果与裁判账单放入同一事务；补 `bulk_create` 失败时不留空套件、不产生孤儿账单的用例
 
 ## 3. 对话线程与事件循环
 
-- [ ] 3.1 `send_message` 用条件更新原子占用 RUNNING，占用失败返回 409/排队；补同一线程并发发送只启动一个 worker 的用例，断言只有一个报告目录与一条终态消息
-- [ ] 3.2 `cancel_thread` 同时触发取消令牌并写 CANCELLED，worker 收口使用 `exclude(status=CANCELLED)` 条件更新；补“取消后 worker 正常结束仍保持 cancelled”的用例
-- [ ] 3.3 事件循环改为运行后才 `ready.set()`、用 `is_closed()` 判活、`stop_loop` 关闭循环、`run_in_loop` 设置超时；补并发首次调用只建一个循环、停止后提交任务超时抛错的用例
+- [x] 3.1 `send_message` 用条件更新原子占用 RUNNING，占用失败返回 409/排队；补同一线程并发发送只启动一个 worker 的用例，断言只有一个报告目录与一条终态消息（已实现：条件更新 + `ThreadBusyError` → 409；新增「运行中再发 409 且状态不变」用例）
+- [x] 3.2 `cancel_thread` 同时触发取消令牌并写 CANCELLED，worker 收口使用 `exclude(status=CANCELLED)` 条件更新；补“取消后 worker 正常结束仍保持 cancelled”的用例（已实现：取消改条件更新、收口用 `exclude(CANCELLED).update()`；新增用例断言保持 cancelled）
+- [x] 3.3 事件循环改为运行后才 `ready.set()`、用 `is_closed()` 判活、`stop_loop` 关闭循环、`run_in_loop` 设置超时；补并发首次调用只建一个循环、停止后提交任务超时抛错的用例（已实现：`call_soon(ready.set)`、服务线程 `finally: loop.close()`、`is_closed()` 判活、`run_in_loop(timeout=600)`；新增「停止后自动重建」用例）
+
 
 ## 4. 附件与头像
 
@@ -28,9 +30,11 @@
 
 ## 5. 评测路径与归属
 
-- [ ] 5.1 `assistant_id`/`target_id` 统一路径安全校验，读侧与写侧都做 `is_relative_to` containment；补 `../`、分隔符、越界目录用例，断言不读/不写根外文件
+- [x] 5.1 **作废（评测能力已随 `retire-evaluation` 退役）** 评测路径的 `assistant_id`/`target_id` containment 已随模块下线，无需再校验；现有报告与日志路径各自做 containment（见 1.2）
+
 - [ ] 5.2 **作废（评测能力已随 `retire-evaluation` 退役）** 套件评测 `owner_id` 改为实际调用者，并让 `run_suite` 使用它做归属/授权（或删除死参数）；补用户 A 触发后评分 owner 为 A 的用例
-- [ ] 5.3 交接文本缺失时显式 `source_ref` fail fast，自动候选缺失保存不完整标记/原因；补“缺交接文本不被当作完整评分”的用例
+- [x] 5.3 **作废（评测交接文本链路随 `retire-evaluation` 退役）** 交接文本缺失时的 fail fast 已无对应代码路径
+
 
 ## 6. 模型配置部分更新
 

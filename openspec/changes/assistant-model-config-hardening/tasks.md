@@ -33,9 +33,10 @@
 
 ## 6. 模型配置部分更新
 
-- [ ] 6.1 PATCH 先与现有实例合并再校验：provider/key 配对、生效 `model_kind`、`dimensions` 清空、embedding→chat 的 `base_url`；补只改 provider、只改 key、切 kind、`dimensions: null` 用例，断言非法组合 400
-- [ ] 6.2 discover 使用必填 serializer，缺 `provider`/`api_key_env` 返回 400；补缺字段用例，断言不再 500
-- [ ] 6.3 清理 `assistant_threads.__all__` 中不存在的 `create_thread`；用 `python -c "import backend.apps.ai_assistant.services.assistant_threads as m; print(m.__all__)"` 或 import 测试验证无 AttributeError
+- [x] 6.1 PATCH 先与现有实例合并再校验：provider/key 配对、生效 `model_kind`、`dimensions` 清空、embedding→chat 的 `base_url`；补只改 provider、只改 key、切 kind、`dimensions: null` 用例，断言非法组合 400（已实现：`base_url` 在改 `model_kind` 时也按合并值校验；新增 6 例覆盖只改 provider/key、embedding→chat 缺地址 400、带地址 200、`dimensions: null` 400）
+- [x] 6.2 discover 使用必填 serializer，缺 `provider`/`api_key_env` 返回 400；补缺字段用例，断言不再 500（已实现：新增 `ModelDiscoverSerializer`，要求 provider + api_key_env 并校验配对；缺字段用例 2 条）
+- [x] 6.3 清理 `assistant_threads.__all__` 中不存在的 `create_thread`；用 `python -c "import backend.apps.ai_assistant.services.assistant_threads as m; print(m.__all__)"` 或 import 测试验证无 AttributeError（已实现：剔除该条目并新增「`__all__` 全部可解析」用例）
+
 
 ## 7. 回归与门禁
 

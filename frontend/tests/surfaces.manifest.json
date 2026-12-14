@@ -1,5 +1,5 @@
 {
-  "expectedCounts": { "routes": 13, "subpages": 19 },
+  "expectedCounts": { "routes": 13, "subpages": 18 },
   "routes": [
     { "id": "dashboard", "route": "/dashboard" },
     { "id": "ai-assistant", "route": "/ai-assistant" },
@@ -14,6 +14,7 @@
     {
       "id": "report-viewer",
       "route": "/reports",
+      "requiresData": true,
       "open": { "type": "selector", "selector": "tr.is-report-document" },
       "expect": "viewer"
     },
@@ -72,12 +73,14 @@
     {
       "id": "bug-detail-drawer",
       "route": "/bugs",
+      "requiresData": true,
       "open": { "type": "row" },
       "expect": "drawer"
     },
     {
       "id": "case-row-drawer",
       "route": "/cases/projects/{{projectId}}",
+      "requiresData": true,
       "open": { "type": "selector", "selector": ".case-title" },
       "expect": "drawer"
     },
@@ -113,29 +116,25 @@
     {
       "id": "report-tab-overview",
       "route": "/reports",
+      "requiresData": true,
       "open": { "type": "selector", "selector": "tr.is-report-document" },
       "then": { "type": "button", "name": "概览" },
       "expect": "tab"
     },
     {
-      "id": "report-tab-phases",
+      "id": "report-tab-shots",
       "route": "/reports",
+      "requiresData": true,
       "open": { "type": "selector", "selector": "tr.is-report-document" },
-      "then": { "type": "button", "name": "阶段" },
+      "then": { "type": "button", "name": "截图" },
       "expect": "tab"
     },
     {
-      "id": "report-tab-events",
+      "id": "report-tab-report",
       "route": "/reports",
+      "requiresData": true,
       "open": { "type": "selector", "selector": "tr.is-report-document" },
-      "then": { "type": "button", "name": "事件流" },
-      "expect": "tab"
-    },
-    {
-      "id": "report-tab-raw",
-      "route": "/reports",
-      "open": { "type": "selector", "selector": "tr.is-report-document" },
-      "then": { "type": "button", "name": "原始记录" },
+      "then": { "type": "button", "name": "报告" },
       "expect": "tab"
     }
   ],

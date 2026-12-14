@@ -204,16 +204,18 @@ def _replace_steps(obj, project: CaseProject, steps: list[dict[str, Any]]) -> No
     step_model.objects.bulk_create(payload)
 
 
-def _visible_project(*, project_id: int, user_id: str) -> CaseProject:
-    del user_id
-    project = CaseProject.objects.filter(id=project_id).first()
+def _visible_project(*, project_id: int, user_id: str, include_all: bool = False) -> CaseProject:
+    queryset = (
+        CaseProject.objects.all() if include_all else CaseProject.objects.filter(created_by=user_id)
+    )
+    project = queryset.filter(id=project_id).first()
     if project is None:
         raise LookupError("项目不存在")
     return project
 
 
-def get_sheet(*, project_id: int, user_id: str) -> dict[str, Any]:
-    project = _visible_project(project_id=project_id, user_id=user_id)
+def get_sheet(*, project_id: int, user_id: str, include_all: bool = False) -> dict[str, Any]:
+    project = _visible_project(project_id=project_id, user_id=user_id, include_all=include_all)
     model = project_case_model(project)
     rows = list(
         model.objects.filter(project=project).prefetch_related("steps").order_by("sort_order", "id")
@@ -322,8 +324,10 @@ def default_view() -> dict[str, Any]:
     }
 
 
-def save_sheet_view(*, project_id: int, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    project = _visible_project(project_id=project_id, user_id=user_id)
+def save_sheet_view(
+    *, project_id: int, user_id: str, payload: dict[str, Any], include_all: bool = False
+) -> dict[str, Any]:
+    project = _visible_project(project_id=project_id, user_id=user_id, include_all=include_all)
     if not isinstance(payload, dict):
         raise ValueError("视图必须是对象")
     hidden = payload.get("hidden_columns") or []

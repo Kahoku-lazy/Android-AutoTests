@@ -112,11 +112,30 @@ class ReportClearAPIView(APIView):
     def post(self, request):
         from backend.apps.ai_assistant import api as assistant_api
 
-        removed, failed = artifacts.clear_reports()
-        runs = [parts[0] for parts in removed if len(parts) == 1]
-        pairs = [(parts[1], parts[2]) for parts in removed if len(parts) == 3]
-        if runs:
-            api.detach_report_runs(runs)
-        if pairs:
-            assistant_api.detach_reports(pairs)
-        return Response({"deleted": len(removed), "failed": failed})
+        artifacts.clear_reports()
+
+        deleted = 0
+        failed = 0
+
+        for assistant_id, thread_id, report_id in assistant_api.report_locator_triples():
+            try:
+                artifacts.delete_agent_report(assistant_id, thread_id, report_id)
+            except (OSError, ValueError) as exc:
+                backend_log.warning("清空智能体报告失败 %s/%s: %s", (thread_id, report_id), exc)
+                failed += 1
+                continue
+            assistant_api.detach_reports([(thread_id, report_id)])
+            deleted += 1
+
+        located = api.locate_report_tasks(api.report_locator_pairs())
+        for (run, stem), tasks in located.items():
+            try:
+                artifacts.delete_sop_report(run, stem)
+            except (OSError, ValueError) as exc:
+                backend_log.warning("清空报告失败 %s/%s: %s", run, stem, exc)
+                failed += 1
+                continue
+            api.detach_report_locators([task.id for task in tasks])
+            deleted += 1
+
+        return Response({"deleted": deleted, "failed": failed})

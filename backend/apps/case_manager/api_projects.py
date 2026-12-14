@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Case, Count, IntegerField, OuterRef, Subquery, When
 from django.db.models.functions import Coalesce
 
+from backend.shared.users import resolve_username, usernames_by_id
 from utils.logs import backend_log
 
 from .models import (
@@ -46,13 +47,16 @@ def _case_count(obj: CaseProject) -> int:
     return obj.functional_cases.count()
 
 
-def serialize_project(obj: CaseProject) -> dict[str, Any]:
+def serialize_project(obj: CaseProject, creator_name: str | None = None) -> dict[str, Any]:
+    if creator_name is None:
+        creator_name = resolve_username(obj.created_by)
     return {
         "id": obj.id,
         "name": obj.name,
         "description": obj.description,
         "library_kind": obj.library_kind,
         "created_by": obj.created_by,
+        "created_by_name": creator_name or str(obj.created_by or ""),
         "created_at": obj.created_at.isoformat() if obj.created_at else "",
         "updated_at": obj.updated_at.isoformat() if obj.updated_at else "",
         "case_count": _case_count(obj),
@@ -70,25 +74,32 @@ def _case_total_subquery(model):
     )
 
 
-def list_projects(*, user_id: str) -> list[dict[str, Any]]:
+def list_projects(*, user_id: str, include_all: bool = False) -> list[dict[str, Any]]:
     qs = (
-        CaseProject.objects.filter(created_by=user_id)
-        .annotate(
-            case_count=Case(
-                When(
-                    library_kind=LIBRARY_AUTOMATION,
-                    then=Coalesce(_case_total_subquery(AutomationCase), 0),
-                ),
-                default=Coalesce(_case_total_subquery(FunctionalCase), 0),
-                output_field=IntegerField(),
-            )
-        )
-        .order_by("-created_at")
+        CaseProject.objects.all() if include_all else CaseProject.objects.filter(created_by=user_id)
     )
-    return [serialize_project(obj) for obj in qs]
+    qs = qs.annotate(
+        case_count=Case(
+            When(
+                library_kind=LIBRARY_AUTOMATION,
+                then=Coalesce(_case_total_subquery(AutomationCase), 0),
+            ),
+            default=Coalesce(_case_total_subquery(FunctionalCase), 0),
+            output_field=IntegerField(),
+        )
+    ).order_by("-created_at")
+    projects = list(qs)
+    names = usernames_by_id({project.created_by for project in projects})
+    result = []
+    for project in projects:
+        creator = names.get(str(project.created_by)) or str(project.created_by or "")
+        result.append(serialize_project(project, creator))
+    return result
 
 
-def get_project(*, project_id: int, user_id: str) -> CaseProject | None:
+def get_project(*, project_id: int, user_id: str, include_all: bool = False) -> CaseProject | None:
+    if include_all:
+        return CaseProject.objects.filter(id=project_id).first()
     return CaseProject.objects.filter(id=project_id, created_by=user_id).first()
 
 
@@ -124,8 +135,9 @@ def update_project(
     name: str | None = None,
     description: str | None = None,
     library_kind: str | None = None,
+    include_all: bool = False,
 ) -> dict[str, Any]:
-    obj = get_project(project_id=project_id, user_id=user_id)
+    obj = get_project(project_id=project_id, user_id=user_id, include_all=include_all)
     if obj is None:
         raise LookupError("项目不存在")
     if library_kind is not None and library_kind != obj.library_kind:
@@ -144,8 +156,8 @@ def update_project(
     return serialize_project(obj)
 
 
-def delete_project(*, project_id: int, user_id: str) -> None:
-    obj = get_project(project_id=project_id, user_id=user_id)
+def delete_project(*, project_id: int, user_id: str, include_all: bool = False) -> None:
+    obj = get_project(project_id=project_id, user_id=user_id, include_all=include_all)
     if obj is None:
         raise LookupError("项目不存在")
     obj.delete()

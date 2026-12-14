@@ -236,6 +236,7 @@ def create_row(
     *,
     project_id: int,
     user_id: str,
+    include_all: bool = False,
     title: str,
     priority: str = "P1",
     system: str = "ANDROID",
@@ -246,7 +247,7 @@ def create_row(
     source_case_id: str = "",
     source_task_id: str = "",
 ) -> dict[str, Any]:
-    project = get_project(project_id=project_id, user_id=user_id)
+    project = get_project(project_id=project_id, user_id=user_id, include_all=include_all)
     if project is None:
         raise LookupError("项目不存在")
     _validate_enums(priority=priority, system=system, business_type=business_type)
@@ -280,8 +281,10 @@ def create_row(
     return serialize_row(allocate_case_id_on_create(_create), project)
 
 
-def update_row(*, project_id: int, case_id: str, user_id: str, **fields: Any) -> dict[str, Any]:
-    project = get_project(project_id=project_id, user_id=user_id)
+def update_row(
+    *, project_id: int, case_id: str, user_id: str, include_all: bool = False, **fields: Any
+) -> dict[str, Any]:
+    project = get_project(project_id=project_id, user_id=user_id, include_all=include_all)
     if project is None:
         raise LookupError("项目不存在")
     obj = _owned_row(project=project, case_id=case_id)
@@ -303,8 +306,8 @@ def update_row(*, project_id: int, case_id: str, user_id: str, **fields: Any) ->
     return serialize_row(obj, project)
 
 
-def delete_row(*, project_id: int, case_id: str, user_id: str) -> None:
-    project = get_project(project_id=project_id, user_id=user_id)
+def delete_row(*, project_id: int, case_id: str, user_id: str, include_all: bool = False) -> None:
+    project = get_project(project_id=project_id, user_id=user_id, include_all=include_all)
     if project is None:
         raise LookupError("项目不存在")
     _owned_row(project=project, case_id=case_id).delete()
@@ -364,8 +367,10 @@ def _parse_case_yaml(text: str) -> list[dict[str, Any]]:
     return rows
 
 
-def import_yaml_text(*, project_id: int, user_id: str, text: str) -> dict[str, Any]:
-    project = get_project(project_id=project_id, user_id=user_id)
+def import_yaml_text(
+    *, project_id: int, user_id: str, include_all: bool = False, text: str
+) -> dict[str, Any]:
+    project = get_project(project_id=project_id, user_id=user_id, include_all=include_all)
     if project is None:
         raise LookupError("项目不存在")
     parsed = _parse_case_yaml(text)
@@ -429,11 +434,11 @@ def import_yaml_text(*, project_id: int, user_id: str, text: str) -> dict[str, A
     return {"imported": len(created), "ids": created}
 
 
-def list_automation_projects(*, user_id: str) -> list[dict[str, Any]]:
-    projects = CaseProject.objects.filter(
-        created_by=user_id,
-        library_kind=LIBRARY_AUTOMATION,
-    ).order_by("name")
+def list_automation_projects(*, user_id: str, include_all: bool = False) -> list[dict[str, Any]]:
+    conditions = {"library_kind": LIBRARY_AUTOMATION}
+    if not include_all:
+        conditions["created_by"] = user_id
+    projects = CaseProject.objects.filter(**conditions).order_by("name")
     result = []
     for project in projects:
         rows = AutomationCase.objects.filter(project=project).order_by("sort_order", "id")

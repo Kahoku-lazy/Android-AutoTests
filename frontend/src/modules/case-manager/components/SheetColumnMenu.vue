@@ -50,18 +50,16 @@ function toggle(key: string, checked: boolean) {
 
 .sheet-col__title {
   margin-bottom: var(--app-space-xs);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
-  letter-spacing: var(--tracking-widest);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
-  text-transform: uppercase;
 }
 
 .sheet-col__item {
   display: flex;
   height: var(--px-28);
   margin-right: 0;
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
 }
 </style>

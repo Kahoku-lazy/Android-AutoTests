@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from backend.apps.ai_assistant.models import AIAssistantMessage, AIAssistantThread
+from backend.apps.report_generator.report_inventory import build_report_inventory
 from backend.apps.report_generator.views import ReportDocumentView
 from backend.apps.task_list.models import Task
 from backend.apps.task_list.views_report_cleanup import (
@@ -204,6 +205,29 @@ def test_delete_agent_report_uses_message_ownership(owner, tmp_path, monkeypatch
     message.refresh_from_db()
     assert message.report_id == ""
     assert AIAssistantMessage.objects.filter(pk=message.id).exists()
+
+
+def test_clear_reports_clears_ledger_when_artifacts_are_already_gone(owner, tmp_path, monkeypatch):
+    monkeypatch.setattr("engines.backend_bridge.reports.ASSISTANT_LOG_ROOT", tmp_path)
+    thread = AIAssistantThread.objects.create(
+        thread_id="thread-1", assistant_id="assistant-1", user_id=str(owner.pk)
+    )
+    message = AIAssistantMessage.objects.create(
+        thread=thread, role=AIAssistantMessage.ROLE_ASSISTANT, content="done", report_id="report-1"
+    )
+    assert build_report_inventory(str(owner.pk))["total"] == 1
+
+    response = _post(ReportClearAPIView, "/api/reports/clear/", {}, owner)
+
+    assert response.data == {"deleted": 1, "failed": 0}
+    message.refresh_from_db()
+    assert message.report_id == ""
+    assert AIAssistantMessage.objects.filter(pk=message.id).exists()
+    assert build_report_inventory(str(owner.pk)) == {
+        "summary": {"total_reports": 0, "sop_reports": 0, "agent_reports": 0},
+        "total": 0,
+        "items": [],
+    }
 
 
 def test_clear_reports_empties_artifacts_and_locators(owner, sop_task, report_root):

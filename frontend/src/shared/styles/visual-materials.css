@@ -193,6 +193,7 @@
     "App Hand", "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-family-mono: "Consolas", "Cascadia Mono", ui-monospace, monospace;
   --font-family-brand:
-    "App Brand", "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    "App Brand", "App Hand", "App Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei",
+    sans-serif;
   --font-family-num: "App Num";
 }

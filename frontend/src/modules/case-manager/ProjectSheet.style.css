@@ -2,6 +2,11 @@
   font-weight: var(--app-font-weight-regular);
 }
 
+.case-sheet-page :deep(.ac-table-wrap) {
+  flex: 1 1 auto;
+  min-height: var(--px-240);
+}
+
 .case-sheet-page :deep(.el-table__body tr.el-table__row:not(.is-case-group)) {
   cursor: pointer;
 }
@@ -25,6 +30,6 @@
 }
 
 .case-sheet-note {
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
 }

@@ -17,16 +17,15 @@ defineProps<{
   display: inline-flex;
   align-items: baseline;
   gap: var(--app-space-sm);
-  font-size: var(--app-size-sm);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
 }
 
 .case-group__count {
-  font-family: var(--app-font-mono);
-  font-size: var(--app-size-xs);
+  font-size: var(--app-size-md);
   font-style: normal;
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
 }
 </style>

@@ -4,6 +4,8 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 
+from backend.shared.users import is_superuser
+
 from . import api as case_api
 from .api_projects import ConflictError
 from .models import CaseProject
@@ -17,6 +19,10 @@ def _user_id(request) -> str:
     if user and getattr(user, "id", None) is not None:
         return str(user.id)
     return ""
+
+
+def _include_all(request) -> bool:
+    return is_superuser(_user_id(request))
 
 
 def _raise_or_conflict(exc: Exception) -> Response:
@@ -40,7 +46,9 @@ class CaseProjectViewSet(viewsets.ViewSet):
     queryset = CaseProject.objects.none()
 
     def list(self, request):
-        return Response(case_api.list_projects(user_id=_user_id(request)))
+        return Response(
+            case_api.list_projects(user_id=_user_id(request), include_all=_include_all(request))
+        )
 
     def create(self, request):
         body = request.data or {}
@@ -68,6 +76,7 @@ class CaseProjectViewSet(viewsets.ViewSet):
             data = case_api.update_project(
                 project_id=int(pk),
                 user_id=_user_id(request),
+                include_all=_include_all(request),
                 name=body.get("name"),
                 description=body.get("description"),
                 library_kind=body.get("library_kind"),
@@ -78,7 +87,9 @@ class CaseProjectViewSet(viewsets.ViewSet):
 
     def destroy(self, request, pk=None):
         try:
-            case_api.delete_project(project_id=int(pk), user_id=_user_id(request))
+            case_api.delete_project(
+                project_id=int(pk), user_id=_user_id(request), include_all=_include_all(request)
+            )
         except Exception as exc:
             return _raise_or_conflict(exc)
         return Response({"id": int(pk)})
@@ -91,6 +102,7 @@ class CaseProjectViewSet(viewsets.ViewSet):
             data = case_api.create_row(
                 project_id=int(pk),
                 user_id=_user_id(request),
+                include_all=_include_all(request),
                 title=body.get("title", ""),
                 priority=body.get("priority", "P1"),
                 system=body.get("system", "ANDROID"),
@@ -115,6 +127,7 @@ class CaseProjectViewSet(viewsets.ViewSet):
                 project_id=int(pk),
                 case_id=case_id,
                 user_id=_user_id(request),
+                include_all=_include_all(request),
                 **(request.data or {}),
             )
         except Exception as exc:
@@ -128,7 +141,12 @@ class CaseProjectViewSet(viewsets.ViewSet):
     @action(detail=True, methods=["delete"], url_path=r"rows/(?P<case_id>[^/.]+)")
     def remove_row(self, request, pk=None, case_id=None):
         try:
-            case_api.delete_row(project_id=int(pk), case_id=case_id, user_id=_user_id(request))
+            case_api.delete_row(
+                project_id=int(pk),
+                case_id=case_id,
+                user_id=_user_id(request),
+                include_all=_include_all(request),
+            )
         except Exception as exc:
             return _raise_or_conflict(exc)
         return Response({"id": case_id})
@@ -146,6 +164,7 @@ class CaseProjectViewSet(viewsets.ViewSet):
             data = case_api.import_yaml_text(
                 project_id=int(pk),
                 user_id=_user_id(request),
+                include_all=_include_all(request),
                 text=text,
             )
         except Exception as exc:
@@ -168,4 +187,8 @@ class CaseProjectViewSet(viewsets.ViewSet):
     @extend_schema(responses=OpenApiTypes.ANY)
     @action(detail=False, methods=["get"], url_path="automation")
     def automation(self, request):
-        return Response(case_api.list_automation_projects(user_id=_user_id(request)))
+        return Response(
+            case_api.list_automation_projects(
+                user_id=_user_id(request), include_all=_include_all(request)
+            )
+        )

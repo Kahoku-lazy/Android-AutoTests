@@ -42,6 +42,7 @@ describe("[P0] useProjects", () => {
             description: "",
             library_kind: "automation",
             created_by: "1",
+            created_by_name: "admin",
             created_at: "2026-09-09T12:00:00",
             updated_at: "2026-09-09T12:00:00",
             case_count: 3,

@@ -584,6 +584,19 @@ def detach_reports(pairs: list[tuple[str, str]] | None = None) -> int:
     return rows.update(report_id="")
 
 
+def report_locator_triples() -> list[tuple[str, str, str]]:
+    rows = (
+        AIAssistantMessage.objects.exclude(report_id="")
+        .values_list("thread__assistant_id", "thread__thread_id", "report_id")
+        .distinct()
+    )
+    return [
+        (str(assistant_id or ""), str(thread_id or ""), str(report_id or ""))
+        for assistant_id, thread_id, report_id in rows
+        if assistant_id and thread_id and report_id
+    ]
+
+
 def locate_report_messages(
     pairs: list[tuple[str, str]],
 ) -> dict[tuple[str, str], list[tuple[str, str, str]]]:

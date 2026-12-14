@@ -84,8 +84,8 @@ function onKeydown(event, index) {
   align-items: center;
   gap: var(--app-space-6);
   padding: var(--px-5) var(--app-space-14);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
   background: var(--app-bg-card);
   border: var(--size-stroke-hairline) solid var(--app-border-light);
@@ -104,9 +104,8 @@ function onKeydown(event, index) {
   border-color: var(--ink);
 }
 .filter-tab-count {
-  font-family: var(--app-font-card-number);
-  font-size: var(--app-size-xs);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-flat);
   color: var(--app-text-primary);
 }

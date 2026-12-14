@@ -115,3 +115,126 @@ def test_patch_rejects_unsupported_parameter(call):
     assert response.status_code == 400
     assert "top_k" in str(response.data)
     assert AIModelConfig.objects.get(pk=pk).parameters == {"temperature": 0.2}
+
+
+def _chat_config(call, **overrides):
+    payload = {
+        "provider": "deepseek",
+        "model_kind": "chat",
+        "api_key_env": "DEEPSEEK_API_KEY",
+        "base_url": "https://api.deepseek.com",
+        "model_name": "deepseek-flash",
+    }
+    payload.update(overrides)
+    created = call("post", payload)
+    assert created.status_code == 201
+    return created.data["id"]
+
+
+def test_patch_provider_alone_must_match_existing_key(call):
+    pk = _chat_config(call)
+
+    response = call("patch", {"provider": "dashscope"}, pk=pk)
+
+    assert response.status_code == 400
+    assert AIModelConfig.objects.get(pk=pk).provider == "deepseek"
+
+
+def test_patch_key_alone_must_match_existing_provider(call):
+    pk = _chat_config(call)
+
+    response = call("patch", {"api_key_env": "OPENAI_API_KEY"}, pk=pk)
+
+    assert response.status_code == 400
+    assert AIModelConfig.objects.get(pk=pk).api_key_env == "DEEPSEEK_API_KEY"
+
+
+def test_patch_kind_switch_to_chat_without_base_url_is_rejected(call):
+    created = call(
+        "post",
+        {
+            "provider": "dashscope",
+            "model_kind": "embedding",
+            "api_key_env": "DASHSCOPE_API_KEY",
+            "model_name": "text-embedding-v4",
+            "dimensions": 1024,
+        },
+    )
+    assert created.status_code == 201
+    pk = created.data["id"]
+
+    response = call("patch", {"model_kind": "chat"}, pk=pk)
+
+    assert response.status_code == 400
+    assert "API 地址" in str(response.data)
+    assert AIModelConfig.objects.get(pk=pk).model_kind == "embedding"
+
+
+def test_patch_kind_switch_to_chat_with_base_url_is_accepted(call):
+    created = call(
+        "post",
+        {
+            "provider": "dashscope",
+            "model_kind": "embedding",
+            "api_key_env": "DASHSCOPE_API_KEY",
+            "model_name": "text-embedding-v4",
+            "dimensions": 1024,
+        },
+    )
+    pk = created.data["id"]
+
+    response = call(
+        "patch",
+        {"model_kind": "chat", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1"},
+        pk=pk,
+    )
+
+    assert response.status_code == 200
+    assert AIModelConfig.objects.get(pk=pk).model_kind == "chat"
+
+
+def test_patch_embedding_dimensions_null_is_rejected(call):
+    created = call(
+        "post",
+        {
+            "provider": "dashscope",
+            "model_kind": "embedding",
+            "api_key_env": "DASHSCOPE_API_KEY",
+            "model_name": "text-embedding-v4",
+            "dimensions": 1024,
+        },
+    )
+    pk = created.data["id"]
+
+    response = call("patch", {"dimensions": None}, pk=pk)
+
+    assert response.status_code == 400
+    assert AIModelConfig.objects.get(pk=pk).dimensions == 1024
+
+
+def _discover(data):
+    from backend.apps.model_config.views import ModelConfigDiscoverView
+
+    admin = get_user_model().objects.get(username="model-config-admin")
+    factory = APIRequestFactory()
+    request = factory.post("/api/model-configs/discover/", data, format="json")
+    request.user_id = str(admin.id)
+    force_authenticate(request, user=admin)
+    return ModelConfigDiscoverView.as_view()(request)
+
+
+def test_discover_missing_provider_is_400(call):
+    _chat_config(call)
+
+    response = _discover({"api_key_env": "DEEPSEEK_API_KEY"})
+
+    assert response.status_code == 400
+    assert AIModelConfig.objects.count() == 1
+
+
+def test_discover_missing_key_env_is_400(call):
+    _chat_config(call)
+
+    response = _discover({"provider": "deepseek"})
+
+    assert response.status_code == 400

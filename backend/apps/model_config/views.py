@@ -18,7 +18,7 @@ from backend.shared.users import is_operator
 
 from . import api
 from .models import AIModelConfig
-from .serializers import ModelConfigSerializer
+from .serializers import ModelConfigSerializer, ModelDiscoverSerializer
 
 PROBE_TIMEOUT_SECONDS = 20
 
@@ -105,11 +105,11 @@ class ModelConfigViewSet(viewsets.ModelViewSet):
 
 
 class ModelConfigDiscoverView(APIView):
-    @extend_schema(request=ModelConfigSerializer, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=ModelDiscoverSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request):
         if not is_operator(_user_id(request)):
             raise PermissionDenied("Forbidden")
-        serializer = ModelConfigSerializer(data=request.data, partial=True)
+        serializer = ModelDiscoverSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         try:

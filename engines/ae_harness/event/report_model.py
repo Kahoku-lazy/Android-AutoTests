@@ -17,6 +17,8 @@ __all__ = [
     "SCHEMA",
     "build_aligned_report",
     "build_run_report",
+    "resolve_step_of",
+    "resolve_verdict",
     "write_report",
     "write_run_document",
 ]
@@ -189,12 +191,16 @@ def _phases(rows: list[tuple[str, str, str, str, dict]]) -> list[dict]:
 def _close_phase(phase: dict) -> dict:
     blocks = phase["blocks"]
     calls = sum(1 for block in blocks for item in block["items"] if item["kind"] == "tool")
-    return {
+    closed = {
         "name": phase["name"],
         "count": calls,
         "roles": len({block["agent"] for block in blocks if block["agent"]}),
         "blocks": blocks,
     }
+    for key in ("attempt", "passed", "state"):
+        if key in phase:
+            closed[key] = phase[key]
+    return closed
 
 
 def _run_step(step: StepRecord, media_dir: Path) -> dict:
@@ -203,7 +209,7 @@ def _run_step(step: StepRecord, media_dir: Path) -> dict:
         saved = _save_image(media_dir, step.index, payload)
         if saved:
             images.append({"key": saved[0], "media_type": saved[1]})
-    return {
+    row = {
         "index": step.index,
         "tool": str(step.tool or ""),
         "phase": str(step.phase or ""),
@@ -216,6 +222,10 @@ def _run_step(step: StepRecord, media_dir: Path) -> dict:
         "span_ms": round(float(step.span_ms or 0.0), 1),
         "round": _int(step.round_index),
     }
+    if step.sop_step:
+        row["sop_step"] = str(step.sop_step)
+        row["sop_attempt"] = _int(step.sop_attempt)
+    return row
 
 
 def _run_phases(rows: list[StepRecord]) -> list[dict]:
@@ -245,7 +255,7 @@ def _run_summary(record: RunRecord) -> dict:
     }
 
 
-def build_run_report(record: RunRecord, *, media_dir: Path) -> dict:
+def build_run_report(record: RunRecord, *, media_dir: Path, verdict: dict | None = None) -> dict:
     failed = _int(record.summary.get("failed"))
     steps = [_run_step(step, media_dir) for step in record.steps]
     spans = [
@@ -262,13 +272,19 @@ def build_run_report(record: RunRecord, *, media_dir: Path) -> dict:
     ]
     phases = _run_phases(record.steps)
     annotate(phases, steps, spans)
+    if verdict is None:
+        ok = failed == 0
+        text = "通过" if ok else f"失败 {failed} 次"
+    else:
+        ok = bool(verdict.get("ok"))
+        text = str(verdict.get("verdict") or ("通过" if ok else "失败")).strip()
     return {
         "schema": SCHEMA,
         "meta": {
             "task": str(record.task or ""),
             "title": "",
-            "verdict": "通过" if failed == 0 else f"失败 {failed} 次",
-            "ok": failed == 0,
+            "verdict": text,
+            "ok": ok,
             "cost_s": round(float(record.cost_s or 0.0), 2),
             "generated_at": datetime.now().isoformat(timespec="seconds"),
             "source": "run",
@@ -284,15 +300,105 @@ def build_run_report(record: RunRecord, *, media_dir: Path) -> dict:
     }
 
 
-def _step_of(document: dict) -> dict[str, tuple[str, str]]:
-    rows: dict[str, tuple[str, str]] = {}
+def _step_check(step: dict) -> dict:
+    attempts = _int(step.get("attempts"))
+    passed = bool(step.get("passed"))
+    if attempts <= 0:
+        state = "unrun"
+    elif passed:
+        state = "passed"
+    else:
+        state = "failed"
+    return {
+        "subject": str(step.get("subject") or "").strip() or _step_goal(step),
+        "description": str(step.get("description") or "").strip(),
+        "passed": passed,
+        "attempts": attempts,
+        "message": str(step.get("message") or "").strip(),
+        "state": state,
+    }
+
+
+def _declared_steps(document: dict) -> list[tuple[int, str, dict]]:
+    rows: list[tuple[int, str, dict]] = []
     for position, step in enumerate(document.get("steps") or [], start=1):
         if not isinstance(step, dict):
             continue
         label = _step_goal(step) or f"第 {position} 步"
-        for reply_id in step.get("reply_ids") or []:
-            rows[str(reply_id)] = (f"step:{position}", label)
+        rows.append((position, label, _step_check(step)))
     return rows
+
+
+def _step_index_of(document: dict) -> dict[str, int]:
+    rows: dict[str, int] = {}
+    for position, step in enumerate(document.get("steps") or [], start=1):
+        if not isinstance(step, dict):
+            continue
+        subject = str(step.get("subject") or "").strip()
+        if subject and subject not in rows:
+            rows[subject] = position
+    return rows
+
+
+def resolve_step_of(document: dict) -> dict[str, tuple[int, int, str]]:
+    labels = {position: label for position, label, _ in _declared_steps(document)}
+    index = _step_index_of(document)
+    if not index:
+        return {}
+    bound: dict[str, tuple[int, int, str]] = {}
+    current = (0, 0)
+    for event in document.get("events") or []:
+        if not isinstance(event, dict):
+            continue
+        if event.get("type") == "CUSTOM" and str(event.get("name") or "") == "SOP_STEP_STARTED":
+            value = event.get("value") if isinstance(event.get("value"), dict) else {}
+            slot = index.get(str(value.get("step") or ""))
+            if slot:
+                current = (slot, _int(value.get("attempt")) or 1)
+            continue
+        reply_id = str(event.get("reply_id") or "")
+        if reply_id and current[0] and reply_id not in bound:
+            bound[reply_id] = (
+                current[0],
+                current[1],
+                labels.get(current[0], f"第 {current[0]} 步"),
+            )
+    if not bound:
+        for position, step in enumerate(document.get("steps") or [], start=1):
+            if not isinstance(step, dict):
+                continue
+            attempt = _int(step.get("attempts")) or 1
+            label = labels.get(position, f"第 {position} 步")
+            for reply_id in step.get("reply_ids") or []:
+                bound.setdefault(str(reply_id), (position, attempt, label))
+    return bound
+
+
+def _verdict_of_checks(checks: list[dict]) -> dict:
+    failed = [item for item in checks if item["state"] == "failed"]
+    unrun = [item for item in checks if item["state"] == "unrun"]
+    if not failed:
+        verdict = "通过"
+        if unrun:
+            verdict = f"通过（{len(unrun)} 步未执行）"
+        return {"ok": True, "verdict": verdict, "source": "steps"}
+    names = "、".join(item["subject"] for item in failed)
+    return {"ok": False, "verdict": f"未通过 {len(failed)} 步：{names}", "source": "steps"}
+
+
+def resolve_verdict(document: dict, injected: dict | None = None) -> dict | None:
+    run = document.get("run") if isinstance(document.get("run"), dict) else {}
+    aborted = str(run.get("运行中断") or "").strip()
+    if aborted:
+        return {"ok": False, "verdict": f"运行中断：{aborted}", "source": "abort"}
+    checks = [item for _, _, item in _declared_steps(document)]
+    if checks:
+        return _verdict_of_checks(checks)
+    if injected:
+        ok = bool(injected.get("ok"))
+        text = str(injected.get("verdict") or ("通过" if ok else "失败")).strip()
+        return {"ok": ok, "verdict": text, "source": str(injected.get("source") or "injected")}
+    return None
 
 
 def _aligned_replies(document: dict) -> list[dict]:
@@ -303,7 +409,9 @@ def _aligned_replies(document: dict) -> list[dict]:
     return rows
 
 
-def _aligned_steps(replies: list[dict]) -> tuple[list[dict], dict[str, int]]:
+def _aligned_steps(
+    replies: list[dict], step_of: dict[str, tuple[int, int, str]]
+) -> tuple[list[dict], dict[str, int]]:
     results: dict[str, dict] = {}
     for reply in replies:
         for block in (reply.get("msg") or {}).get("content") or []:
@@ -313,36 +421,70 @@ def _aligned_steps(replies: list[dict]) -> tuple[list[dict], dict[str, int]]:
     call_of: dict[str, int] = {}
     for reply in replies:
         agent = str(reply.get("agent") or "")
+        slot = step_of.get(str(reply.get("reply_id") or ""))
         for block in (reply.get("msg") or {}).get("content") or []:
             if block.get("type") != "tool_call":
                 continue
             call_id = str(block.get("id") or "")
             result = results.get(call_id) or {}
             index = len(steps) + 1
-            steps.append(
-                {
-                    "index": index,
-                    "tool": str(block.get("name") or "tool"),
-                    "phase": "",
-                    "role": "",
-                    "agent": agent,
-                    "state": _state(result),
-                    "input": _shrink(_as_text(block.get("input")), _OUTPUT_LIMIT),
-                    "output": _shrink(_result_text(result), _OUTPUT_LIMIT),
-                    "note": "",
-                    "images": _result_images(result),
-                    "span_ms": 0.0,
-                    "round": 0,
-                }
-            )
+            row = {
+                "index": index,
+                "tool": str(block.get("name") or "tool"),
+                "phase": "",
+                "role": "",
+                "agent": agent,
+                "state": _state(result),
+                "input": _shrink(_as_text(block.get("input")), _OUTPUT_LIMIT),
+                "output": _shrink(_result_text(result), _OUTPUT_LIMIT),
+                "note": "",
+                "images": _result_images(result),
+                "span_ms": 0.0,
+                "round": 0,
+            }
+            if slot:
+                row["sop_step"] = slot[2]
+                row["sop_attempt"] = slot[1]
+            steps.append(row)
             if call_id:
                 call_of[call_id] = index
     return steps, call_of
 
 
-def _aligned_phases(
+def _blocks(rows: list[tuple[int, str, str, dict]]) -> list[dict]:
+    blocks: list[dict] = []
+    for attempt, role, agent, item in rows:
+        if not blocks or (
+            blocks[-1]["role"],
+            blocks[-1]["agent"],
+            blocks[-1].get("attempt"),
+        ) != (role, agent, attempt or None):
+            block: dict = {
+                "role": role,
+                "label": _role_text(role, agent) if (role or agent) else "",
+                "agent": agent,
+                "items": [],
+            }
+            if attempt:
+                block["attempt"] = attempt
+            blocks.append(block)
+        blocks[-1]["items"].append(item)
+    return blocks
+
+
+def _item_of(block: dict, text: str) -> dict:
+    kind = block.get("type")
+    if kind == "thinking":
+        return {"kind": "thinking", "text": _shrink(block.get("thinking"), 2000)}
+    if kind == "text":
+        return {"kind": "text", "text": _shrink(text, 4000)}
+    if kind == "hint":
+        return {"kind": "hint", "text": _shrink(_hint_text(block), 600)}
+    return {"kind": "misc", "type": str(kind or ""), "raw": _shrink(_as_text(block), 2000)}
+
+
+def _aligned_rounds(
     replies: list[dict],
-    step_of: dict[str, tuple[str, str]],
     call_of: dict[str, int],
     role_of: dict[str, str],
 ) -> list[dict]:
@@ -351,7 +493,6 @@ def _aligned_phases(
     for reply in replies:
         agent = str(reply.get("agent") or "")
         role = str(role_of.get(agent) or "")
-        reply_id = str(reply.get("reply_id") or "")
         for block in (reply.get("msg") or {}).get("content") or []:
             kind = block.get("type")
             if kind == "tool_result":
@@ -370,35 +511,73 @@ def _aligned_phases(
                     )
                 )
                 continue
-            if reply_id in step_of:
-                key, label = step_of[reply_id]
-                if kind == "text":
-                    text = _GOAL_LINE.sub("", str(block.get("text") or ""), count=1).strip()
-                    if not text:
-                        continue
-                else:
-                    text = ""
-            elif kind == "text":
+            text = ""
+            if kind == "text":
                 phase, remainder = _phase_of(str(block.get("text") or ""))
                 if phase:
                     key = label = phase
                 text = remainder
+            collected.append(
+                (key or _UNGROUPED, label or _UNGROUPED, role, agent, _item_of(block, text))
+            )
+    return _phases(collected)
+
+
+def _aligned_phases(
+    replies: list[dict],
+    step_of: dict[str, tuple[int, int, str]],
+    call_of: dict[str, int],
+    role_of: dict[str, str],
+    steps: list[tuple[int, str, dict]],
+) -> list[dict]:
+    if not steps:
+        return _aligned_rounds(replies, call_of, role_of)
+    grouped: dict[int, list[tuple[int, str, str, dict]]] = {}
+    unbound: list[tuple[int, str, str, dict]] = []
+    key = 0
+    attempt = 0
+    for reply in replies:
+        agent = str(reply.get("agent") or "")
+        role = str(role_of.get(agent) or "")
+        slot = step_of.get(str(reply.get("reply_id") or ""))
+        if slot:
+            key, attempt = slot[0], slot[1]
+        for block in (reply.get("msg") or {}).get("content") or []:
+            kind = block.get("type")
+            if kind == "tool_result":
+                continue
+            if kind == "tool_call":
+                call_index = call_of.get(str(block.get("id") or ""), 0)
+                if not call_index:
+                    continue
+                item = {"kind": "tool", "step": call_index}
             else:
                 text = ""
-            if kind == "thinking":
-                item = {"kind": "thinking", "text": _shrink(block.get("thinking"), 2000)}
-            elif kind == "text":
-                item = {"kind": "text", "text": _shrink(text, 4000)}
-            elif kind == "hint":
-                item = {"kind": "hint", "text": _shrink(_hint_text(block), 600)}
+                if kind == "text":
+                    text = _GOAL_LINE.sub("", str(block.get("text") or ""), count=1).strip()
+                    if not text:
+                        continue
+                item = _item_of(block, text)
+            if key:
+                grouped.setdefault(key, []).append((attempt, role, agent, item))
             else:
-                item = {
-                    "kind": "misc",
-                    "type": str(kind or ""),
-                    "raw": _shrink(_as_text(block), 2000),
+                unbound.append((attempt, role, agent, item))
+    phases: list[dict] = []
+    for position, label, check in steps:
+        phases.append(
+            _close_phase(
+                {
+                    "name": label,
+                    "blocks": _blocks(grouped.get(position, [])),
+                    "attempt": check["attempts"],
+                    "passed": check["passed"],
+                    "state": check["state"],
                 }
-            collected.append((key or _UNGROUPED, label or _UNGROUPED, role, agent, item))
-    return _phases(collected)
+            )
+        )
+    if unbound:
+        phases.append(_close_phase({"name": _UNGROUPED, "blocks": _blocks(unbound)}))
+    return phases
 
 
 def _phase_of(text: str) -> tuple[str, str]:
@@ -528,18 +707,15 @@ def _aligned_meta(document: dict, run: dict, replies: list[dict]) -> dict:
         for block in (reply.get("msg") or {}).get("content") or []:
             if block.get("type") == "tool_result" and not _result_ok(_state(block)):
                 failed += 1
-    aborted = str(run.get("运行中断") or "").strip()
-    if aborted:
-        verdict = f"运行中断：{aborted}"
-        ok = False
-    else:
-        verdict = "通过" if failed == 0 else f"失败 {failed} 次"
-        ok = failed == 0
+    resolved = resolve_verdict(document) or {
+        "ok": failed == 0,
+        "verdict": "通过" if failed == 0 else f"失败 {failed} 次",
+    }
     return {
         "task": str(inputs.get("user_message") or run.get("thread_id") or ""),
         "title": str(run.get("report_title") or ""),
-        "verdict": verdict,
-        "ok": ok,
+        "verdict": str(resolved["verdict"]),
+        "ok": bool(resolved["ok"]),
         "cost_s": round(float(summary.get("cost_s") or 0.0), 2),
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "source": "aligned",
@@ -564,15 +740,17 @@ def build_aligned_report(document: dict, *, media_dir: Path) -> dict:
         for reply in replies
         if reply.get("agent")
     }
-    steps, call_of = _aligned_steps(replies)
+    declared = _declared_steps(document)
+    step_of = resolve_step_of(document)
+    steps, call_of = _aligned_steps(replies, step_of)
     spans = _aligned_spans(document, call_of)
-    phases = _aligned_phases(replies, _step_of(document), call_of, role_of)
+    phases = _aligned_phases(replies, step_of, call_of, role_of, declared)
     annotate(phases, steps, spans)
     return {
         "schema": SCHEMA,
         "meta": _aligned_meta(document, run, replies),
         "summary": _aligned_summary(document, replies, steps),
-        "checks": [_check(item) for item in document.get("steps") or [] if isinstance(item, dict)],
+        "checks": [check for _, _, check in declared],
         "media": {"dir": media_dir.name},
         "phases": phases,
         "steps": steps,
@@ -588,10 +766,14 @@ def build_aligned_report(document: dict, *, media_dir: Path) -> dict:
     }
 
 
-def write_run_document(record: RunRecord, html_path: Path | None = None) -> Path:
+def write_run_document(
+    record: RunRecord, html_path: Path | None = None, verdict: dict | None = None
+) -> Path:
     base = Path(html_path) if html_path is not None else record.html_path
     target = base.with_suffix(".report.json")
-    return write_report(build_run_report(record, media_dir=base.with_suffix(".media")), target)
+    return write_report(
+        build_run_report(record, media_dir=base.with_suffix(".media"), verdict=verdict), target
+    )
 
 
 def write_report(document: dict, path: Path) -> Path:

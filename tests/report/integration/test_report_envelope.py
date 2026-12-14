@@ -66,6 +66,10 @@ def test_list_returns_standard_envelope_with_report_payload(auth_client):
     assert data["summary"] == {"total_reports": 2, "sop_reports": 1, "agent_reports": 1}
     assert data["total"] == 2
     assert {item["source"] for item in data["items"]} == {"sop", "agent"}
+    sop_row = next(item for item in data["items"] if item["source"] == "sop")
+    agent_row = next(item for item in data["items"] if item["source"] == "agent")
+    assert sop_row["verdict"] == "pass"
+    assert "verdict" not in agent_row
     assert "trend" not in data
     assert "runs" not in data
 
@@ -155,3 +159,24 @@ def test_report_rows_carry_view_kind(auth_client):
     assert document_row["view_kind"] == "document"
     assert legacy_row["view_kind"] == "legacy_html"
     assert agent_row["view_kind"] == "legacy_html"
+
+
+def test_sop_row_verdict_follows_task_status(auth_client):
+    for index, status in enumerate((TaskStatus.COMPLETED, TaskStatus.FAILED), start=1):
+        Task.objects.create(
+            title=f"SOP 任务 {index}",
+            task_kind=TaskKind.ASSISTANT_SOP,
+            status=status,
+            result=json.dumps(
+                {
+                    "status": "success" if status == TaskStatus.COMPLETED else "fail",
+                    "report_run": f"20261120_10{index}000",
+                    "report_name": f"20261120_10{index}000_sop_bound.report.json",
+                }
+            ),
+        )
+
+    response = auth_client.get("/api/reports/")
+
+    items = json.loads(response.content)["data"]["items"]
+    assert {item["verdict"] for item in items} == {"pass", "fail"}

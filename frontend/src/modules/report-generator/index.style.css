@@ -62,6 +62,23 @@
   font-weight: var(--app-font-weight-regular);
 }
 
+.report-verdict {
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
+}
+
+.report-verdict.is-pass {
+  color: var(--c-device);
+}
+
+.report-verdict.is-fail {
+  color: var(--c-runner);
+}
+
+.report-verdict.is-empty {
+  color: var(--app-text-secondary);
+}
+
 .report-source.is-sop {
   border-color: var(--c-ai);
 }

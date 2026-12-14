@@ -28,6 +28,11 @@ export function reportMoment(row: ReportRow): string {
   return row.source === "sop" ? row.finished_at || row.started_at : row.created_at
 }
 
+export function verdictLabel(row: ReportRow): string {
+  if (row.source !== "sop" || !row.verdict) return ""
+  return row.verdict === "pass" ? "PASS" : "FAIL"
+}
+
 export function formatReportTime(iso: string): string {
   if (!iso) return "—"
   return formatMonthDayTime(iso) ?? iso

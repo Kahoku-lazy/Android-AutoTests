@@ -256,3 +256,201 @@ describe("[P0] report viewer", () => {
     expect(dialog.text()).toContain("点登录按钮")
   })
 })
+
+const SOP_META = {
+  ...META,
+  meta: { ...META.meta, ok: false, verdict: "未通过 1 步：保存命名快照" },
+  summary: { ...META.summary, failed: 0 },
+  checks: [
+    {
+      subject: "启动应用",
+      description: "进入详情页",
+      passed: true,
+      attempts: 1,
+      message: "",
+      state: "passed",
+    },
+    {
+      subject: "保存命名快照",
+      description: "快照存在列表里",
+      passed: false,
+      attempts: 3,
+      message: "没有交接，什么也没保存",
+      state: "failed",
+    },
+    {
+      subject: "删除快照",
+      description: "列表里不再出现",
+      passed: false,
+      attempts: 0,
+      message: "",
+      state: "unrun",
+    },
+  ],
+}
+
+const SOP_REPORT = {
+  phases: [
+    { name: "启动应用", count: 2, roles: 2, attempt: 1, passed: true, state: "passed", blocks: [] },
+    {
+      name: "保存命名快照",
+      count: 3,
+      roles: 2,
+      attempt: 3,
+      passed: false,
+      state: "failed",
+      blocks: [],
+    },
+    { name: "删除快照", count: 0, roles: 0, attempt: 0, passed: false, state: "unrun", blocks: [] },
+  ],
+  steps: [],
+}
+
+const RETRY_REPORT = {
+  phases: [
+    {
+      name: "保存命名快照",
+      count: 2,
+      roles: 2,
+      attempt: 2,
+      passed: true,
+      state: "passed",
+      blocks: [
+        {
+          role: "executor",
+          label: "执行者",
+          agent: "exec",
+          attempt: 1,
+          items: [{ kind: "text", text: "第 1 次开工" }],
+        },
+        {
+          role: "verifier",
+          label: "验收者",
+          agent: "verif",
+          attempt: 1,
+          items: [{ kind: "text", text: "第 1 次驳回" }],
+        },
+        {
+          role: "executor",
+          label: "执行者",
+          agent: "exec",
+          attempt: 2,
+          items: [{ kind: "text", text: "第 2 次开工" }],
+        },
+        {
+          role: "verifier",
+          label: "验收者",
+          agent: "verif",
+          attempt: 2,
+          items: [{ kind: "text", text: "第 2 次通过" }],
+        },
+      ],
+    },
+  ],
+  steps: [],
+}
+
+describe("[P0] report step verdict and attempts", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it("shows attempt count and verdict on phase heads", async () => {
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(SOP_REPORT, SOP_META) as never)
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    const metas = wrapper.findAll(".rv-phase__meta").map((node) => node.text())
+    expect(metas[0]).toContain("通过")
+    expect(metas[0]).not.toContain("第 1 次")
+    expect(metas[1]).toContain("第 3 次尝试未通过")
+    expect(metas[2]).toContain("未执行")
+  })
+
+  it("shows the reject message when the failed phase expands", async () => {
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(SOP_REPORT, SOP_META) as never)
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    const heads = wrapper.findAll(".rv-phase__head")
+    await heads[1].trigger("click")
+    expect(wrapper.findAll(".rv-phase__body")[0].text()).toContain("没有交接，什么也没保存")
+  })
+
+  it("counts failed steps instead of tool failures", async () => {
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(SOP_REPORT, SOP_META) as never)
+    const wrapper = await mountViewer()
+
+    const failedCard = wrapper
+      .findAll(".kpi-row .kpi-card")
+      .find((card) => card.text().includes("失败"))
+    expect(failedCard?.text()).toContain("1")
+  })
+
+  it("falls back to tool failures when steps carry no verdict", async () => {
+    const meta = { ...META, summary: { ...META.summary, failed: 2 } }
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(REPORT, meta) as never)
+    const wrapper = await mountViewer()
+
+    const failedCard = wrapper
+      .findAll(".kpi-row .kpi-card")
+      .find((card) => card.text().includes("失败"))
+    expect(failedCard?.text()).toContain("2")
+  })
+
+  it("renders check verdicts and attempts on the overview panel", async () => {
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(SOP_REPORT, SOP_META) as never)
+    const wrapper = await mountViewer()
+
+    const overview = wrapper.find("#rv-panel-overview").text()
+    expect(overview).toContain("第 3 次尝试未通过")
+    expect(overview).toContain("未执行")
+    expect(overview).toContain("驳回：没有交接，什么也没保存")
+  })
+
+  it("colors passed checks green and failed checks red", async () => {
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(SOP_REPORT, SOP_META) as never)
+    const wrapper = await mountViewer()
+
+    const states = wrapper.findAll("#rv-panel-overview .rv-check__state")
+    expect(states.map((node) => node.text())).toEqual(["· 通过", "· 第 3 次尝试未通过", "· 未执行"])
+    expect(states[0].classes()).toContain("is-passed")
+    expect(states[1].classes()).toContain("is-failed")
+    expect(states[2].classes()).toContain("is-unrun")
+  })
+
+  it("splits a retried step into per-attempt blocks", async () => {
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(RETRY_REPORT, SOP_META) as never)
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    await wrapper.find(".rv-phase__head").trigger("click")
+    expect(wrapper.findAll(".rv-attempt__head").map((node) => node.text())).toEqual([
+      "第 1 次",
+      "第 2 次",
+    ])
+    expect(wrapper.findAll(".rv-role")).toHaveLength(4)
+  })
+
+  it("hides attempt heads when the step was never retried", async () => {
+    const single = {
+      phases: [
+        {
+          ...RETRY_REPORT.phases[0],
+          attempt: 1,
+          blocks: RETRY_REPORT.phases[0].blocks
+            .slice(0, 2)
+            .map((block) => ({ ...block, attempt: 1 })),
+        },
+      ],
+      steps: [],
+    }
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(single, SOP_META) as never)
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    await wrapper.find(".rv-phase__head").trigger("click")
+    expect(wrapper.findAll(".rv-attempt__head")).toHaveLength(0)
+    expect(wrapper.findAll(".rv-role")).toHaveLength(2)
+  })
+})

@@ -6,8 +6,17 @@ from engines.ae_harness.workflow.team import TeamResult, TeamRole, run_team
 from engines.backend_bridge.reports import REPORT_ROOT
 from engines.backend_bridge.workflow.bound_roles import RoleBinding, build_bound_agent
 from engines.backend_bridge.workflow.cancel import cancel_controls
+from engines.backend_bridge.workflow.team_breakdown import run_team_breakdown
 
 __all__ = ["run_bound_team"]
+
+
+def _team_verdict(text: str) -> dict:
+    result = run_team_breakdown(text)
+    passed = bool(result.get("passed"))
+    reason = str(result.get("reason") or "").strip()
+    verdict = "通过" if passed else (f"未通过：{reason}" if reason else "未通过")
+    return {"ok": passed, "verdict": verdict, "source": "team"}
 
 
 async def run_bound_team(
@@ -35,4 +44,5 @@ async def run_bound_team(
         log_dir=report_root if report_root is not None else REPORT_ROOT,
         api_key_env=leader_bundle.api_key_env,
         observations=observer.records,
+        verdict_of=_team_verdict,
     )

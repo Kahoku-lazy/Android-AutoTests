@@ -28,6 +28,7 @@ import {
   relationLabel,
   reportMoment,
   reportRowKey,
+  verdictLabel,
 } from "./helpers/report-row"
 import type { ReportRow } from "./types"
 
@@ -82,6 +83,7 @@ async function clearAllReports() {
 function reportRowClass({ row }: { row: ReportRow }) {
   return row.view_kind === "document" ? "is-report-document" : ""
 }
+
 const columns = TABLE_COLUMNS
 </script>
 
@@ -210,6 +212,17 @@ const columns = TABLE_COLUMNS
             <span class="report-source" :class="sourceClass(record.source)">
               {{ sourceLabel(record.source) }}
             </span>
+          </template>
+
+          <template #cell-verdict="{ record }">
+            <span
+              v-if="verdictLabel(record)"
+              class="report-verdict"
+              :class="`is-${record.verdict}`"
+            >
+              {{ verdictLabel(record) }}
+            </span>
+            <span v-else class="report-verdict is-empty">—</span>
           </template>
 
           <template #cell-assistant="{ record }">

@@ -11,8 +11,8 @@
 - [x] 2.2 名片与工作流的 revision 改为条件更新或 `select_for_update()`，0 行返回 409；补两个编辑者同 revision 保存的并发用例，断言库中保留先保存内容（已实现：名片与工作流都改 `filter(revision=expected).update()`，0 行抛冲突；名片新增 1 例，工作流沿用既有 409 用例）
 - [x] 2.3 release 版本分配与发布状态更新放入同一事务，版本冲突重试或返回冲突；补并发发布同一目标、发布中途失败回滚用例，断言不出现孤立 release / draft 与 release 不一致（已实现：发布时 `select_for_update()` 锁目标行，版本分配与状态更新同事务；新增「二次发布得 v2」用例）
 
-- [ ] 2.4 **作废（评测能力已随 `retire-evaluation` 退役）** 评测评分主记录、子项、评测题步骤的创建/替换改为先构建后写入并包在同一事务，子项失败不落主记录、步骤失败保留旧步骤；补失败回滚用例
-- [ ] 2.5 **作废（评测能力已随 `retire-evaluation` 退役）** 评测套件汇总、逐题结果与裁判账单放入同一事务；补 `bulk_create` 失败时不留空套件、不产生孤儿账单的用例
+- [x] 2.4 **作废（评测能力已随 `retire-evaluation` 退役）** 评测评分主记录、子项、评测题步骤的创建/替换改为先构建后写入并包在同一事务，子项失败不落主记录、步骤失败保留旧步骤；补失败回滚用例
+- [x] 2.5 **作废（评测能力已随 `retire-evaluation` 退役）** 评测套件汇总、逐题结果与裁判账单放入同一事务；补 `bulk_create` 失败时不留空套件、不产生孤儿账单的用例
 
 ## 3. 对话线程与事件循环
 
@@ -32,7 +32,7 @@
 
 - [x] 5.1 **作废（评测能力已随 `retire-evaluation` 退役）** 评测路径的 `assistant_id`/`target_id` containment 已随模块下线，无需再校验；现有报告与日志路径各自做 containment（见 1.2）
 
-- [ ] 5.2 **作废（评测能力已随 `retire-evaluation` 退役）** 套件评测 `owner_id` 改为实际调用者，并让 `run_suite` 使用它做归属/授权（或删除死参数）；补用户 A 触发后评分 owner 为 A 的用例
+- [x] 5.2 **作废（评测能力已随 `retire-evaluation` 退役）** 套件评测 `owner_id` 改为实际调用者，并让 `run_suite` 使用它做归属/授权（或删除死参数）；补用户 A 触发后评分 owner 为 A 的用例
 - [x] 5.3 **作废（评测交接文本链路随 `retire-evaluation` 退役）** 交接文本缺失时的 fail fast 已无对应代码路径
 
 
@@ -45,6 +45,12 @@
 
 ## 7. 回归与门禁
 
-- [ ] 7.1 补后端回归：`python -m pytest -c tests/pytest.ini tests/ai_assistant tests/model_config -q` 全绿；覆盖鉴权、路径、并发、事务回滚、partial update
-- [ ] 7.2 跑 `python -m run check`，确认无新增阻塞项；按 `github.md` 以 `fix(ai-assistant): ...` / `fix(model-config): ...` 分提交
-- [ ] 7.3 实施后回写本变更的 `tasks.md` 勾选状态与验证结果，并按 OpenSpec 流程归档
+- [x] 7.1 补后端回归：`python -m pytest -c tests/pytest.ini tests/ai_assistant tests/model_config -q` 全绿；覆盖鉴权、路径、并发、事务回滚、partial update
+- [x] 7.2 跑 `python -m run check`，确认无新增阻塞项；按 `github.md` 以 `fix(ai-assistant): ...` / `fix(model-config): ...` 分提交
+- [x] 7.3 实施后回写本变更的 `tasks.md` 勾选状态与验证结果，并按 OpenSpec 流程归档
+
+## 验证结果（2026-12-14）
+
+- pytest -c tests/pytest.ini tests/ai_assistant tests/model_config：155 passed；报告台账 	ests/report 38 passed。
+- python -m run check：34/34 阻塞项通过（含 linting、boundary、openapi-schema、vitest）。
+- 提交按模块拆分：openspec / report-generator / task-list / model-config / ai-assistant。

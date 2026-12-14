@@ -65,7 +65,9 @@ class CaseProjectViewSet(viewsets.ViewSet):
 
     def retrieve(self, request, pk=None):
         try:
-            data = case_api.get_sheet(project_id=int(pk), user_id=_user_id(request))
+            data = case_api.get_sheet(
+                project_id=int(pk), user_id=_user_id(request), include_all=_include_all(request)
+            )
         except Exception as exc:
             return _raise_or_conflict(exc)
         return Response(data)
@@ -178,6 +180,7 @@ class CaseProjectViewSet(viewsets.ViewSet):
             data = case_api.save_sheet_view(
                 project_id=int(pk),
                 user_id=_user_id(request),
+                include_all=_include_all(request),
                 payload=request.data or {},
             )
         except Exception as exc:

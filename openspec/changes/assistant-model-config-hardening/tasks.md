@@ -21,9 +21,10 @@
 
 ## 4. 附件与头像
 
-- [ ] 4.1 附件缩略图与头像压缩在解码前设像素/字节上限，捕获 `DecompressionBombError`，缩略图/保存步骤纳入同一错误转换；补超大压缩图被拒绝且不 OOM 的用例
-- [ ] 4.2 附件认领改为条件更新按 affected rows 判断，id 先转 int 去重；补同一附件被两个发送请求并发认领只成功一个、非法 id 返回 400 的用例
-- [ ] 4.3 附件写盘后 DB 插入失败时删除已写文件；补插入失败后目录无孤儿文件的用例
+- [x] 4.1 附件缩略图与头像压缩在解码前设像素/字节上限，捕获 `DecompressionBombError`，缩略图/保存步骤纳入同一错误转换；补超大压缩图被拒绝且不 OOM 的用例（已实现：`MAX_IMAGE_PIXELS=40M`、`AVATAR_MAX_PIXELS=10M`，解码前按 `width*height` 拒绝，`DecompressionBombError` 并入「无法识别」；新增 2 例）
+- [x] 4.2 附件认领改为条件更新按 affected rows 判断，id 先转 int 去重；补同一附件被两个发送请求并发认领只成功一个、非法 id 返回 400 的用例（已实现：`claim_attachments` 去重 + `attach_to_message` 用 `filter(message__isnull=True).update()` 比对 affected rows，不足即拒绝；新增「已发送附件不能再认领」用例，非法 id 仍由视图 400）
+- [x] 4.3 附件写盘后 DB 插入失败时删除已写文件；补插入失败后目录无孤儿文件的用例（已实现：`save_attachment` 插入失败时 `unlink` 已写文件并原样抛出；新增「插入失败无孤儿文件」用例）
+
 
 ## 5. 评测路径与归属
 

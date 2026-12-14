@@ -1,8 +1,8 @@
 ## 1. 访问控制与报告读取
 
-- [ ] 1.1 把日志 ticket 签发接口改为登录态 + 线程/助手可见性校验，仅 ticket 消费接口保留匿名；补 `tests/ai_assistant/api` 的匿名签发 401/403、非作者签发拒绝用例，跑 `python -m pytest -c tests/pytest.ini tests/ai_assistant -q`
-- [ ] 1.2 报告读取改为以 `REPORT_ROOT` 为唯一 containment 基准，校验 `run`/`name` 不含分隔符与 `..`，并补作者/可见性检查；补路径穿越（`run=".."`、`name` 越界）与非作者读取用例，跑同一测试集
-- [ ] 1.3 ticket 表增加过期清理与未消费上限，明确单进程约束；补“过期不可用”“超上限拒绝签发”用例，跑 `tests/ai_assistant` 对应用例
+- [x] 1.1 把日志 ticket 签发接口改为登录态 + 线程/助手可见性校验，仅 ticket 消费接口保留匿名；补 `tests/ai_assistant/api` 的匿名签发 401/403、非作者签发拒绝用例，跑 `python -m pytest -c tests/pytest.ini tests/ai_assistant -q`（已实现：未登录 401、他人对话栏 404、本人 200；签发失败只影响签发，GET 消费仍匿名）
+- [ ] 1.2 报告读取改为以 `REPORT_ROOT` 为唯一 containment 基准，校验 `run`/`name` 不含分隔符与 `..`，并补作者/可见性检查；补路径穿越（`run=".."`、`name` 越界）与非作者读取用例，跑同一测试集（**部分完成**：登录 401、单段校验、`run_dir.parent == root`、`.html` 后缀已做，新增 5 例；**作者可见性被依赖边界挡住**——`.linting` 不允许 `ai_assistant → task_list`（且方向相反会成环），需先定端点的归属，见下方待办）
+- [x] 1.3 ticket 表增加过期清理与未消费上限，明确单进程约束；补“过期不可用”“超上限拒绝签发”用例，跑 `tests/ai_assistant` 对应用例（已实现：签发前清理过期、`MAX_OPEN_TICKETS=200` 超限 429；单进程内存表的约束记在 design 与本行）
 
 ## 2. 后台写操作原子性
 

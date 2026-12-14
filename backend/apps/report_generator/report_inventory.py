@@ -200,6 +200,7 @@ def _sop_item(row: dict) -> dict | None:
         "orchestration": row.get("orchestration") or "",
         "module_count": _module_count(row.get("result")),
         "status": status,
+        "verdict": "pass" if status in {"completed", "success"} else "fail",
         "started_at": _iso(started or row.get("created_at")),
         "finished_at": _iso(finished),
         "duration": _duration(started, finished),

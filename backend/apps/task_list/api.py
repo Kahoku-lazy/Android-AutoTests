@@ -669,6 +669,18 @@ def detach_report_runs(runs: Iterable[str]) -> int:
     return _clear_report_locators(Task.objects.filter(query).only("id", "result"))
 
 
+def report_locator_pairs() -> list[tuple[str, str]]:
+    seen: dict[tuple[str, str], None] = {}
+    rows = Task.objects.exclude(result="").only("id", "result").iterator()
+    for task in rows:
+        payload = parse_task_result(task.result)
+        run, name = payload.get("report_run") or "", payload.get("report_name") or ""
+        if not run or not name:
+            continue
+        seen.setdefault(report_locator_key(run, name), None)
+    return list(seen)
+
+
 def merge_task_result(current: str, incoming: str) -> str:
     base = parse_task_result(current)
     extra = parse_task_result(incoming)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from backend.apps.case_manager.api import create_row, delete_row, update_row
+from backend.apps.case_manager.api import create_row, delete_row, get_sheet, update_row
 from backend.apps.case_manager.api_projects import list_projects
 from backend.apps.case_manager.models import (
     LIBRARY_AUTOMATION,
@@ -72,3 +72,18 @@ def test_normal_user_cannot_write_other_peoples_project():
         )
 
     assert not AutomationCase.objects.filter(project=project).exists()
+
+
+def test_project_sheet_reads_are_scoped_to_owner():
+    project = _project("家电设备-2C", "2")
+    AutomationCase.objects.create(
+        id="TC-SCOPE-1", project=project, title="别人的用例", business_type="appliance"
+    )
+
+    with pytest.raises(LookupError):
+        get_sheet(project_id=project.id, user_id="1")
+
+    sheet = get_sheet(project_id=project.id, user_id="1", include_all=True)
+
+    assert sheet["project"]["name"] == "家电设备-2C"
+    assert [row["title"] for row in sheet["rows"]] == ["别人的用例"]

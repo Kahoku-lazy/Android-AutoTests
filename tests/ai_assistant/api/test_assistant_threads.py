@@ -767,3 +767,58 @@ def test_service_exports_all_exist():
     missing = [name for name in assistant_threads.__all__ if not hasattr(assistant_threads, name)]
 
     assert missing == []
+
+
+def _running_thread(username: str):
+    user = _user(username)
+    _card()
+    created = call(AssistantSessionView.as_view(), user, "post", "/api/ai/assistant/sessions/")
+    thread = AIAssistantThread.objects.get(thread_id=created.data["thread_id"])
+    thread.assistant_id = "20261116_K3M"
+    thread.status = AIAssistantThread.STATUS_RUNNING
+    thread.save(update_fields=["assistant_id", "status"])
+    return user, thread
+
+
+def test_send_while_running_is_rejected():
+    user, thread = _running_thread("thread-busy")
+
+    response = call(
+        AssistantThreadDetailView.as_view(),
+        user,
+        "post",
+        f"/api/ai/assistants/threads/{thread.thread_id}/",
+        {"content": "你好"},
+        thread_id=thread.thread_id,
+    )
+
+    assert response.status_code == 409
+    assert AIAssistantThread.objects.get(pk=thread.pk).status == AIAssistantThread.STATUS_RUNNING
+
+
+def test_worker_finish_keeps_cancelled_status():
+    from backend.apps.ai_assistant.services import assistant_threads
+
+    _, thread = _running_thread("thread-cancel")
+
+    assert assistant_threads.cancel_thread(thread) is True
+    assistant_threads.finish_message(thread, "完成", status=AIAssistantThread.STATUS_DONE)
+
+    assert AIAssistantThread.objects.get(pk=thread.pk).status == AIAssistantThread.STATUS_CANCELLED
+
+
+def test_agent_loop_restarts_after_stop():
+    import time as _time
+
+    from backend.apps.ai_assistant.services import agent_loop
+
+    async def answer():
+        return 7
+
+    try:
+        assert agent_loop.run_in_loop(answer()) == 7
+        agent_loop.stop_loop()
+        _time.sleep(0.2)
+        assert agent_loop.run_in_loop(answer()) == 7
+    finally:
+        agent_loop.stop_loop()

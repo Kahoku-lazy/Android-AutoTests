@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import io
 
+from django.db import transaction
 from PIL import Image, UnidentifiedImageError
 
 from backend.apps.ai_assistant.models import AIAssistant
@@ -103,31 +104,40 @@ def prepare_create(
 
 
 def update_assistant(assistant: AIAssistant, data: dict) -> AIAssistant:
+    updates: dict = {}
     if "model_config_id" in data:
         _require_chat_model(data["model_config_id"])
-        assistant.model_config_id = data["model_config_id"]
+        updates["model_config_id"] = data["model_config_id"]
     if "display_name" in data:
-        assistant.display_name = data["display_name"]
+        updates["display_name"] = data["display_name"]
     if "system_prompt" in data:
-        assistant.system_prompt = data["system_prompt"]
+        updates["system_prompt"] = data["system_prompt"]
     if "agent_kind" in data:
-        assistant.agent_kind = data["agent_kind"]
+        updates["agent_kind"] = data["agent_kind"]
     if "tools" in data:
-        assistant.tools = list(data["tools"])
+        updates["tools"] = list(data["tools"])
     if "skills" in data:
-        assistant.skills = list(data["skills"])
+        updates["skills"] = list(data["skills"])
     if "avatar" in data:
         raw = data["avatar"]
-        assistant.avatar = "" if raw in (None, b"", "") else compress_avatar(raw)
+        updates["avatar"] = "" if raw in (None, b"", "") else compress_avatar(raw)
     if "revision" in data and int(data["revision"]) != assistant.revision:
         raise AssistantRevisionConflict("内容已变化，请先刷新")
     runtime_changed = any(
         key in data for key in ("model_config_id", "system_prompt", "agent_kind", "tools", "skills")
     )
     if runtime_changed and assistant.release_state == "published":
-        assistant.release_state = "draft"
-    assistant.revision += 1
-    assistant.save()
+        updates["release_state"] = "draft"
+    expected = int(assistant.revision)
+    updates["revision"] = expected + 1
+    with transaction.atomic():
+        row = AIAssistant.objects.select_for_update().get(pk=assistant.pk)
+        if int(row.revision) != expected:
+            raise AssistantRevisionConflict("内容已变化，请先刷新")
+        for key, value in updates.items():
+            setattr(row, key, value)
+        row.save()
+    assistant.refresh_from_db()
     return assistant
 
 

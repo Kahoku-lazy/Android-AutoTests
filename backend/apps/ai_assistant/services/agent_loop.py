@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import atexit
+import concurrent.futures
 import threading
 
 from typing import Any, Coroutine, TypeVar
@@ -9,6 +10,7 @@ from typing import Any, Coroutine, TypeVar
 __all__ = ["run_in_loop", "stop_loop"]
 
 T = TypeVar("T")
+CALL_TIMEOUT_S = 600
 
 _guard = threading.Lock()
 _loop: asyncio.AbstractEventLoop | None = None
@@ -18,14 +20,17 @@ def _serve(holder: list[asyncio.AbstractEventLoop], ready: threading.Event) -> N
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     holder.append(loop)
-    ready.set()
-    loop.run_forever()
+    loop.call_soon(ready.set)
+    try:
+        loop.run_forever()
+    finally:
+        loop.close()
 
 
 def _ensure_loop() -> asyncio.AbstractEventLoop:
     global _loop
     with _guard:
-        if _loop is not None and _loop.is_running():
+        if _loop is not None and _loop.is_running() and not _loop.is_closed():
             return _loop
         holder: list[asyncio.AbstractEventLoop] = []
         ready = threading.Event()
@@ -41,14 +46,22 @@ def _ensure_loop() -> asyncio.AbstractEventLoop:
         return _loop
 
 
-def run_in_loop(coro: Coroutine[Any, Any, T]) -> T:
+def run_in_loop(coro: Coroutine[Any, Any, T], timeout: float = CALL_TIMEOUT_S) -> T:
     loop = _ensure_loop()
-    return asyncio.run_coroutine_threadsafe(coro, loop).result()
+    future = asyncio.run_coroutine_threadsafe(coro, loop)
+    try:
+        return future.result(timeout=timeout)
+    except concurrent.futures.TimeoutError:
+        future.cancel()
+        raise RuntimeError("执行循环调用超时") from None
 
 
 def stop_loop() -> None:
-    loop = _loop
-    if loop is None:
+    global _loop
+    with _guard:
+        loop = _loop
+        _loop = None
+    if loop is None or loop.is_closed():
         return
     try:
         loop.call_soon_threadsafe(loop.stop)

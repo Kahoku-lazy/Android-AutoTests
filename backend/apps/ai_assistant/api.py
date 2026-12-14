@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.utils import timezone
 
 from backend.apps.ai_assistant.models import (
     AIAssistant,
@@ -187,21 +188,28 @@ def create_assistant(
     latest = (
         AIAssistant.objects.order_by("-created_at", "-id").values_list("marker", flat=True).first()
     )
-    fields = prepare_create(
-        display_name,
-        model_config_id,
-        system_prompt,
-        agent_kind,
-        latest_marker=latest,
-        is_taken=lambda candidate: AIAssistant.objects.filter(assistant_id=candidate).exists(),
-        avatar=avatar,
-        tools=tools,
-        skills=skills,
-    )
-    try:
-        return AIAssistant.objects.create(**fields)
-    except IntegrityError as exc:
-        raise AssistantIdExhaustedError("助手编号冲突") from exc
+    attempts = 4
+    last_error: IntegrityError | None = None
+    for _attempt in range(attempts):
+        fields = prepare_create(
+            display_name,
+            model_config_id,
+            system_prompt,
+            agent_kind,
+            latest_marker=latest,
+            is_taken=lambda candidate: AIAssistant.objects.filter(assistant_id=candidate).exists(),
+            avatar=avatar,
+            tools=tools,
+            skills=skills,
+        )
+        try:
+            with transaction.atomic():
+                return AIAssistant.objects.create(**fields)
+        except IntegrityError as exc:
+            if not AIAssistant.objects.filter(assistant_id=fields["assistant_id"]).exists():
+                raise
+            last_error = exc
+    raise AssistantIdExhaustedError("助手编号冲突") from last_error
 
 
 def grant_model_use(user_id: int, model_config_id: int) -> ModelUseGrant:
@@ -275,8 +283,6 @@ def update_sop_workflow(
     members: list[dict] | None = None,
     revision: int | None = None,
 ) -> AISopWorkflow:
-    if revision is not None and int(revision) != int(workflow.revision):
-        raise ValueError("内容已变化，请先刷新")
     fields = prepare_workflow(
         name,
         workflow.orchestration,
@@ -286,13 +292,18 @@ def update_sop_workflow(
         leader_assistant_id,
         members,
     )
+    expected = int(workflow.revision)
+    if revision is not None and int(revision) != expected:
+        raise ValueError("内容已变化，请先刷新")
     changed = any(getattr(workflow, key) != value for key, value in fields.items())
-    for key, value in fields.items():
-        setattr(workflow, key, value)
+    fields["revision"] = expected + 1
+    fields["updated_at"] = timezone.now()
     if changed and workflow.release_state == "published":
-        workflow.release_state = "draft"
-    workflow.revision += 1
-    workflow.save(update_fields=[*fields, "release_state", "revision", "updated_at"])
+        fields["release_state"] = "draft"
+    updated = AISopWorkflow.objects.filter(pk=workflow.pk, revision=expected).update(**fields)
+    if not updated:
+        raise ValueError("内容已变化，请先刷新")
+    workflow.refresh_from_db()
     return workflow
 
 
@@ -460,8 +471,6 @@ def _next_release(kind: str, target_id: str, payload: dict) -> AssistantRelease:
 
 
 def publish_assistant(card: AIAssistant) -> AssistantRelease:
-    if card.release_state == "published":
-        raise ValueError("已经发布，请先改一版再发")
     if not card.model_config_id:
         raise ValueError("请先选择模型配置")
     try:
@@ -470,12 +479,20 @@ def publish_assistant(card: AIAssistant) -> AssistantRelease:
         raise ValueError("模型配置不存在，无法发布") from exc
     if config.model_kind != "chat":
         raise ValueError("助手只能绑定聊天模型")
-    release = _next_release(
-        AssistantRelease.KIND_ASSISTANT, card.assistant_id, _release_payload_for_assistant(card)
-    )
+    with transaction.atomic():
+        locked = AIAssistant.objects.select_for_update().get(pk=card.pk)
+        if locked.release_state == "published":
+            raise ValueError("已经发布，请先改一版再发")
+        release = _next_release(
+            AssistantRelease.KIND_ASSISTANT,
+            locked.assistant_id,
+            _release_payload_for_assistant(locked),
+        )
+        locked.release_state = "published"
+        locked.revision += 1
+        locked.save(update_fields=["release_state", "revision", "updated_at"])
     card.release_state = "published"
-    card.revision += 1
-    card.save(update_fields=["release_state", "revision", "updated_at"])
+    card.revision = locked.revision
     return release
 
 
@@ -532,16 +549,20 @@ def _team_release_payload(workflow: AISopWorkflow) -> dict:
 
 
 def publish_workflow(workflow: AISopWorkflow) -> AssistantRelease:
-    if workflow.release_state == "published":
-        raise ValueError("已经发布，请先改一版再发")
-    if workflow.orchestration == ORCHESTRATION_TEAM:
-        payload = _team_release_payload(workflow)
-    else:
-        payload = _pair_release_payload(workflow)
-    release = _next_release(AssistantRelease.KIND_WORKFLOW, str(workflow.id), payload)
+    with transaction.atomic():
+        locked = AISopWorkflow.objects.select_for_update().get(pk=workflow.pk)
+        if locked.release_state == "published":
+            raise ValueError("已经发布，请先改一版再发")
+        if locked.orchestration == ORCHESTRATION_TEAM:
+            payload = _team_release_payload(locked)
+        else:
+            payload = _pair_release_payload(locked)
+        release = _next_release(AssistantRelease.KIND_WORKFLOW, str(locked.id), payload)
+        locked.release_state = "published"
+        locked.revision += 1
+        locked.save(update_fields=["release_state", "revision", "updated_at"])
     workflow.release_state = "published"
-    workflow.revision += 1
-    workflow.save(update_fields=["release_state", "revision", "updated_at"])
+    workflow.revision = locked.revision
     return release
 
 

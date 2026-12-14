@@ -53,8 +53,8 @@ def build_report_inventory(
     except (ValueError, TypeError):
         return {"summary": dict(_EMPTY_SUMMARY), "total": 0, "items": []}
 
-    sop_rows = _fetch_sop_candidates()
-    agent_rows, assistant_names = _fetch_agent_candidates()
+    sop_rows = _fetch_sop_candidates(str(user_id))
+    agent_rows, assistant_names = _fetch_agent_candidates(str(user_id))
     return assemble_inventory(
         sop_rows,
         agent_rows,
@@ -112,9 +112,9 @@ def assemble_inventory(
     }
 
 
-def _fetch_sop_candidates() -> list[dict]:
+def _fetch_sop_candidates(user_id: str) -> list[dict]:
     rows = (
-        Task.objects.filter(status__in=sorted(_TERMINAL_STATUSES))
+        Task.objects.filter(status__in=sorted(_TERMINAL_STATUSES), created_by=str(user_id))
         .only(
             "id",
             "title",
@@ -150,13 +150,15 @@ def _fetch_sop_candidates() -> list[dict]:
     ]
 
 
-def _fetch_agent_candidates() -> tuple[list[dict], dict[str, str]]:
-    messages = (
-        AIAssistantMessage.objects.filter(role=AIAssistantMessage.ROLE_ASSISTANT)
-        .exclude(report_id="")
-        .select_related("thread")
-        .order_by("-created_at", "-id")[:_SCAN_LIMIT]
+def _fetch_agent_candidates(user_id: str) -> tuple[list[dict], dict[str, str]]:
+    query = AIAssistantMessage.objects.filter(role=AIAssistantMessage.ROLE_ASSISTANT).exclude(
+        report_id=""
     )
+    from backend.shared.users import is_assistant_author
+
+    if not is_assistant_author(str(user_id)):
+        query = query.filter(thread__user_id=str(user_id))
+    messages = query.select_related("thread").order_by("-created_at", "-id")[:_SCAN_LIMIT]
     rows = [
         {
             "assistant_id": message.thread.assistant_id,

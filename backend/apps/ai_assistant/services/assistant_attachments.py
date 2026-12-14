@@ -36,6 +36,7 @@ MAX_ATTACHMENTS_PER_MESSAGE = 5
 MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024
 THUMB_EDGE = 320
 THUMB_MAX_CHARS = 24 * 1024
+MAX_IMAGE_PIXELS = 40_000_000
 DOC_CHARS_PER_ATTACHMENT = 12000
 DOC_CHARS_TOTAL = 30000
 
@@ -80,8 +81,12 @@ def _size_label(size: int) -> str:
 def _thumb_for(content: bytes) -> str:
     try:
         image = Image.open(io.BytesIO(content))
+        if image.width * image.height > MAX_IMAGE_PIXELS:
+            raise AttachmentRejectedError("图片像素过大")
         image = image.convert("RGB")
-    except (UnidentifiedImageError, OSError) as exc:
+    except AttachmentRejectedError:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise AttachmentRejectedError("图片无法识别") from exc
     image.thumbnail((THUMB_EDGE, THUMB_EDGE))
     encoded = ""
@@ -129,15 +134,22 @@ def save_attachment(
     folder.mkdir(parents=True, exist_ok=True)
     stored_name = f"{uuid.uuid4().hex}_{name}"
     (folder / stored_name).write_bytes(content)
-    return AIAssistantAttachment.objects.create(
-        thread=thread,
-        name=name,
-        kind=kind,
-        size=len(content),
-        stored_name=stored_name,
-        text=text,
-        thumb=thumb,
-    )
+    try:
+        return AIAssistantAttachment.objects.create(
+            thread=thread,
+            name=name,
+            kind=kind,
+            size=len(content),
+            stored_name=stored_name,
+            text=text,
+            thumb=thumb,
+        )
+    except Exception:
+        try:
+            (folder / stored_name).unlink(missing_ok=True)
+        except OSError:
+            backend_log.warning("assistant attachment rollback failed: %s", stored_name)
+        raise
 
 
 def delete_pending_attachment(thread: AIAssistantThread, attachment_id: int) -> bool:
@@ -156,22 +168,35 @@ def delete_pending_attachment(thread: AIAssistantThread, attachment_id: int) -> 
 def claim_attachments(
     thread: AIAssistantThread, attachment_ids: list[int]
 ) -> list[AIAssistantAttachment]:
-    ids = [int(item) for item in attachment_ids or []]
+    ids: list[int] = []
+    for item in attachment_ids or []:
+        try:
+            ids.append(int(item))
+        except (TypeError, ValueError) as exc:
+            raise AttachmentRejectedError("附件不存在或已经发送过") from exc
+    ids = list(dict.fromkeys(ids))
     if not ids:
         return []
     if len(ids) > MAX_ATTACHMENTS_PER_MESSAGE:
         raise AttachmentRejectedError(f"最多 {MAX_ATTACHMENTS_PER_MESSAGE} 个附件")
     rows = list(thread.attachments.filter(pk__in=ids, message__isnull=True))
-    if len(rows) != len(set(ids)):
+    if len(rows) != len(ids):
         raise AttachmentRejectedError("附件不存在或已经发送过")
     rows.sort(key=lambda item: ids.index(item.pk))
     return rows
 
 
 def attach_to_message(rows: list[AIAssistantAttachment], message: AIAssistantMessage) -> None:
+    if not rows:
+        return
+    ids = [row.pk for row in rows]
+    claimed = AIAssistantAttachment.objects.filter(pk__in=ids, message__isnull=True).update(
+        message=message
+    )
+    if claimed != len(ids):
+        raise AttachmentRejectedError("附件不存在或已经发送过")
     for row in rows:
-        row.message = message
-        row.save(update_fields=["message"])
+        row.message_id = message.pk
 
 
 def remove_thread_files(thread_id: str) -> None:

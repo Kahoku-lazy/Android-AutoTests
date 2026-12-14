@@ -33,7 +33,6 @@ from utils.logs import backend_log
 __all__ = [
     "AssistantRoleMissingError",
     "cancel_thread",
-    "create_thread",
     "delete_thread",
     "interrupt_if_stale",
     "get_thread",
@@ -691,8 +690,13 @@ def finish_message(
         report_id=report_id,
         assistant_id=str(assistant_id or thread.assistant_id or ""),
     )
-    thread.status = status
-    thread.save(update_fields=["status", "updated_at"])
+    updated = (
+        AIAssistantThread.objects.filter(pk=thread.pk)
+        .exclude(status=AIAssistantThread.STATUS_CANCELLED)
+        .update(status=status, updated_at=timezone.now())
+    )
+    if updated:
+        thread.status = status
 
 
 def rename_thread(thread: AIAssistantThread, title: str) -> AIAssistantThread:
@@ -735,10 +739,14 @@ def interrupt_if_stale(thread: AIAssistantThread, now=None) -> bool:
 def cancel_thread(thread: AIAssistantThread) -> bool:
     from engines.backend_bridge.agents.thread_run import thread_cancel_token
 
-    if thread.status != AIAssistantThread.STATUS_RUNNING:
+    moment = timezone.now()
+    updated = AIAssistantThread.objects.filter(
+        pk=thread.pk, status=AIAssistantThread.STATUS_RUNNING
+    ).update(status=AIAssistantThread.STATUS_CANCELLED, updated_at=moment)
+    if not updated:
         return False
     thread.status = AIAssistantThread.STATUS_CANCELLED
-    thread.save(update_fields=["status", "updated_at"])
+    thread.updated_at = moment
     thread_cancel_token(thread.thread_id).cancel("用户取消")
     return True
 

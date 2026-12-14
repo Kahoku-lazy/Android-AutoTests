@@ -241,3 +241,97 @@ def test_unknown_skill_is_rejected_and_keeps_old_list():
     assert response.status_code == 400
     assert "nope" in str(response.data)
     assert AIAssistant.objects.get(assistant_id=assistant_id).skills == ["device-management"]
+
+
+def test_avatar_with_oversized_pixels_is_rejected(monkeypatch):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from backend.apps.ai_assistant.services import assistant_cards
+
+    monkeypatch.setattr(assistant_cards, "AVATAR_MAX_PIXELS", 10)
+    config = _config()
+
+    response = call(
+        _author(),
+        "post",
+        _payload(config),
+        files={"avatar": SimpleUploadedFile("avatar.png", _png())},
+    )
+
+    assert response.status_code == 400
+    assert "像素过大" in str(response.data)
+
+
+def test_stale_revision_patch_is_409_and_keeps_first_edit():
+    from backend.apps.ai_assistant.models import AIAssistant as Model
+
+    config = _config()
+    author = _author()
+    created = call(author, "post", _payload(config))
+    assistant_id = created.data["assistant_id"]
+    revision = created.data["revision"]
+
+    first = call(
+        author,
+        "patch",
+        {"display_name": "第一次", "revision": revision},
+        assistant_id=assistant_id,
+    )
+    stale = call(
+        author,
+        "patch",
+        {"display_name": "第二次", "revision": revision},
+        assistant_id=assistant_id,
+    )
+
+    assert first.status_code == 200
+    assert stale.status_code == 409
+    assert Model.objects.get(assistant_id=assistant_id).display_name == "第一次"
+
+
+def test_create_retries_after_duplicate_assistant_id(monkeypatch):
+    from django.db import IntegrityError
+
+    from backend.apps.ai_assistant import api as assistant_api
+    from backend.apps.ai_assistant.models import AIAssistant as Model
+    from backend.apps.ai_assistant.services import assistant_cards
+
+    config = _config()
+    Model.objects.create(assistant_id="DUP-ID", display_name="占位", marker="teal")
+    candidates = iter(["DUP-ID", "NEW-ID"])
+    monkeypatch.setattr(
+        assistant_cards, "generate_unique_assistant_id", lambda _taken: next(candidates)
+    )
+    manager = type(Model.objects)
+    original = manager.create
+    calls = {"n": 0}
+
+    def flaky(self, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise IntegrityError("duplicate assistant_id")
+        return original(self, **kwargs)
+
+    monkeypatch.setattr(manager, "create", flaky)
+    created = assistant_api.create_assistant("并发助手", config.id, "提示词", "executor")
+
+    assert created.assistant_id == "NEW-ID"
+    assert Model.objects.filter(display_name="并发助手").count() == 1
+
+
+def test_create_propagates_non_id_integrity_error(monkeypatch):
+    from django.db import IntegrityError
+
+    from backend.apps.ai_assistant import api as assistant_api
+    from backend.apps.ai_assistant.models import AIAssistant as Model
+
+    config = _config()
+    manager = type(Model.objects)
+
+    def broken(self, **kwargs):
+        raise IntegrityError("FOREIGN KEY constraint failed")
+
+    monkeypatch.setattr(manager, "create", broken)
+    with pytest.raises(IntegrityError):
+        assistant_api.create_assistant("坏约束", config.id, "提示词", "executor")
+    assert Model.objects.filter(display_name="坏约束").count() == 0

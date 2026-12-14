@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from backend.apps.report_generator.report_documents import (
     document_part,
+    legacy_file,
     media_file,
     report_row,
     visible_report,
@@ -89,6 +90,21 @@ class ReportDocumentView(APIView):
         if payload is None:
             return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
         return Response(payload)
+
+
+class ReportLegacyView(APIView):
+    @extend_schema(
+        tags=[REPORT_TAG],
+        operation_id="report_legacy",
+        responses=OpenApiTypes.OBJECT,
+    )
+    def get(self, request, run: str, name: str):
+        if report_row(getattr(request, "user_id", None), run, name) is None:
+            return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
+        path = legacy_file(run, name)
+        if path is None:
+            return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
+        return Response({"run": run, "name": name, "content": path.read_text(encoding="utf-8")})
 
 
 class ReportMediaView(APIView):

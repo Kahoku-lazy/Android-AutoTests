@@ -6,7 +6,7 @@ from pathlib import Path
 
 from backend.apps.report_generator.report_inventory import build_report_inventory
 
-__all__ = ["document_part", "media_file", "report_paths", "visible_report"]
+__all__ = ["document_part", "legacy_file", "media_file", "report_paths", "visible_report"]
 
 _PARTS = ("meta", "report", "trace", "events", "raw")
 _EVENT_LIMIT_DEFAULT = 100
@@ -122,6 +122,16 @@ def _media_dir(paths: dict, document: dict) -> Path | None:
     if folder.parent != paths["run_dir"]:
         return None
     return folder
+
+
+def legacy_file(run: str, name: str) -> Path | None:
+    paths = report_paths(run, name)
+    if paths is None:
+        return None
+    path = paths["legacy"]
+    if not path.is_file() or path.suffix.lower() != _LEGACY_SUFFIX:
+        return None
+    return path
 
 
 def media_file(run: str, name: str, key: str) -> tuple[Path, str] | None:

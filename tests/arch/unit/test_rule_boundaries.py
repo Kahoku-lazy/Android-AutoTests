@@ -102,6 +102,6 @@ def test_agent_report_read_has_one_frontend_exit():
     for path in (ROOT / "frontend" / "src").rglob("*"):
         if path.suffix not in {".ts", ".vue", ".js"}:
             continue
-        if "/ai/agent-reports/" in path.read_text(encoding="utf-8"):
+        if "/file/" in path.read_text(encoding="utf-8"):
             found.add(path.relative_to(ROOT))
     assert found == {Path("frontend/src/modules/task-list/api/tasks.ts")}

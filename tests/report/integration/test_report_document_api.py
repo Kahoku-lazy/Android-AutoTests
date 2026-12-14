@@ -24,13 +24,17 @@ _PNG = bytes.fromhex(
 
 
 @pytest.fixture
-def auth_client(db):
-    user = get_user_model().objects.create_user(username="doc-user", password="x")
-    return Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(user.pk)))
+def auth_user(db):
+    return get_user_model().objects.create_user(username="doc-user", password="x")
 
 
 @pytest.fixture
-def report_root(tmp_path, monkeypatch):
+def auth_client(auth_user):
+    return Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(auth_user.pk)))
+
+
+@pytest.fixture
+def report_root(tmp_path, monkeypatch, auth_user):
     monkeypatch.setattr("engines.backend_bridge.reports.REPORT_ROOT", tmp_path)
     run_dir = tmp_path / _RUN
     media_dir = run_dir / f"{_STEM}.media"
@@ -101,6 +105,7 @@ def report_root(tmp_path, monkeypatch):
         orchestration="sop",
         task_kind=TaskKind.ASSISTANT_SOP,
         status=TaskStatus.COMPLETED,
+        created_by=str(auth_user.id),
         result=json.dumps(
             {"status": "success", "report_run": _RUN, "report_name": _NAME},
             ensure_ascii=False,

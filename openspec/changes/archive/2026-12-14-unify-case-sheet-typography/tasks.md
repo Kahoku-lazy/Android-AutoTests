@@ -30,5 +30,5 @@
 ## 5. 收口
 
 - [x] 5.1 `openspec validate unify-case-sheet-typography --strict` 通过。
-- [ ] 5.2 归档：`openspec archive unify-case-sheet-typography`，把 delta 合入主规格（等需求方看过实际页面后再归档）。
+- [x] 5.2 归档：`openspec archive unify-case-sheet-typography`，把 delta 合入主规格。
 - [x] 5.3 与代码同批维护文档：`.agents/rules/frontend/layout.md` 第 3 条已覆盖本次口径，无需改。

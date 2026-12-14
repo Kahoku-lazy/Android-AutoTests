@@ -759,3 +759,11 @@ def test_session_records_initiator():
     thread = AIAssistantThread.objects.get(thread_id=created.data["thread_id"])
     assert thread.user_id == str(user.id)
     assert thread.status == AIAssistantThread.STATUS_IDLE
+
+
+def test_service_exports_all_exist():
+    from backend.apps.ai_assistant.services import assistant_threads
+
+    missing = [name for name in assistant_threads.__all__ if not hasattr(assistant_threads, name)]
+
+    assert missing == []

@@ -33,7 +33,6 @@ from utils.logs import backend_log
 __all__ = [
     "AssistantRoleMissingError",
     "cancel_thread",
-    "create_thread",
     "delete_thread",
     "interrupt_if_stale",
     "get_thread",

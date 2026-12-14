@@ -6,6 +6,7 @@ import {
   relationLabel,
   reportMoment,
   reportRowKey,
+  verdictLabel,
 } from "@/modules/report-generator/helpers/report-row"
 import type { AgentReportRow, SopReportRow } from "@/modules/report-generator/types"
 
@@ -66,5 +67,12 @@ describe("[P0] report row identity", () => {
 
   it("empty time shows placeholder", () => {
     expect(formatReportTime("")).toBe("—")
+  })
+
+  it("sop row shows pass or fail, agent row shows nothing", () => {
+    expect(verdictLabel({ ...sopRow, verdict: "pass" })).toBe("PASS")
+    expect(verdictLabel({ ...sopRow, verdict: "fail" })).toBe("FAIL")
+    expect(verdictLabel(sopRow)).toBe("")
+    expect(verdictLabel(agentRow)).toBe("")
   })
 })

@@ -12,6 +12,7 @@ describe("[P0] report-generator workbench copy", () => {
     expect(TABLE_COLUMNS[0]).toMatchObject({ type: "selection", reserveSelection: true })
     expect(TABLE_COLUMNS.slice(1).map((c) => c.dataIndex)).toEqual([
       "source",
+      "verdict",
       "assistant",
       "case",
       "relation",

@@ -19,6 +19,7 @@ export const SOURCE_LABELS: Record<string, string> = {
 export const TABLE_COLUMNS = [
   { type: "selection", width: 48, align: "center", reserveSelection: true },
   { title: "来源", dataIndex: "source", minWidth: 110, align: "center" },
+  { title: "结论", dataIndex: "verdict", minWidth: 96, align: "center" },
   { title: "AI助手", dataIndex: "assistant", minWidth: 220 },
   { title: "用例", dataIndex: "case", minWidth: 280 },
   { title: "关联", dataIndex: "relation", minWidth: 190 },

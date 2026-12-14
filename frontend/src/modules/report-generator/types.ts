@@ -16,6 +16,7 @@ export interface SopReportRow {
   case_label: string
   device: string
   status: string
+  verdict?: "pass" | "fail"
   started_at: string
   finished_at: string
   duration: string
@@ -90,7 +91,13 @@ export interface ReportSummaryData {
 export interface ReportCheck {
   subject: string
   description: string
+  passed?: boolean
+  attempts?: number
+  message?: string
+  state?: ReportStepState
 }
+
+export type ReportStepState = "passed" | "failed" | "unrun" | "running"
 
 export interface ReportImage {
   key: string
@@ -110,6 +117,8 @@ export interface ReportStep {
   images: ReportImage[]
   span_ms?: number
   round?: number
+  sop_step?: string
+  sop_attempt?: number
 }
 
 export type ReportItemKind = "tool" | "text" | "thinking" | "hint" | "misc"
@@ -126,6 +135,7 @@ export interface ReportBlock {
   role: string
   label: string
   agent: string
+  attempt?: number
   items: ReportItem[]
 }
 
@@ -135,6 +145,9 @@ export interface ReportPhase {
   roles: number
   model_ms?: number
   tool_ms?: number
+  attempt?: number
+  passed?: boolean
+  state?: ReportStepState
   blocks: ReportBlock[]
 }
 

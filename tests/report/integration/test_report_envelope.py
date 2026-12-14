@@ -16,16 +16,21 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 
 
 @pytest.fixture
-def auth_client(db):
-    user = get_user_model().objects.create_user(username="report-user", password="x")
-    return Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(user.pk)))
+def auth_user(db):
+    return get_user_model().objects.create_user(username="report-user", password="x")
 
 
-def _seed_one_report_of_each_source():
+@pytest.fixture
+def auth_client(auth_user):
+    return Client(HTTP_AUTHORIZATION="Bearer " + create_access_token(str(auth_user.pk)))
+
+
+def _seed_one_report_of_each_source(owner_id: int):
     Task.objects.create(
         title="SOP 任务",
         task_kind=TaskKind.ASSISTANT_SOP,
         status=TaskStatus.COMPLETED,
+        created_by=str(owner_id),
         result=json.dumps(
             {
                 "status": "success",
@@ -43,6 +48,7 @@ def _seed_one_report_of_each_source():
         thread_id="53c17538d163aeb4",
         assistant_id="20261116_8PD",
         status=AIAssistantThread.STATUS_DONE,
+        user_id=str(owner_id),
     )
     AIAssistantMessage.objects.create(
         thread=thread,
@@ -52,8 +58,8 @@ def _seed_one_report_of_each_source():
     )
 
 
-def test_list_returns_standard_envelope_with_report_payload(auth_client):
-    _seed_one_report_of_each_source()
+def test_list_returns_standard_envelope_with_report_payload(auth_client, auth_user):
+    _seed_one_report_of_each_source(auth_user.id)
 
     response = auth_client.get("/api/reports/")
 
@@ -107,11 +113,12 @@ def test_retired_endpoints_return_404(auth_client, path):
     assert response.status_code == 404
 
 
-def test_failed_task_with_report_locator_is_listed(auth_client):
+def test_failed_task_with_report_locator_is_listed(auth_client, auth_user):
     task = Task.objects.create(
         title="运行中断任务",
         task_kind=TaskKind.ASSISTANT_SOP,
         status=TaskStatus.FAILED,
+        created_by=str(auth_user.id),
         result=json.dumps(
             {
                 "status": "fail",
@@ -134,12 +141,13 @@ def test_failed_task_with_report_locator_is_listed(auth_client):
     assert row["view_kind"] == "legacy_html"
 
 
-def test_report_rows_carry_view_kind(auth_client):
-    _seed_one_report_of_each_source()
+def test_report_rows_carry_view_kind(auth_client, auth_user):
+    _seed_one_report_of_each_source(auth_user.id)
     Task.objects.create(
         title="文档报告任务",
         task_kind=TaskKind.ASSISTANT_SOP,
         status=TaskStatus.COMPLETED,
+        created_by=str(auth_user.id),
         result=json.dumps(
             {
                 "status": "success",
@@ -161,12 +169,13 @@ def test_report_rows_carry_view_kind(auth_client):
     assert agent_row["view_kind"] == "legacy_html"
 
 
-def test_sop_row_verdict_follows_task_status(auth_client):
+def test_sop_row_verdict_follows_task_status(auth_client, auth_user):
     for index, status in enumerate((TaskStatus.COMPLETED, TaskStatus.FAILED), start=1):
         Task.objects.create(
             title=f"SOP 任务 {index}",
             task_kind=TaskKind.ASSISTANT_SOP,
             status=status,
+            created_by=str(auth_user.id),
             result=json.dumps(
                 {
                     "status": "success" if status == TaskStatus.COMPLETED else "fail",

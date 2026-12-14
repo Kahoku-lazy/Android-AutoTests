@@ -234,3 +234,50 @@ def test_image_attachment_uses_signed_thumb_url(media):
         attachment_id=attachment["id"],
     )
     assert denied.status_code == 401
+
+
+def test_oversized_pixel_image_is_rejected(media, monkeypatch):
+    from backend.apps.ai_assistant.services import assistant_attachments
+
+    monkeypatch.setattr(assistant_attachments, "MAX_IMAGE_PIXELS", 10)
+    user = _user("attach-big")
+    thread = _thread("big-lane", user=user)
+
+    uploaded = _upload(user, thread, "大图.png", _png())
+
+    assert uploaded.status_code == 400
+    assert "像素过大" in str(uploaded.data)
+    assert AIAssistantAttachment.objects.filter(thread=thread).count() == 0
+
+
+def test_sent_attachment_cannot_be_claimed_again(media):
+    user = _user("attach-claim")
+    thread = _thread("claim-lane", user=user)
+    uploaded = _upload(user, thread, "需求.md", REQUIREMENT.encode("utf-8"))
+    attachment_id = uploaded.data["attachment"]["id"]
+    assert _send(user, thread, "看附件", [attachment_id]).status_code == 202
+
+    AIAssistantThread.objects.filter(pk=thread.pk).update(status=AIAssistantThread.STATUS_IDLE)
+    thread.refresh_from_db()
+    again = _send(user, thread, "再看一次", [attachment_id])
+
+    assert again.status_code == 400
+    assert "已经发送过" in str(again.data)
+    assert AIAssistantAttachment.objects.get(pk=attachment_id).message_id is not None
+
+
+def test_failed_insert_leaves_no_orphan_file(media, monkeypatch):
+    from backend.apps.ai_assistant.services import assistant_attachments
+
+    user = _user("attach-orphan")
+    thread = _thread("orphan-lane", user=user)
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("insert failed")
+
+    monkeypatch.setattr(type(AIAssistantAttachment.objects), "create", boom)
+    with pytest.raises(RuntimeError):
+        assistant_attachments.save_attachment(thread, "需求.md", REQUIREMENT.encode("utf-8"))
+
+    folder = attachment_dir(thread.thread_id)
+    assert list(folder.glob("*")) == []

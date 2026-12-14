@@ -19,6 +19,25 @@ def _valid_http_url(value, schemes: set[str] | None = None) -> str:
     return url
 
 
+class ModelDiscoverSerializer(serializers.Serializer):
+    provider = serializers.ChoiceField(choices=["deepseek", "dashscope", "openai"])
+    api_key_env = serializers.ChoiceField(
+        choices=["DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY", "OPENAI_API_KEY"]
+    )
+    base_url = serializers.CharField(max_length=500, required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        from engines.backend_bridge.models.catalog import expected_key
+
+        try:
+            expected = expected_key(attrs["provider"])
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        if attrs["api_key_env"] != expected:
+            raise serializers.ValidationError("厂商与密钥环境变量不匹配")
+        return attrs
+
+
 class ModelConfigSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
     provider = serializers.ChoiceField(choices=["deepseek", "dashscope", "openai"])
@@ -62,9 +81,12 @@ class ModelConfigSerializer(serializers.Serializer):
                 raise serializers.ValidationError("向量维度必须是正整数")
             attrs["base_url"] = ""
             attrs["voice"] = ""
-        if kind in {"chat", "realtime"} and ("base_url" in attrs or not self.partial):
+        if kind in {"chat", "realtime"} and ("base_url" in attrs or "model_kind" in attrs):
+            candidate = (
+                attrs["base_url"] if "base_url" in attrs else getattr(existing, "base_url", "")
+            )
             schemes = {"http", "https", "ws", "wss"} if kind == "realtime" else {"http", "https"}
-            attrs["base_url"] = _valid_http_url(attrs.get("base_url"), schemes)
+            attrs["base_url"] = _valid_http_url(candidate, schemes)
         if "model_name" in attrs:
             name = (attrs.get("model_name") or "").strip()
             if not name:

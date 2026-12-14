@@ -10,7 +10,7 @@ import type {
 
 export async function fetchTaskReport(run: string, name: string): Promise<string> {
   const { data } = await djangoClient.get<{ status: boolean; data?: { content?: string } }>(
-    `/ai/agent-reports/${encodeURIComponent(run)}/${encodeURIComponent(name)}/`,
+    `/reports/${encodeURIComponent(run)}/${encodeURIComponent(name)}/file/`,
   )
   return data.data?.content || ""
 }

@@ -1941,13 +1941,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ModelConfig'
+              $ref: '#/components/schemas/ModelDiscover'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ModelConfig'
+              $ref: '#/components/schemas/ModelDiscover'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ModelConfig'
+              $ref: '#/components/schemas/ModelDiscover'
         required: true
       security:
       - jwtAuth: []
@@ -2289,6 +2289,33 @@ paths:
         schema:
           type: string
         description: 分段：meta / report / trace / events / raw（默认 meta）
+      - in: path
+        name: run
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 测试报告列表
+  /api/reports/{run}/{name}/file/:
+    get:
+      operationId: report_legacy
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
       - in: path
         name: run
         schema:
@@ -3560,6 +3587,37 @@ components:
       - cost
       - name
       - tokens
+    ModelDiscover:
+      type: object
+      properties:
+        provider:
+          enum:
+          - deepseek
+          - dashscope
+          - openai
+          type: string
+          description: |-
+            * `deepseek` - deepseek
+            * `dashscope` - dashscope
+            * `openai` - openai
+          x-spec-enum-id: cfcea91165e4fdd7
+        api_key_env:
+          enum:
+          - DEEPSEEK_API_KEY
+          - DASHSCOPE_API_KEY
+          - OPENAI_API_KEY
+          type: string
+          description: |-
+            * `DEEPSEEK_API_KEY` - DEEPSEEK_API_KEY
+            * `DASHSCOPE_API_KEY` - DASHSCOPE_API_KEY
+            * `OPENAI_API_KEY` - OPENAI_API_KEY
+          x-spec-enum-id: c02e047662665b3d
+        base_url:
+          type: string
+          maxLength: 500
+      required:
+      - api_key_env
+      - provider
     ModuleWrite:
       type: object
       properties:

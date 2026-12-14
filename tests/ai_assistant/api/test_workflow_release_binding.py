@@ -115,6 +115,7 @@ def _submit(user, workflow: AISopWorkflow):
 @pytest.fixture(autouse=True)
 def _no_dispatch(monkeypatch):
     monkeypatch.setattr(task_api, "dispatch_device", lambda serial: None)
+    monkeypatch.setattr("backend.apps.task_list.views._require_connectable_device", lambda s: None)
 
 
 def _user():

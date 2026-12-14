@@ -23,4 +23,4 @@
 
 - [x] 5.1 后端回归：`tests/ai_assistant tests/task` 151 passed
 - [x] 5.2 `python -m run check` 34/34 阻塞项通过，含 ruff / vitest / vite-build / vue-tsc / style-gates
-- [ ] 5.3 人工验收：发布工作流 v1 → 改助手模型服务地址 → 旧任务开跑用的是新地址 → 提示词仍是 v1；改配置不需要重新发布
+- [x] 5.3 人工验收：发布工作流 v1 → 改助手模型服务地址 → 旧任务开跑用的是新地址 → 提示词仍是 v1；改配置不需要重新发布（2026-12-14 实测：release v2 的发布包里仍带着旧 base_url，但把当前配置改成坏地址后 #356 立刻「模型拒绝（502）」、恢复后 #357 通过，两次都钉 release_version=2）

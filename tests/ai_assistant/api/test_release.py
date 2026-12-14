@@ -229,3 +229,31 @@ def test_runtime_edit_returns_to_draft_display_name_does_not():
     card.refresh_from_db()
     assert changed.status_code == 200
     assert card.release_state == "draft"
+
+
+def test_republish_allocates_next_version():
+    config = _config("v1")
+    author = _user("release-author-v2", author=True)
+    created = _call(author, "post", _payload(config, display_name="多版本"))
+    assistant_id = created.data["assistant_id"]
+
+    first = _publish(author, assistant_id)
+    assert first.status_code == 200
+    assert first.data["version"] == 1
+
+    card = AIAssistant.objects.get(assistant_id=assistant_id)
+    changed = _call(
+        author,
+        "patch",
+        {"system_prompt": "v2 提示词", "revision": card.revision},
+        assistant_id=assistant_id,
+    )
+    assert changed.status_code == 200
+    second = _publish(author, assistant_id)
+
+    assert second.status_code == 200
+    assert second.data["version"] == 2
+    assert (
+        AssistantRelease.objects.filter(target_kind="assistant", target_id=assistant_id).count()
+        == 2
+    )

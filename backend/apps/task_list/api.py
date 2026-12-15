@@ -28,7 +28,6 @@ __all__ = [
     "cancel_running_task",
     "delete_task",
     "detach_report_locators",
-    "detach_report_runs",
     "locate_report_tasks",
     "report_deletable",
     "report_locator_key",
@@ -657,16 +656,6 @@ def detach_report_locators(task_ids: Iterable[int] | None = None) -> int:
     if task_ids is not None:
         rows = rows.filter(id__in=list(task_ids))
     return _clear_report_locators(rows)
-
-
-def detach_report_runs(runs: Iterable[str]) -> int:
-    names = [str(run or "") for run in runs if str(run or "")]
-    if not names:
-        return 0
-    query = Q()
-    for name in names:
-        query |= Q(result__contains=name)
-    return _clear_report_locators(Task.objects.filter(query).only("id", "result"))
 
 
 def report_locator_pairs() -> list[tuple[str, str]]:

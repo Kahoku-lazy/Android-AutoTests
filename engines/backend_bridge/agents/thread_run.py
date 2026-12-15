@@ -33,7 +33,6 @@ async def thread_agent(
     *,
     assistant_id: str = "",
     device_port: object | None = None,
-    log_port: object | None = None,
     is_admin: bool = False,
 ) -> object:
     key = thread_id.strip()
@@ -59,7 +58,6 @@ async def thread_agent(
         skills=list(snapshot.get("skills") or []),
         is_admin=is_admin,
         device_port=device_port,
-        log_port=log_port,
         observers=[CancelMiddleware(thread_cancel_token(key)), observer],
     )
     _AGENTS[cache_key] = bundle.agent

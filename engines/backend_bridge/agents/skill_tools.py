@@ -20,28 +20,28 @@ from engines.ae_harness.tools.serial_log import build_serial_log_tools
 
 __all__ = ["build_skill_tools", "domain_presets"]
 
-_Builder = Callable[[Any, Any], list]
+_Builder = Callable[[Any], list]
 
 _DOMAINS: dict[str, dict[str, _Builder]] = {
     "adb": {
-        "all": lambda port, log_port: build_adb_tools(),
-        "readonly": lambda port, log_port: build_adb_readonly_tools(),
+        "all": lambda port: build_adb_tools(),
+        "readonly": lambda port: build_adb_readonly_tools(),
     },
     "case_library": {
-        "all": lambda port, log_port: build_case_library_tools(),
-        "readonly": lambda port, log_port: build_case_library_readonly_tools(),
+        "all": lambda port: build_case_library_tools(),
+        "readonly": lambda port: build_case_library_readonly_tools(),
     },
     "document": {
-        "all": lambda port, log_port: build_document_tools(),
-        "readonly": lambda port, log_port: build_document_readonly_tools(),
+        "all": lambda port: build_document_tools(),
+        "readonly": lambda port: build_document_readonly_tools(),
     },
     "device_pool": {
-        "all": lambda port, log_port: build_device_pool_tools(port=port),
-        "readonly": lambda port, log_port: build_device_pool_readonly_tools(port=port),
+        "all": lambda port: build_device_pool_tools(port=port),
+        "readonly": lambda port: build_device_pool_readonly_tools(port=port),
     },
     "serial_log": {
-        "all": lambda port, log_port: build_serial_log_tools(port=log_port),
-        "readonly": lambda port, log_port: build_serial_log_tools(port=log_port),
+        "all": lambda port: build_serial_log_tools(),
+        "readonly": lambda port: build_serial_log_tools(),
     },
 }
 
@@ -50,7 +50,7 @@ def domain_presets() -> dict[str, set[str]]:
     return {domain: set(presets) for domain, presets in _DOMAINS.items()}
 
 
-def build_skill_tools(skills: Sequence[Any], port: Any = None, log_port: Any = None) -> list:
+def build_skill_tools(skills: Sequence[Any], port: Any = None) -> list:
     seen: set[str] = set()
     mounted: list = []
     for skill in skills:
@@ -60,7 +60,7 @@ def build_skill_tools(skills: Sequence[Any], port: Any = None, log_port: Any = N
             )
             if builder is None:
                 continue
-            for tool in builder(port, log_port):
+            for tool in builder(port):
                 if tool.name in seen:
                     continue
                 seen.add(tool.name)

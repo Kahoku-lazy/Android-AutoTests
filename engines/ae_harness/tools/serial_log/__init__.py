@@ -1,3 +1,3 @@
-from .tools import SerialLogPort, build_serial_log_tools
+from .tools import build_serial_log_tools
 
-__all__ = ["SerialLogPort", "build_serial_log_tools"]
+__all__ = ["build_serial_log_tools"]

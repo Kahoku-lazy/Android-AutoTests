@@ -31,7 +31,6 @@ async def build_card_agent(
     skills: list[str] | None = None,
     is_admin: bool = False,
     device_port: object | None = None,
-    log_port: object | None = None,
     observers: list | None = None,
 ) -> AgentBundle:
     chosen = _selected_skills(skills, is_admin=is_admin)
@@ -56,7 +55,7 @@ async def build_card_agent(
     for tool in select_tools(tools):
         await bundle.agent.toolkit.add_tool(tool)
         mounted.add(tool.name)
-    for tool in build_skill_tools(chosen, device_port, log_port):
+    for tool in build_skill_tools(chosen, device_port):
         if tool.name in mounted:
             continue
         await bundle.agent.toolkit.add_tool(tool)

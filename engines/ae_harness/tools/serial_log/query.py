@@ -7,10 +7,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from utils.logs import capture_file_path
-
 __all__ = ["list_sources", "search"]
 
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+_LOGS_ROOT = _REPO_ROOT / "logs"
+_LOG_NAME = re.compile(r"^(?P<sku>.+)_(?P<port>\d+)\.log(?:\.(?P<rotation>\d+))?$")
 _LINE_STAMP = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d{3})")
 _FULL_RE = re.compile(
     r"^(\d{4})[-/](\d{2})[-/](\d{2})[ T](\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?$"
@@ -42,6 +43,24 @@ _TIME_ERROR = (
 def _tz_text() -> str:
     text = datetime.now().astimezone().strftime("%z")
     return f"{text[:3]}:{text[3:]}" if len(text) >= 5 else text
+
+
+def _resolve_directory(raw: Any) -> tuple[Path | None, str, str]:
+    text = str(raw or "").strip()
+    if not text:
+        return None, "bad_directory", "需要提供日志目录，例如 logs/serial_logs"
+    candidate = Path(text)
+    if candidate.is_absolute():
+        return None, "bad_directory", "日志目录必须是相对仓库根目录的路径"
+    if any(part == ".." for part in candidate.parts):
+        return None, "bad_directory", "日志目录不能包含 .. 上跳路径"
+    resolved = (_REPO_ROOT / candidate).resolve()
+    root = _LOGS_ROOT.resolve()
+    if resolved != root and root not in resolved.parents:
+        return None, "bad_directory", "日志目录必须位于仓库 logs/ 目录内"
+    if not resolved.is_dir():
+        return None, "bad_directory", f"日志目录不存在或不是目录：{text}"
+    return resolved, "", ""
 
 
 def _stamp(dt: datetime) -> str:
@@ -149,39 +168,36 @@ def _probe(path: Path, *, tail: bool) -> str:
         return ""
 
 
-def _family(path: Path) -> list[Path]:
-    folder = path.parent
-    if not folder.is_dir():
-        return []
-    found = [path] if path.is_file() else []
-    prefix = path.name + "."
+def _discover(directory: Path) -> list[dict]:
+    groups: dict[tuple[str, int], list[Path]] = {}
     try:
-        entries = list(folder.iterdir())
+        entries = list(directory.iterdir())
     except OSError:
-        return found
+        return []
     for item in entries:
-        if not item.is_file() or not item.name.startswith(prefix):
+        if not item.is_file():
             continue
-        if item.name[len(prefix) :].isdigit():
-            found.append(item)
-    return found
-
-
-def _file_bounds(sku: str, port: int, directory: Path | None) -> list[tuple[Path, str, str, int]]:
-    base = capture_file_path(sku, port, directory)
-    items: list[tuple[Path, str, str, int]] = []
-    for path in _family(base):
-        first = _probe(path, tail=False)
-        last = _probe(path, tail=True)
-        if not first or not last:
+        match = _LOG_NAME.match(item.name)
+        if not match:
             continue
-        try:
-            size = path.stat().st_size
-        except OSError:
-            size = 0
-        items.append((path, first, last, size))
-    items.sort(key=lambda item: (item[1], item[2], item[0].name))
-    return items
+        key = (match.group("sku"), int(match.group("port")))
+        groups.setdefault(key, []).append(item)
+    rows: list[dict] = []
+    for (sku, port), paths in sorted(groups.items()):
+        bounds: list[tuple[Path, str, str, int]] = []
+        for path in sorted(paths, key=lambda entry: entry.name):
+            first = _probe(path, tail=False)
+            last = _probe(path, tail=True)
+            if not first or not last:
+                continue
+            try:
+                size = path.stat().st_size
+            except OSError:
+                size = 0
+            bounds.append((path, first, last, size))
+        bounds.sort(key=lambda entry: (entry[1], entry[2], entry[0].name))
+        rows.append({"sku": sku, "port": port, "entries": bounds})
+    return rows
 
 
 def _envelope(**overrides: Any) -> dict:
@@ -214,41 +230,33 @@ def _coverage_of(entries: list[tuple[Path, str, str, int]]) -> dict:
     }
 
 
-def list_sources(specs: list[dict], directory: Path | None = None) -> dict:
+def list_sources(directory: Any) -> dict:
+    resolved, conclusion, error_note = _resolve_directory(directory)
+    if resolved is None:
+        return _envelope(status=False, conclusion=conclusion, note=error_note)
     sources: list[dict] = []
-    for spec in specs or []:
-        try:
-            port = int(spec.get("port") or 0)
-        except (TypeError, ValueError):
-            port = 0
-        if not port:
-            continue
-        sku = str(spec.get("sku") or "")
-        entries = _file_bounds(sku, port, directory)
-        coverage = _coverage_of(entries)
+    for row in _discover(resolved):
+        coverage = _coverage_of(row["entries"])
         mtimes = []
-        for path, *_ in entries:
+        for path, *_ in row["entries"]:
             try:
                 mtimes.append(path.stat().st_mtime)
             except OSError:
-                continue
+                continue  # silent-except
         last_write = ""
         if mtimes:
             last_write = datetime.fromtimestamp(max(mtimes)).strftime("%Y-%m-%d %H:%M:%S")
         sources.append(
             {
-                "port": port,
-                "sku": sku,
-                "origin": str(spec.get("origin") or "config"),
-                "enabled": bool(spec.get("enabled", True)),
-                "listening": bool(spec.get("listening", False)),
+                "port": row["port"],
+                "sku": row["sku"],
                 "files": coverage["files"],
                 "bytes": coverage["bytes"],
                 "coverage": {"start": coverage["start"], "end": coverage["end"]},
                 "last_write": last_write,
             }
         )
-    note = "" if sources else "暂无已登记的串口日志端口"
+    note = "" if sources else "该目录下没有匹配 {SKU}_{port}.log 的日志文件"
     return _envelope(
         status=True,
         conclusion="ok",
@@ -324,13 +332,13 @@ def _resolve_sources(specs: list[dict], sku: str, port: int) -> tuple[list[dict]
     if port:
         rows = [item for item in rows if _coerce_int(item.get("port"), 0) == port]
         if not rows:
-            return [], "port_not_configured", f"端口 {port} 未登记为日志来源"
+            return [], "port_not_configured", f"目录中没有端口 {port} 的日志文件"
     if sku:
         wanted = sku.casefold()
         rows = [item for item in rows if str(item.get("sku") or "").casefold() == wanted]
         if not rows:
             listing = "、".join(available) if available else "（无）"
-            return [], "unknown_sku", f"未找到 SKU {sku} 的日志；当前已登记 SKU：{listing}"
+            return [], "unknown_sku", f"目录中没有 SKU {sku} 的日志；可用 SKU：{listing}"
     return rows, "", ""
 
 
@@ -414,7 +422,7 @@ def _scan(
         try:
             handle = path.open("rb")
         except OSError:
-            continue
+            continue  # silent-except
         scanned_files += 1
         try:
             with handle:
@@ -473,7 +481,7 @@ def _scan(
                     if mode == "lines":
                         prev.append((stamp, message))
         except OSError:
-            continue
+            continue  # silent-except
 
     return {
         "matched": matched,
@@ -488,9 +496,17 @@ def _scan(
     }
 
 
-def search(params: dict, specs: list[dict], directory: Path | None = None) -> dict:
+def search(params: dict, directory: Any) -> dict:
     params = dict(params or {})
     sku = str(params.get("sku") or "").strip()
+    resolved_dir, dir_conclusion, dir_note = _resolve_directory(directory)
+    if resolved_dir is None:
+        return _envelope(
+            status=False,
+            conclusion=dir_conclusion,
+            sku=sku,
+            note=dir_note,
+        )
     raw_port = params.get("port")
     port = 0
     if raw_port not in (None, "", 0, "0"):
@@ -503,7 +519,7 @@ def search(params: dict, specs: list[dict], directory: Path | None = None) -> di
                 sku=sku,
                 note=f"端口 {raw_port!r} 不是数字",
             )
-    rows, fail_conclusion, fail_note = _resolve_sources(specs or [], sku, port)
+    rows, fail_conclusion, fail_note = _resolve_sources(_discover(resolved_dir), sku, port)
     targets = sorted({_coerce_int(item.get("port"), 0) for item in rows} - {0})
     resolved_sku = sku or (str(rows[0].get("sku") or "") if rows else "")
     if fail_conclusion:
@@ -577,9 +593,7 @@ def search(params: dict, specs: list[dict], directory: Path | None = None) -> di
     max_scan_lines = _max_scan_of(params.get("max_scan_lines"))
     entries: list[tuple[Path, str, str, int]] = []
     for item in rows:
-        item_sku = str(item.get("sku") or "")
-        item_port = _coerce_int(item.get("port"), 0)
-        entries.extend(_file_bounds(item_sku, item_port, directory))
+        entries.extend(item.get("entries") or [])
     coverage = _coverage_of(entries)
     if not entries:
         return _envelope(
@@ -618,7 +632,6 @@ def search(params: dict, specs: list[dict], directory: Path | None = None) -> di
         notes.append(f"查询区间超出保留范围，只覆盖 {clipped_start} ~ {clipped_end}")
     granularity = _granularity((end_dt - start_dt).total_seconds())
     result = _scan_by_port(
-        entries,
         rows,
         start,
         end,
@@ -629,7 +642,6 @@ def search(params: dict, specs: list[dict], directory: Path | None = None) -> di
         context=context,
         max_scan_lines=max_scan_lines,
         granularity=granularity,
-        directory=directory,
     )
     matched = result["matched"]
     truncated = result["scan_truncated"] or (mode == "lines" and matched > limit)
@@ -683,7 +695,6 @@ def search(params: dict, specs: list[dict], directory: Path | None = None) -> di
 
 
 def _scan_by_port(
-    entries: list[tuple[Path, str, str, int]],
     rows: list[dict],
     start: str,
     end: str,
@@ -695,7 +706,6 @@ def _scan_by_port(
     context: int,
     max_scan_lines: int,
     granularity: str,
-    directory: Path | None,
 ) -> dict:
     matched = 0
     scanned_lines = 0
@@ -710,7 +720,7 @@ def _scan_by_port(
 
     for item in rows:
         item_port = _coerce_int(item.get("port"), 0)
-        item_entries = _file_bounds(str(item.get("sku") or ""), item_port, directory)
+        item_entries = item.get("entries") or []
         if not item_entries:
             continue
         partial = _scan(

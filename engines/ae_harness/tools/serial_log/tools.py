@@ -2,20 +2,14 @@ from __future__ import annotations
 
 import json
 
-from typing import Protocol
-
 from agentscope.permission import PermissionBehavior, PermissionDecision
 from agentscope.tool import FunctionTool
 
-__all__ = ["SerialLogPort", "build_serial_log_tools"]
+from . import query
+
+__all__ = ["build_serial_log_tools"]
 
 _ALLOW = PermissionDecision(behavior=PermissionBehavior.ALLOW, message="串口日志只读工具，允许执行")
-
-
-class SerialLogPort(Protocol):
-    async def _list_logs(self) -> dict: ...
-
-    async def _search_logs(self, params: dict) -> dict: ...
 
 
 def _fail(reason: str) -> str:
@@ -28,32 +22,20 @@ def _dump(payload: dict) -> str:
     return json.dumps(payload, ensure_ascii=False)
 
 
-async def _list_logs(port: SerialLogPort | None) -> str:
-    if port is None:
-        return _fail("串口日志能力未接入：当前会话没有该工具")
-    try:
-        return _dump(await port._list_logs())
-    except Exception as exc:  # noqa: BLE001 - 工具失败要转成可读结果
-        return _fail(str(exc))
+def build_serial_log_tools() -> list[FunctionTool]:
+    async def list_serial_logs(directory: str) -> str:
+        """列出指定日志目录下的串口日志文件与覆盖范围。
 
-
-async def _search_logs(port: SerialLogPort | None, params: dict) -> str:
-    if port is None:
-        return _fail("串口日志能力未接入：当前会话没有该工具")
-    try:
-        return _dump(await port._search_logs(params))
-    except Exception as exc:  # noqa: BLE001
-        return _fail(str(exc))
-
-
-def build_serial_log_tools(*, port: SerialLogPort | None = None) -> list[FunctionTool]:
-    capability = port
-
-    async def list_serial_logs() -> str:
-        """列出平台已登记的串口日志端口、SKU 与可查询的时间覆盖范围。"""
-        return await _list_logs(capability)
+        Args:
+            directory: 相对仓库根目录的日志目录，例如 logs/serial_logs。
+        """
+        try:
+            return _dump(query.list_sources(directory))
+        except Exception as exc:  # noqa: BLE001 - 工具失败要转成可读结果
+            return _fail(str(exc))
 
     async def search_serial_log(
+        directory: str,
         sku: str = "",
         port: int = 0,
         pattern: str = "",
@@ -67,9 +49,10 @@ def build_serial_log_tools(*, port: SerialLogPort | None = None) -> list[Functio
         span_seconds: int = 0,
         max_scan_lines: int = 0,
     ) -> str:
-        """按 SKU 或端口、时间区间与正则检索平台采集的串口日志。
+        """按目录、SKU 或端口、时间区间与正则检索已落盘的串口日志。
 
         Args:
+            directory: 相对仓库根目录的日志目录，例如 logs/serial_logs。
             sku: SKU 名称（不区分大小写），与 port 至少提供一个。
             port: 端口号，用于收窄同 SKU 多端口；0 表示不指定。
             pattern: Python 正则（re.search），空表示不过滤；宽区间 lines 模式必须提供。
@@ -83,23 +66,28 @@ def build_serial_log_tools(*, port: SerialLogPort | None = None) -> list[Functio
             span_seconds: 未给 end 时的区间跨度秒数，默认 30，上限 3600；0 表示用默认值。
             max_scan_lines: 扫描行数硬上限，0 表示用默认值 200000。
         """
-        return await _search_logs(
-            capability,
-            {
-                "sku": sku,
-                "port": port,
-                "pattern": pattern,
-                "start": start,
-                "end": end,
-                "mode": mode,
-                "limit": limit,
-                "context": context,
-                "exclude": exclude,
-                "ignore_case": ignore_case,
-                "span_seconds": span_seconds,
-                "max_scan_lines": max_scan_lines,
-            },
-        )
+        try:
+            return _dump(
+                query.search(
+                    {
+                        "sku": sku,
+                        "port": port,
+                        "pattern": pattern,
+                        "start": start,
+                        "end": end,
+                        "mode": mode,
+                        "limit": limit,
+                        "context": context,
+                        "exclude": exclude,
+                        "ignore_case": ignore_case,
+                        "span_seconds": span_seconds,
+                        "max_scan_lines": max_scan_lines,
+                    },
+                    directory,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            return _fail(str(exc))
 
     return [
         FunctionTool(list_serial_logs, is_read_only=True, permission=_ALLOW),

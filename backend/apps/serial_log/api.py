@@ -19,7 +19,6 @@ __all__ = [
     "is_log_port_enabled",
     "keyword_mapping_for_sku",
     "list_custom_port_specs",
-    "list_port_specs",
     "list_keyword_rows",
     "set_log_port_enabled",
     "update_custom_port",
@@ -56,26 +55,6 @@ def ensure_log_ports(specs) -> list[LogPort]:
 def list_custom_port_specs() -> list[LogSourceSpec]:
     rows = LogPort.objects.filter(origin=LogPort.ORIGIN_CUSTOM).order_by("port")
     return [LogSourceSpec(port=row.port, sku=row.sku, baud=row.baud) for row in rows]
-
-
-def list_port_specs() -> list[dict]:
-    from . import sources
-
-    stored = {int(row.port): row for row in LogPort.objects.all()}
-    custom_ports = {int(spec.port) for spec in list_custom_port_specs()}
-    result: list[dict] = []
-    for spec in sources.source_specs():
-        port = int(spec.port)
-        row = stored.get(port)
-        result.append(
-            {
-                "port": port,
-                "sku": str(spec.channel),
-                "origin": "custom" if port in custom_ports else "config",
-                "enabled": bool(row.enabled) if row is not None else True,
-            }
-        )
-    return result
 
 
 def create_custom_port(port: int, sku: str, baud: int) -> LogPort:

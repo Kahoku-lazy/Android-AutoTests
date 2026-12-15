@@ -51,6 +51,10 @@ ruff==0.17.3
 # ── AgentScope 2.0 AI ──
 # 下限 2.0.12：SOP / GoalPipeline / TeamPipeline 仍在；本地向量库 delete 对齐该版可选 metadata_filter
 agentscope>=2.0.12
+# AgentScope 内置 Gemini / Ollama / xAI 模型适配器的可选 SDK。
+google-genai>=3.3.0
+ollama>=0.5.4
+xai-sdk
 # engines/ae_harness 直接 import：models.py 与 knowledge/config.py 用 pydantic 定义配置模型、用 dotenv 读 .env。
 # 此前它们是 fastapi / uvicorn[standard] 的传递依赖，移除那两个包后必须显式声明，否则 CI 报 No module named 'dotenv'。
 pydantic>=2.9.0

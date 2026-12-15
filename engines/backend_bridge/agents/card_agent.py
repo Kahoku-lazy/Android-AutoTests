@@ -23,6 +23,9 @@ async def build_card_agent(
     api_key_env: str,
     model_name: str,
     base_url: str = "",
+    credential_type: str = "",
+    connection: dict | None = None,
+    model_class: str = "",
     input_types: list[str] | None = None,
     parameters: dict | None = None,
     model_config_id: int | None = None,
@@ -36,9 +39,12 @@ async def build_card_agent(
     chosen = _selected_skills(skills, is_admin=is_admin)
     model = build_agent_model(
         provider=provider,
+        credential_type=credential_type,
         api_key_env=api_key_env,
         model_name=model_name,
         base_url=base_url,
+        connection=dict(connection or {}),
+        model_class=model_class,
         input_types=input_types,
         parameters=parameters,
         model_config_id=model_config_id,

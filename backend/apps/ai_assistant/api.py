@@ -376,15 +376,7 @@ def _live_model_fields(card: AIAssistant, label: str) -> dict:
         raise WorkflowBindingError(f"{label}的模型配置已停用")
     if config.model_kind != "chat":
         raise WorkflowBindingError(f"{label}只能绑定聊天模型")
-    return {
-        "provider": config.provider,
-        "api_key_env": config.api_key_env,
-        "model_name": config.model_name,
-        "base_url": config.base_url,
-        "input_types": list(config.input_types or []),
-        "parameters": dict(config.parameters or {}),
-        "model_config_id": config.id,
-    }
+    return config.runtime_spec()
 
 
 def _resolved_from_release(release: AssistantRelease) -> dict:

@@ -1,7 +1,9 @@
+from backend.apps.model_config.services import catalog
 from engines.backend_bridge.models import discover_models
-from engines.backend_bridge.models.catalog import expected_key
 
 
-def discover_model_names(provider: str, api_key_env: str, base_url: str = "") -> dict:
-    expected_key(provider)
-    return discover_models(provider, api_key_env, base_url)
+def discover_model_names(source_name: str) -> dict:
+    source = catalog.get_model_source(source_name)
+    connection = dict(source.connection or {})
+    base_url = str(connection.get("base_url") or connection.get("host") or "")
+    return discover_models(source.api_key_env, base_url)

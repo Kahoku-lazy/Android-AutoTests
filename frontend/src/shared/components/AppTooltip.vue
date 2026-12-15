@@ -4,6 +4,7 @@
     :placement="placement"
     :disabled="disabled"
     :offset="offset"
+    :trigger="trigger"
     effect="light"
     popper-class="app-tooltip"
   >
@@ -18,7 +19,8 @@ withDefaults(
     placement?: "top" | "bottom" | "left" | "right"
     disabled?: boolean
     offset?: number
+    trigger?: "hover" | "focus" | "click" | "contextmenu"
   }>(),
-  { placement: "top", disabled: false, offset: 6 },
+  { placement: "top", disabled: false, offset: 6, trigger: "hover" },
 )
 </script>

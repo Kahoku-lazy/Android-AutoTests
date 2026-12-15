@@ -9,7 +9,9 @@ const initial = computed(() => (props.config.model_name || "?").slice(0, 1).toUp
 
 const subtitle = computed(() => {
   const parts: string[] = []
-  if (props.config.provider) parts.push(props.config.provider)
+  const source = props.config.source || props.config.provider
+  if (source) parts.push(source)
+  if (props.config.model_class) parts.push(props.config.model_class)
   if (props.config.model_kind === "embedding" && props.config.dimensions) {
     parts.push(`${props.config.dimensions} 维`)
   } else if (props.config.voice) {

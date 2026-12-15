@@ -1,4 +1,4 @@
-import type { OpsIdentity, OpsModelKind, OpsStatusFilter } from "./types"
+import type { OpsIdentity, OpsModelKind, OpsModelSource, OpsStatusFilter } from "./types"
 
 export const OPS_PAGE_TITLE = "用户管理"
 export const OPS_PAGE_SUBTITLE = "运营后台：停用 / 启用账号，重置一次性密码；可对本页勾选批量停用"
@@ -121,6 +121,46 @@ export const OPS_MODEL_COLUMNS = [
   { label: "操作", prop: "actions", width: 110, align: "center", headerAlign: "center" },
 ]
 
+export const OPS_SOURCE_COLUMNS = [
+  {
+    label: "厂商",
+    prop: "name",
+    minWidth: 160,
+    align: "left",
+    headerAlign: "center",
+    showOverflowTooltip: false,
+  },
+  {
+    label: "凭证类型",
+    prop: "credential_type",
+    minWidth: 170,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    label: "密钥环境变量",
+    prop: "api_key_env",
+    minWidth: 170,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    label: "API 地址",
+    prop: "connection",
+    minWidth: 210,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    label: "可用模型类型",
+    prop: "kinds",
+    minWidth: 210,
+    align: "center",
+    headerAlign: "center",
+  },
+  { label: "操作", prop: "actions", width: 110, align: "center", headerAlign: "center" },
+]
+
 export const OPS_MODEL_KIND_TABS: { key: OpsModelKind | "all"; label: string }[] = [
   { key: "all", label: "全部" },
   { key: "chat", label: "聊天" },
@@ -199,41 +239,20 @@ export const OPS_OMNI_VOICES = [
   "Nofish",
   "Jada",
 ]
-export interface OpsProviderOption {
-  value: string
-  label: string
-  key: string
-  kinds: OpsModelKind[]
-}
-export const OPS_PROVIDER_OPTIONS: OpsProviderOption[] = [
-  { value: "deepseek", label: "deepseek", key: "DEEPSEEK_API_KEY", kinds: ["chat"] },
-  {
-    value: "dashscope",
-    label: "dashscope",
-    key: "DASHSCOPE_API_KEY",
-    kinds: ["chat", "realtime", "tts", "asr", "embedding"],
-  },
-  { value: "openai", label: "openai", key: "OPENAI_API_KEY", kinds: ["chat", "asr"] },
-]
-
-export function providersForKind(kind?: string): OpsProviderOption[] {
+export function sourcesForKind(sources: OpsModelSource[], kind?: string): OpsModelSource[] {
   const target = kind || OPS_DEFAULT_MODEL_KIND
-  return OPS_PROVIDER_OPTIONS.filter((item) => item.kinds.includes(target as OpsModelKind))
+  return sources.filter((item) => item.kinds.includes(target as OpsModelKind))
 }
 
-export function defaultProviderForKind(kind?: string): string {
-  return providersForKind(kind)[0]?.value ?? ""
+export function defaultSourceForKind(sources: OpsModelSource[], kind?: string): string {
+  return sourcesForKind(sources, kind)[0]?.name ?? ""
 }
 
-export function normalizeProvider(kind?: string, provider?: string): string {
-  const allowed = providersForKind(kind)
-  return allowed.some((item) => item.value === provider)
-    ? (provider as string)
-    : defaultProviderForKind(kind)
-}
-
-export function keyForProvider(provider?: string): string {
-  return OPS_PROVIDER_OPTIONS.find((item) => item.value === provider)?.key ?? ""
+export function normalizeSource(sources: OpsModelSource[], kind?: string, source?: string): string {
+  const allowed = sourcesForKind(sources, kind)
+  return allowed.some((item) => item.name === source)
+    ? (source as string)
+    : defaultSourceForKind(sources, kind)
 }
 
 export function modelKindLabel(kind?: string): string {

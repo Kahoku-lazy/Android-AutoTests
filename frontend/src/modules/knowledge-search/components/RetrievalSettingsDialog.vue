@@ -88,7 +88,7 @@ watch(visible, (open) => {
           <el-option
             v-for="model in models"
             :key="model.id"
-            :label="`${model.model_name} · ${model.provider}`"
+            :label="`${model.model_name} · ${model.source || model.provider}`"
             :value="model.id"
           />
         </el-select>

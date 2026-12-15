@@ -27,16 +27,22 @@ def build_agent_model(
     input_types: list[str] | None = None,
     parameters: dict | None = None,
     model_config_id: int | None = None,
+    model_class: str = "",
+    credential_type: str = "",
+    connection: dict | None = None,
 ):
-    if not provider or not api_key_env or not model_name:
-        raise ValueError("新建 Agent 必须传入 provider、api_key_env、model_name")
+    if not model_name or not (provider or credential_type):
+        raise ValueError("新建 Agent 必须传入 provider/credential_type 与 model_name")
     return build_model(
         {
             "model_kind": "chat",
             "provider": provider,
+            "credential_type": credential_type,
             "api_key_env": api_key_env,
             "model_name": model_name,
             "base_url": base_url,
+            "connection": dict(connection or {}),
+            "model_class": model_class,
             "stream": stream,
             "input_types": input_types,
             "parameters": parameters,

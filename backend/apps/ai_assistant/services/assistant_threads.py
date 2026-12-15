@@ -396,6 +396,40 @@ class _DevicePort:
         return await sync_to_async(activate_device, thread_sensitive=True)(serial, self.user_id)
 
 
+class _LogPort:
+    def __init__(self, user_id: str) -> None:
+        self.user_id = str(user_id or "")
+
+    async def _list_logs(self) -> dict:
+        from asgiref.sync import sync_to_async
+
+        return await sync_to_async(self._list_logs_sync, thread_sensitive=True)()
+
+    def _list_logs_sync(self) -> dict:
+        from backend.apps.serial_log.api import list_port_specs
+        from engines.uart_log import get_port_switch
+        from engines.uart_log.query import list_sources
+
+        switch = get_port_switch()
+        specs: list[dict] = []
+        for row in list_port_specs():
+            item = dict(row)
+            item["listening"] = bool(switch.is_listening(int(row["port"])))
+            specs.append(item)
+        return list_sources(specs)
+
+    async def _search_logs(self, params: dict) -> dict:
+        from asgiref.sync import sync_to_async
+
+        return await sync_to_async(self._search_logs_sync, thread_sensitive=True)(params)
+
+    def _search_logs_sync(self, params: dict) -> dict:
+        from backend.apps.serial_log.api import list_port_specs
+        from engines.uart_log.query import search
+
+        return search(dict(params or {}), list_port_specs())
+
+
 async def _turn(
     thread_id: str,
     user_text: str,
@@ -418,6 +452,7 @@ async def _turn(
         snapshot,
         assistant_id=assistant_id,
         device_port=_DevicePort(user_id),
+        log_port=_LogPort(user_id),
         is_admin=is_admin,
     )
     return await _reply(

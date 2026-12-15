@@ -3,7 +3,6 @@ __all__ = ["describe_operations"]
 HTTP_METHODS = frozenset({"get", "post", "put", "patch", "delete", "head", "options"})
 
 RESOURCES = {
-    "ai/agent-reports": "智能体报告",
     "ai/assistants/threads": "对话栏",
     "ai/assistants": "助手",
     "ai/model-configs": "模型配置",

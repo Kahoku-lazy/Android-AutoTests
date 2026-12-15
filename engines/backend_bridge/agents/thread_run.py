@@ -47,9 +47,12 @@ async def thread_agent(
     bundle = await build_card_agent(
         name=str(snapshot.get("name") or "assistant"),
         provider=str(snapshot["provider"]),
+        credential_type=str(snapshot.get("credential_type") or ""),
         api_key_env=str(snapshot["api_key_env"]),
         model_name=str(snapshot["model_name"]),
         base_url=str(snapshot.get("base_url") or ""),
+        connection=dict(snapshot.get("connection") or {}),
+        model_class=str(snapshot.get("model_class") or ""),
         input_types=[str(item) for item in snapshot.get("input_types") or []],
         parameters=dict(snapshot.get("parameters") or {}),
         model_config_id=int(snapshot.get("model_config_id") or 0) or None,

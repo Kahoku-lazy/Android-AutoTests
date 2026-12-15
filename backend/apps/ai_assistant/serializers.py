@@ -6,6 +6,8 @@ AGENT_KIND_VALUES = ("executor", "verifier", "planner")
 class ModelOptionSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     provider = serializers.CharField()
+    source = serializers.CharField()
+    model_class = serializers.CharField()
     model_name = serializers.CharField()
     model_kind = serializers.CharField()
 

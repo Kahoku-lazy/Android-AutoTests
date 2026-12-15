@@ -52,6 +52,7 @@ export interface IndexOutcome {
 export interface ModelConfigOption {
   id: number
   provider: string
+  source?: string
   model_name: string
   model_kind?: string
   api_key_env: string

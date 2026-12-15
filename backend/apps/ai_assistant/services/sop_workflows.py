@@ -162,13 +162,7 @@ def _resolve_side(card: AIAssistant, side: str) -> dict:
         "run_name": card.display_name,
         "system_prompt": card.system_prompt,
         "agent_kind": card.agent_kind,
-        "provider": config.provider,
-        "api_key_env": config.api_key_env,
-        "model_name": config.model_name,
-        "base_url": config.base_url,
-        "input_types": list(config.input_types or []),
-        "parameters": dict(config.parameters or {}),
-        "model_config_id": config.id,
+        **config.runtime_spec(),
         "tools": list(card.tools or []),
     }
 

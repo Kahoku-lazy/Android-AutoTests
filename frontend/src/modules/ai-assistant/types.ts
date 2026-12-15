@@ -77,6 +77,8 @@ export type MarkerTile =
 export interface ModelOption {
   id: number
   provider: string
+  source?: string
+  model_class?: string
   model_name: string
   model_kind: string
 }

@@ -181,6 +181,9 @@ async def open_session(
     api_key_env: str,
     model_name: str,
     base_url: str = "",
+    credential_type: str = "",
+    connection: dict | None = None,
+    model_class: str = "",
     session_id: str = "",
     controls: list | None = None,
     capture_messages: bool = False,
@@ -189,9 +192,12 @@ async def open_session(
     bundle, observer = await build_ui_executor(
         system_prompt=system_prompt,
         provider=provider,
+        credential_type=credential_type,
         api_key_env=api_key_env,
         model_name=model_name,
         base_url=base_url,
+        connection=dict(connection or {}),
+        model_class=model_class,
         controls=controls,
         capture_messages=capture_messages,
     )
@@ -210,6 +216,9 @@ async def session_for(
     api_key_env: str,
     model_name: str,
     base_url: str = "",
+    credential_type: str = "",
+    connection: dict | None = None,
+    model_class: str = "",
     controls: list | None = None,
 ) -> UiExecutorSession:
     key = session_id.strip()
@@ -221,9 +230,12 @@ async def session_for(
             serial,
             system_prompt=system_prompt,
             provider=provider,
+            credential_type=credential_type,
             api_key_env=api_key_env,
             model_name=model_name,
             base_url=base_url,
+            connection=dict(connection or {}),
+            model_class=model_class,
             session_id=key,
             controls=controls,
         )

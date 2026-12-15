@@ -78,7 +78,7 @@ const avatarHint = computed(() =>
 const modelOptions = computed(() => {
   const options = models.value.map((item) => ({
     value: item.id,
-    label: `${item.provider} / ${item.model_name}`,
+    label: `${item.source || item.provider} / ${item.model_name}`,
   }))
   if (!catalogLoaded.value && props.card?.model_config_id != null) {
     options.unshift({

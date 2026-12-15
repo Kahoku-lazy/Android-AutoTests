@@ -1,20 +1,28 @@
 from django.db import models
 
 
-class AIModelConfig(models.Model):
-    PROVIDER_CHOICES = [
-        ("deepseek", "deepseek"),
-        ("dashscope", "dashscope"),
-        ("openai", "openai"),
-    ]
-    API_KEY_CHOICES = [
-        ("DEEPSEEK_API_KEY", "DEEPSEEK_API_KEY"),
-        ("DASHSCOPE_API_KEY", "DASHSCOPE_API_KEY"),
-        ("OPENAI_API_KEY", "OPENAI_API_KEY"),
-    ]
+class AIModelSource(models.Model):
+    name = models.CharField(max_length=32, unique=True)
+    credential_type = models.CharField(max_length=64, default="")
+    api_key_env = models.CharField(max_length=64, default="", blank=True)
+    connection = models.JSONField(default=dict, blank=True)
+    kinds = models.JSONField(default=list, blank=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
 
-    provider = models.CharField(max_length=32, choices=PROVIDER_CHOICES)
-    api_key_env = models.CharField(max_length=64, choices=API_KEY_CHOICES)
+    class Meta:
+        db_table = "ai_model_sources"
+        ordering = ("sort_order", "id")
+        verbose_name = "模型来源"
+        verbose_name_plural = "模型来源"
+
+    def __str__(self):
+        return self.name
+
+
+class AIModelConfig(models.Model):
+    provider = models.CharField(max_length=32)
+    source = models.CharField(max_length=32, default="", blank=True)
+    api_key_env = models.CharField(max_length=64)
     model_class = models.CharField(max_length=40, default="", blank=True)
     model_kind = models.CharField(max_length=32, default="chat", blank=True)
     parameters = models.JSONField(default=dict, blank=True)

@@ -85,9 +85,14 @@ def _platform_config():
         config = build_config(
             {
                 "provider": model.provider,
+                "credential_type": model.credential_type,
                 "api_key": model.api_key_env,
                 "model_name": model.model_name,
+                "model_class": model.model_class,
                 "dimensions": model.dimensions,
+                "base_url": model.base_url,
+                "connection": dict(model.connection or {}),
+                "parameters": model.parameters,
             },
             [
                 {

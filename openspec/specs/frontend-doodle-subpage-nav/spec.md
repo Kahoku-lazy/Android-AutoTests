@@ -52,7 +52,7 @@
 1. 面包屑条：Hub → 工作台 → 叶子（用例管理）
 2. 列表行进入：报告 run/task/cases 与同类列表进详情，详情正文顶部提供回列表
 
-AI 助手只有一个侧栏入口，不再占用「侧栏子项」模版。
+AI 助手只有一个侧栏入口，不再占用「侧栏子项」模版；助手的新建与编辑配置页属于列表进入详情，回退目标为配置模式。
 
 #### Scenario: AI has a single entry
 
@@ -67,9 +67,9 @@ AI 助手只有一个侧栏入口，不再占用「侧栏子项」模版。
 
 <!-- 场景名沿自变更前：子项已收起，回退目标统一为 AI 助手入口 -->
 
-- **WHEN** 用户打开任务详情或智能体编辑页
-- **THEN** `.doc-body` 顶部提供回到 AI 助手入口的可见回退
-- **AND** 激活后进入 `/ai-assistant/agents`
+- **WHEN** 用户打开助手配置页（`/ai-assistant/assistants/new` 或 `/ai-assistant/assistants/:assistantId`）
+- **THEN** `.doc-body` 顶部提供回到配置模式列表的可见回退
+- **AND** 激活后进入 `/ai-assistant?mode=config`
 - **AND** `.wb-header` 内没有该回退控件
 
 #### Scenario: Report list row enters detail in the same shell

@@ -14,12 +14,9 @@ import AssistantCardView from "./components/AssistantCard.vue"
 import SessionWorkbench from "./components/SessionWorkbench.vue"
 import SectionBar from "./components/SectionBar.vue"
 import SopWorkflowSection from "./components/SopWorkflowSection.vue"
-import AssistantEditor from "./components/AssistantEditor.vue"
-import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import { useAuthUser } from "@/shared/composables/useAuthUser"
 import { listAssistants, publishAssistant } from "./api/assistants"
-import type { AssistantCard, SopWorkflow } from "./types"
-import "./editor-form.css"
+import type { AssistantCard } from "./types"
 
 const route = useRoute()
 const router = useRouter()
@@ -28,18 +25,6 @@ const cards = ref<AssistantCard[]>([])
 const loading = ref(false)
 const loaded = ref(false)
 const error = ref("")
-const editorOpen = ref(false)
-const editing = ref<AssistantCard | null>(null)
-
-interface AssistantEditorHandle {
-  save: () => Promise<void>
-  remove: () => Promise<void>
-  saving: boolean
-  deleting: boolean
-}
-
-const editorRef = ref<AssistantEditorHandle | null>(null)
-const workflows = ref<SopWorkflow[]>([])
 const publishError = ref<Record<string, string>>({})
 
 const mode = computed<"chat" | "config">(() => (route.query.mode === "config" ? "config" : "chat"))
@@ -75,23 +60,11 @@ async function load(): Promise<void> {
 }
 
 function openCreate(): void {
-  editing.value = null
-  editorOpen.value = true
+  void router.push("/ai-assistant/assistants/new")
 }
 
 function openEdit(card: AssistantCard): void {
-  editing.value = card
-  editorOpen.value = true
-}
-
-function closeEditor(): void {
-  editorOpen.value = false
-  editing.value = null
-}
-
-async function onSaved(): Promise<void> {
-  closeEditor()
-  await load()
+  void router.push(`/ai-assistant/assistants/${encodeURIComponent(card.assistant_id)}`)
 }
 
 async function publish(card: AssistantCard): Promise<void> {
@@ -173,66 +146,15 @@ onMounted(load)
               />
             </div>
             <SectionDivider class="ai-assistant-page__divider" />
-            <SopWorkflowSection :cards="cards" @loaded="workflows = $event" />
+            <SopWorkflowSection :cards="cards" />
           </template>
         </template>
       </div>
     </div>
-
-    <FormDialog
-      v-model="editorOpen"
-      :title="editing ? '编辑助手' : '新建助手'"
-      :submit-text="editing ? '保存' : '创建'"
-      :submitting="editorRef?.saving"
-      @submit="editorRef?.save()"
-      @cancel="closeEditor"
-    >
-      <AssistantEditor
-        ref="editorRef"
-        :card="editing"
-        :workflows="workflows"
-        @close="closeEditor"
-        @saved="onSaved"
-        @deleted="onSaved"
-      />
-      <template #footer>
-        <div class="editor-actions">
-          <DoodleBtn
-            v-if="editing"
-            tone="danger"
-            :disabled="editorRef?.deleting"
-            @click="editorRef?.remove()"
-          >
-            删除
-          </DoodleBtn>
-          <span class="editor-actions__spacer" />
-          <DoodleBtn tone="paper" @click="closeEditor">取消</DoodleBtn>
-          <DoodleBtn tone="paper" :disabled="editorRef?.saving" @click="editorRef?.save()">
-            {{ editing ? "保存" : "创建" }}
-          </DoodleBtn>
-        </div>
-      </template>
-    </FormDialog>
   </div>
 </template>
 
 <style scoped>
-.editor-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-sm);
-  width: 100%;
-}
-
-.editor-actions__spacer {
-  flex: 1;
-}
-
-.ai-assistant-page.ai-shell {
-  --paper: var(--color-white-100-s00-fill-ui);
-  --app-bg-subtle: var(--color-white-100-s00-fill-ui);
-}
-
 .ai-shell__bar {
   display: flex;
   align-items: center;

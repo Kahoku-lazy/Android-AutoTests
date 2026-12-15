@@ -14,7 +14,8 @@ import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import { usePagination } from "@/shared/composables/usePagination"
 import { formatApiError } from "@/shared/api-client"
-import ModelEditorDrawer from "./components/ModelEditorDrawer.vue"
+import ModelEditorDialog from "./components/ModelEditorDialog.vue"
+import ModelSourcePanel from "./components/ModelSourcePanel.vue"
 import OpsModelAddressCell from "./components/OpsModelAddressCell.vue"
 import OpsModelIdentityCell from "./components/OpsModelIdentityCell.vue"
 import { deleteModelConfig, listModelConfigs } from "./api"
@@ -38,6 +39,12 @@ const keyword = ref("")
 const kindFilter = ref<OpsModelKind | "all">("all")
 const editorOpen = ref(false)
 const editing = ref<OpsModelConfig | null>(null)
+const activeSection = ref<"models" | "sources">("models")
+
+const sectionTabs = [
+  { key: "models", label: "模型管理" },
+  { key: "sources", label: "厂商管理" },
+]
 
 const hasFilter = computed(() => Boolean(keyword.value.trim()) || kindFilter.value !== "all")
 
@@ -49,7 +56,9 @@ const visibleConfigs = computed(() => {
     if (!q) return true
     return [
       row.model_name,
+      row.source,
       row.provider,
+      row.model_class,
       modelKindLabel(row.model_kind),
       row.api_key_env,
       row.base_url,
@@ -66,6 +75,10 @@ watch([keyword, kindFilter], () => goPage(1))
 
 function setKindFilter(value: string): void {
   kindFilter.value = value as OpsModelKind | "all"
+}
+
+function setSection(value: string): void {
+  activeSection.value = value as "models" | "sources"
 }
 
 async function load(): Promise<void> {
@@ -129,7 +142,14 @@ function refreshIcons(): void {
       :icon-gradient="OPS_PAGE_ICON_GRADIENT"
     />
     <div class="doc-body">
-      <section class="ops-section">
+      <FilterTabs
+        variant="boxed"
+        :tabs="sectionTabs"
+        :model-value="activeSection"
+        semantics="tabs"
+        @update:model-value="setSection"
+      />
+      <section v-if="activeSection === 'models'" class="ops-section">
         <div class="ops-controls">
           <FilterTabs
             variant="solid"
@@ -239,9 +259,12 @@ function refreshIcons(): void {
           </AppTable>
         </div>
       </section>
+      <section v-else class="ops-section">
+        <ModelSourcePanel @changed="load" />
+      </section>
     </div>
 
-    <ModelEditorDrawer v-model="editorOpen" :config="editing" @saved="load" />
+    <ModelEditorDialog v-model="editorOpen" :config="editing" @saved="load" />
   </div>
 </template>
 

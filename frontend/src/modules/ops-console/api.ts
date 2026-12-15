@@ -2,6 +2,12 @@ import client, { type DjangoResponse } from "@/shared/api-client"
 import type {
   OpsModelConfig,
   OpsModelConfigInput,
+  OpsModelCatalog,
+  OpsModelDiscoverInput,
+  OpsModelKind,
+  OpsCredentialOption,
+  OpsModelSource,
+  OpsModelSourceInput,
   OpsBatchDisableResult,
   OpsPurgeResult,
   OpsUser,
@@ -35,7 +41,47 @@ export function listModelConfigs(): Promise<{
   return client.get("/model-configs/")
 }
 
-export function discoverModelNames(payload: OpsModelConfigInput): Promise<{
+export function listModelSources(): Promise<{
+  data: DjangoResponse<{ sources: OpsModelSource[] }>
+}> {
+  return client.get("/model-configs/sources/")
+}
+
+export function createModelSource(
+  payload: OpsModelSourceInput,
+): Promise<{ data: DjangoResponse<OpsModelSource> }> {
+  return client.post("/model-configs/sources/", payload)
+}
+
+export function updateModelSource(
+  sourceId: number,
+  payload: Partial<OpsModelSourceInput>,
+): Promise<{ data: DjangoResponse<OpsModelSource> }> {
+  return client.patch(`/model-configs/sources/${sourceId}/`, payload)
+}
+
+export function deleteModelSource(
+  sourceId: number,
+): Promise<{ data: DjangoResponse<Record<string, never>> }> {
+  return client.delete(`/model-configs/sources/${sourceId}/`)
+}
+
+export function listCredentialOptions(): Promise<{
+  data: DjangoResponse<{ credentials: OpsCredentialOption[] }>
+}> {
+  return client.get("/model-configs/credentials/")
+}
+
+export function getModelCatalog(
+  source: string,
+  modelKind: OpsModelKind,
+): Promise<{ data: DjangoResponse<OpsModelCatalog> }> {
+  return client.get("/model-configs/catalog/", {
+    params: { source, model_kind: modelKind },
+  })
+}
+
+export function discoverModelNames(payload: OpsModelDiscoverInput): Promise<{
   data: DjangoResponse<{ models: string[]; source: string; reason: string }>
 }> {
   return client.post("/model-configs/discover/", payload)

@@ -1,4 +1,6 @@
 .ai-assistant-page {
+  --paper: var(--color-white-100-s00-fill-ui);
+  --app-bg-subtle: var(--color-white-100-s00-fill-ui);
   --assistant-marker: var(--color-teal-30-s59-fill-ui);
   --assistant-marker-amber: var(--color-orange-37-s87-fill-ui);
   --assistant-marker-ink: var(--color-blue-23-s25-fill-ui);

@@ -2,7 +2,6 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .views_drf import (
-    AgentReportView,
     AssistantAttachmentThumbView,
     AssistantAvatarView,
     AssistantPublishView,
@@ -32,7 +31,6 @@ urlpatterns = [
     path("model-options/", ModelOptionsView.as_view(), name="ai_model_options"),
     path("tool-catalog/", ToolCatalogView.as_view(), name="ai_tool_catalog"),
     path("skill-catalog/", SkillCatalogView.as_view(), name="ai_skill_catalog"),
-    path("agent-reports/<str:run>/<str:name>/", AgentReportView.as_view(), name="ai_agent_report"),
     path("sop-workflows/", SopWorkflowView.as_view(), name="ai_sop_workflows"),
     path(
         "sop-workflows/<int:workflow_id>/publish/",

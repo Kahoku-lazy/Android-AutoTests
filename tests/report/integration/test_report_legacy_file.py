@@ -83,8 +83,9 @@ def test_traversal_run_is_404(report_root):
 def test_traversal_name_is_404(report_root):
     owner = get_user_model().objects.create_user(username="legacy-owner", password="x")
     _task(owner)
+    name = f"..%2F{_NAME}"
 
-    response = _client(owner).get(f"/api/reports/{_RUN}/..%2F{_NAME}/file/")
+    response = _client(owner).get(f"/api/reports/{_RUN}/{name}/file/")
 
     assert response.status_code == 404
 
@@ -96,3 +97,14 @@ def test_non_html_file_is_404(report_root):
     response = _client(owner).get(f"/api/reports/{_RUN}/record.json/file/")
 
     assert response.status_code == 404
+
+
+def test_non_utf8_legacy_file_is_404(report_root):
+    owner = get_user_model().objects.create_user(username="legacy-owner", password="x")
+    _task(owner)
+    (report_root / _RUN / _NAME).write_bytes(b"\xff\xfe<html>bad</html>")
+
+    response = _client(owner).get(f"/api/reports/{_RUN}/{_NAME}/file/")
+
+    assert response.status_code == 404
+    assert b"content" not in response.content

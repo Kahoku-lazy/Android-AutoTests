@@ -238,3 +238,18 @@ def test_discover_missing_key_env_is_400(call):
     response = _discover({"provider": "deepseek"})
 
     assert response.status_code == 400
+
+
+def test_discover_rejects_non_http_base_url(call):
+    _chat_config(call)
+
+    response = _discover(
+        {
+            "provider": "deepseek",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "base_url": "file:///tmp/models",
+        }
+    )
+
+    assert response.status_code == 400
+    assert "API 地址必须是" in str(response.data)

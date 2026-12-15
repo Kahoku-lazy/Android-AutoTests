@@ -124,13 +124,15 @@ class CaseProjectViewSet(viewsets.ViewSet):
     )
     @action(detail=True, methods=["patch"], url_path=r"rows/(?P<case_id>[^/.]+)")
     def edit_row(self, request, pk=None, case_id=None):
+        reserved = {"project_id", "case_id", "user_id", "include_all"}
+        fields = {key: value for key, value in (request.data or {}).items() if key not in reserved}
         try:
             data = case_api.update_row(
                 project_id=int(pk),
                 case_id=case_id,
                 user_id=_user_id(request),
                 include_all=_include_all(request),
-                **(request.data or {}),
+                **fields,
             )
         except Exception as exc:
             return _raise_or_conflict(exc)

@@ -259,7 +259,7 @@ async function save(): Promise<void> {
         <select v-model.number="form.modelConfigId" class="assistant-input">
           <option :value="null">请选择</option>
           <option v-for="item in models" :key="item.id" :value="item.id">
-            {{ item.provider }} / {{ item.model_name }}
+            {{ item.source || item.provider }} / {{ item.model_name }}
           </option>
         </select>
       </span>

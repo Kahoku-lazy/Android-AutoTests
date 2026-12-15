@@ -13,11 +13,12 @@ const api = vi.hoisted(() => ({
 
 const routerState = vi.hoisted(() => ({ query: {} as Record<string, string> }))
 const replace = vi.hoisted(() => vi.fn())
+const push = vi.hoisted(() => vi.fn())
 
 vi.mock("@/modules/ai-assistant/api/assistants", () => api)
 vi.mock("vue-router", () => ({
   useRoute: () => routerState,
-  useRouter: () => ({ push: vi.fn(), replace }),
+  useRouter: () => ({ push, replace }),
 }))
 vi.mock("@/shared/composables/useAuthUser", () => ({
   useAuthUser: () => ({ isAssistantAuthor: { value: true } }),
@@ -95,6 +96,24 @@ describe("平台助手工作台", () => {
     await configButton?.trigger("click")
 
     expect(replace).toHaveBeenCalledWith({ query: { mode: "config" } })
+    wrapper.unmount()
+  })
+
+  it("配置与新建入口进入独立配置页而不是弹窗", async () => {
+    routerState.query = { mode: "config" }
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.find(".assistant-card__action--config").trigger("click")
+    expect(push).toHaveBeenCalledWith("/ai-assistant/assistants/a1")
+    expect(wrapper.find(".el-dialog").exists()).toBe(false)
+
+    const createButton = wrapper
+      .findAll("button")
+      .find((button) => button.text() === "新建助手")
+    expect(createButton).toBeTruthy()
+    await createButton?.trigger("click")
+    expect(push).toHaveBeenCalledWith("/ai-assistant/assistants/new")
     wrapper.unmount()
   })
 })

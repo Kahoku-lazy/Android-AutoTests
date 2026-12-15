@@ -7,6 +7,7 @@ import { formatApiError } from "@/shared/api-client"
 import { createSopWorkflow, deleteSopWorkflow, updateSopWorkflow } from "../api/assistants"
 import { sopCreateError } from "../helpers/sop-form"
 import type { AssistantCard, SopWorkflow } from "../types"
+import "../editor-form.css"
 
 const props = defineProps<{ workflow?: SopWorkflow | null; cards: AssistantCard[] }>()
 const emit = defineEmits<{ close: []; saved: []; deleted: [] }>()
@@ -112,7 +113,7 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <div class="sop-editor">
+  <div class="sop-editor assistant-form">
     <p v-if="noCards" class="sop-editor__hint">还没有助手，先新建助手再登记工作流。</p>
 
     <label class="assistant-field">

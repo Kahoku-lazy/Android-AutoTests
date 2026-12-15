@@ -23,7 +23,7 @@ def _roots() -> tuple[Path, Path]:
 
 def _safe_segment(value: str) -> bool:
     text = str(value or "")
-    return bool(text) and text not in {".", ".."} and Path(text).name == text
+    return bool(text) and text not in {".", ".."} and text.isprintable() and Path(text).name == text
 
 
 def _stem(name: str) -> str:
@@ -79,13 +79,14 @@ def _is_run_dir(name: str) -> bool:
     return bool(_RUN_DIR_RE.match(str(name or "")))
 
 
-def clear_reports() -> tuple[list[tuple[str, ...]], int]:
+def clear_reports(skip: set[Path] | None = None) -> tuple[list[tuple[str, ...]], int]:
     removed: list[tuple[str, ...]] = []
     failed = 0
+    protected = {path.resolve() for path in (skip or set())}
     root, base = _roots()
     if root.is_dir():
         for folder in sorted(root.iterdir()):
-            if not folder.is_dir():
+            if not folder.is_dir() or folder.resolve() in protected:
                 continue
             if not _is_run_dir(folder.name):
                 backend_log.warning("跳过非运行目录 %s", folder)
@@ -99,7 +100,9 @@ def clear_reports() -> tuple[list[tuple[str, ...]], int]:
             removed.append((folder.name,))
     if base.is_dir():
         for folder in sorted(base.glob("*/*/*")):
-            if not folder.is_dir() or not _is_run_dir(folder.name):
+            if not folder.is_dir() or folder.resolve() in protected:
+                continue
+            if not _is_run_dir(folder.name):
                 continue
             try:
                 shutil.rmtree(folder)

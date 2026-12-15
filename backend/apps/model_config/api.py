@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import base64
+import io
+
 from dataclasses import dataclass
 
 from django.db.models.deletion import ProtectedError
+from PIL import Image
 
 from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.model_config.services import catalog, credentials
@@ -22,9 +26,17 @@ __all__ = [
     "get_model_source",
     "list_model_configs",
     "list_model_sources",
+    "probe_image_data_url",
     "update_model_config",
     "update_model_source",
 ]
+
+
+def probe_image_data_url() -> str:
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 64), (220, 30, 30)).save(buffer, format="PNG")
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
 
 
 @dataclass(frozen=True)

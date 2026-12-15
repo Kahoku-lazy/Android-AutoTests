@@ -4,33 +4,6 @@ info:
   version: 2.0.0
   description: Android UI 自动化测试平台 — 覆盖设备管理、文档式用例、AI 任务执行与验收、串口日志、测试报告与仪表盘。
 paths:
-  /api/ai/agent-reports/{run}/{name}/:
-    get:
-      operationId: ai_agent_reports_retrieve
-      parameters:
-      - in: path
-        name: name
-        schema:
-          type: string
-        required: true
-      - in: path
-        name: run
-        schema:
-          type: string
-        required: true
-      tags:
-      - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 智能体报告详情
   /api/ai/assistants/:
     get:
       operationId: ai_assistants_list

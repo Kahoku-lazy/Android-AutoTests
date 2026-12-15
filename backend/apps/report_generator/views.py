@@ -104,7 +104,11 @@ class ReportLegacyView(APIView):
         path = legacy_file(run, name)
         if path is None:
             return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
-        return Response({"run": run, "name": name, "content": path.read_text(encoding="utf-8")})
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return Response({"message": "报告不存在"}, status=status.HTTP_404_NOT_FOUND)
+        return Response({"run": run, "name": name, "content": content})
 
 
 class ReportMediaView(APIView):

@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-import base64
-import io
 import os
 
 import httpx
 
 from django.db import IntegrityError, transaction
 from drf_spectacular.utils import OpenApiTypes, extend_schema
-from PIL import Image
 from rest_framework import status, viewsets
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -26,13 +23,6 @@ from .serializers import (
 from .services import catalog, credentials
 
 PROBE_TIMEOUT_SECONDS = 20
-
-
-def _probe_png_data_url() -> str:
-    buffer = io.BytesIO()
-    Image.new("RGB", (64, 64), (220, 30, 30)).save(buffer, format="PNG")
-    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
-    return f"data:image/png;base64,{encoded}"
 
 
 def _user_id(request) -> str:
@@ -251,7 +241,7 @@ class ModelConfigProbeImageView(APIView):
                     "role": "user",
                     "content": [
                         {"type": "text", "text": "这张图是什么颜色？只回一个颜色词。"},
-                        {"type": "image_url", "image_url": {"url": _probe_png_data_url()}},
+                        {"type": "image_url", "image_url": {"url": api.probe_image_data_url()}},
                     ],
                 }
             ],

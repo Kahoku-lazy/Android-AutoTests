@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from engines.backend_bridge import reports as report_paths
 from engines.backend_bridge.reports import artifacts
 from utils.logs import backend_log
 
@@ -90,7 +93,7 @@ class ReportDeleteAPIView(APIView):
                 try:
                     artifacts.delete_agent_report(assistant_id, thread, report)
                 except (OSError, ValueError) as exc:
-                    backend_log.warning("删除智能体报告失败 %s: %s", (thread, report), exc)
+                    backend_log.warning("删除智能体报告失败 %s/%s: %s", thread, report, exc)
                     removed = False
                     break
             if not removed:
@@ -112,22 +115,28 @@ class ReportClearAPIView(APIView):
     def post(self, request):
         from backend.apps.ai_assistant import api as assistant_api
 
-        artifacts.clear_reports()
+        triples = assistant_api.report_locator_triples()
+        pairs = api.report_locator_pairs()
+        located = api.locate_report_tasks(pairs) if pairs else {}
+
+        protected = {Path(report_paths.REPORT_ROOT).resolve() / run for run, _name in pairs}
+        protected.update(
+            Path(report_paths.ASSISTANT_LOG_ROOT).resolve() / assistant / thread / report
+            for assistant, thread, report in triples
+        )
+        _removed, failed = artifacts.clear_reports(skip=protected)
 
         deleted = 0
-        failed = 0
-
-        for assistant_id, thread_id, report_id in assistant_api.report_locator_triples():
+        for assistant_id, thread_id, report_id in triples:
             try:
                 artifacts.delete_agent_report(assistant_id, thread_id, report_id)
             except (OSError, ValueError) as exc:
-                backend_log.warning("清空智能体报告失败 %s/%s: %s", (thread_id, report_id), exc)
+                backend_log.warning("清空智能体报告失败 %s/%s: %s", thread_id, report_id, exc)
                 failed += 1
                 continue
             assistant_api.detach_reports([(thread_id, report_id)])
             deleted += 1
 
-        located = api.locate_report_tasks(api.report_locator_pairs())
         for (run, stem), tasks in located.items():
             try:
                 artifacts.delete_sop_report(run, stem)

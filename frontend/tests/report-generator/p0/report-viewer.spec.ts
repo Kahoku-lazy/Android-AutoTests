@@ -377,6 +377,49 @@ describe("[P0] report step verdict and attempts", () => {
     expect(wrapper.findAll(".rv-phase__body")[0].text()).toContain("没有交接，什么也没保存")
   })
 
+  it("matches the reject message when the check subject carries a step suffix", async () => {
+    const meta = {
+      ...SOP_META,
+      checks: SOP_META.checks.map((check, index) =>
+        index === 1 ? { ...check, subject: "保存命名快照 · 第 2 步" } : check,
+      ),
+    }
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(SOP_REPORT, meta) as never)
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "报告")
+    await wrapper.findAll(".rv-phase__head")[1].trigger("click")
+    expect(wrapper.find(".rv-phase__body").text()).toContain("没有交接，什么也没保存")
+  })
+
+  it("renders a running step as executing", async () => {
+    const meta = {
+      ...SOP_META,
+      meta: { ...SOP_META.meta, ok: false, verdict: "执行中" },
+      checks: [
+        {
+          subject: "启动应用",
+          description: "进入详情页",
+          passed: false,
+          attempts: 1,
+          message: "",
+          state: "running",
+        },
+      ],
+    }
+    const report = {
+      ...SOP_REPORT,
+      phases: [{ ...SOP_REPORT.phases[0], state: "running" }],
+    }
+    vi.mocked(fetchReportDocument).mockImplementation(answerWith(report, meta) as never)
+    const wrapper = await mountViewer()
+
+    const overview = wrapper.find("#rv-panel-overview").text()
+    expect(overview).toContain("执行中")
+    expect(overview).not.toContain("未通过")
+    expect(wrapper.find("#rv-panel-overview .rv-check__state").classes()).toContain("is-running")
+  })
+
   it("counts failed steps instead of tool failures", async () => {
     vi.mocked(fetchReportDocument).mockImplementation(answerWith(SOP_REPORT, SOP_META) as never)
     const wrapper = await mountViewer()

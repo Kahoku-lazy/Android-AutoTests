@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 
@@ -11,7 +12,8 @@ from engines.backend_bridge.reports import REPORT_ROOT
 
 __all__ = ["rebuild_run", "main"]
 
-BACKUP_ROOT = Path("temps") / "report-backup"
+ROOT = Path(__file__).resolve().parent.parent
+BACKUP_ROOT = ROOT / "temps" / "report-backup"
 
 
 def _load(path: Path) -> dict | None:
@@ -55,8 +57,9 @@ def rebuild_run(aligned_path: Path, *, apply: bool) -> str:
     line = f"{report_path.parent.name} {_summary(report)}"
     if not apply:
         return f"{line}（干跑）"
-    BACKUP_ROOT.mkdir(parents=True, exist_ok=True)
-    target_backup = BACKUP_ROOT / report_path.parent.name
+    source_root = report_path.parent.parent.resolve()
+    source_key = hashlib.sha1(str(source_root).encode("utf-8")).hexdigest()[:8]
+    target_backup = BACKUP_ROOT / f"{source_root.name}-{source_key}" / report_path.parent.name
     target_backup.mkdir(parents=True, exist_ok=True)
     if report_path.is_file():
         backup = target_backup / report_path.name

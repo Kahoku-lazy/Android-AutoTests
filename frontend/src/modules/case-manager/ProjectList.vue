@@ -104,7 +104,7 @@ async function onDeleteProject(id: number, name: string) {
           :key="item.id"
           :title="item.name"
           :description="item.description"
-          :meta="`${item.library_kind === 'automation' ? '自动化' : '功能'} · ${item.case_count}/999 · 创建者 ${item.created_by_name || item.created_by}`"
+          :meta="`${item.library_kind === 'automation' ? '自动化' : '功能'} · ${item.case_count}/${item.case_limit} · 创建者 ${item.created_by_name || item.created_by}`"
           icon="layers"
           :seed="index"
           deletable

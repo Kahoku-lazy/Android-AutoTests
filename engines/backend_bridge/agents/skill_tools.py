@@ -16,6 +16,7 @@ from engines.ae_harness.tools.document.tools import (
     build_document_readonly_tools,
     build_document_tools,
 )
+from engines.ae_harness.tools.serial_log import build_serial_log_tools
 
 __all__ = ["build_skill_tools", "domain_presets"]
 
@@ -37,6 +38,10 @@ _DOMAINS: dict[str, dict[str, _Builder]] = {
     "device_pool": {
         "all": lambda port: build_device_pool_tools(port=port),
         "readonly": lambda port: build_device_pool_readonly_tools(port=port),
+    },
+    "serial_log": {
+        "all": lambda port: build_serial_log_tools(),
+        "readonly": lambda port: build_serial_log_tools(),
     },
 }
 

@@ -363,27 +363,25 @@ def resolve_step_of(document: dict) -> dict[str, tuple[int, int, str]]:
                 current[1],
                 labels.get(current[0], f"第 {current[0]} 步"),
             )
-    if not bound:
-        for position, step in enumerate(document.get("steps") or [], start=1):
-            if not isinstance(step, dict):
-                continue
-            attempt = _int(step.get("attempts")) or 1
-            label = labels.get(position, f"第 {position} 步")
-            for reply_id in step.get("reply_ids") or []:
-                bound.setdefault(str(reply_id), (position, attempt, label))
+    for position, step in enumerate(document.get("steps") or [], start=1):
+        if not isinstance(step, dict):
+            continue
+        attempt = _int(step.get("attempts")) or 1
+        label = labels.get(position, f"第 {position} 步")
+        for reply_id in step.get("reply_ids") or []:
+            bound.setdefault(str(reply_id), (position, attempt, label))
     return bound
 
 
 def _verdict_of_checks(checks: list[dict]) -> dict:
     failed = [item for item in checks if item["state"] == "failed"]
     unrun = [item for item in checks if item["state"] == "unrun"]
-    if not failed:
-        verdict = "通过"
-        if unrun:
-            verdict = f"通过（{len(unrun)} 步未执行）"
-        return {"ok": True, "verdict": verdict, "source": "steps"}
-    names = "、".join(item["subject"] for item in failed)
-    return {"ok": False, "verdict": f"未通过 {len(failed)} 步：{names}", "source": "steps"}
+    if failed:
+        names = "、".join(item["subject"] for item in failed)
+        return {"ok": False, "verdict": f"未通过 {len(failed)} 步：{names}", "source": "steps"}
+    if unrun:
+        return {"ok": False, "verdict": f"未完成：{len(unrun)} 步未执行", "source": "steps"}
+    return {"ok": True, "verdict": "通过", "source": "steps"}
 
 
 def resolve_verdict(document: dict, injected: dict | None = None) -> dict | None:
@@ -562,6 +560,9 @@ def _aligned_phases(
                 grouped.setdefault(key, []).append((attempt, role, agent, item))
             else:
                 unbound.append((attempt, role, agent, item))
+    if unbound and steps:
+        first_position = steps[0][0]
+        grouped[first_position] = [*unbound, *grouped.get(first_position, [])]
     phases: list[dict] = []
     for position, label, check in steps:
         phases.append(
@@ -575,8 +576,6 @@ def _aligned_phases(
                 }
             )
         )
-    if unbound:
-        phases.append(_close_phase({"name": _UNGROUPED, "blocks": _blocks(unbound)}))
     return phases
 
 

@@ -23,7 +23,7 @@ def _root() -> Path:
 
 def _safe_segment(value: str) -> bool:
     text = str(value or "")
-    return bool(text) and text not in {".", ".."} and Path(text).name == text
+    return bool(text) and text not in {".", ".."} and text.isprintable() and Path(text).name == text
 
 
 def _stem(name: str) -> str:

@@ -2,21 +2,17 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Final
+from typing import Any
 
-from agentscope.credential import DashScopeCredential
-from agentscope.embedding import DashScopeEmbeddingModel
-
-from .config import EmbeddingModelSpec, load_secret
+from ..model_factory import build_model_instance
+from .config import EmbeddingModelSpec
 
 __all__ = ["CreatedEmbedding", "create_embedding_model"]
-
-_PROVIDER: Final[str] = "dashscope"
 
 
 @dataclass(frozen=True)
 class CreatedEmbedding:
-    model: DashScopeEmbeddingModel
+    model: Any
     api_key_env: str
     dimensions: int
 
@@ -26,21 +22,23 @@ def create_embedding_model(
     *,
     environ: Mapping[str, str] | None = None,
 ) -> CreatedEmbedding:
-    if spec.provider != _PROVIDER:
-        raise ValueError(f"只支持 {_PROVIDER} 向量模型，收到 {spec.provider!r}")
-    api_key = load_secret(spec.api_key, environ)
-    if not api_key:
-        raise ValueError(f"没有配置向量模型密钥 {spec.api_key}")
+    created = build_model_instance(
+        {
+            "model_kind": "embedding",
+            "provider": spec.provider,
+            "credential_type": spec.credential_type,
+            "api_key_env": spec.api_key,
+            "model_name": spec.model_name,
+            "model_class": spec.model_class,
+            "base_url": spec.base_url,
+            "connection": spec.connection,
+            "dimensions": spec.dimensions,
+            "parameters": spec.parameters,
+        },
+        environ=environ,
+    )
     return CreatedEmbedding(
-        model=DashScopeEmbeddingModel(
-            credential=(
-                DashScopeCredential(api_key=api_key, base_url=spec.base_url)
-                if spec.base_url
-                else DashScopeCredential(api_key=api_key)
-            ),
-            model=spec.model_name,
-            dimensions=spec.dimensions,
-        ),
+        model=created.model,
         api_key_env=spec.api_key,
         dimensions=spec.dimensions,
     )

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import { formatToken } from "@/shared/helpers/units"
+import { stepStateText } from "../helpers/report-state"
 import type { ReportCheck, ReportMetaPart } from "../types"
 
 const props = defineProps<{ meta: ReportMetaPart | null }>()
@@ -9,16 +10,13 @@ const verdict = computed(() => (props.meta?.meta.ok === false ? "FAIL" : "PASS")
 const verdictDetail = computed(() => String(props.meta?.meta.verdict || ""))
 
 function checkText(check: ReportCheck): string {
-  if (!check.state) return ""
-  if (check.state === "unrun") return "未执行"
-  const attempts = Number(check.attempts ?? 0)
-  const tail = check.state === "passed" ? "通过" : "未通过"
-  return attempts > 1 ? `第 ${attempts} 次尝试${tail}` : tail
+  return stepStateText(check.state, check.attempts)
 }
 
 function stateClass(check: ReportCheck): string {
   if (check.state === "passed") return "is-passed"
   if (check.state === "failed") return "is-failed"
+  if (check.state === "running") return "is-running"
   return "is-unrun"
 }
 </script>
@@ -59,7 +57,7 @@ function stateClass(check: ReportCheck): string {
           >
         </b>
         <span>{{ check.description }}</span>
-        <span v-if="check.state === 'failed' && check.message" class="rv-grid__note">
+        <span v-if="check.state === 'failed' && check.message" class="rv-check__note">
           驳回：{{ check.message }}
         </span>
       </li>
@@ -115,6 +113,16 @@ function stateClass(check: ReportCheck): string {
 
 .rv-check__state.is-failed {
   color: var(--app-status-danger-text);
+}
+
+.rv-check__state.is-running {
+  color: var(--app-text-secondary);
+}
+
+.rv-check__note {
+  display: block;
+  margin-top: var(--app-space-xs);
+  color: var(--app-text-secondary);
 }
 
 .rv-checks {

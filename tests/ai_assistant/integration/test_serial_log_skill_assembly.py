@@ -28,14 +28,6 @@ class _FakeBundle:
         self.api_key_env = "FAKE_KEY"
 
 
-class FakeLogPort:
-    async def _list_logs(self) -> dict:
-        return {"status": True, "conclusion": "ok", "sources": []}
-
-    async def _search_logs(self, params: dict) -> dict:
-        return {"status": True, "conclusion": "no_match", "sku": params.get("sku", "")}
-
-
 @pytest.fixture(autouse=True)
 def _fake_model(monkeypatch):
     monkeypatch.setattr(
@@ -65,7 +57,6 @@ async def test_card_agent_mounts_serial_log_tools_when_skill_selected(monkeypatc
         api_key_env="FAKE_KEY",
         model_name="deepseek-flash",
         skills=["serial-log-analysis"],
-        log_port=FakeLogPort(),
     )
 
     assert set(bundle.agent.toolkit.tools) == {"list_serial_logs", "search_serial_log"}
@@ -83,7 +74,6 @@ async def test_card_agent_without_serial_skill_has_no_log_tools(monkeypatch):
         api_key_env="FAKE_KEY",
         model_name="deepseek-flash",
         skills=[],
-        log_port=FakeLogPort(),
     )
 
     assert bundle.agent.toolkit.tools == {}
@@ -97,47 +87,27 @@ def test_task_roles_and_tool_domain_dropdown_exclude_serial_log():
     assert "serial_log" not in domains
 
 
-async def test_log_port_adapter_forwards_through_query_and_api(monkeypatch):
-    from backend.apps.ai_assistant.services import assistant_threads
-    from backend.apps.serial_log import api as serial_api
-    from engines.uart_log import query as query_module
+async def test_serial_log_tool_returns_json_envelope(tmp_path, monkeypatch):
+    from engines.ae_harness.tools.serial_log import build_serial_log_tools, query
 
-    monkeypatch.setattr(
-        serial_api,
-        "list_port_specs",
-        lambda: [{"port": 7005, "sku": "H6810", "origin": "config", "enabled": True}],
+    logs = tmp_path / "logs"
+    target = logs / "serial_logs"
+    target.mkdir(parents=True)
+    (target / "H6810_7005.log").write_text(
+        "2026-11-10 10:00:00,000 - uart.H6810.7005 - INFO - switch_off\n", encoding="utf-8"
     )
-    captured: dict = {}
+    monkeypatch.setattr(query, "_REPO_ROOT", tmp_path)
+    monkeypatch.setattr(query, "_LOGS_ROOT", logs)
+    tools = {item.name: item for item in build_serial_log_tools()}
 
-    def fake_list_sources(specs, directory=None):
-        captured["list_specs"] = specs
-        return {"status": True, "conclusion": "ok", "sources": []}
-
-    def fake_search(params, specs, directory=None):
-        captured["search"] = (params, specs)
-        return {"status": True, "conclusion": "no_match"}
-
-    monkeypatch.setattr(query_module, "list_sources", fake_list_sources)
-    monkeypatch.setattr(query_module, "search", fake_search)
-
-    port = assistant_threads._LogPort("42")
-    listed = await port._list_logs()
-    searched = await port._search_logs({"sku": "H6810", "pattern": "switch"})
-
-    assert listed["status"] is True
-    assert captured["list_specs"] == [
-        {"port": 7005, "sku": "H6810", "origin": "config", "enabled": True, "listening": False}
-    ]
-    assert searched["conclusion"] == "no_match"
-    assert captured["search"][0] == {"sku": "H6810", "pattern": "switch"}
-    assert captured["search"][1][0]["port"] == 7005
-
-
-async def test_serial_log_tool_returns_json_envelope():
-    from engines.ae_harness.tools.serial_log import build_serial_log_tools
-
-    tools = {item.name: item for item in build_serial_log_tools(port=FakeLogPort())}
-    result = await tools["search_serial_log"].call(sku="H6810")
-
+    result = await tools["search_serial_log"].call(
+        directory="logs/serial_logs",
+        sku="H6810",
+        start="2026-11-10",
+        end="2026-11-10",
+        pattern="switch",
+    )
     payload = json.loads(result.content[0].text)
-    assert payload["conclusion"] == "no_match" and payload["sku"] == "H6810"
+
+    assert payload["conclusion"] == "ok"
+    assert payload["hits"][0]["text"] == "switch_off"

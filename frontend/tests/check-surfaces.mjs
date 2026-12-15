@@ -5,6 +5,8 @@ import { chromium } from "playwright"
 const BASE = process.env.SURFACES_BASE ?? "http://127.0.0.1:5173"
 const PROJECT_ID = process.env.SURFACES_PROJECT_ID ?? "26"
 const MIN_COMPOSER_INPUT_WIDTH = 360
+const ROW_SELECTOR = ".ac-table tbody tr, .el-table__body tr"
+const DATA_TIMEOUT = 5000
 const CHROMIUM = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
 const USER = process.env.SURFACES_USER
 const PASSWORD = process.env.SURFACES_PASSWORD
@@ -21,6 +23,10 @@ const manifest = JSON.parse(
 const failures = []
 const entries = []
 const dataSkips = []
+
+function skippedCount() {
+  return manifest.subpages.filter((s) => s.skip).length + dataSkips.length
+}
 
 function resolveRoute(route) {
   return route.replace("{{projectId}}", PROJECT_ID)
@@ -61,7 +67,7 @@ async function run() {
 async function click(action) {
   if (!action) return
   if (action.type === "row") {
-    await page.locator(".ac-table tbody tr, .el-table__body tr").first().click({ timeout: 5000 })
+    await page.locator(ROW_SELECTOR).first().click({ timeout: 5000 })
     return
   }
   if (action.type === "button") {
@@ -327,18 +333,43 @@ function assertCounts() {
 }
 assertCounts()
 
+function dataTarget(open) {
+  if (open?.type === "selector") return page.locator(open.selector)
+  if (open?.type === "row") return page.locator(ROW_SELECTOR)
+  return null
+}
+
 async function skipWhenNoData(item) {
   if (!item.requiresData) return false
-  const open = item.open
-  if (open?.type === "selector") {
-    if (await page.locator(open.selector).count()) return false
-  } else if (open?.type === "row") {
-    if (await page.locator(".ac-table tbody tr, .el-table__body tr").count()) return false
-  } else {
+  const target = dataTarget(item.open)
+  if (!target) return false
+  await page
+    .waitForFunction(
+      () =>
+        ![...document.querySelectorAll(".el-loading-mask")].some((el) => {
+          const style = getComputedStyle(el)
+          const rect = el.getBoundingClientRect()
+          return (
+            style.display !== "none" &&
+            style.visibility !== "hidden" &&
+            rect.width > 1 &&
+            rect.height > 1
+          )
+        }),
+      { timeout: DATA_TIMEOUT },
+    )
+    .catch(() => null)
+  try {
+    await target.first().waitFor({ state: "attached", timeout: DATA_TIMEOUT })
     return false
+  } catch {
+    const empty = page.locator(".empty-state:visible, .el-table__empty-text:visible")
+    if (await empty.count()) {
+      dataSkips.push({ id: item.id, route: item.route, reason: "无数据" })
+      return true
+    }
+    throw new Error("数据在等待窗口内未出现，页面也没有可读空态")
   }
-  dataSkips.push({ id: item.id, route: item.route, reason: "无数据" })
-  return true
 }
 
 for (const item of manifest.routes) {
@@ -401,7 +432,7 @@ writeFileSync(
         routes: manifest.routes.length,
         subpages: manifest.subpages.length,
         executed: entries.length,
-        skipped: manifest.subpages.filter((s) => s.skip).length + dataSkips.length,
+        skipped: skippedCount(),
         dataSkipped: dataSkips,
       },
       failures,
@@ -421,7 +452,7 @@ try {
 }
 
 console.log(
-  `[surfaces] routes ${manifest.routes.length} / subpages ${manifest.subpages.length} / executed ${entries.length} / skipped ${manifest.subpages.filter((s) => s.skip).length + dataSkips.length}`,
+  `[surfaces] routes ${manifest.routes.length} / subpages ${manifest.subpages.length} / executed ${entries.length} / skipped ${skippedCount()}`,
 )
 for (const skipped of dataSkips) {
   console.log(`[surfaces] SKIP ${skipped.id} (${skipped.route}): ${skipped.reason}`)

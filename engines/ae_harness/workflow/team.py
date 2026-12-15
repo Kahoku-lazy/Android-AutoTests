@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import time
 
 from dataclasses import dataclass
@@ -16,6 +17,8 @@ from engines.ae_harness.event import (
 )
 
 __all__ = ["TeamResult", "TeamRole", "run_team"]
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
 
@@ -71,6 +74,7 @@ async def run_team(
         try:
             injected = verdict_of(reply)
         except Exception:  # noqa: BLE001 - 结论回调失败不该毁掉报告，退回工具异常口径
+            logger.warning("团队结论回调失败，退回工具异常口径", exc_info=True)
             injected = None
     write_run_document(record, verdict=injected)
     return TeamResult(reply=reply, record=record)

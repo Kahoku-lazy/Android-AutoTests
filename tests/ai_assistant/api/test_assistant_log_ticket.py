@@ -112,6 +112,16 @@ def test_expired_ticket_is_rejected(monkeypatch):
     assert response.status_code == 401
 
 
+def test_per_user_ticket_limit_does_not_block_other_users(monkeypatch):
+    monkeypatch.setattr(log_ticket, "MAX_TICKETS_PER_USER", 1)
+    log_ticket._TICKETS.clear()
+
+    assert log_ticket.issue_log_ticket("t1", "r1", user_id="u1")
+    with pytest.raises(log_ticket.LogTicketError):
+        log_ticket.issue_log_ticket("t1", "r2", user_id="u1")
+    assert log_ticket.issue_log_ticket("t2", "r1", user_id="u2")
+
+
 def test_issue_above_open_limit_is_rejected(monkeypatch):
     owner = _user("owner-user")
     thread = _thread(owner=owner.id)

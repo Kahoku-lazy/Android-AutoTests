@@ -2,12 +2,19 @@
 import { computed, reactive } from "vue"
 import OrdinalMark from "@/shared/components/OrdinalMark.vue"
 import { formatDuration } from "@/shared/helpers/duration"
+import { stepStateText } from "../helpers/report-state"
 import StepCard from "./StepCard.vue"
 import type { ReportBlock, ReportCheck, ReportPhase, ReportStep } from "../types"
 
 interface AttemptGroup {
   attempt: number
   blocks: ReportBlock[]
+}
+
+interface PhaseView {
+  groups: AttemptGroup[]
+  showAttempts: boolean
+  verdictNote: string
 }
 
 const props = defineProps<{
@@ -41,38 +48,25 @@ function phaseTime(value: number | undefined): string {
   return text === "0s" ? "" : text
 }
 
-function verdictText(phase: ReportPhase): string {
-  if (!phase.state) return ""
-  if (phase.state === "unrun") return "未执行"
-  const attempts = Number(phase.attempt ?? 0)
-  const tail = phase.state === "passed" ? "通过" : "未通过"
-  return attempts > 1 ? `第 ${attempts} 次尝试${tail}` : tail
-}
-
-function verdictNote(phase: ReportPhase): string {
-  if (phase.state !== "failed") return ""
-  const row = (props.checks || []).find((check) => check.subject === phase.name)
-  return row?.message || ""
-}
-
-function attemptGroups(phase: ReportPhase): AttemptGroup[] {
-  const groups: AttemptGroup[] = []
-  for (const block of phase.blocks) {
-    const attempt = Number(block.attempt ?? 0)
-    const last = groups[groups.length - 1]
-    if (!last || last.attempt !== attempt) groups.push({ attempt, blocks: [block] })
-    else last.blocks.push(block)
-  }
-  return groups
-}
-
-function showAttempts(phase: ReportPhase): boolean {
-  return attemptGroups(phase).length > 1
-}
+const phaseViews = computed<PhaseView[]>(() =>
+  props.phases.map((phase, index) => {
+    const groups: AttemptGroup[] = []
+    for (const block of phase.blocks) {
+      const attempt = Number(block.attempt ?? 0)
+      const last = groups[groups.length - 1]
+      if (!last || last.attempt !== attempt) groups.push({ attempt, blocks: [block] })
+      else last.blocks.push(block)
+    }
+    const statePosition = props.phases.slice(0, index + 1).filter((item) => item.state).length - 1
+    const verdictNote =
+      phase.state === "failed" ? (props.checks?.[statePosition]?.message ?? "") : ""
+    return { groups, showAttempts: groups.length > 1, verdictNote }
+  }),
+)
 
 function phaseMeta(phase: ReportPhase): string {
   const parts: string[] = []
-  const verdict = verdictText(phase)
+  const verdict = stepStateText(phase.state, phase.attempt)
   if (verdict) parts.push(verdict)
   const model = phaseTime(phase.model_ms)
   const tool = phaseTime(phase.tool_ms)
@@ -99,9 +93,11 @@ function phaseMeta(phase: ReportPhase): string {
     </button>
 
     <div v-if="openPhases.has(pi)" class="rv-phase__body">
-      <p v-if="verdictNote(phase)" class="rv-text rv-text--hint">{{ verdictNote(phase) }}</p>
-      <div v-for="(group, gi) in attemptGroups(phase)" :key="gi" class="rv-attempt">
-        <p v-if="showAttempts(phase)" class="rv-attempt__head">第 {{ group.attempt }} 次</p>
+      <p v-if="phaseViews[pi].verdictNote" class="rv-text rv-text--hint">
+        {{ phaseViews[pi].verdictNote }}
+      </p>
+      <div v-for="(group, gi) in phaseViews[pi].groups" :key="gi" class="rv-attempt">
+        <p v-if="phaseViews[pi].showAttempts" class="rv-attempt__head">第 {{ group.attempt }} 次</p>
         <div v-for="(block, bi) in group.blocks" :key="bi" class="rv-role">
           <button
             v-if="block.label"

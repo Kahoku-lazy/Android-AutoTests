@@ -620,8 +620,6 @@ PROFILES: dict[str, tuple[str, ...]] = {
         "cred-secret",
         "boundary",
         "linting",
-        "vue-file-size",
-        "mock-data",
     ),
     "frontend": (
         "vitest",
@@ -637,6 +635,8 @@ PROFILES: dict[str, tuple[str, ...]] = {
         "float-usage",
         "style-gates",
         "font-rules",
+        "vue-file-size",
+        "mock-data",
         "cred-frontend",
     ),
     "engines": (
@@ -650,9 +650,18 @@ PROFILES: dict[str, tuple[str, ...]] = {
 }
 
 API_PATH_HINTS = ("urls.py", "views", "serializers.py", "api.py")
+FULL_PROFILES = ("backend", "frontend", "engines")
+ROOT_CONFIG_PROFILES = {
+    ".linting": ("backend",),
+    "ruff.toml": ("backend", "engines"),
+    "requirements.txt": ("backend", "engines"),
+    "openspec/openapi.yaml": ("backend",),
+}
+DOC_PREFIXES = ("docs/", "dev_docs/", "temps/", "openspec/")
+DOC_SUFFIXES = (".md", ".mdx")
 
 
-def _git_lines(*args: str) -> list[str]:
+def _git(*args: str) -> tuple[int, str, str]:
     proc = subprocess.run(
         ["git", *args],
         cwd=str(ROOT),
@@ -661,40 +670,41 @@ def _git_lines(*args: str) -> list[str]:
         encoding="utf-8",
         errors="replace",
     )
-    return (
-        [line.strip() for line in proc.stdout.splitlines() if line.strip()]
-        if proc.returncode == 0
-        else []
-    )
+    return proc.returncode, proc.stdout, proc.stderr
 
 
-def _git_raw_lines(*args: str) -> list[str]:
-    proc = subprocess.run(
-        ["git", *args],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    return proc.stdout.splitlines() if proc.returncode == 0 else []
-
-
-def changed_paths(base: str) -> list[str]:
-    paths = set(_git_lines("diff", "--name-only", f"{base}...HEAD"))
-    for line in _git_raw_lines("status", "--porcelain"):
+def changed_paths(base: str) -> tuple[list[str], str]:
+    code, stdout, stderr = _git("diff", "--name-only", f"{base}...HEAD")
+    if code != 0:
+        reason = stderr.strip() or f"git diff 失败（基线 {base}）"
+        return [], reason
+    paths = {line.strip() for line in stdout.splitlines() if line.strip()}
+    code, stdout, stderr = _git("status", "--porcelain")
+    if code != 0:
+        reason = stderr.strip() or "git status 失败"
+        return [], reason
+    for line in stdout.splitlines():
         if len(line) < 4:
             continue
         path = line[3:].strip()
         if " -> " in path:
             path = path.split(" -> ", 1)[1]
         paths.add(path.strip('"'))
-    return sorted(path for path in paths if path)
+    return sorted(path for path in paths if path), ""
 
 
-def profiles_for_paths(paths: list[str]) -> tuple[set[str], bool]:
+def _is_doc_path(path: str) -> bool:
+    if path == "openspec/openapi.yaml":
+        return False
+    if path.startswith(DOC_PREFIXES):
+        return True
+    return path.endswith(DOC_SUFFIXES)
+
+
+def profiles_for_paths(paths: list[str]) -> tuple[set[str], bool, bool]:
     profiles: set[str] = set()
     touches_api = False
+    unclassified = False
     for raw in paths:
         path = raw.replace("\\", "/")
         if path.startswith("frontend/"):
@@ -702,11 +712,28 @@ def profiles_for_paths(paths: list[str]) -> tuple[set[str], bool]:
         elif path.startswith("engines/"):
             profiles.add("engines")
             profiles.add("backend")
-        elif path.startswith(("backend/", "tests/", "utils/", "run.py")):
+        elif path.startswith("backend/"):
             profiles.add("backend")
-            if path.startswith("backend/") and any(hint in path for hint in API_PATH_HINTS):
+            if any(hint in path for hint in API_PATH_HINTS):
                 touches_api = True
-    return profiles, touches_api
+        elif path in ROOT_CONFIG_PROFILES:
+            profiles.update(ROOT_CONFIG_PROFILES[path])
+            if path == "openspec/openapi.yaml":
+                touches_api = True
+        elif path.startswith((".github/", "utils/")):
+            profiles.update(FULL_PROFILES)
+        elif path.startswith(("tests/", "run.py")):
+            profiles.add("backend")
+        elif _is_doc_path(path):
+            continue
+        else:
+            unclassified = True
+    return profiles, touches_api, unclassified
+
+
+def _unknown_gate_note(names: list[str], known: set[str], source: str) -> str:
+    unknown = sorted(set(names) - known)
+    return f"{source} 含未知门禁：{', '.join(unknown)}" if unknown else ""
 
 
 def select_gate_names(
@@ -715,28 +742,41 @@ def select_gate_names(
     known = {gate.name for gate in gates}
     if only:
         wanted = [name.strip() for name in only.split(",") if name.strip()]
-        unknown = sorted(set(wanted) - known)
-        if unknown:
-            return None, f"未知门禁：{', '.join(unknown)}"
-        return wanted, ""
+        return (
+            (wanted, "")
+            if not set(wanted) - known
+            else (
+                None,
+                f"未知门禁：{', '.join(sorted(set(wanted) - known))}",
+            )
+        )
     if profile and profile != "all":
         names = PROFILES.get(profile)
         if names is None:
             return None, f"未知 profile：{profile}（可用：all, {', '.join(sorted(PROFILES))}）"
-        return list(names), ""
+        error = _unknown_gate_note(list(names), known, f"profile {profile}")
+        return (list(names), "") if not error else (None, error)
     if changed:
-        paths = changed_paths(changed)
+        paths, error = changed_paths(changed)
+        if error:
+            return None, f"读取 git 改动失败：{error}"
         if not paths:
-            return None, f"未检测到改动（基线 {changed} 不可用？）——按全量执行"
-        profiles, touches_api = profiles_for_paths(paths)
+            return [], f"未检测到相对 {changed} 的改动，无需运行门禁"
+        profiles, touches_api, unclassified = profiles_for_paths(paths)
+        if unclassified:
+            return [gate.name for gate in gates], f"改动含未分类路径（{len(paths)} 个），按全量执行"
         if not profiles:
-            return [], f"改动仅涉及文档或未跟踪目录（{len(paths)} 个路径），无需门禁"
+            return [], f"改动仅涉及文档（{len(paths)} 个路径），无需门禁"
         names: list[str] = []
         for area in sorted(profiles):
             names.extend(PROFILES[area])
         if "backend" in profiles and not touches_api:
             names = [name for name in names if name not in {"openapi-schema", "openapi-coverage"}]
-        return list(dict.fromkeys(names)), f"本次改动识别为：{', '.join(sorted(profiles))}"
+        selected = list(dict.fromkeys(names))
+        error = _unknown_gate_note(selected, known, "改动范围")
+        if error:
+            return None, error
+        return selected, f"本次改动识别为：{', '.join(sorted(profiles))}"
     return None, ""
 
 
@@ -780,9 +820,8 @@ def main() -> int:
     )
     if names is None and note:
         print(note)
-        if args.profile or args.changed:
-            print(f"可用门禁：{', '.join(sorted(gate.name for gate in gates))}")
-            return 2
+        print(f"可用门禁：{', '.join(sorted(gate.name for gate in gates))}")
+        return 2
     if note:
         print(note)
     if names is not None:

@@ -128,6 +128,35 @@ def test_sop_report_verdict_follows_steps():
     assert rejected["phases"][2]["blocks"] == []
 
 
+def test_all_unrun_steps_fail_verdict():
+    report = build_aligned_report(
+        _doc([{"subject": "启动应用", "attempts": 0, "passed": False}]),
+        media_dir=_MEDIA,
+    )
+
+    assert report["meta"]["ok"] is False
+    assert report["meta"]["verdict"] == "未完成：1 步未执行"
+    assert [check["state"] for check in report["checks"]] == ["unrun"]
+
+
+def test_unbound_replies_merge_into_first_step_group():
+    document = _doc([{"subject": "启动应用", "attempts": 0, "passed": False}])
+    document["events"] = []
+    document["replies"].append(
+        {
+            "reply_id": "loose-reply",
+            "agent": _ROLE_AGENT["executor"],
+            "role": "executor",
+            "msg": {"content": [{"type": "text", "text": "开始前的说明"}]},
+        }
+    )
+
+    report = build_aligned_report(document, media_dir=_MEDIA)
+
+    assert [phase["name"] for phase in report["phases"]] == ["启动应用"]
+    assert "开始前的说明" in str(report["phases"][0]["blocks"])
+
+
 def test_report_without_steps_keeps_tool_verdict():
     document = {
         "schema": "agentscope.run/1",

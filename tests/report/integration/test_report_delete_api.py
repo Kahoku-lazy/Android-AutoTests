@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import shutil
 
+from pathlib import Path
+
 import pytest
 
 from django.contrib.auth import get_user_model
@@ -208,6 +210,7 @@ def test_delete_agent_report_uses_message_ownership(owner, tmp_path, monkeypatch
 
 
 def test_clear_reports_clears_ledger_when_artifacts_are_already_gone(owner, tmp_path, monkeypatch):
+    monkeypatch.setattr("engines.backend_bridge.reports.REPORT_ROOT", tmp_path)
     monkeypatch.setattr("engines.backend_bridge.reports.ASSISTANT_LOG_ROOT", tmp_path)
     thread = AIAssistantThread.objects.create(
         thread_id="thread-1", assistant_id="assistant-1", user_id=str(owner.pk)
@@ -270,6 +273,30 @@ def test_clear_keeps_locator_when_removal_fails(owner, sop_task, report_root, mo
     assert response.data == {"deleted": 0, "failed": 1}
     assert _locator(sop_task).get("report_run") == _RUN
     assert (report_root / _RUN).exists()
+
+
+def test_clear_counts_orphan_cleanup_failure(owner, report_root, monkeypatch):
+    from engines.backend_bridge.reports import artifacts
+
+    monkeypatch.setattr(
+        "engines.backend_bridge.reports.ASSISTANT_LOG_ROOT", report_root / "assistants"
+    )
+    orphan = (report_root / "20261204_090000").resolve()
+    orphan.mkdir()
+    (orphan / "orphan.report.json").write_text("{}", encoding="utf-8")
+    original = shutil.rmtree
+
+    def _guarded(path, *args, **kwargs):
+        if Path(path).resolve() == orphan:
+            raise OSError("busy")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(artifacts.shutil, "rmtree", _guarded)
+
+    response = _post(ReportClearAPIView, "/api/reports/clear/", {}, owner)
+
+    assert response.data == {"deleted": 0, "failed": 1}
+    assert orphan.exists()
 
 
 def test_delete_rejects_empty_or_oversized_items(owner):

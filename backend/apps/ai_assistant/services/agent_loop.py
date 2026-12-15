@@ -10,7 +10,6 @@ from typing import Any, Coroutine, TypeVar
 __all__ = ["run_in_loop", "stop_loop"]
 
 T = TypeVar("T")
-CALL_TIMEOUT_S = 600
 
 _guard = threading.Lock()
 _loop: asyncio.AbstractEventLoop | None = None
@@ -46,7 +45,7 @@ def _ensure_loop() -> asyncio.AbstractEventLoop:
         return _loop
 
 
-def run_in_loop(coro: Coroutine[Any, Any, T], timeout: float = CALL_TIMEOUT_S) -> T:
+def run_in_loop(coro: Coroutine[Any, Any, T], timeout: float | None = None) -> T:
     loop = _ensure_loop()
     future = asyncio.run_coroutine_threadsafe(coro, loop)
     try:

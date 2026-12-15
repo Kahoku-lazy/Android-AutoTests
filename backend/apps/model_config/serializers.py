@@ -35,6 +35,8 @@ class ModelDiscoverSerializer(serializers.Serializer):
             raise serializers.ValidationError(str(exc)) from exc
         if attrs["api_key_env"] != expected:
             raise serializers.ValidationError("厂商与密钥环境变量不匹配")
+        if attrs.get("base_url"):
+            attrs["base_url"] = _valid_http_url(attrs["base_url"])
         return attrs
 
 

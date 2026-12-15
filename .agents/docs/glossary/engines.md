@@ -9,7 +9,7 @@
 5. 验收角色 是 SOP 里只拿勾选范围与只读工具交集的检查角色。它不另写一套验收逻辑。
 6. 运行记录 是一次智能体运行的本地事件与报告。`ae_harness` 只写本地记录（JSONL、对齐记录、报告文档、事件副本与媒体），不渲染 HTML；落库、取消和用量入账在 `backend_bridge`，账表仍用 `usage_ledger`。
 7. 设备动作 是 `engines.device` 的对外入口，以 `action` 的动作名为准。设备池、锁和任务表在 `backend`，不在设备引擎里。
-8. 串口采集 是 `uart_log` 的打开、监听与落盘。`sl_` 表、开关台账和 API 在 `serial_log` 模块。
+8. 串口采集 是 `uart_log` 的打开、监听与落盘。`sl_` 表、开关台账、查询 API 与页面在 `serial_log` 模块；AI 侧只读串口日志检索工具在 `ae_harness` 的 `serial_log` 工具域，直接读取 `logs/` 下已保存的日志文件。
 9. 页面识别 是 `vision` 从截图或界面树里读文字与坐标。它经引擎工具接入，不在 Django View 里直接跑。
 
 ## 易混项
@@ -19,4 +19,4 @@
 | Agent 原语 与 平台角色 | 原语在 `ae_harness`，角色在 `backend_bridge`。原语层不保存角色、提示词和流程。 |
 | 只读检索 与 知识库模块 | `ae_harness.knowledge` 是引擎里的只读检索。知识模块、检索面与设置属于 `knowledge_search`。 |
 | 设备动作 与 设备管理 | `engines.device` 执行动作。设备台账、锁和任务在 `device_pool`。 |
-| 串口采集 与 串口日志模块 | `uart_log` 只采集和落盘。查询、开关台账和页面属于 `serial_log`。 |
+| 串口采集 与 串口日志模块 | `uart_log` 只采集和落盘。端口登记、开关台账、查询 API 和页面属于 `serial_log`；AI 日志检索工具在 `ae_harness`，只读本地已落盘文件。 |

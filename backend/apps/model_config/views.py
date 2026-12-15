@@ -17,8 +17,13 @@ from rest_framework.views import APIView
 from backend.shared.users import is_operator
 
 from . import api
-from .models import AIModelConfig
-from .serializers import ModelConfigSerializer, ModelDiscoverSerializer
+from .models import AIModelConfig, AIModelSource
+from .serializers import (
+    ModelConfigSerializer,
+    ModelDiscoverSerializer,
+    ModelSourceSerializer,
+)
+from .services import catalog, credentials
 
 PROBE_TIMEOUT_SECONDS = 20
 
@@ -113,12 +118,111 @@ class ModelConfigDiscoverView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         try:
-            found = api.discover_model_names(
-                data["provider"], data["api_key_env"], data.get("base_url") or ""
-            )
+            found = api.discover_model_names(data["source"])
         except ValueError as exc:
             raise ValidationError(str(exc)) from exc
         return Response(found)
+
+
+class ModelSourceListView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        if not is_operator(_user_id(request)):
+            raise PermissionDenied("Forbidden")
+        sources = api.list_model_sources()
+        return Response({"sources": ModelSourceSerializer(sources, many=True).data})
+
+
+class ModelSourceViewSet(viewsets.ModelViewSet):
+    queryset = AIModelSource.objects.none()
+    serializer_class = ModelSourceSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def list(self, request, *args, **kwargs):
+        self._require_operator(request)
+        sources = api.list_model_sources()
+        return Response({"sources": ModelSourceSerializer(sources, many=True).data})
+
+    def retrieve(self, request, *args, **kwargs):
+        self._require_operator(request)
+        try:
+            source = api.get_model_source(self.kwargs["pk"])
+        except LookupError as exc:
+            raise NotFound(str(exc)) from exc
+        return Response(ModelSourceSerializer(source).data)
+
+    def create(self, request, *args, **kwargs):
+        self._require_operator(request)
+        serializer = ModelSourceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            with transaction.atomic():
+                source = api.create_model_source(serializer.validated_data)
+        except IntegrityError as exc:
+            raise ValidationError("该来源名称已存在") from exc
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+        return Response(ModelSourceSerializer(source).data, status=status.HTTP_201_CREATED)
+
+    def partial_update(self, request, *args, **kwargs):
+        self._require_operator(request)
+        try:
+            existing = api.get_model_source(self.kwargs["pk"])
+        except LookupError as exc:
+            raise NotFound(str(exc)) from exc
+        serializer = ModelSourceSerializer(
+            data=request.data, partial=True, context={"existing": existing}
+        )
+        serializer.is_valid(raise_exception=True)
+        try:
+            with transaction.atomic():
+                source = api.update_model_source(self.kwargs["pk"], serializer.validated_data)
+        except LookupError as exc:
+            raise NotFound(str(exc)) from exc
+        except IntegrityError as exc:
+            raise ValidationError("该来源名称已存在") from exc
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+        return Response(ModelSourceSerializer(source).data)
+
+    def destroy(self, request, *args, **kwargs):
+        self._require_operator(request)
+        try:
+            api.delete_model_source(self.kwargs["pk"])
+        except LookupError as exc:
+            raise NotFound(str(exc)) from exc
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+        return Response({})
+
+    def _require_operator(self, request) -> None:
+        if not is_operator(_user_id(request)):
+            raise PermissionDenied("Forbidden")
+
+
+class ModelCredentialOptionsView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        if not is_operator(_user_id(request)):
+            raise PermissionDenied("Forbidden")
+        return Response({"credentials": credentials.credential_options()})
+
+
+class ModelCatalogView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        if not is_operator(_user_id(request)):
+            raise PermissionDenied("Forbidden")
+        source_name = str(request.query_params.get("source") or "").strip()
+        model_kind = str(request.query_params.get("model_kind") or "chat").strip()
+        if not source_name:
+            raise ValidationError("缺少来源")
+        try:
+            source = catalog.get_model_source(source_name)
+            data = credentials.model_catalog(source.credential_type, model_kind)
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+        return Response(data)
 
 
 class ModelConfigProbeImageView(APIView):

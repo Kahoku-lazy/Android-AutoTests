@@ -62,10 +62,8 @@ def test_non_operator_cannot_list_or_write_models():
         "post",
         "/api/model-configs/",
         {
-            "provider": "deepseek",
-            "api_key_env": "DEEPSEEK_API_KEY",
+            "source": "TESTLLM",
             "model_name": "should-not-create",
-            "base_url": "https://api.example.test",
         },
         view=ModelConfigViewSet.as_view({"post": "create"}),
     )
@@ -142,10 +140,8 @@ def test_duplicate_model_is_rejected():
     operator = _user("catalog-operator-4", operator=True)
     _config("duplicate-catalog")
     payload = {
-        "provider": "deepseek",
-        "api_key_env": "DEEPSEEK_API_KEY",
+        "source": "DEEPSEEK",
         "model_name": "duplicate-catalog",
-        "base_url": "https://api.example.test",
     }
 
     response = _call(
@@ -206,9 +202,7 @@ def test_discover_returns_models_without_secret(monkeypatch):
         lambda *args, **kwargs: {"models": ["deepseek-chat"], "source": "test", "reason": ""},
     )
     payload = {
-        "provider": "deepseek",
-        "api_key_env": "DEEPSEEK_API_KEY",
-        "base_url": "https://api.deepseek.com",
+        "source": "TESTLLM",
     }
 
     response = _call(

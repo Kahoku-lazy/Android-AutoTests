@@ -193,14 +193,14 @@ print(adb_tap(0.5, 0.5))  # 屏幕中心
 
 | 块 | 内容 |
 | --- | --- |
-| `TextBlock` | JSON 元信息：`timestamp`、`status`、`bytes`、`image`、`screen`、`cost_ms` |
-| `DataBlock` | PNG 的 base64，`media_type=image/png` |
+| `TextBlock` | JSON 元信息：`timestamp`、`status`、`bytes`、`image`、`screen`、`media_type`、`fresh`、`settled`、`frame_age_ms`、`cost_ms` |
+| `DataBlock` | JPEG 的 base64，`media_type=image/jpeg` |
 
 模型因此能直接看到画面，可以在提示词里要求它「先截图再判断」。
 
-不落盘：截图只在内存里编码返回，发送前把长边压到 1568 以内（1440×3040 → 743×1568，约 607 KB → 313 KB）。
+不落盘：截图只在内存里编码返回，长边在 1024 以内（默认由 scrcpy 在设备端缩到 484×1024 左右，JPEG q85）。
 
-`with_timing`（默认 `True`）控制是否在元信息里带 `cost_ms`，即本次抓屏、压缩、编码的总毫秒数；实测约 1100 ms。
+`with_timing`（默认 `True`）控制是否在元信息里带 `cost_ms`，即本次取图与编码的总毫秒数。设备会话预热后，同帧读缓存通常为 1~5 ms；动作后立即取图会等待内容变化并稳定，实测约 300 ms（p95 约 330 ms）。流不可用时自动退回 adb 截图。设置环境变量 `AA_SCREEN_STREAM=0` 可强制回到 adb 截图。
 
 ### 点位核对
 

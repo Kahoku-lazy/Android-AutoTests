@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { buildPhaseFrames, frameMark, frameOutput } from "@/modules/report-generator/viewer/frames"
+import {
+  buildChronologicalFrames,
+  buildPhaseScreenshots,
+  buildPhaseFrames,
+  frameMark,
+  frameOutput,
+} from "@/modules/report-generator/viewer/frames"
 import type { ReportPhase, ReportStep } from "@/modules/report-generator/types"
 
 function step(partial: Partial<ReportStep> & { index: number; tool: string }): ReportStep {
@@ -120,5 +126,126 @@ describe("报告帧配对", () => {
     expect(rows[0].verify).toHaveLength(1)
     expect(rows[0].verify[0].assertion).toBe("首页已出现")
     expect(rows[0].verify[0].mark).toBeNull()
+  })
+})
+
+describe("全量截图时间序", () => {
+  const shot = (index: number, tool: string, images: string[]) =>
+    step({
+      index,
+      tool,
+      images: images.map((key) => ({ key, media_type: "image/png" })),
+    })
+  const executor = {
+    role: "executor",
+    label: "执行者",
+    agent: "exec",
+    items: [
+      { kind: "text", text: "先看页面。" },
+      { kind: "tool", step: 1 },
+      { kind: "text", text: "点登录按钮。" },
+      { kind: "tool", step: 2 },
+      { kind: "tool", step: 3 },
+      { kind: "text", text: "加载中再看两次。" },
+      { kind: "tool", step: 4 },
+    ],
+  } as unknown as ReportPhase["blocks"][number]
+  const verifier = {
+    role: "verifier",
+    label: "验收者",
+    agent: "ver",
+    items: [
+      { kind: "tool", step: 5 },
+      { kind: "tool", step: 6 },
+    ],
+  } as unknown as ReportPhase["blocks"][number]
+  const steps = [
+    shot(1, "adb_screenshot", ["shot-1.png"]),
+    step({
+      index: 2,
+      tool: "adb_tap",
+      input: '{"nx":0.5,"ny":0.25}',
+      images: [{ key: "shot-2.png", media_type: "image/png" }],
+    }),
+    shot(3, "adb_screenshot_grid", ["grid-3.png"]),
+    shot(4, "adb_screenshot", ["shot-4a.png", "shot-4b.png"]),
+    shot(5, "adb_screenshot", ["verify-5.png"]),
+    step({
+      index: 6,
+      tool: "GenerateStructuredOutput",
+      input: '{"message":"首页已出现","passed":true}',
+    }),
+  ]
+
+  it("按步骤序号与图片顺序展开全部截图", () => {
+    const frames = buildChronologicalFrames([phase([executor, verifier])], steps)
+    expect(frames.map((item) => item.shotKey)).toEqual([
+      "shot-1.png",
+      "shot-2.png",
+      "grid-3.png",
+      "shot-4a.png",
+      "shot-4b.png",
+      "verify-5.png",
+    ])
+    expect(frames.map((item) => item.stepIndex)).toEqual([1, 2, 3, 4, 4, 5])
+    expect(frames.map((item) => item.imageIndex)).toEqual([0, 0, 0, 0, 1, 0])
+    expect(frames).toHaveLength(steps.reduce((sum, item) => sum + item.images.length, 0))
+  })
+
+  it("纯截图、动作图、验收图保留各自信息", () => {
+    const frames = buildChronologicalFrames([phase([executor, verifier])], steps)
+    expect(frames[0]).toMatchObject({
+      tool: "adb_screenshot",
+      intent: "先看页面",
+      output: "截图",
+      mark: null,
+      verify: false,
+      role: "executor",
+      phaseName: "登录",
+    })
+    expect(frames[1]).toMatchObject({
+      tool: "adb_tap",
+      intent: "点登录按钮",
+      output: "点 (0.5, 0.25)",
+      mark: { kind: "dot", x: 0.5, y: 0.25 },
+    })
+    expect(frames[2]).toMatchObject({
+      tool: "adb_screenshot_grid",
+      intent: "环点阵定位",
+      output: "环点阵定位",
+    })
+    expect(frames[5]).toMatchObject({
+      verify: true,
+      assertion: "首页已出现",
+      intent: "首页已出现",
+      label: "验收者",
+    })
+  })
+
+  it("按报告子目标分组且组内按执行顺序", () => {
+    const second = {
+      role: "executor",
+      label: "执行者",
+      agent: "exec",
+      items: [
+        { kind: "text", text: "下单完成。" },
+        { kind: "tool", step: 7 },
+      ],
+    } as unknown as ReportPhase["blocks"][number]
+    const secondPhase = { ...phase([second]), name: "下单" }
+    const groups = buildPhaseScreenshots(
+      [phase([executor, verifier]), secondPhase],
+      [...steps, shot(7, "adb_screenshot", ["shot-7.png"])],
+    )
+    expect(groups.map((group) => group.name)).toEqual(["登录", "下单"])
+    expect(groups[0].frames.map((item) => item.shotKey)).toEqual([
+      "shot-1.png",
+      "shot-2.png",
+      "grid-3.png",
+      "shot-4a.png",
+      "shot-4b.png",
+      "verify-5.png",
+    ])
+    expect(groups[1].frames.map((item) => item.shotKey)).toEqual(["shot-7.png"])
   })
 })

@@ -5,6 +5,7 @@
 定义 AI 智能体操作 Android 设备的行为契约：动作清单与坐标/方向语义、设备可用性与占用约束、动作后回传前台应用供跳转判定、包名发现、动作发出时刻留痕，以及设备动作执行归属（引擎侧自带工具 + 登记清单，平台侧保持现状）。
 
 ## Requirements
+
 ### Requirement: 智能体可执行设备 UI 动作
 
 系统 SHALL 使 AI 智能体可对指定设备执行 `start_app / stop_app / click / long_click / swipe / back / input_text` 之一，并 SHALL 保留只读的 `current`（不产生设备副作用，仅读取前台应用）。`click`/`long_click` MUST 使用设备像素坐标，`swipe` MUST 使用方向与距离，`back` MUST 触发系统返回键。这些写动作 SHALL 由引擎侧设备工具经系统中转层直接执行；平台侧同名工具在本变更中 SHALL 保持现状不变（继续服务外部工具通道与工具箱调试页），引擎装配时 MUST 跳过注入清单里的同名设备动作工具，使同一动作在模型可见的工具集里只有一份。工具名、入参、返回形状与前端可见行为 MUST NOT 变化。
@@ -65,6 +66,7 @@
 
 - **WHEN** 检查设备执行链路的执行模型工具子集
 - **THEN** 其中不含包名查询工具
+
 ### Requirement: 设备动作记录并回传发出时间
 
 系统 SHALL 在每个产生设备副作用的动作工具执行时记录该动作的**发出时刻**，取值 MUST 为北京时间（UTC+8）且精确到毫秒；该时刻 MUST 随该工具结果一并返回，使编排层能把它与该步截图一起交给验收模型。读取类动作 MUST NOT 被记为动作发出时刻。
@@ -231,3 +233,81 @@
 
 - **WHEN** 一次给出 3 个候选表达式
 - **THEN** 工具只读一次 UI 树就把全部候选试完，并在结果里分别给出每个候选的命中数
+
+### Requirement: 设备工具结果带本次耗时并省略冗余
+
+每个 adb 设备工具返回结果 MUST 保留 `timestamp` 并附带本次调用的 `cost_ms`。结果 MUST NOT 再携带 `serial`、`bytes`、`original_bytes`、`media_type`、`image` 这些决策不需要的元数据；图片块本身、`screen` 原始分辨率、`marks` 候选点、`fresh`/`settled`/`frame_age_ms` 等影响判断的字段与错误信息 MUST 保留。工具名、入参与图片块位置 MUST 保持不变，包装失败 MUST NOT 改变动作是否已经执行的结果。
+
+#### Scenario: 动作结果带耗时
+
+- **WHEN** 模型调用任一 adb 设备工具
+- **THEN** 返回结果同时含 `timestamp` 与本次调用耗时 `cost_ms`
+
+#### Scenario: 截图结果保留关键字段
+
+- **WHEN** 调用 `adb_screenshot` 或 `adb_screenshot_grid`
+- **THEN** 结果仍含图片块、`screen`、`marks`（网格时）与新鲜度字段
+- **AND** 结果不再含 `serial`、`bytes`、`original_bytes`、`media_type`、`image`
+
+### Requirement: 重复坐标操作给出提示
+
+同一任务/会话内，以相同工具和相同归一化坐标重复执行动作时，工具结果 MUST 附带重复次数 `repeat_count`、包含该坐标与次数的 `warning`，以及近期重复动作的 `repeated_actions` 列表（每项含工具、坐标与次数）。记录 MUST 在锁定设备的任务/会话开始时重置，MUST NOT 把上一条任务的重复记录带到下一条任务。提示 MUST NOT 影响设备动作的执行。
+
+#### Scenario: 同一坐标第二次点击
+
+- **WHEN** 同一任务内对同一归一化坐标连续调用 `adb_tap` 两次
+- **THEN** 第二次结果含 `repeat_count=2`、指向该坐标的警告与重复动作列表
+
+#### Scenario: 新任务重置记录
+
+- **WHEN** 新任务锁定设备开始运行
+- **THEN** 上一条任务的重复坐标记录不再出现
+
+### Requirement: 动作工具可选同时返回动作后截图
+
+`adb_tap`、`adb_swipe`、`adb_long_press`、`adb_press_key` MUST 支持可选布尔参数 `with_screen`（默认 false）。为 true 且动作成功时，结果 MUST 在原有动作元信息之外附带动作后的截图图片块；动作 MUST 只执行一次，截图 MUST 读取动作后的可见页面。为 false 时返回结构与既有 JSON 文本保持一致。
+
+#### Scenario: 点击并直接拿新画面
+
+- **WHEN** 模型调用 `adb_tap(nx, ny, with_screen=true)`
+- **THEN** 设备只发生一次点击
+- **AND** 结果同时含点击元信息与点击后的截图
+
+#### Scenario: 默认行为不变
+
+- **WHEN** 模型调用上述动作且不传 `with_screen`
+- **THEN** 返回与变更前一致的 JSON 文本结构
+
+### Requirement: 点阵候选点紧凑返回
+
+`adb_screenshot_grid` 的返回元信息 MUST 用按行优先排列的四元组数组 `marks` 表示候选点，每项依次为 `[行号, 列号, nx, ny]`；MUST 保留 `grid` 元数据、`screen`、`fresh`/`settled`/`frame_age_ms`、耗时、时间戳与图片块。图片上的点阵标注、点的数量、顺序与坐标 MUST NOT 变化；工具名与入参 MUST NOT 变化。
+
+#### Scenario: 3×3 点阵返回九个四元组
+
+- **WHEN** 模型调用 `adb_screenshot_grid` 且 `size=3`
+- **THEN** 元信息 `marks` 为长度 9 的数组，每项是 `[row, col, nx, ny]`
+- **AND** 第 1 项行号与列号均为 1，第 9 项行号与列号均为 3
+
+#### Scenario: 点阵图片与坐标保持一致
+
+- **WHEN** 模型按某个四元组的 `nx`、`ny` 点击
+- **THEN** 点击位置对应点阵图上该行该列圆环的中心
+
+### Requirement: UI 动作后固定等待稳定时间
+
+`adb_tap`、`adb_swipe`、`adb_long_press`、`adb_press_key`、`adb_input_text` 在动作成功执行后 MUST 等待 1.5 秒再返回结果；带 `with_screen=true` 时 MUST 先截取动作后画面，再等待 1.5 秒后返回，以免错过短暂弹窗。只读工具和 `adb_app_start` 的既有就绪等待 MUST NOT 叠加该延时。等待 MUST 只发生在动作成功路径，失败结果仍立即返回；返回的 `timestamp` 与 `cost_ms` 语义保持不变。
+
+#### Scenario: 点击后等待再返回
+
+- **WHEN** 模型调用 `adb_tap` 且设备执行成功
+- **THEN** 工具在动作后至少等待 1.5 秒才返回结果
+
+#### Scenario: 等待后再取动作后截图
+
+- **WHEN** 模型调用 `adb_swipe(..., with_screen=true)`
+- **THEN** 工具先执行滑动并截取动作后画面，再等待 1.5 秒后返回
+
+#### Scenario: 只读工具不增加延时
+
+- **WHEN** 模型调用 `adb_screenshot` 或 `adb_dump_ui`
+- **THEN** 工具不附加 1.5 秒等待

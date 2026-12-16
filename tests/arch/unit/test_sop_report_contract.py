@@ -48,6 +48,7 @@ class TestSopObservationContract:
         params = RUN_PARAMS.read_text(encoding="utf-8")
         for name in ("MAX_IMAGE_NUM", "TOOL_RESULT_LIMIT", "MAX_ITERS"):
             assert f"{name} = " in params, f"缺 {name}"
+        assert "MAX_ITERS = 30" in params
         assert "apply_run_params" in SESSION.read_text(encoding="utf-8")
         assert "apply_run_params" in BOUND_ROLES.read_text(encoding="utf-8")
 

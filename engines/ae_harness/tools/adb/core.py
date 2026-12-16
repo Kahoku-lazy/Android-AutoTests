@@ -36,6 +36,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from .ledger import reset_ledger
+
 __all__ = [
     "AdbError",
     "DeviceInfo",
@@ -56,6 +58,7 @@ _SCREEN_SIZES_LOCK = threading.Lock()
 
 def lock_serial(serial: str) -> contextvars.Token:
     clean = str(serial or "").strip()
+    reset_ledger()
     with _SCREEN_SIZES_LOCK:
         _SCREEN_SIZES.pop(clean, None)
     return _SERIAL_LOCK.set(clean)

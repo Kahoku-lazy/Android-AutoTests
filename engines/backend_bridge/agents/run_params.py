@@ -11,7 +11,7 @@ __all__ = [
 
 MAX_IMAGE_NUM = 2
 TOOL_RESULT_LIMIT = 20000
-MAX_ITERS = 20
+MAX_ITERS = 30
 
 
 def apply_run_params(agent: object) -> None:

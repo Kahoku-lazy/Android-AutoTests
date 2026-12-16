@@ -45,6 +45,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from datetime import datetime
+from functools import wraps
 from pathlib import Path
 
 from agentscope.message import Base64Source, DataBlock, TextBlock
@@ -62,6 +63,7 @@ from .core import (
     screen_size,
 )
 from .ime import input_unicode
+from .ledger import record_action
 
 __all__ = [
     "adb_app_start",
@@ -388,6 +390,85 @@ def _fail(exc: Exception) -> str:
     )
 
 
+def _slim_payload(payload: dict, cost_ms: int) -> dict:
+    slim: dict = {}
+    if "timestamp" in payload:
+        slim["timestamp"] = payload["timestamp"]
+    slim["cost_ms"] = cost_ms
+    for key, value in payload.items():
+        if key in (
+            "timestamp",
+            "serial",
+            "bytes",
+            "original_bytes",
+            "media_type",
+            "image",
+        ):
+            continue
+        slim[key] = value
+    return slim
+
+
+def _dress_result(result: object, cost_ms: int) -> object:
+    if isinstance(result, str):
+        try:
+            parsed = json.loads(result)
+        except (TypeError, ValueError):
+            return result
+        if not isinstance(parsed, dict):
+            return result
+        return json.dumps(_slim_payload(parsed, cost_ms), ensure_ascii=False)
+    content = getattr(result, "content", None)
+    copier = getattr(result, "model_copy", None)
+    if not content or not callable(copier):
+        return result
+    changed = False
+    blocks = []
+    for block in content:
+        text = getattr(block, "text", None)
+        if isinstance(text, str):
+            try:
+                parsed = json.loads(text)
+            except (TypeError, ValueError):
+                parsed = None
+            if isinstance(parsed, dict):
+                block = block.model_copy(
+                    update={"text": json.dumps(_slim_payload(parsed, cost_ms), ensure_ascii=False)}
+                )
+                changed = True
+        blocks.append(block)
+    if not changed:
+        return result
+    return copier(update={"content": blocks})
+
+
+def _instrument(fn):
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        begin = time.perf_counter()
+        result = fn(*args, **kwargs)
+        cost_ms = round((time.perf_counter() - begin) * 1000)
+        return _dress_result(result, cost_ms)
+
+    return wrapped
+
+
+def _action_reply(action: str, target: str, fields: dict, with_screen: bool):
+    if with_screen:
+        result = _screenshot_with_points(
+            None,
+            serial=target,
+            with_timing=True,
+            action=action,
+            extra=fields,
+        )
+        time.sleep(ACTION_SETTLE_S)
+        return result
+    result = _ok(action=action, serial=target, **fields)
+    time.sleep(ACTION_SETTLE_S)
+    return result
+
+
 def adb_devices() -> str:
     """
     列出当前通过 adb 连接的手机，包含序列号、状态、型号。
@@ -434,7 +515,7 @@ def _normalized_to_px(nx: float, ny: float, width: int, height: int) -> tuple[in
     return round(nx * (width - 1)), round(ny * (height - 1))
 
 
-def adb_tap(nx: float, ny: float, serial: str = "") -> str:
+def adb_tap(nx: float, ny: float, serial: str = "", with_screen: bool = False) -> ToolChunk | str:
     """
     点击屏幕上的一个点。
 
@@ -442,26 +523,30 @@ def adb_tap(nx: float, ny: float, serial: str = "") -> str:
         nx: 横坐标的归一化值，0~1；0 最左，1 最右。
         ny: 纵坐标的归一化值，0~1；0 最上，1 最下。
         serial: 设备序列号；只连一台时留空。
+        with_screen: 为 true 时动作成功后附带动作后的截图。
 
     Returns:
-        JSON 文本，成功后带归一化坐标与换算后的像素坐标。
+        JSON 文本，成功后带归一化坐标与换算后的像素坐标；with_screen 为 true 时为
+        含动作元信息与截图的 ToolChunk。
     """
     try:
         target = resolve_serial(serial)
         width, height = screen_size(target)
         x, y = _normalized_to_px(nx, ny, width, height)
+        repeat = record_action("tap", (nx, ny))
+        fields = {"nx": nx, "ny": ny, "x": x, "y": y, **repeat}
         session = screen_sessions.ready(target)
         reference = session.current_image() if session is not None else None
         if session is not None:
             try:
                 session.tap(nx, ny)
-                return _ok(action="tap", serial=target, nx=nx, ny=ny, x=x, y=y)
+                return _action_reply("tap", target, fields, with_screen)
             except (RuntimeError, ValueError, OSError, TimeoutError):
                 pass  # silent-except
         run_adb(["shell", "input", "tap", str(x), str(y)], serial=target)
         if session is not None:
             session.note_action(reference)
-        return _ok(action="tap", serial=target, nx=nx, ny=ny, x=x, y=y)
+        return _action_reply("tap", target, fields, with_screen)
     except (AdbError, ValueError) as exc:
         return _fail(exc)
 
@@ -473,7 +558,8 @@ def adb_swipe(
     ny2: float,
     duration_ms: int = 300,
     serial: str = "",
-) -> str:
+    with_screen: bool = False,
+) -> ToolChunk | str:
     """
     从一点滑到另一点。
 
@@ -484,29 +570,32 @@ def adb_swipe(
         ny2: 终点纵坐标归一化值，0~1。
         duration_ms: 滑动耗时（毫秒），越大越慢。
         serial: 设备序列号；只连一台时留空。
+        with_screen: 为 true 时动作成功后附带动作后的截图。
 
     Returns:
-        JSON 文本，成功后带归一化起终点、换算后的像素点与耗时。
+        JSON 文本，成功后带归一化起终点、换算后的像素点与耗时；with_screen 为 true
+        时为含动作元信息与截图的 ToolChunk。
     """
     try:
         target = resolve_serial(serial)
         width, height = screen_size(target)
         x1, y1 = _normalized_to_px(nx1, ny1, width, height)
         x2, y2 = _normalized_to_px(nx2, ny2, width, height)
+        repeat = record_action("swipe", (nx1, ny1, nx2, ny2))
+        fields = {
+            "start": [nx1, ny1],
+            "end": [nx2, ny2],
+            "px_start": [x1, y1],
+            "px_end": [x2, y2],
+            "duration_ms": duration_ms,
+            **repeat,
+        }
         session = screen_sessions.ready(target)
         reference = session.current_image() if session is not None else None
         if session is not None:
             try:
                 session.swipe(nx1, ny1, nx2, ny2, duration_ms / 1000.0)
-                return _ok(
-                    action="swipe",
-                    serial=target,
-                    start=[nx1, ny1],
-                    end=[nx2, ny2],
-                    px_start=[x1, y1],
-                    px_end=[x2, y2],
-                    duration_ms=duration_ms,
-                )
+                return _action_reply("swipe", target, fields, with_screen)
             except (RuntimeError, ValueError, OSError, TimeoutError):
                 pass  # silent-except
         run_adb(
@@ -524,20 +613,18 @@ def adb_swipe(
         )
         if session is not None:
             session.note_action(reference)
-        return _ok(
-            action="swipe",
-            serial=target,
-            start=[nx1, ny1],
-            end=[nx2, ny2],
-            px_start=[x1, y1],
-            px_end=[x2, y2],
-            duration_ms=duration_ms,
-        )
+        return _action_reply("swipe", target, fields, with_screen)
     except (AdbError, ValueError) as exc:
         return _fail(exc)
 
 
-def adb_long_press(nx: float, ny: float, duration_ms: int = 800, serial: str = "") -> str:
+def adb_long_press(
+    nx: float,
+    ny: float,
+    duration_ms: int = 800,
+    serial: str = "",
+    with_screen: bool = False,
+) -> ToolChunk | str:
     """
     在一点长按。
 
@@ -546,28 +633,24 @@ def adb_long_press(nx: float, ny: float, duration_ms: int = 800, serial: str = "
         ny: 纵坐标归一化值，0~1。
         duration_ms: 按住时长（毫秒），一般 600~1200。
         serial: 设备序列号；只连一台时留空。
+        with_screen: 为 true 时动作成功后附带动作后的截图。
 
     Returns:
-        JSON 文本，成功后带归一化坐标、像素坐标与按住时长。
+        JSON 文本，成功后带归一化坐标、像素坐标与按住时长；with_screen 为 true 时
+        为含动作元信息与截图的 ToolChunk。
     """
     try:
         target = resolve_serial(serial)
         width, height = screen_size(target)
         x, y = _normalized_to_px(nx, ny, width, height)
+        repeat = record_action("long_press", (nx, ny))
+        fields = {"nx": nx, "ny": ny, "x": x, "y": y, "duration_ms": duration_ms, **repeat}
         session = screen_sessions.ready(target)
         reference = session.current_image() if session is not None else None
         if session is not None:
             try:
                 session.long_press(nx, ny, duration_ms / 1000.0)
-                return _ok(
-                    action="long_press",
-                    serial=target,
-                    nx=nx,
-                    ny=ny,
-                    x=x,
-                    y=y,
-                    duration_ms=duration_ms,
-                )
+                return _action_reply("long_press", target, fields, with_screen)
             except (RuntimeError, ValueError, OSError, TimeoutError):
                 pass  # silent-except
         run_adb(
@@ -585,15 +668,7 @@ def adb_long_press(nx: float, ny: float, duration_ms: int = 800, serial: str = "
         )
         if session is not None:
             session.note_action(reference)
-        return _ok(
-            action="long_press",
-            serial=target,
-            nx=nx,
-            ny=ny,
-            x=x,
-            y=y,
-            duration_ms=duration_ms,
-        )
+        return _action_reply("long_press", target, fields, with_screen)
     except (AdbError, ValueError) as exc:
         return _fail(exc)
 
@@ -633,12 +708,13 @@ def adb_input_text(text: str, serial: str = "") -> str:
             run_adb(["shell", "input", "text", payload], serial=target)
         else:
             input_unicode(target, value)
+        time.sleep(ACTION_SETTLE_S)
         return _ok(action="input_text", serial=target, text=text)
     except AdbError as exc:
         return _fail(exc)
 
 
-def adb_press_key(key: str, serial: str = "") -> str:
+def adb_press_key(key: str, serial: str = "", with_screen: bool = False) -> ToolChunk | str:
     """
     按一个按键，用于返回、主页、电源等。
 
@@ -647,9 +723,11 @@ def adb_press_key(key: str, serial: str = "") -> str:
             enter、delete、volume_up、volume_down、wakeup、sleep、
             notification、search、call、end_call、camera。
         serial: 设备序列号；只连一台时留空。
+        with_screen: 为 true 时动作成功后附带动作后的截图。
 
     Returns:
-        JSON 文本，成功后带实际使用的 keycode。
+        JSON 文本，成功后带实际使用的 keycode；with_screen 为 true 时为含动作元信息
+        与截图的 ToolChunk。
     """
     try:
         name = key.strip().lower()
@@ -666,13 +744,15 @@ def adb_press_key(key: str, serial: str = "") -> str:
         if session is not None:
             try:
                 session.press_key(code)
-                return _ok(action="press_key", serial=target, key=key, keycode=code)
+                return _action_reply(
+                    "press_key", target, {"key": key, "keycode": code}, with_screen
+                )
             except (RuntimeError, ValueError, OSError, TimeoutError):
                 pass  # silent-except
         run_adb(["shell", "input", "keyevent", str(code)], serial=target)
         if session is not None:
             session.note_action(reference)
-        return _ok(action="press_key", serial=target, key=key, keycode=code)
+        return _action_reply("press_key", target, {"key": key, "keycode": code}, with_screen)
     except AdbError as exc:
         return _fail(exc)
 
@@ -721,6 +801,7 @@ def adb_uninstall(package: str, serial: str = "") -> str:
 _READY_TIMEOUT_S = 12.0
 _READY_SETTLE_MS = 1200
 _READY_POLL_S = 0.2
+ACTION_SETTLE_S = 1.5
 
 
 def _wait_app_ready(
@@ -1056,14 +1137,15 @@ def _marker_style(marker: str) -> str:
     return style
 
 
-def _grid_records(points: list[tuple[float, float]], grid_size: int) -> list[dict]:
-    records: list[dict] = []
+def _grid_records(points: list[tuple[float, float]], grid_size: int) -> list[list]:
+    records: list[list] = []
     for index, (nx, ny) in enumerate(points, start=1):
-        record: dict = {"index": index, "nx": nx, "ny": ny}
         if grid_size > 0:
-            record["row"] = (index - 1) // grid_size + 1
-            record["col"] = (index - 1) % grid_size + 1
-        records.append(record)
+            row = (index - 1) // grid_size + 1
+            col = (index - 1) % grid_size + 1
+            records.append([row, col, nx, ny])
+        else:
+            records.append([nx, ny])
     return records
 
 
@@ -1229,6 +1311,7 @@ def adb_screenshot_grid(
 
     每个候选点画成空心圆环，列号标在首行上方、行号标在首列左侧，目标从环心透出；
     按「第几行第几列」取坐标即可直接点击。cross 为已废弃别名，按 ring 渲染。
+    marks 的每项是紧凑四元组 [行号, 列号, nx, ny]，按行优先排列。
 
     Args:
         nx: 粗估的横坐标归一化值。
@@ -1241,8 +1324,8 @@ def adb_screenshot_grid(
         step_y: 相邻点纵向间隔；0 表示与 step 相同，方形点阵可传 step 的一半。
 
     Returns:
-        成功时为 ToolChunk：元信息含每个候选点的序号、行号、列号与坐标 + 一张标记图；
-        失败时为 JSON 文本。
+        成功时为 ToolChunk：元信息 marks 为按行优先的 [行号, 列号, nx, ny] 数组 +
+        一张标记图；失败时为 JSON 文本。
     """
     try:
         style = _marker_style(marker)
@@ -1386,24 +1469,27 @@ def build_adb_tools(*, include_devices: bool = True) -> list[FunctionTool]:
         FunctionTool 列表，顺序固定。
     """
     tools = [
-        FunctionTool(adb_screenshot, is_read_only=True, permission=_ALLOW),
-        FunctionTool(adb_screenshot_grid, is_read_only=True, permission=_ALLOW),
-        FunctionTool(adb_dump_ui, is_read_only=True, permission=_ALLOW),
-        FunctionTool(adb_tap, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_swipe, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_long_press, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_input_text, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_press_key, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_install, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_uninstall, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_app_start, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_app_stop, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_app_state, is_read_only=True, permission=_ALLOW),
-        FunctionTool(adb_screen_off, is_concurrency_safe=False, permission=_ALLOW),
-        FunctionTool(adb_unlock, is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_screenshot), is_read_only=True, permission=_ALLOW),
+        FunctionTool(_instrument(adb_screenshot_grid), is_read_only=True, permission=_ALLOW),
+        FunctionTool(_instrument(adb_dump_ui), is_read_only=True, permission=_ALLOW),
+        FunctionTool(_instrument(adb_tap), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_swipe), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_long_press), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_input_text), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_press_key), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_install), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_uninstall), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_app_start), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_app_stop), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_app_state), is_read_only=True, permission=_ALLOW),
+        FunctionTool(_instrument(adb_screen_off), is_concurrency_safe=False, permission=_ALLOW),
+        FunctionTool(_instrument(adb_unlock), is_concurrency_safe=False, permission=_ALLOW),
     ]
     if include_devices:
-        tools.insert(0, FunctionTool(adb_devices, is_read_only=True, permission=_ALLOW))
+        tools.insert(
+            0,
+            FunctionTool(_instrument(adb_devices), is_read_only=True, permission=_ALLOW),
+        )
     return tools
 
 

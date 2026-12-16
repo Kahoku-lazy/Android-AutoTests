@@ -16,6 +16,10 @@ let observer: IntersectionObserver | null = null
 
 const src = computed(() => (visible.value ? props.urlFor(props.frame.shotKey) : ""))
 const mark = computed(() => (props.marks ? props.frame.mark : null))
+const caption = computed(() => {
+  const step = props.frame.stepIndex ? `#${props.frame.stepIndex} ` : ""
+  return `${step}${props.frame.intent}`
+})
 
 onMounted(() => {
   if (typeof IntersectionObserver === "undefined" || !host.value) {
@@ -47,7 +51,7 @@ onBeforeUnmount(() => {
     type="button"
     class="frame"
     :class="{ 'is-verify': frame.verify }"
-    :aria-label="`打开截图：${frame.intent}`"
+    :aria-label="`打开截图：${caption}`"
     @click="emit('select', frame)"
   >
     <span class="frame__shot">
@@ -79,7 +83,7 @@ onBeforeUnmount(() => {
       </svg>
       <span v-if="frame.verify" class="frame__flag">验收</span>
     </span>
-    <span class="frame__caption">{{ frame.intent }}</span>
+    <span class="frame__caption">{{ caption }}</span>
   </button>
 </template>
 

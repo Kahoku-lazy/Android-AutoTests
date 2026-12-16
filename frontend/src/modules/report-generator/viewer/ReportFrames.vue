@@ -3,7 +3,7 @@ import { computed, ref } from "vue"
 import OrdinalMark from "@/shared/components/OrdinalMark.vue"
 import FrameCard from "./FrameCard.vue"
 import FrameDetail from "./FrameDetail.vue"
-import { buildPhaseFrames, type ReportFrame } from "./frames"
+import { buildPhaseScreenshots, type ReportFrame } from "./frames"
 import type { ReportPhase, ReportStep } from "../types"
 
 const props = defineProps<{
@@ -12,39 +12,29 @@ const props = defineProps<{
   urlFor: (key: string) => string
 }>()
 
-const rows = computed(() => buildPhaseFrames(props.phases || [], props.steps || []))
-
-const firstPhase = computed(() => {
-  const index = rows.value.findIndex((row) => row.exec.length > 0)
-  return index >= 0 ? index : 0
-})
-
-const activePhase = ref(0)
-const role = ref<"exec" | "verify">("exec")
+const rows = computed(() => buildPhaseScreenshots(props.phases || [], props.steps || []))
+const total = computed(() => rows.value.reduce((sum, row) => sum + row.frames.length, 0))
 const marks = ref(true)
 const selected = ref<ReportFrame | null>(null)
+const collapsed = ref<Set<number>>(new Set())
 
-const current = computed(() => rows.value[activePhase.value] || null)
-const execCount = computed(() => current.value?.exec.length || 0)
-const verifyCount = computed(() => current.value?.verify.length || 0)
-const frames = computed(() =>
-  role.value === "exec" ? current.value?.exec || [] : current.value?.verify || [],
-)
-
-function selectPhase(index: number): void {
-  activePhase.value = index
-  if (role.value === "exec" && execCount.value === 0 && verifyCount.value > 0) {
-    role.value = "verify"
-  }
+function isCollapsed(index: number): boolean {
+  return collapsed.value.has(index)
 }
 
-function selectRole(next: "exec" | "verify"): void {
-  role.value = next
+function toggle(index: number): void {
+  const next = new Set(collapsed.value)
+  if (next.has(index)) next.delete(index)
+  else next.add(index)
+  collapsed.value = next
 }
 
-activePhase.value = firstPhase.value
-if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
-  role.value = "verify"
+function collapseAll(): void {
+  collapsed.value = new Set(rows.value.map((row) => row.index))
+}
+
+function expandAll(): void {
+  collapsed.value = new Set()
 }
 </script>
 
@@ -65,74 +55,51 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
       </defs>
     </svg>
 
-    <nav class="rv-frames__rail" aria-label="子目标">
-      <button
-        v-for="row in rows"
-        :key="row.index"
-        type="button"
-        class="rv-frames__phase"
-        :class="{ 'is-on': row.index === activePhase }"
-        :aria-current="row.index === activePhase ? 'true' : 'false'"
-        @click="selectPhase(row.index)"
-      >
-        <OrdinalMark :value="row.index + 1" label="子目标" />
-        <span class="rv-frames__phase-name">{{ row.name }}</span>
-        <span class="rv-frames__phase-count">{{ row.exec.length + row.verify.length }}</span>
+    <div class="rv-frames__tools">
+      <span class="rv-frames__legend"><i class="is-dot"></i>点按位置</span>
+      <span class="rv-frames__legend"><i class="is-ring"></i>滑动终点</span>
+      <span class="rv-frames__legend"><i class="is-verify"></i>验收截图</span>
+      <span class="rv-frames__count">共 {{ total }} 张 · 按子目标与模型执行顺序</span>
+      <button type="button" class="rv-frames__toggle" @click="collapseAll">全部收起</button>
+      <button type="button" class="rv-frames__toggle" @click="expandAll">全部展开</button>
+      <button type="button" class="rv-frames__toggle" :aria-pressed="marks" @click="marks = !marks">
+        标注：{{ marks ? "开" : "关" }}
       </button>
-    </nav>
+    </div>
 
-    <aside class="rv-frames__roles">
-      <p class="rv-frames__label">执行 / 验收</p>
-      <button
-        type="button"
-        class="rv-frames__role"
-        :class="{ 'is-on': role === 'exec' }"
-        :aria-pressed="role === 'exec'"
-        @click="selectRole('exec')"
-      >
-        执行 <span>{{ execCount }}</span>
-      </button>
-      <button
-        type="button"
-        class="rv-frames__role"
-        :class="{ 'is-on': role === 'verify' }"
-        :aria-pressed="role === 'verify'"
-        @click="selectRole('verify')"
-      >
-        验收 <span>{{ verifyCount }}</span>
-      </button>
-      <p class="rv-frames__note">执行帧带点/滑标注；验收帧只给截图与断言。</p>
-    </aside>
-
-    <section class="rv-frames__body">
-      <div class="rv-frames__tools">
-        <span class="rv-frames__legend"><i class="is-dot"></i>点按位置</span>
-        <span class="rv-frames__legend"><i class="is-ring"></i>滑动终点</span>
-        <span class="rv-frames__legend"><i class="is-verify"></i>验收帧</span>
+    <p v-if="!rows.length" class="rv-state">本次执行没有截图。</p>
+    <template v-else>
+      <section v-for="row in rows" :key="row.index" class="rv-frames__group">
         <button
           type="button"
-          class="rv-frames__toggle"
-          :aria-pressed="marks"
-          @click="marks = !marks"
+          class="rv-frames__group-head"
+          :aria-expanded="!isCollapsed(row.index)"
+          :aria-controls="`rv-frames-group-${row.index}`"
+          @click="toggle(row.index)"
         >
-          标注：{{ marks ? "开" : "关" }}
+          <span class="rv-frames__caret" aria-hidden="true">{{
+            isCollapsed(row.index) ? "▸" : "▾"
+          }}</span>
+          <OrdinalMark :value="row.index + 1" label="子目标" />
+          <span class="rv-frames__group-name">{{ row.name }}</span>
+          <span class="rv-frames__group-count">{{ row.frames.length }} 张截图</span>
         </button>
-      </div>
-
-      <p v-if="!frames.length" class="rv-state">
-        {{ role === "exec" ? "本子目标没有执行帧。" : "本子目标没有验收帧。" }}
-      </p>
-      <div v-else class="rv-frames__grid">
-        <FrameCard
-          v-for="frame in frames"
-          :key="frame.id"
-          :frame="frame"
-          :url-for="urlFor"
-          :marks="marks"
-          @select="selected = $event"
-        />
-      </div>
-    </section>
+        <div
+          v-if="!isCollapsed(row.index)"
+          :id="`rv-frames-group-${row.index}`"
+          class="rv-frames__grid"
+        >
+          <FrameCard
+            v-for="frame in row.frames"
+            :key="frame.id"
+            :frame="frame"
+            :url-for="urlFor"
+            :marks="marks"
+            @select="selected = $event"
+          />
+        </div>
+      </section>
+    </template>
 
     <FrameDetail
       v-if="selected"
@@ -145,13 +112,6 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 </template>
 
 <style scoped>
-.rv-frames {
-  display: grid;
-  grid-template-columns: var(--px-240) var(--px-160) minmax(0, 1fr);
-  gap: var(--app-space-md);
-  align-items: start;
-}
-
 .rv-frames__defs {
   position: absolute;
   width: 0;
@@ -161,97 +121,6 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 
 .rv-frames__defs path {
   fill: var(--app-status-danger-text);
-}
-
-.rv-frames__rail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-xs);
-}
-
-.rv-frames__phase {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-xs);
-  width: 100%;
-  padding: var(--app-space-xs) var(--app-space-sm);
-  border: var(--size-stroke-base) solid transparent;
-  border-radius: var(--app-radius-sm);
-  background: none;
-  color: var(--app-text-primary);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.rv-frames__phase:hover {
-  border-color: var(--app-border-strong);
-  background: var(--app-bg-subtle);
-}
-
-.rv-frames__phase.is-on {
-  border-color: var(--ink);
-  background: var(--app-bg-subtle);
-}
-
-.rv-frames__phase-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-regular);
-  line-height: var(--app-line-height-snug);
-  overflow-wrap: anywhere;
-}
-
-.rv-frames__phase-count {
-  flex: none;
-  color: var(--app-text-tertiary);
-  font-family: var(--app-font);
-  font-size: var(--app-size-14);
-}
-
-.rv-frames__roles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-xs);
-}
-
-.rv-frames__label {
-  margin: 0 0 var(--app-space-xs);
-  color: var(--app-text-tertiary);
-  font-size: var(--app-size-14);
-}
-
-.rv-frames__role {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--app-space-xs);
-  padding: var(--app-space-xs) var(--app-space-sm);
-  border: var(--size-stroke-base) solid var(--app-border-strong);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg-card);
-  color: var(--app-text-primary);
-  font-family: inherit;
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-regular);
-  cursor: pointer;
-}
-
-.rv-frames__role.is-on {
-  border-color: var(--ink);
-  background: var(--app-bg-subtle);
-}
-
-.rv-frames__note {
-  margin: var(--app-space-xs) 0 0;
-  color: var(--app-text-tertiary);
-  font-size: var(--app-size-14);
-  line-height: var(--app-line-height-snug);
-}
-
-.rv-frames__body {
-  min-width: 0;
 }
 
 .rv-frames__tools {
@@ -291,8 +160,12 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
   background: none;
 }
 
-.rv-frames__toggle {
+.rv-frames__count {
   margin-left: auto;
+  color: var(--app-text-tertiary);
+}
+
+.rv-frames__toggle {
   padding: var(--app-space-2) var(--app-space-sm);
   border: var(--size-stroke-base) solid var(--app-border-strong);
   border-radius: var(--app-radius-sm);
@@ -302,6 +175,48 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
   font-size: var(--app-size-14);
   font-weight: var(--app-font-weight-regular);
   cursor: pointer;
+}
+
+.rv-frames__group {
+  margin-bottom: var(--app-space-lg);
+}
+
+.rv-frames__group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-xs);
+  width: 100%;
+  margin: 0 0 var(--app-space-sm);
+  padding: 0 0 var(--app-space-xs);
+  border: 0;
+  border-bottom: var(--size-stroke-base) solid var(--app-border-strong);
+  background: none;
+  color: var(--app-text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rv-frames__caret {
+  flex: none;
+  width: var(--px-12);
+  color: var(--app-text-secondary);
+  font-size: var(--app-size-14);
+  text-align: center;
+}
+
+.rv-frames__group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--app-size-md);
+  line-height: var(--app-line-height-snug);
+  overflow-wrap: anywhere;
+}
+
+.rv-frames__group-count {
+  flex: none;
+  color: var(--app-text-tertiary);
+  font-size: var(--app-size-14);
 }
 
 .rv-frames__grid {
@@ -317,10 +232,6 @@ if ((rows.value[firstPhase.value]?.exec.length || 0) === 0) {
 }
 
 @media (max-width: 1100px) {
-  .rv-frames {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .rv-frames__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

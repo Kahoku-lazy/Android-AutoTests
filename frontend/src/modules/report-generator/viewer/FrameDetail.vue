@@ -16,17 +16,29 @@ let lastFocused: HTMLElement | null = null
 
 const src = computed(() => props.urlFor(props.frame.shotKey))
 const mark = computed(() => (props.marks ? props.frame.mark : null))
-const rows = computed(() => [
-  { key: "意图", value: props.frame.intent || "—" },
-  {
-    key: props.frame.verify ? "断言" : "输出",
-    value: props.frame.verify ? props.frame.assertion || "—" : props.frame.output,
-  },
-  {
-    key: props.frame.verify ? "结论" : "Think",
-    value: props.frame.verify ? "通过 · 无 bbox 可画框" : props.frame.think || "—",
-  },
-])
+const stepLabel = computed(() => {
+  const parts = [
+    props.frame.stepIndex ? `#${props.frame.stepIndex}` : "",
+    props.frame.phaseName || "",
+    props.frame.label || props.frame.role || "",
+  ].filter(Boolean)
+  return parts.join(" · ")
+})
+const rows = computed(() => {
+  const values = [
+    { key: "意图", value: props.frame.intent || "—" },
+    {
+      key: props.frame.verify ? "断言" : "输出",
+      value: props.frame.verify ? props.frame.assertion || "—" : props.frame.output,
+    },
+    {
+      key: props.frame.verify ? "结论" : "Think",
+      value: props.frame.verify ? "通过 · 无 bbox 可画框" : props.frame.think || "—",
+    },
+  ]
+  if (stepLabel.value) values.unshift({ key: "步骤", value: stepLabel.value })
+  return values
+})
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape") emit("close")

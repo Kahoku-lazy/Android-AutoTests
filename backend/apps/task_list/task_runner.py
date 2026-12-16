@@ -159,7 +159,7 @@ def _workflow_id(task: Task) -> int:
     return int(payload["workflow_id"])
 
 
-def _binding(side: dict):
+def _binding(side: dict, *, include_admin_skills: bool = False):
     from engines.backend_bridge.workflow.bound_roles import RoleBinding
 
     return RoleBinding(
@@ -176,7 +176,15 @@ def _binding(side: dict):
         parameters=dict(side.get("parameters") or {}),
         model_config_id=side.get("model_config_id"),
         tools=tuple(side.get("tools") or []),
+        skills=tuple(side.get("skills") or ()),
+        include_admin_skills=include_admin_skills,
     )
+
+
+def _include_admin_skills(task: Task) -> bool:
+    from backend.shared.users import is_assistant_author
+
+    return bool(is_assistant_author(task.created_by))
 
 
 def _resolve_assistant_sop(task: Task) -> tuple[dict, str]:
@@ -201,6 +209,7 @@ async def _run_assistant_sop(
     resolved: dict,
     yaml_text: str,
     failure: dict,
+    include_admin_skills: bool = False,
 ):
     import tempfile
 
@@ -224,8 +233,8 @@ async def _run_assistant_sop(
 
     outcome = await run_bound_sop(
         spec,
-        _binding(resolved["executor"]),
-        _binding(resolved["verifier"]),
+        _binding(resolved["executor"], include_admin_skills=include_admin_skills),
+        _binding(resolved["verifier"], include_admin_skills=include_admin_skills),
         serial=task.device_serial or "",
         task_id=task_id,
         report_title=task.title or "",
@@ -326,11 +335,12 @@ def _finish_goal(task: Task, task_id: int) -> None:
     from engines.backend_bridge.workflow.bound_goal import run_bound_goal
 
     resolved = assistant_api.resolve_sop_workflow(_workflow_id(task))
+    include_admin_skills = _include_admin_skills(task)
     outcome = asyncio.run(
         run_bound_goal(
             task.goal or task.attachment or task.title,
-            _binding(resolved["executor"]),
-            _binding(resolved["verifier"]),
+            _binding(resolved["executor"], include_admin_skills=include_admin_skills),
+            _binding(resolved["verifier"], include_admin_skills=include_admin_skills),
             task_id=task_id,
         )
     )
@@ -355,11 +365,18 @@ def _finish_team(task: Task, task_id: int) -> None:
     from engines.backend_bridge.workflow.team_breakdown import run_team_breakdown
 
     resolved = assistant_api.resolve_sop_workflow(_workflow_id(task))
-    members = [(_binding(item), str(item.get("description") or "")) for item in resolved["members"]]
+    include_admin_skills = _include_admin_skills(task)
+    members = [
+        (
+            _binding(item, include_admin_skills=include_admin_skills),
+            str(item.get("description") or ""),
+        )
+        for item in resolved["members"]
+    ]
     outcome = asyncio.run(
         run_bound_team(
             task.goal or task.attachment or task.title,
-            _binding(resolved["leader"]),
+            _binding(resolved["leader"], include_admin_skills=include_admin_skills),
             members,
             task_id=task_id,
         )
@@ -402,7 +419,17 @@ def run_task_async(task_id: int) -> None:
             if warning:
                 backend_log.warning("ADBKeyboard 预装失败 device=%s: %s", serial, warning)
         resolved, yaml_text = _resolve_assistant_sop(task)
-        outcome, used = asyncio.run(_run_assistant_sop(task, task_id, resolved, yaml_text, failure))
+        include_admin_skills = _include_admin_skills(task)
+        outcome, used = asyncio.run(
+            _run_assistant_sop(
+                task,
+                task_id,
+                resolved,
+                yaml_text,
+                failure,
+                include_admin_skills=include_admin_skills,
+            )
+        )
         passed = bool(outcome.steps) and all(item.passed for item in outcome.steps)
         failed_items = [item for item in outcome.steps if not item.passed]
         empty_steps = not outcome.steps

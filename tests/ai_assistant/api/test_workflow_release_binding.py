@@ -50,6 +50,7 @@ def _card(
     display_name: str,
     prompt: str = "",
     kind: str = "executor",
+    skills: list | None = None,
 ) -> AIAssistant:
     return AIAssistant.objects.create(
         assistant_id=assistant_id,
@@ -59,6 +60,7 @@ def _card(
         system_prompt=prompt,
         agent_kind=kind,
         tools=[{"domain": "adb", "preset": "all", "add": [], "remove": []}],
+        skills=list(skills or []),
         release_state="published",
     )
 
@@ -174,6 +176,31 @@ def test_same_display_name_keeps_snapshot_and_live_names_aligned():
     assert live["verifier"]["run_name"] == release.payload["verifier"]["run_name"]
 
 
+def test_workflow_roles_keep_skills_from_release_and_live_binding():
+    config = _config()
+    executor = _card(
+        config,
+        "skill-exec",
+        "执行名片",
+        "执行提示词",
+        skills=["govee-home"],
+    )
+    verifier = _card(config, "skill-verif", "验收名片", "验收提示词", "verifier")
+    workflow = _workflow(executor, verifier)
+
+    release = assistant_api.publish_workflow(workflow)
+    assert release.payload["executor"]["skills"] == ["govee-home"]
+    assert release.payload["verifier"]["skills"] == []
+
+    resolved = assistant_api.resolve_sop_release(workflow.id, release.version)
+    assert resolved["executor"]["skills"] == ["govee-home"]
+    assert task_runner._binding(resolved["executor"]).skills == ("govee-home",)
+    assert task_runner._binding(resolved["verifier"]).skills == ()
+
+    live = assistant_api.resolve_workflow(workflow)
+    assert live["executor"]["skills"] == ["govee-home"]
+
+
 def test_task_without_version_follows_latest_release():
     user = _user()
     config = _config()
@@ -269,6 +296,7 @@ def test_legacy_release_payload_is_backfilled_for_run():
     resolved = assistant_api.resolve_sop_release(workflow.id, 1)
     assert task_runner._binding(resolved["executor"]).run_name == "旧执行名片"
     assert task_runner._binding(resolved["verifier"]).run_name == "旧验收名片"
+    assert task_runner._binding(resolved["executor"]).skills == ()
 
 
 def test_team_release_freezes_leader_and_members():

@@ -13,6 +13,7 @@ from engines.ae_harness.event import (
     write_report,
 )
 from engines.ae_harness.middleware.control import BudgetExceeded, RunCancelled
+from engines.ae_harness.tools.adb import screen_warm
 from engines.ae_harness.workflow.sop import SopSpec, run_sop
 from engines.backend_bridge.device_guard import require_online, serial_lock
 from engines.backend_bridge.reports import REPORT_ROOT
@@ -259,9 +260,13 @@ async def run_bound_sop(
     on_abort: Callable[[Path | None, Exception, dict], None] | None = None,
 ) -> SopRunResult:
     clean = require_online(serial)
+    screen_warm(clean)
     _with_serial(spec, clean)
     merged = [*(controls or []), *cancel_controls(task_id)]
-    roles = await build_bound_roles(executor, verifier, controls=merged, capture_messages=True)
+    cache: dict = {}
+    roles = await build_bound_roles(
+        executor, verifier, controls=merged, capture_messages=True, cache=cache
+    )
     root = report_root if report_root is not None else REPORT_ROOT
     role_models = {
         roles.executor.agent.name: executor.model_name,
@@ -269,6 +274,18 @@ async def run_bound_sop(
     }
     inputs = await _role_inputs(roles, executor, verifier)
     run_meta = _run_meta(executor, verifier, inputs, clean, spec, report_title)
+
+    async def _step_roles(_index: int):
+        built = await build_bound_roles(
+            executor,
+            verifier,
+            observer=roles.observer,
+            controls=merged,
+            capture_messages=True,
+            cache=cache,
+        )
+        return built.executor.agent, built.verifier.agent
+
     capture = _SopCapture(
         run_meta,
         {
@@ -297,6 +314,7 @@ async def run_bound_sop(
                 },
                 role_models=role_models,
                 observations=roles.observer.records,
+                step_roles_factory=_step_roles,
             )
     except RunCancelled as exc:
         report_path, usage = capture.abort(exc)

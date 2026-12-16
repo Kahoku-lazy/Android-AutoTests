@@ -33,7 +33,7 @@ const META = {
     cost_s: 8.5,
     tool_calls: 2,
     failed: 0,
-    screenshots: 1,
+    screenshots: 3,
     tokens: { input: 2_951_743, output: 31_979, cache_hit: 2_692_736, total: 2_983_722 },
     by_tool: [["adb_tap", 2]],
   },
@@ -98,7 +98,7 @@ const REPORT = {
       input: '{"nx":0.5,"ny":0.5}',
       output: "ok",
       note: "",
-      images: [],
+      images: [{ key: "shot-2.png", media_type: "image/png" }],
       span_ms: 120,
     },
     {
@@ -247,13 +247,29 @@ describe("[P0] report viewer", () => {
     const wrapper = await mountViewer()
 
     await openTab(wrapper, "截图")
-    expect(wrapper.findAll(".frame")).toHaveLength(1)
+    const frames = wrapper.findAll(".frame")
+    expect(frames).toHaveLength(3)
 
-    await wrapper.find(".frame").trigger("click")
+    await frames[1].trigger("click")
     const dialog = wrapper.find('[role="dialog"]')
     expect(dialog.exists()).toBe(true)
     expect(dialog.text()).toContain("点 (0.5, 0.5)")
     expect(dialog.text()).toContain("点登录按钮")
+  })
+
+  it("collapses and expands screenshot groups", async () => {
+    const wrapper = await mountViewer()
+
+    await openTab(wrapper, "截图")
+    expect(wrapper.findAll(".frame")).toHaveLength(3)
+    expect(wrapper.find(".rv-frames__group-head").attributes("aria-expanded")).toBe("true")
+
+    await wrapper.find(".rv-frames__group-head").trigger("click")
+    expect(wrapper.find(".rv-frames__group-head").attributes("aria-expanded")).toBe("false")
+    expect(wrapper.findAll(".frame")).toHaveLength(0)
+
+    await wrapper.find(".rv-frames__group-head").trigger("click")
+    expect(wrapper.findAll(".frame")).toHaveLength(3)
   })
 })
 

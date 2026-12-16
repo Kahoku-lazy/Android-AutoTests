@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import time
 
 from dataclasses import dataclass, field
@@ -39,7 +40,14 @@ class SopResult:
     record: RunRecord | None = None
 
 
-def build_sop(executor: Any, verifier: Any, spec: SopSpec) -> SOP:
+def build_sop(
+    executor: Any,
+    verifier: Any,
+    spec: SopSpec,
+    *,
+    step_roles: list[tuple[Any, Any]] | None = None,
+) -> SOP:
+    pairs = list(step_roles) if step_roles is not None else []
     return SOP(
         name=spec.name,
         description=spec.description,
@@ -47,11 +55,11 @@ def build_sop(executor: Any, verifier: Any, spec: SopSpec) -> SOP:
             SOPStep(
                 subject=step.subject,
                 description=step.description,
-                executor=executor,
-                verifier=verifier,
+                executor=pairs[index][0] if index < len(pairs) else executor,
+                verifier=pairs[index][1] if index < len(pairs) else verifier,
                 max_attempts=step.max_attempts,
             )
-            for step in spec.steps
+            for index, step in enumerate(spec.steps)
         ],
     )
 
@@ -106,9 +114,18 @@ async def run_sop(
     role_api_keys: dict[str, str] | None = None,
     role_models: dict[str, str] | None = None,
     observations: list | None = None,
+    step_roles_factory: Callable[[int], Any] | None = None,
 ) -> SopResult:
     target_dir = log_dir if log_dir is not None else DEFAULT_LOG_DIR
-    sop = build_sop(executor, verifier, spec)
+    step_roles = [(executor, verifier)]
+    if step_roles_factory is not None:
+        for index in range(1, len(spec.steps)):
+            pair = step_roles_factory(index)
+            if inspect.isawaitable(pair):
+                pair = await pair
+            step_executor, step_verifier = pair
+            step_roles.append((step_executor, step_verifier))
+    sop = build_sop(executor, verifier, spec, step_roles=step_roles)
     engine = SOPEngine(sop)
 
     recorder = AgentEventRecorder(

@@ -164,6 +164,7 @@ def _resolve_side(card: AIAssistant, side: str) -> dict:
         "agent_kind": card.agent_kind,
         **config.runtime_spec(),
         "tools": list(card.tools or []),
+        "skills": list(card.skills or []),
     }
 
 

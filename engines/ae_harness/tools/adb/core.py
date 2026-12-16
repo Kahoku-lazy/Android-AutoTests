@@ -30,10 +30,13 @@ from __future__ import annotations
 import contextvars
 import os
 import subprocess
+import threading
 
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+
+from .ledger import reset_ledger
 
 __all__ = [
     "AdbError",
@@ -49,10 +52,16 @@ __all__ = [
 ]
 
 _SERIAL_LOCK: contextvars.ContextVar[str] = contextvars.ContextVar("adb_serial_lock", default="")
+_SCREEN_SIZES: dict[str, tuple[int, int]] = {}
+_SCREEN_SIZES_LOCK = threading.Lock()
 
 
 def lock_serial(serial: str) -> contextvars.Token:
-    return _SERIAL_LOCK.set(str(serial or "").strip())
+    clean = str(serial or "").strip()
+    reset_ledger()
+    with _SCREEN_SIZES_LOCK:
+        _SCREEN_SIZES.pop(clean, None)
+    return _SERIAL_LOCK.set(clean)
 
 
 def unlock_serial(token: contextvars.Token) -> None:
@@ -250,7 +259,7 @@ def resolve_serial(serial: str = "") -> str:
     if locked:
         if serial and serial != locked:
             raise AdbError(f"设备由平台指定为 {locked}，禁止改用其他设备（收到 {serial}）")
-        serial = locked
+        return locked
     online = [device for device in list_devices() if device.state == "device"]
     if serial:
         if any(device.serial == serial for device in online):
@@ -281,6 +290,12 @@ def screen_size(serial: str = "") -> tuple[int, int]:
         AdbError: 读不到分辨率，或返回格式不认识。
     """
     target = resolve_serial(serial)
+    locked = _SERIAL_LOCK.get() == target
+    if locked:
+        with _SCREEN_SIZES_LOCK:
+            cached = _SCREEN_SIZES.get(target)
+        if cached is not None:
+            return cached
     text = run_adb(["shell", "wm", "size"], serial=target, timeout=15)
     override = ""
     physical = ""
@@ -295,6 +310,21 @@ def screen_size(serial: str = "") -> tuple[int, int]:
         raise AdbError(f"无法解析屏幕分辨率：{raw or text or '空'}")
     width_text, height_text = raw.lower().split("x", 1)
     try:
-        return int(width_text), int(height_text)
+        size = (int(width_text), int(height_text))
     except ValueError as exc:
         raise AdbError(f"无法解析屏幕分辨率：{raw}") from exc
+    if locked:
+        with _SCREEN_SIZES_LOCK:
+            _SCREEN_SIZES[target] = size
+    return size
+
+
+def _remember_screen_size(serial: str, size: tuple[int, int]) -> None:
+    target = str(serial or "").strip()
+    if not target or _SERIAL_LOCK.get() != target:
+        return
+    width, height = int(size[0]), int(size[1])
+    if width <= 0 or height <= 0:
+        return
+    with _SCREEN_SIZES_LOCK:
+        _SCREEN_SIZES[target] = (width, height)

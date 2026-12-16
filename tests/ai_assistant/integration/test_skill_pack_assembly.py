@@ -12,6 +12,7 @@ from agentscope.tool import Toolkit
 from engines.ae_harness.tools.device_pool import build_device_pool_tools
 from engines.backend_bridge.agents import card_agent as card_agent_module
 from engines.backend_bridge.skills.registry import SkillSpec, list_skills
+from engines.backend_bridge.workflow import bound_roles as bound_roles_module
 
 pytestmark = pytest.mark.integration
 
@@ -407,3 +408,91 @@ async def test_device_port_error_becomes_tool_failure(monkeypatch):
 
     assert result["status"] is False
     assert "未注册" in result["reason"]
+
+
+def test_govee_home_skill_contract():
+    skill = next(item for item in list_skills(include_admin=True) if item.name == "govee-home")
+
+    assert skill.category == "platform"
+    assert skill.tools == ({"domain": "adb", "preset": "all"},)
+    text = (Path(skill.dir) / "SKILL.md").read_text(encoding="utf-8")
+    for marker in ("快照", ">>", "<<", "蓝色填充", "我的DIY", "保存成功"):
+        assert marker in text
+
+
+async def test_workflow_role_agent_registers_selected_skills(monkeypatch):
+    monkeypatch.setattr(
+        bound_roles_module, "build_agent_model", lambda **kwargs: types.SimpleNamespace()
+    )
+
+    binding = bound_roles_module.RoleBinding(
+        run_name="执行者",
+        system_prompt="执行",
+        provider="deepseek",
+        api_key_env="FAKE_KEY",
+        model_name="deepseek-flash",
+        tools=({"domain": "adb", "preset": "all", "add": [], "remove": []},),
+        skills=("govee-home",),
+    )
+    bundle, _ = await bound_roles_module.build_bound_agent(binding)
+
+    instructions = await bundle.agent.toolkit.get_skill_instructions() or ""
+    assert "govee-home" in instructions
+    tool_names = [
+        item["function"]["name"] for item in await bundle.agent.toolkit.get_tool_schemas()
+    ]
+    assert "Skill" in tool_names
+    assert len(tool_names) == 17
+
+    plain = bound_roles_module.RoleBinding(
+        run_name="执行者",
+        system_prompt="执行",
+        provider="deepseek",
+        api_key_env="FAKE_KEY",
+        model_name="deepseek-flash",
+        tools=({"domain": "adb", "preset": "all", "add": [], "remove": []},),
+    )
+    plain_bundle, _ = await bound_roles_module.build_bound_agent(plain)
+    plain_names = [
+        item["function"]["name"] for item in await plain_bundle.agent.toolkit.get_tool_schemas()
+    ]
+    assert "Skill" not in plain_names
+    assert len(plain_names) == 16
+
+
+async def test_workflow_role_skills_filter_admin_only(monkeypatch):
+    specs = [
+        SkillSpec("govee-home", "平台", "/tmp/govee", "platform", ()),
+        SkillSpec("ops-console", "管理", "/tmp/ops", "admin", ()),
+    ]
+    captured: list = []
+
+    def fake_list_skills(*, include_admin: bool = False, root=None):
+        return [item for item in specs if include_admin or item.category != "admin"]
+
+    def fake_create(*args, **kwargs):
+        captured.append(list(kwargs.get("skills_or_loaders") or []))
+        return _FakeBundle()
+
+    monkeypatch.setattr(bound_roles_module, "list_skills", fake_list_skills)
+    monkeypatch.setattr(
+        bound_roles_module, "build_agent_model", lambda **kwargs: types.SimpleNamespace()
+    )
+    monkeypatch.setattr(bound_roles_module, "create_agent", fake_create)
+
+    def binding(include_admin: bool):
+        return bound_roles_module.RoleBinding(
+            run_name="执行者",
+            system_prompt="执行",
+            provider="deepseek",
+            api_key_env="FAKE_KEY",
+            model_name="deepseek-flash",
+            skills=("govee-home", "ops-console"),
+            include_admin_skills=include_admin,
+        )
+
+    await bound_roles_module.build_bound_agent(binding(False))
+    await bound_roles_module.build_bound_agent(binding(True))
+
+    assert captured[0] == ["/tmp/govee"]
+    assert captured[1] == ["/tmp/govee", "/tmp/ops"]

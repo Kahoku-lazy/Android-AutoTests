@@ -286,7 +286,7 @@
 }
 
 .report-workbench .wb-header .brand-title {
-  font-family: var(--app-font);
+  font-family: var(--app-font-hand);
   font-size: var(--app-size-18);
   font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);

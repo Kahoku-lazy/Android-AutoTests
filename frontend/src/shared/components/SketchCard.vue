@@ -17,6 +17,8 @@ const props = withDefaults(
 
     deletable?: boolean
     deleteLabel?: string
+    editable?: boolean
+    editLabel?: string
 
     seed?: number
   }>(),
@@ -26,12 +28,15 @@ const props = withDefaults(
     icon: "layers",
     deletable: false,
     deleteLabel: "删除",
+    editable: false,
+    editLabel: "编辑",
   },
 )
 
 const emit = defineEmits<{
   activate: [e: MouseEvent | KeyboardEvent]
   delete: [e: MouseEvent]
+  edit: [e: MouseEvent]
 }>()
 
 const resolvedTone = computed(() => {
@@ -73,6 +78,11 @@ function onDelete(e: MouseEvent) {
   e.stopPropagation()
   emit("delete", e)
 }
+
+function onEdit(e: MouseEvent) {
+  e.stopPropagation()
+  emit("edit", e)
+}
 </script>
 
 <template>
@@ -84,20 +94,31 @@ function onDelete(e: MouseEvent) {
     @click="onActivate"
     @keydown="onKeydown"
   >
-    <AppTooltip v-if="deletable" :content="deleteLabel">
-      <button type="button" class="sketch-card__kill" :aria-label="deleteLabel" @click="onDelete">
-        <i data-lucide="trash-2" aria-hidden="true"></i>
-      </button>
-    </AppTooltip>
+    <div v-if="deletable || editable" class="sketch-card__actions">
+      <AppTooltip v-if="editable" :content="editLabel">
+        <button type="button" class="sketch-card__edit" :aria-label="editLabel" @click="onEdit">
+          <i data-lucide="pencil" aria-hidden="true"></i>
+        </button>
+      </AppTooltip>
+      <AppTooltip v-if="deletable" :content="deleteLabel">
+        <button type="button" class="sketch-card__kill" :aria-label="deleteLabel" @click="onDelete">
+          <i data-lucide="trash-2" aria-hidden="true"></i>
+        </button>
+      </AppTooltip>
+    </div>
     <div class="sketch-card__head">
       <div class="sketch-card__icon" aria-hidden="true">
         <slot name="icon">
           <i :data-lucide="icon"></i>
         </slot>
       </div>
-      <h3 class="sketch-card__title">{{ title }}</h3>
+      <AppTooltip :content="title" :disabled="!title">
+        <h3 class="sketch-card__title">{{ title }}</h3>
+      </AppTooltip>
     </div>
-    <p v-if="description" class="sketch-card__desc">{{ description }}</p>
+    <AppTooltip v-if="description" :content="description">
+      <p class="sketch-card__desc">{{ description }}</p>
+    </AppTooltip>
     <p v-else class="sketch-card__desc is-muted">暂无描述</p>
     <span v-if="meta" class="sketch-card__pg">{{ meta }}</span>
   </article>
@@ -137,7 +158,7 @@ function onDelete(e: MouseEvent) {
   align-items: center;
   gap: var(--app-space-sm);
   margin-bottom: var(--app-space-10);
-  padding-right: var(--px-32);
+  padding-right: var(--px-60);
 }
 
 .sketch-card__icon {
@@ -165,7 +186,7 @@ function onDelete(e: MouseEvent) {
   overflow: hidden;
   font-family: var(--app-font-card-title);
   font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-semibold);
   letter-spacing: var(--tracking-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -198,19 +219,42 @@ function onDelete(e: MouseEvent) {
   color: var(--app-text-secondary);
 }
 
-.sketch-card__kill {
+.sketch-card__actions {
   position: absolute;
   top: var(--app-space-xs);
   right: var(--app-space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-xs);
+}
+
+.sketch-card__edit,
+.sketch-card__kill {
   width: var(--px-26);
   height: var(--px-24);
   display: grid;
   place-items: center;
-  border: var(--size-stroke-hairline) solid var(--app-status-danger-text);
   border-radius: var(--app-radius-sm);
+  cursor: pointer;
+}
+
+.sketch-card__edit {
+  border: var(--size-stroke-hairline) solid var(--app-border-strong);
+  background: var(--color-white-100-s00-fill-ui);
+  color: var(--app-text-primary);
+}
+
+.sketch-card__edit :deep(svg) {
+  width: var(--px-14);
+  height: var(--px-14);
+  stroke: var(--ink);
+  color: var(--app-text-primary);
+}
+
+.sketch-card__kill {
+  border: var(--size-stroke-hairline) solid var(--app-status-danger-text);
   background: var(--app-status-danger-text);
   color: var(--color-white-100-s00-fill-ui);
-  cursor: pointer;
 }
 
 .sketch-card__kill :deep(svg) {
@@ -218,6 +262,10 @@ function onDelete(e: MouseEvent) {
   height: var(--px-14);
   stroke: var(--color-white-100-s00-fill-ui);
   color: var(--color-white-100-s00-fill-ui);
+}
+
+.sketch-card__edit:hover {
+  background: var(--app-highlight);
 }
 
 .sketch-card__kill:hover {

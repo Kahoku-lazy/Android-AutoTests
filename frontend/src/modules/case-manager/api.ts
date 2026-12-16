@@ -16,6 +16,13 @@ export function createProject(body: {
   return client.post<DjangoResponse<CaseProject>>("/cases/projects/", body)
 }
 
+export function updateProject(
+  id: number,
+  body: { name?: string; description?: string },
+): Envelope<CaseProject> {
+  return client.patch<DjangoResponse<CaseProject>>(`/cases/projects/${id}/`, body)
+}
+
 export function deleteProject(id: number): Envelope<{ id: number }> {
   return client.delete<DjangoResponse<{ id: number }>>(`/cases/projects/${id}/`)
 }

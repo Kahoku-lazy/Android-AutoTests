@@ -29,6 +29,8 @@ __all__ = [
 ]
 
 _KINDS = {item[0] for item in LIBRARY_KIND_CHOICES}
+_NAME_LIMIT = 200
+_DESCRIPTION_LIMIT = 500
 
 
 class ConflictError(Exception):
@@ -113,13 +115,18 @@ def create_project(
     name = (name or "").strip()
     if not name:
         raise ValueError("项目名称不能为空")
+    if len(name) > _NAME_LIMIT:
+        raise ValueError(f"项目名称不能超过 {_NAME_LIMIT} 字")
+    description = (description or "").strip()
+    if len(description) > _DESCRIPTION_LIMIT:
+        raise ValueError(f"项目描述不能超过 {_DESCRIPTION_LIMIT} 字")
     if library_kind not in _KINDS:
         raise ValueError("库类型无效，可选：automation / functional")
     try:
         with transaction.atomic():
             obj = CaseProject.objects.create(
                 name=name,
-                description=(description or "").strip(),
+                description=description,
                 library_kind=library_kind,
                 created_by=user_id,
             )
@@ -146,9 +153,14 @@ def update_project(
         name = name.strip()
         if not name:
             raise ValueError("项目名称不能为空")
+        if len(name) > _NAME_LIMIT:
+            raise ValueError(f"项目名称不能超过 {_NAME_LIMIT} 字")
         obj.name = name
     if description is not None:
-        obj.description = description.strip()
+        description = description.strip()
+        if len(description) > _DESCRIPTION_LIMIT:
+            raise ValueError(f"项目描述不能超过 {_DESCRIPTION_LIMIT} 字")
+        obj.description = description
     try:
         obj.save()
     except IntegrityError as exc:

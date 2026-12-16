@@ -2,7 +2,7 @@
   --app-value-number: var(--color-blue-27-s62-fill-ui);
   --app-value-unit: var(--color-purple-47-s46-fill-ui);
   --comp-kpi-tilt: 0deg;
-  --dash-meta: var(--app-size-md);
-  --dash-text: var(--app-size-lg);
-  --dash-title: var(--app-size-xl);
+  --dash-meta: var(--app-size-14);
+  --dash-text: var(--app-size-md);
+  --dash-title: var(--app-size-18);
 }

@@ -67,12 +67,12 @@ describe("用例库柱状图配置", () => {
     expect(label.formatter({ value: 5 })).toBe("5")
   })
 
-  it("横轴 20px、纵轴 18px、柱顶 20px 三档分开", () => {
+  it("横轴、纵轴、柱顶统一标签档 14px", () => {
     const option = buildCategoryBarOption({ labels: ["a"], values: [1] }) as any
 
-    expect(option.xAxis.axisLabel.fontSize).toBe(20)
-    expect(option.yAxis.axisLabel.fontSize).toBe(18)
-    expect(option.series[0].label.fontSize).toBe(20)
+    expect(option.xAxis.axisLabel.fontSize).toBe(14)
+    expect(option.yAxis.axisLabel.fontSize).toBe(14)
+    expect(option.series[0].label.fontSize).toBe(14)
   })
 
   it("项目名含标记时按字面进入提示文本", () => {

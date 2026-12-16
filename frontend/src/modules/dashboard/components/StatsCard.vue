@@ -181,7 +181,7 @@ function navigate() {
 
 .stats-card__stat small {
   font-size: var(--dash-meta);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-status-success-text);
 }
 </style>

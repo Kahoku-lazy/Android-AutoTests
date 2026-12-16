@@ -445,7 +445,11 @@ def list_automation_projects(*, user_id: str, include_all: bool = False) -> list
     projects = CaseProject.objects.filter(**conditions).order_by("name")
     result = []
     for project in projects:
-        rows = AutomationCase.objects.filter(project=project).order_by("sort_order", "id")
+        rows = (
+            AutomationCase.objects.filter(project=project, steps__isnull=False)
+            .distinct()
+            .order_by("sort_order", "id")
+        )
         result.append(
             {
                 "id": project.id,
@@ -456,20 +460,24 @@ def list_automation_projects(*, user_id: str, include_all: bool = False) -> list
     return result
 
 
-def automation_case_identity(*, case_ids: list[str], user_id: str) -> list[dict[str, str]]:
+def automation_case_identity(
+    *, case_ids: list[str], user_id: str, include_all: bool = False
+) -> list[dict[str, str]]:
     return [
         {
             "project": " ".join(str(row.project.name or "").split())[:200],
             "id": str(row.id),
             "title": " ".join(str(row.title or "").split())[:500],
         }
-        for row in _automation_rows(case_ids, user_id)
+        for row in _automation_rows(case_ids, user_id, include_all=include_all)
     ]
 
 
-def compile_automation_cases(*, case_ids: list[str], user_id: str) -> str:
+def compile_automation_cases(
+    *, case_ids: list[str], user_id: str, include_all: bool = False
+) -> str:
     steps = []
-    for row in _automation_rows(case_ids, user_id):
+    for row in _automation_rows(case_ids, user_id, include_all=include_all):
         for index, step in enumerate(row.steps.all(), start=1):
             subject = " ".join(str(step.action or "").split()) or f"第 {index} 步"
             description = f"用例：{row.title}\n动作：{step.action}\n断言：{step.assertion}"
@@ -493,20 +501,23 @@ def compile_automation_cases(*, case_ids: list[str], user_id: str) -> str:
     )
 
 
-def _automation_rows(case_ids: list[str], user_id: str) -> list[AutomationCase]:
+def _automation_rows(
+    case_ids: list[str], user_id: str, *, include_all: bool = False
+) -> list[AutomationCase]:
     if not case_ids:
         raise ValueError("请至少选择 1 条自动化用例")
     rows = []
     for case_id in case_ids:
-        row = (
-            AutomationCase.objects.select_related("project")
-            .filter(id=case_id, project__created_by=user_id)
-            .first()
-        )
+        queryset = AutomationCase.objects.select_related("project").filter(id=case_id)
+        if not include_all:
+            queryset = queryset.filter(project__created_by=user_id)
+        row = queryset.first()
         if row is None:
             if _functional_case_exists(case_id):
                 raise LookupError("只能选择自动化用例")
             raise LookupError("用例不存在或无权限")
+        if not row.steps.exists():
+            raise LookupError("用例不可执行：没有执行步骤")
         rows.append(row)
     return rows
 

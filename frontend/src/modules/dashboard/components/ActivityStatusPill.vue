@@ -52,13 +52,13 @@ const icon = computed(() => (known.value && props.status ? STATUS_ICONS[props.st
   background: var(--app-bg-subtle);
   color: var(--app-text-secondary);
   font-family: var(--app-font);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-tight);
 }
 
 .activity-status__icon {
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-regular);
   line-height: var(--app-line-height-flat);
 }
 

@@ -2,12 +2,21 @@ from __future__ import annotations
 
 import pytest
 
-from backend.apps.case_manager.api import create_row, delete_row, get_sheet, update_row
-from backend.apps.case_manager.api_projects import list_projects
+from backend.apps.case_manager.api import (
+    create_row,
+    delete_row,
+    get_sheet,
+    list_automation_projects,
+    update_row,
+)
+from backend.apps.case_manager.api_projects import ConflictError, list_projects, update_project
 from backend.apps.case_manager.models import (
     LIBRARY_AUTOMATION,
+    LIBRARY_FUNCTIONAL,
     AutomationCase,
+    AutomationStep,
     CaseProject,
+    FunctionalCase,
 )
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -87,3 +96,70 @@ def test_project_sheet_reads_are_scoped_to_owner():
 
     assert sheet["project"]["name"] == "家电设备-2C"
     assert [row["title"] for row in sheet["rows"]] == ["别人的用例"]
+
+
+def test_project_name_and_description_are_editable():
+    project = _project("旧名称", "1")
+
+    updated = update_project(
+        project_id=project.id, user_id="1", name="新名称", description="新的项目描述"
+    )
+
+    assert updated["name"] == "新名称"
+    assert updated["description"] == "新的项目描述"
+    project.refresh_from_db()
+    assert project.name == "新名称"
+    assert project.description == "新的项目描述"
+    assert project.library_kind == LIBRARY_AUTOMATION
+    with pytest.raises(ConflictError):
+        update_project(project_id=project.id, user_id="1", library_kind=LIBRARY_FUNCTIONAL)
+
+
+def test_project_edit_is_scoped_to_owner_except_superuser():
+    project = _project("旧名称", "2")
+
+    with pytest.raises(LookupError):
+        update_project(project_id=project.id, user_id="1", name="越权修改")
+
+    updated = update_project(
+        project_id=project.id,
+        user_id="1",
+        include_all=True,
+        name="超管修改",
+        description="超管描述",
+    )
+
+    assert updated["name"] == "超管修改"
+    assert updated["description"] == "超管描述"
+    project.refresh_from_db()
+    assert project.name == "超管修改"
+    assert project.created_by == "2"
+
+
+def test_automation_projects_only_list_executable_cases():
+    project = _project("自动化项目", "1")
+    runnable = AutomationCase.objects.create(
+        id="case-runnable", project=project, title="可执行用例", business_type="appliance"
+    )
+    AutomationStep.objects.create(
+        case=runnable, sort_order=1, action="进入首页", assertion="首页可见"
+    )
+    AutomationCase.objects.create(
+        id="case-no-steps", project=project, title="无步骤用例", business_type="appliance"
+    )
+    functional_project = CaseProject.objects.create(
+        name="功能项目", library_kind=LIBRARY_FUNCTIONAL, created_by="1"
+    )
+    FunctionalCase.objects.create(
+        id="case-functional",
+        project=functional_project,
+        title="功能用例",
+        business_type="appliance",
+    )
+
+    groups = list_automation_projects(user_id="1")
+
+    assert [group["name"] for group in groups] == ["自动化项目"]
+    assert [row["id"] for row in groups[0]["rows"]] == ["case-runnable"]
+    all_rows = list_automation_projects(user_id="1", include_all=True)[0]["rows"]
+    assert {row["id"] for row in all_rows} == {"case-runnable"}

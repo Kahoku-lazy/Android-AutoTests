@@ -51,7 +51,7 @@ export function buildWorkflowProgressOption(items: WorkflowProgressItem[]) {
     legend: chartLegend({
       itemWidth: 14,
       itemHeight: 14,
-      textStyle: { ...chartTextStyle(), color: CHART_INK, fontSize: 20 },
+      textStyle: { ...chartTextStyle(), color: CHART_INK },
     }),
   }
 }

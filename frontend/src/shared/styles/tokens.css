@@ -4,8 +4,8 @@
   --font-hand: var(--font-family-hand);
   --font-mono: var(--font-family-mono);
   --font-card: var(--font-body);
-  --font-card-title: var(--font-hand);
-  --font-card-number: var(--font-family-num), var(--font-family-sans);
+  --font-card-title: var(--font-body);
+  --font-card-number: var(--font-body);
   --font-brand: var(--font-family-brand);
 
   --font-size-xs: var(--px-16);
@@ -335,6 +335,7 @@
   --app-warning-text: var(--color-yellow-27-s88-fill-ui);
 
   --app-font: var(--font-body);
+  --app-font-hand: var(--font-hand);
   --app-font-card: var(--font-card);
   --app-font-card-title: var(--font-card-title);
   --app-font-card-number: var(--font-card-number);

@@ -84,8 +84,8 @@
 | 现在混在一起的名字 | 拆开后 |
 |---|---|
 | `--font-body` 同时表示「无衬线」和「正文」 | `--font-sans-400-16-body-ui` |
-| `--font-card-title` 用的是手写栈 | `--font-hand-700-20-title-ui` |
-| `--font-card-number` | `--font-num-700-32-number-ui` |
+| `--font-card-title` 已与正文同用无衬线栈 | `--font-sans-700-20-title-ui` |
+| `--font-card-number` 已与正文同用无衬线栈 | `--font-sans-700-32-number-ui` |
 | `--font-mono` | `--font-mono-400-16-code-ui` |
 | `--font-brand` | `--font-brand-400-32-title-ui` |
 

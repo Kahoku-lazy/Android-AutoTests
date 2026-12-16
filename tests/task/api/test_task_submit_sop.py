@@ -45,6 +45,13 @@ def _yaml_file(name: str = "case.yaml") -> SimpleUploadedFile:
     return SimpleUploadedFile(name, MILESTONE.encode("utf-8"), content_type="text/yaml")
 
 
+@pytest.fixture
+def connectable_device(monkeypatch):
+    monkeypatch.setattr(
+        "backend.apps.device_pool.api.list_connectable_serials", lambda: ["R5CT62RH88F"]
+    )
+
+
 @pytest.fixture(autouse=True)
 def _workflow_and_no_dispatch(monkeypatch):
     monkeypatch.setattr(api, "dispatch_device", lambda serial: None)
@@ -271,6 +278,115 @@ def test_platform_cases_reject_whole_batch_without_creating_tasks(admin_user):
             "device_serial": "R5CT62RH88F",
             "case_source": "platform",
             "case_ids": json.dumps(["case-ok", "missing-case"]),
+        },
+    )
+
+    assert response.status_code == 400
+    assert Task.objects.count() == 0
+
+
+def test_platform_cases_superuser_executes_another_users_case(admin_user, connectable_device):
+    from backend.apps.case_manager.models import (
+        LIBRARY_AUTOMATION,
+        AutomationCase,
+        AutomationStep,
+        CaseProject,
+    )
+
+    other = get_user_model().objects.create_user(username="case-owner", password="x")
+    project = CaseProject.objects.create(
+        name="他人项目", library_kind=LIBRARY_AUTOMATION, created_by=str(other.id)
+    )
+    case = AutomationCase.objects.create(
+        id="case-other",
+        project=project,
+        title="他人用例",
+        business_type="lighting",
+        created_by=str(other.id),
+    )
+    AutomationStep.objects.create(case=case, sort_order=1, action="进入登录页", assertion="已登录")
+
+    response = _submit(
+        admin_user,
+        data={
+            "title": "UI执行",
+            "workflow_id": 7,
+            "device_serial": "R5CT62RH88F",
+            "case_source": "platform",
+            "case_ids": json.dumps(["case-other"]),
+        },
+    )
+
+    assert response.status_code == 200
+    task = Task.objects.get(id=response.data["id"])
+    assert task.case_identity["rows"][0]["id"] == "case-other"
+    assert CaseProject.objects.get(id=project.id).created_by == str(other.id)
+
+
+def test_platform_cases_normal_user_cannot_execute_another_users_case(connectable_device):
+    from backend.apps.case_manager.models import (
+        LIBRARY_AUTOMATION,
+        AutomationCase,
+        AutomationStep,
+        CaseProject,
+    )
+
+    user = get_user_model().objects.create_user(username="case-reader", password="x")
+    other = get_user_model().objects.create_user(username="case-owner-2", password="x")
+    project = CaseProject.objects.create(
+        name="他人项目", library_kind=LIBRARY_AUTOMATION, created_by=str(other.id)
+    )
+    case = AutomationCase.objects.create(
+        id="case-other-2",
+        project=project,
+        title="他人用例",
+        business_type="lighting",
+        created_by=str(other.id),
+    )
+    AutomationStep.objects.create(case=case, sort_order=1, action="进入登录页", assertion="已登录")
+
+    response = _submit(
+        user,
+        data={
+            "title": "UI执行",
+            "workflow_id": 7,
+            "device_serial": "R5CT62RH88F",
+            "case_source": "platform",
+            "case_ids": json.dumps(["case-other-2"]),
+        },
+    )
+
+    assert response.status_code == 400
+    assert "无权限" in str(response.data) or "不存在" in str(response.data)
+    assert Task.objects.count() == 0
+
+
+def test_platform_cases_reject_case_without_steps(admin_user, connectable_device):
+    from backend.apps.case_manager.models import (
+        LIBRARY_AUTOMATION,
+        AutomationCase,
+        CaseProject,
+    )
+
+    project = CaseProject.objects.create(
+        name="灯光项目", library_kind=LIBRARY_AUTOMATION, created_by=str(admin_user.id)
+    )
+    AutomationCase.objects.create(
+        id="case-empty-steps",
+        project=project,
+        title="没有步骤的用例",
+        business_type="lighting",
+        created_by=str(admin_user.id),
+    )
+
+    response = _submit(
+        admin_user,
+        data={
+            "title": "UI执行",
+            "workflow_id": 7,
+            "device_serial": "R5CT62RH88F",
+            "case_source": "platform",
+            "case_ids": json.dumps(["case-empty-steps"]),
         },
     )
 

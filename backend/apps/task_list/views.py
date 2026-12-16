@@ -13,7 +13,7 @@ from backend.apps.task_list import api
 from backend.apps.task_list.models import Task
 from backend.apps.task_list.serializers import TaskSubmitInputSerializer
 from backend.models.constants import TaskKind, TaskStatus
-from backend.shared.users import usernames_by_id
+from backend.shared.users import is_superuser, usernames_by_id
 from utils.logs import backend_log
 
 _MAX_BULK_DELETE = 200
@@ -48,9 +48,14 @@ def _platform_milestone(case_ids: list[str], user_id: str):
     from backend.apps.case_manager.api import automation_case_identity, compile_automation_cases
     from backend.apps.task_list.attachments import PreparedUpload, validate_milestone_yaml
 
+    include_all = is_superuser(user_id)
     try:
-        rows = automation_case_identity(case_ids=case_ids, user_id=str(user_id or ""))
-        text = compile_automation_cases(case_ids=case_ids, user_id=str(user_id or ""))
+        rows = automation_case_identity(
+            case_ids=case_ids, user_id=str(user_id or ""), include_all=include_all
+        )
+        text = compile_automation_cases(
+            case_ids=case_ids, user_id=str(user_id or ""), include_all=include_all
+        )
     except (LookupError, ValueError) as exc:
         raise ValidationError(str(exc)) from exc
     validate_milestone_yaml(text)

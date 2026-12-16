@@ -255,7 +255,7 @@ function loadMoreHistory() {
 .timeline-item__action {
   font-family: var(--app-font);
   font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-primary);
 }
 
@@ -303,7 +303,7 @@ function loadMoreHistory() {
 
 .timeline-history__action {
   font-size: var(--dash-text);
-  font-weight: var(--app-font-weight-bold);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-primary);
 }
 

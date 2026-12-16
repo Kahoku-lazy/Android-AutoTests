@@ -18,12 +18,12 @@ describe("工作流进度图配置", () => {
     expect(option.series[1].data).toEqual([5, 2])
   })
 
-  it("横轴 20、纵轴 18、图例 20", () => {
+  it("横轴、纵轴、图例统一标签档 14", () => {
     const option = buildWorkflowProgressOption(items) as any
 
-    expect(option.xAxis.axisLabel.fontSize).toBe(20)
-    expect(option.yAxis.axisLabel.fontSize).toBe(18)
-    expect(option.legend.textStyle.fontSize).toBe(20)
+    expect(option.xAxis.axisLabel.fontSize).toBe(14)
+    expect(option.yAxis.axisLabel.fontSize).toBe(14)
+    expect(option.legend.textStyle.fontSize).toBe(14)
   })
 
   it("空列表也能生成合法配置", () => {

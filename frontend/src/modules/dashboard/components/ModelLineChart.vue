@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import { formatSignificant } from "@/shared/animations"
-import { CARD_FONT_SIZE_LG } from "@/shared/helpers/chartFont"
 import { useECharts } from "@/shared/composables/useECharts"
 import type { ModelDailySeries } from "@/shared/types/dashboard"
 import { buildModelTooltip, COST_SERIES, compactNumber } from "../helpers/modelLineTooltip"
@@ -120,8 +119,6 @@ function buildOption() {
       textStyle: {
         ...chartTextStyle(),
         color: CHART_INK,
-        fontWeight: 700,
-        fontSize: CARD_FONT_SIZE_LG,
       },
     }),
     xAxis: {
@@ -129,7 +126,7 @@ function buildOption() {
       data: props.labels,
       axisTick: { show: false },
       axisLine: chartAxisLine(),
-      axisLabel: chartAxisLabel({ fontWeight: 600 }),
+      axisLabel: chartAxisLabel(),
     },
     yAxis: hasCost ? [tokenAxis, costAxis] : tokenAxis,
     series: [...tokenSeries(), ...costSeries()],

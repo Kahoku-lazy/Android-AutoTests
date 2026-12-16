@@ -45,7 +45,7 @@
 
 .dashboard-workbench :deep(.kpi-card__title) {
   flex: 0 1 auto;
-  font-size: var(--app-size-xl);
+  font-size: var(--app-size-18);
   text-align: center;
 }
 
@@ -99,8 +99,8 @@
 .block-title {
   margin: 0 0 var(--app-space-xs);
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-xl);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-bold);
   line-height: var(--app-line-height-tight);
   color: var(--app-text-primary);
 }
@@ -124,14 +124,14 @@
 .block-head__title {
   font-family: var(--app-font-card-title);
   font-size: var(--app-size-18);
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
 }
 
 .block-head__hint {
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-18);
-  font-weight: var(--app-font-weight-semibold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
 }
 
@@ -145,8 +145,8 @@
 .block-head__count,
 .pager-txt {
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -156,8 +156,8 @@
 }
 .pager-txt {
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-md);
-  font-weight: var(--app-font-weight-bold);
+  font-size: var(--app-size-14);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -170,7 +170,7 @@
   border: var(--size-stroke-thin) solid var(--app-border-strong);
   border-radius: var(--comp-kpi-radius);
   background: var(--app-bg-card);
-  font-size: var(--app-size-md);
+  font-size: var(--app-size-14);
   color: var(--app-text-secondary);
   cursor: pointer;
 }
@@ -217,23 +217,23 @@
 
 .tape-card__name {
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-18);
+  font-weight: var(--app-font-weight-bold);
   color: var(--app-text-primary);
   text-align: center;
 }
 
 .tape-card__meta {
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-18);
-  font-weight: var(--app-font-weight-semibold);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-text-secondary);
 }
 
 .tape-card__number {
   font-family: var(--app-font-card-number);
-  font-size: var(--app-size-lg);
-  font-weight: var(--app-font-weight-heavy);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-value-number);
   font-variant-numeric: tabular-nums;
 }
@@ -241,9 +241,9 @@
 .tape-card__unit {
   margin-left: var(--app-space-xs);
   font-family: var(--app-font-card-title);
-  font-size: var(--app-size-lg);
+  font-size: var(--app-size-md);
   font-style: normal;
-  font-weight: var(--app-font-weight-heavy);
+  font-weight: var(--app-font-weight-regular);
   color: var(--app-value-unit);
 }
 

@@ -1,9 +1,4 @@
-import {
-  CARD_FONT_FAMILY,
-  CARD_FONT_SIZE,
-  CARD_FONT_SIZE_18,
-  CARD_FONT_SIZE_LG,
-} from "@/shared/helpers/chartFont"
+import { CARD_FONT_FAMILY, CARD_FONT_SIZE_14 } from "@/shared/helpers/chartFont"
 
 export const CHART_INK = "#1e1e24"
 export const CHART_AXIS_TEXT = "#999"
@@ -17,7 +12,7 @@ export const CHART_TOKEN_TEXT = "#14857c"
 export const CHART_SERIES = ["#4ECDC4", "#F7C948", "#A78BFA", "#FFB5A7", "#89CFF0", "#7C6F83"]
 
 export function chartTextStyle() {
-  return { fontFamily: CARD_FONT_FAMILY, fontSize: CARD_FONT_SIZE }
+  return { fontFamily: CARD_FONT_FAMILY, fontSize: CARD_FONT_SIZE_14 }
 }
 
 export function chartGrid() {
@@ -46,7 +41,7 @@ export function chartLegend(extra: Record<string, unknown> = {}) {
     bottom: 0,
     itemWidth: 12,
     itemHeight: 12,
-    textStyle: { ...chartTextStyle(), color: CHART_INK, fontWeight: 700 },
+    textStyle: { ...chartTextStyle(), color: CHART_INK },
     ...extra,
   }
 }
@@ -70,11 +65,10 @@ export function chartCategoryAxis(labels: string[]) {
     axisTick: { show: false },
     axisLine: chartAxisLine(),
     axisLabel: chartAxisLabel({
-      fontWeight: 600,
       interval: 0,
       width: 96,
       overflow: "truncate",
-      fontSize: CARD_FONT_SIZE_LG,
+      fontSize: CARD_FONT_SIZE_14,
     }),
   }
 }
@@ -84,6 +78,6 @@ export function chartCountAxis() {
     type: "value",
     minInterval: 1,
     splitLine: chartSplitLine(),
-    axisLabel: chartAxisLabel({ fontSize: CARD_FONT_SIZE_18 }),
+    axisLabel: chartAxisLabel({ fontSize: CARD_FONT_SIZE_14 }),
   }
 }

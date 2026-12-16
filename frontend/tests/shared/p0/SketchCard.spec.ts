@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { mount } from "@vue/test-utils"
+import AppTooltip from "@/shared/components/AppTooltip.vue"
 import SketchCard from "@/shared/components/SketchCard.vue"
 import { sketchToneAt } from "@/shared/helpers/sketchCard"
 
@@ -21,6 +22,19 @@ describe("[P0] SketchCard", () => {
     expect(wrapper.find(".sketch-card__kill").exists()).toBe(false)
   })
 
+  it("shows full title and description in tooltips", () => {
+    const wrapper = mount(SketchCard, {
+      props: {
+        title: "Govee APP 页面操作完整标题",
+        description: "这是一段很长很长、卡片里可能显示不全的项目描述内容",
+      },
+      global: { stubs: { ElTooltip: true } },
+    })
+    const contents = wrapper.findAllComponents(AppTooltip).map((item) => item.props("content"))
+    expect(contents).toContain("Govee APP 页面操作完整标题")
+    expect(contents).toContain("这是一段很长很长、卡片里可能显示不全的项目描述内容")
+  })
+
   it("click activates, delete does not bubble", async () => {
     const onActivate = vi.fn()
     const onDelete = vi.fn()
@@ -33,6 +47,20 @@ describe("[P0] SketchCard", () => {
     expect(onActivate).not.toHaveBeenCalled()
     await wrapper.trigger("click")
     expect(onActivate).toHaveBeenCalledTimes(1)
+  })
+
+  it("edit button emits edit without activating card", async () => {
+    const onActivate = vi.fn()
+    const onEdit = vi.fn()
+    const wrapper = mount(SketchCard, {
+      props: { title: "可编辑", editable: true, editLabel: "编辑项目" },
+      attrs: { onActivate, onEdit },
+    })
+    const button = wrapper.find(".sketch-card__edit")
+    expect(button.attributes("aria-label")).toBe("编辑项目")
+    await button.trigger("click")
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(onActivate).not.toHaveBeenCalled()
   })
 
   it("keyboard Enter activates", async () => {

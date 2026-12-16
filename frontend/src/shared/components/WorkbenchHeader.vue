@@ -113,9 +113,10 @@ watch(
 .brand-title {
   margin: 0;
 
-  font-family: var(--app-font-brand);
+  font-family: var(--app-font-hand);
   font-size: var(--app-size-xl);
-  font-weight: var(--app-font-weight-regular);
+  font-weight: var(--app-font-weight-heavy);
+  font-synthesis: weight;
   color: var(--app-text-primary);
   line-height: var(--app-line-height-tight);
   transform: rotate(-0.5deg);

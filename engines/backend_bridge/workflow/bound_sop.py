@@ -13,6 +13,7 @@ from engines.ae_harness.event import (
     write_report,
 )
 from engines.ae_harness.middleware.control import BudgetExceeded, RunCancelled
+from engines.ae_harness.tools.adb import screen_warm
 from engines.ae_harness.workflow.sop import SopSpec, run_sop
 from engines.backend_bridge.device_guard import require_online, serial_lock
 from engines.backend_bridge.reports import REPORT_ROOT
@@ -259,6 +260,7 @@ async def run_bound_sop(
     on_abort: Callable[[Path | None, Exception, dict], None] | None = None,
 ) -> SopRunResult:
     clean = require_online(serial)
+    screen_warm(clean)
     _with_serial(spec, clean)
     merged = [*(controls or []), *cancel_controls(task_id)]
     roles = await build_bound_roles(executor, verifier, controls=merged, capture_messages=True)

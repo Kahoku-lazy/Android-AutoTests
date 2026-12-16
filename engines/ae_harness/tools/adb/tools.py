@@ -51,8 +51,10 @@ from agentscope.message import Base64Source, DataBlock, TextBlock
 from agentscope.permission import PermissionBehavior, PermissionDecision
 from agentscope.tool import FunctionTool, ToolChunk
 
+from . import screen_sessions
 from .core import (
     AdbError,
+    _remember_screen_size,
     list_devices,
     resolve_serial,
     run_adb,
@@ -130,7 +132,7 @@ def _render(
         grid_size: 每边点数；ring 时用于定位行列号。
 
     Returns:
-        (发送用字节, 发送尺寸, 原始尺寸)；缺 Pillow 时原样返回。
+        (发送用 JPEG 字节, 发送尺寸, 原始尺寸)；缺 Pillow 时原样返回。
 
     Raises:
         ValueError: 坐标超出 0~1，或点数超过该形态上限。
@@ -145,6 +147,8 @@ def _render(
     with Image.open(BytesIO(data)) as opened:
         opened.load()
         image = opened.copy()
+    if image.mode != "RGB":
+        image = image.convert("RGB")
 
     original = image.size
     # 网格点密集，留更高分辨率，圆环与标注才分得开。
@@ -163,9 +167,31 @@ def _render(
         _annotate(image, marks, ImageDraw, ImageFont, style=style, grid_size=grid_size)
 
     buffer = BytesIO()
-    # 不开 optimize：实测多花约 300ms 只省 7KB，不划算。
-    image.save(buffer, format="PNG")
+    image.save(buffer, format="JPEG", quality=90 if marks else 85)
     return buffer.getvalue(), size, original
+
+
+def _render_frame(
+    image: object,
+    marks: list[tuple[float, float]] | None = None,
+    *,
+    style: str = "point",
+    grid_size: int = 0,
+) -> tuple[bytes, tuple[int, int]]:
+    from io import BytesIO
+
+    import cv2
+    import numpy as np
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    rgb = cv2.cvtColor(np.asarray(image), cv2.COLOR_BGR2RGB)
+    picture = Image.fromarray(rgb)
+    if marks:
+        _annotate(picture, marks, ImageDraw, ImageFont, style=style, grid_size=grid_size)
+    buffer = BytesIO()
+    picture.save(buffer, format="JPEG", quality=90 if marks else 85)
+    return buffer.getvalue(), picture.size
 
 
 def _annotate(
@@ -424,7 +450,17 @@ def adb_tap(nx: float, ny: float, serial: str = "") -> str:
         target = resolve_serial(serial)
         width, height = screen_size(target)
         x, y = _normalized_to_px(nx, ny, width, height)
+        session = screen_sessions.ready(target)
+        reference = session.current_image() if session is not None else None
+        if session is not None:
+            try:
+                session.tap(nx, ny)
+                return _ok(action="tap", serial=target, nx=nx, ny=ny, x=x, y=y)
+            except (RuntimeError, ValueError, OSError, TimeoutError):
+                pass  # silent-except
         run_adb(["shell", "input", "tap", str(x), str(y)], serial=target)
+        if session is not None:
+            session.note_action(reference)
         return _ok(action="tap", serial=target, nx=nx, ny=ny, x=x, y=y)
     except (AdbError, ValueError) as exc:
         return _fail(exc)
@@ -457,6 +493,22 @@ def adb_swipe(
         width, height = screen_size(target)
         x1, y1 = _normalized_to_px(nx1, ny1, width, height)
         x2, y2 = _normalized_to_px(nx2, ny2, width, height)
+        session = screen_sessions.ready(target)
+        reference = session.current_image() if session is not None else None
+        if session is not None:
+            try:
+                session.swipe(nx1, ny1, nx2, ny2, duration_ms / 1000.0)
+                return _ok(
+                    action="swipe",
+                    serial=target,
+                    start=[nx1, ny1],
+                    end=[nx2, ny2],
+                    px_start=[x1, y1],
+                    px_end=[x2, y2],
+                    duration_ms=duration_ms,
+                )
+            except (RuntimeError, ValueError, OSError, TimeoutError):
+                pass  # silent-except
         run_adb(
             [
                 "shell",
@@ -470,6 +522,8 @@ def adb_swipe(
             ],
             serial=target,
         )
+        if session is not None:
+            session.note_action(reference)
         return _ok(
             action="swipe",
             serial=target,
@@ -500,6 +554,22 @@ def adb_long_press(nx: float, ny: float, duration_ms: int = 800, serial: str = "
         target = resolve_serial(serial)
         width, height = screen_size(target)
         x, y = _normalized_to_px(nx, ny, width, height)
+        session = screen_sessions.ready(target)
+        reference = session.current_image() if session is not None else None
+        if session is not None:
+            try:
+                session.long_press(nx, ny, duration_ms / 1000.0)
+                return _ok(
+                    action="long_press",
+                    serial=target,
+                    nx=nx,
+                    ny=ny,
+                    x=x,
+                    y=y,
+                    duration_ms=duration_ms,
+                )
+            except (RuntimeError, ValueError, OSError, TimeoutError):
+                pass  # silent-except
         run_adb(
             [
                 "shell",
@@ -513,6 +583,8 @@ def adb_long_press(nx: float, ny: float, duration_ms: int = 800, serial: str = "
             ],
             serial=target,
         )
+        if session is not None:
+            session.note_action(reference)
         return _ok(
             action="long_press",
             serial=target,
@@ -589,7 +661,17 @@ def adb_press_key(key: str, serial: str = "") -> str:
                 choices = ", ".join(sorted(_KEYCODES))
                 return _fail(ValueError(f"未知按键 {key!r}；可用：{choices}，或直接传数字 keycode"))
         target = resolve_serial(serial)
+        session = screen_sessions.ready(target)
+        reference = session.current_image() if session is not None else None
+        if session is not None:
+            try:
+                session.press_key(code)
+                return _ok(action="press_key", serial=target, key=key, keycode=code)
+            except (RuntimeError, ValueError, OSError, TimeoutError):
+                pass  # silent-except
         run_adb(["shell", "input", "keyevent", str(code)], serial=target)
+        if session is not None:
+            session.note_action(reference)
         return _ok(action="press_key", serial=target, key=key, keycode=code)
     except AdbError as exc:
         return _fail(exc)
@@ -719,7 +801,7 @@ def adb_app_start(
 
     wait_ready=False 时拉起即返回，行为与旧版一致。
 
-    with_screen=True 时，就绪后把首屏截图随结果一起返回（JSON 元信息 + 一张图片块），
+    with_screen=True 时，就绪后把首屏截图随结果一起返回（JSON 元信息 + 一张 JPEG 图片块），
     可以省掉紧接着的一次截图调用；图片不落盘，长边压到 1024 以内。
 
     稳定窗口默认 1200 ms：主 Activity 挂载后列表往往还在转圈，600 ms 会拿到「转圈中」的首屏，
@@ -734,11 +816,13 @@ def adb_app_start(
         settle_ms: 前台 Activity 的稳定窗口毫秒数，默认 1200。
 
     Returns:
-        成功时：未开 with_screen 为 JSON 文本，开启时为「JSON 元信息 + PNG 图片块」；
+        成功时：未开 with_screen 为 JSON 文本，开启时为「JSON 元信息 + JPEG 图片块」；
         失败时为 JSON 文本。
     """
     try:
         target = resolve_serial(serial)
+        session = screen_sessions.ready(target)
+        reference = session.current_image() if session is not None else None
         output = run_adb(
             [
                 "shell",
@@ -769,7 +853,10 @@ def adb_app_start(
                     settle_ms=int(settle_ms),
                 )
             )
+        ready_ts = time.monotonic()
         if not with_screen:
+            if session is not None:
+                session.note_action(reference, ready_ts)
             return _ok(**payload)
         return _screenshot_with_points(
             None,
@@ -777,6 +864,7 @@ def adb_app_start(
             with_timing=False,
             action="app_start",
             extra=payload,
+            after_ts=ready_ts,
         )
     except AdbError as exc:
         return _fail(exc)
@@ -988,6 +1076,7 @@ def _screenshot_with_points(
     extra: dict | None = None,
     style: str = "point",
     grid_size: int = 0,
+    after_ts: float | None = None,
 ) -> ToolChunk | str:
     """
     截屏，可选把待确认的点画上去，再包成图片块。
@@ -1000,6 +1089,7 @@ def _screenshot_with_points(
         extra: 追加到元信息的字段。
         style: 标记形态，point 或 ring。
         grid_size: 每边点数；大于 0 时返回体补行号与列号。
+        after_ts: 需要读取该时刻之后的画面；为空时按动作后新鲜帧规则取帧。
 
     Returns:
         ToolChunk 或失败 JSON 文本。
@@ -1007,20 +1097,65 @@ def _screenshot_with_points(
     begin = time.perf_counter()
     try:
         target = resolve_serial(serial)
-        data = run_adb_bytes(["exec-out", "screencap", "-p"], serial=target, timeout=60)
-        if not data:
-            return _fail(RuntimeError("截屏返回空内容"))
-        sent, image_size, original = _render(data, points or None, style=style, grid_size=grid_size)
+        session = screen_sessions.ready(target)
+        capture = None
+        if session is not None:
+            try:
+                capture = session.capture(
+                    wait_action=after_ts is None,
+                    after_ts=after_ts,
+                )
+                if not capture.fresh:
+                    capture = None
+            except (RuntimeError, ValueError, OSError, TimeoutError):
+                capture = None
+        if capture is not None:
+            try:
+                original = screen_size(target)
+            except AdbError:
+                original = (capture.width, capture.height)
+            if points:
+                sent, image_size = _render_frame(
+                    capture.image,
+                    points,
+                    style=style,
+                    grid_size=grid_size,
+                )
+            else:
+                sent = session.jpeg_bytes(capture, quality=85)
+                image_size = (capture.width, capture.height)
+            original_bytes = int(capture.width * capture.height * 3)
+            fresh = bool(capture.fresh)
+            settled = bool(capture.settled)
+            frame_age_ms = int(capture.frame_age_ms)
+        else:
+            data = run_adb_bytes(["exec-out", "screencap", "-p"], serial=target, timeout=60)
+            if not data:
+                return _fail(RuntimeError("截屏返回空内容"))
+            sent, image_size, original = _render(
+                data,
+                points or None,
+                style=style,
+                grid_size=grid_size,
+            )
+            original_bytes = len(data)
+            fresh = True
+            settled = True
+            frame_age_ms = 0
+        _remember_screen_size(target, original)
         payload: dict = {
             "timestamp": _stamp(),
             "status": True,
             "action": action,
             "serial": target,
             "bytes": len(sent),
-            "original_bytes": len(data),
+            "original_bytes": original_bytes,
             "image": list(image_size),
             "screen": list(original),
-            "media_type": "image/png",
+            "media_type": "image/jpeg",
+            "fresh": fresh,
+            "settled": settled,
+            "frame_age_ms": frame_age_ms,
         }
         if extra:
             payload.update(extra)
@@ -1034,9 +1169,9 @@ def _screenshot_with_points(
                 DataBlock(
                     source=Base64Source(
                         data=base64.b64encode(sent).decode("ascii"),
-                        media_type="image/png",
+                        media_type="image/jpeg",
                     ),
-                    name="screenshot.png",
+                    name="screenshot.jpg",
                 ),
             ],
         )
@@ -1062,7 +1197,7 @@ def adb_screenshot(
         marks: 要标注的归一化坐标，如 [[0.92, 0.07]]；最多 9 个。
 
     Returns:
-        成功时为 ToolChunk：一段 JSON 元信息 + 一张 PNG 图片块；
+        成功时为 ToolChunk：一段 JSON 元信息 + 一张 JPEG 图片块；
         失败时为 JSON 文本。
     """
     try:
@@ -1155,15 +1290,15 @@ def adb_dump_ui(serial: str = "", limit: int = 60) -> str:
     try:
         target = resolve_serial(serial)
         remote = "/sdcard/ae_harness_window_dump.xml"
-        # 先删旧文件，否则会把上一次的 dump 当成这一次的结果。
-        run_adb(["shell", "rm", "-f", remote], serial=target)
         try:
-            run_adb(["shell", "uiautomator", "dump", remote], serial=target, timeout=60)
-        except AdbError:
-            # 137 等退出码表示 uiautomator 被系统终止，属于设备限制。
-            return _dump_unavailable(target)
-        try:
-            xml_text = run_adb(["shell", "cat", remote], serial=target, timeout=60)
+            xml_text = run_adb(
+                [
+                    "shell",
+                    f"rm -f {remote}; uiautomator dump {remote} >/dev/null 2>&1 && cat {remote}",
+                ],
+                serial=target,
+                timeout=90,
+            )
         except AdbError:
             return _dump_unavailable(target)
         if not xml_text.strip():

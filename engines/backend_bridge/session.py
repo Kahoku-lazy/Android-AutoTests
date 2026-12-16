@@ -11,6 +11,7 @@ from engines.ae_harness.event import (
     RawEventDump,
     summarize,
 )
+from engines.ae_harness.tools.adb import screen_warm
 from engines.ae_harness.tools.adb.core import lock_serial, unlock_serial
 from engines.backend_bridge import event_log
 from engines.backend_bridge.agents import UI_EXECUTOR_ROLE, build_ui_executor
@@ -189,6 +190,7 @@ async def open_session(
     capture_messages: bool = False,
 ) -> UiExecutorSession:
     clean = require_online(serial)
+    screen_warm(clean)
     bundle, observer = await build_ui_executor(
         system_prompt=system_prompt,
         provider=provider,
@@ -242,6 +244,7 @@ async def session_for(
         _SESSIONS[key] = current
         return current
     current.set_serial(serial)
+    screen_warm(current.serial)
     return current
 
 

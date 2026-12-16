@@ -25,6 +25,9 @@ Python 调试：➡️ python -m engines.ae_harness.tools.adb 🏁
 from __future__ import annotations
 
 from .core import AdbError, DeviceInfo, adb_binary, list_devices, resolve_serial
+from .screen_sessions import ready as screen_ready
+from .screen_sessions import stop as screen_stop
+from .screen_sessions import warm as screen_warm
 from .tools import (
     adb_app_start,
     adb_app_state,
@@ -70,4 +73,7 @@ __all__ = [
     "build_adb_tools",
     "list_devices",
     "resolve_serial",
+    "screen_ready",
+    "screen_stop",
+    "screen_warm",
 ]

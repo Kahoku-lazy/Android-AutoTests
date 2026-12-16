@@ -126,7 +126,7 @@
 
 .hero__tagline {
   font-size: var(--app-size-2xl);
-  font-family: var(--app-font-brand);
+  font-family: var(--app-font);
   color: var(--app-text-secondary);
   line-height: var(--app-line-height-relaxed);
   margin: 0;

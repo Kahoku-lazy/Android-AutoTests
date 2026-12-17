@@ -274,6 +274,73 @@ describe("[P0] useTaskList", () => {
     vi.useRealTimers()
   })
 
+  it("页面隐藏暂停轮询，恢复可见立即补拉一次", async () => {
+    vi.useFakeTimers()
+    let hidden = false
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => hidden,
+    })
+    const running = { ...makeTask(1), status: "running" }
+    vi.mocked(taskApi.listTasks).mockResolvedValue({
+      status: true,
+      data: { tasks: [running] },
+    })
+
+    const { wrapper } = await mountComposable(() => useTaskList())
+    await flushPromises()
+    expect(taskApi.listTasks).toHaveBeenCalledTimes(1)
+
+    try {
+      hidden = true
+      document.dispatchEvent(new Event("visibilitychange"))
+      await vi.advanceTimersByTimeAsync(30000)
+      await flushPromises()
+      expect(taskApi.listTasks).toHaveBeenCalledTimes(1)
+
+      hidden = false
+      document.dispatchEvent(new Event("visibilitychange"))
+      await flushPromises()
+      expect(taskApi.listTasks).toHaveBeenCalledTimes(2)
+
+      await vi.advanceTimersByTimeAsync(10000)
+      await flushPromises()
+      expect(taskApi.listTasks).toHaveBeenCalledTimes(3)
+    } finally {
+      wrapper.unmount()
+      Reflect.deleteProperty(document, "hidden")
+      vi.useRealTimers()
+    }
+  })
+
+  it("列表响应携带统计时复用统计且不再单独请求统计接口", async () => {
+    vi.mocked(taskApi.listTasks).mockResolvedValue({
+      status: true,
+      data: {
+        tasks: [{ ...makeTask(1), status: "running" }],
+        stats: {
+          total: 1,
+          running: 1,
+          pending: 0,
+          success: 0,
+          failed: 0,
+          interrupted: 0,
+          cancelled: 0,
+          finished: 0,
+          success_rate: 0,
+        },
+      },
+    })
+
+    const { result, wrapper } = await mountComposable(() => useTaskList())
+    await flushPromises()
+
+    expect(result.stats.value?.total).toBe(1)
+    expect(result.stats.value?.running).toBe(1)
+    expect(taskApi.getTaskStats).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
   it("removeSelected 批量删除后重载列表并回报条数", async () => {
     vi.mocked(taskApi.listTasks).mockResolvedValue({
       status: true,

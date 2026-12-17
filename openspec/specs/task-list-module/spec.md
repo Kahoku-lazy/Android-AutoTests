@@ -518,3 +518,74 @@
 - **WHEN** 用户用一条已发布 `goal` 或 `team` 工作流创建任务
 - **THEN** 任务记录不保存 `release_version`
 - **AND** 运行时读取该工作流最新发布版本
+
+### Requirement: 工作流筛选按任务记录精确匹配
+
+任务列表按 `workflow_id` 筛选时 MUST 使用任务自身记录的工作流编号进行精确匹配，MUST NOT 用结果 JSON 文本的子串匹配代替。升级前只在结果 JSON 中保存了工作流编号的历史任务，在迁移后 MUST 能继续被其真实工作流筛选命中。
+
+#### Scenario: 工作流 1 不会命中工作流 10
+
+- **WHEN** 用户以 `workflow_id=1` 请求 `GET /api/tasks/`
+- **THEN** 返回任务的工作流编号全部精确等于 1
+- **AND** 工作流编号为 10 的任务不出现在结果中
+
+#### Scenario: 历史任务回填后仍可筛选
+
+- **WHEN** 旧任务的结果 JSON 含 `workflow_id` 而任务记录的工作流编号列为空
+- **THEN** 升级迁移后任务记录保存该工作流编号
+- **AND** 该任务能被对应工作流筛选命中
+
+#### Scenario: 非法编号返回空列表
+
+- **WHEN** `workflow_id` 查询参数不是整数
+- **THEN** 请求仍返回成功响应信封
+- **AND** 任务列表为空
+
+### Requirement: 任务页轮询随页面可见性暂停恢复
+
+任务页的运行态轮询 MUST 在浏览器页面隐藏时暂停，在页面恢复可见时立即补拉一次。暂停期间 MUST NOT 清空已加载任务或把页面置为错误态；恢复后 MUST 继续遵守 10 秒最小间隔与上一轮未返回时跳过本轮。该行为 MUST 可随组件卸载清理监听，且 MUST NOT 依赖组件卸载才停止隐藏期间轮询。
+
+#### Scenario: 页面隐藏期间不再轮询
+
+- **WHEN** 任务页存在运行中任务，且浏览器页面变为隐藏
+- **THEN** 隐藏期间定时轮询不发起新的 `GET /api/tasks/` 请求
+- **AND** 已加载任务保持不变
+
+#### Scenario: 页面恢复可见立即补拉
+
+- **WHEN** 页面从隐藏恢复可见且页面仍有运行中任务
+- **THEN** 立即发起一次任务列表补拉
+- **AND** 补拉返回后恢复按 10 秒节奏轮询
+
+#### Scenario: 卸载后移除可见性监听
+
+- **WHEN** 任务页组件卸载后再触发页面可见性变化
+- **THEN** 不再发起任务列表请求
+
+### Requirement: 任务列表响应携带统计并供轮询复用
+
+`GET /api/tasks/` 的响应 MUST 同时返回 `stats` 字段，字段口径 MUST 与 `GET /api/tasks/stats/` 一致，并 MUST 基于当前用户全部可见任务统计，MUST NOT 受列表的 workflow 或 status 筛选影响。任务页在列表响应已包含 `stats` 时 MUST 直接复用该统计，MUST NOT 在同一轮询周期额外请求独立统计接口；响应缺少 `stats` 时 MAY 回退到统计接口。列表单次请求 SQL MUST 仍不超过 5 条，`tasks[]` 的字段与取值 MUST 保持不变，独立统计接口 MUST 保留可用。
+
+#### Scenario: 列表响应带完整统计
+
+- **WHEN** 用户请求 `GET /api/tasks/`
+- **THEN** 响应同时包含 `tasks`、`workflows` 与 `stats`
+- **AND** `stats` 的 `total`、`running`、`pending` 等字段与 `GET /api/tasks/stats/` 口径一致
+- **AND** 单次请求 SQL 条数不超过 5
+
+#### Scenario: 筛选不影响统计口径
+
+- **WHEN** 用户以 `workflow_id` 或 `status` 筛选任务列表
+- **THEN** 返回的 `stats` 仍统计该用户全部可见任务
+- **AND** 与直接请求 `GET /api/tasks/stats/` 的结果一致
+
+#### Scenario: 前端轮询复用列表统计
+
+- **WHEN** 任务页在运行态轮询且列表响应包含 `stats`
+- **THEN** 页面更新统计卡片
+- **AND** 不再额外调用 `GET /api/tasks/stats/`
+
+#### Scenario: 缺少统计字段时兼容回退
+
+- **WHEN** 列表响应没有 `stats` 字段
+- **THEN** 页面按既有逻辑调用统计接口补齐统计

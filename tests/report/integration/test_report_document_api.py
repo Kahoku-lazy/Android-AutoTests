@@ -226,3 +226,36 @@ def test_cancelled_task_report_visible_to_owner_only(auth_client, report_root):
     assert owned.json()["data"]["case"]["task_title"] == "取消的运行"
     assert meta.status_code == 200
     assert stranger.status_code == 404
+
+
+def test_report_access_skips_full_inventory(auth_client, report_root, monkeypatch):
+    def fail_inventory(*args, **kwargs):
+        raise AssertionError("report access must not build the full inventory")
+
+    monkeypatch.setattr(
+        "backend.apps.report_generator.report_inventory.build_report_inventory",
+        fail_inventory,
+    )
+    meta = auth_client.get(f"/api/reports/{_RUN}/{_NAME}/document/")
+    report = auth_client.get(f"/api/reports/{_RUN}/{_NAME}/document/?part=report")
+    media = auth_client.get(f"/api/reports/{_RUN}/{_NAME}/media/shot.png/")
+
+    assert meta.status_code == 200
+    assert report.status_code == 200
+    assert media.status_code == 200
+    assert _data(meta)["case"]["task_title"] == "登录并下单"
+
+
+def test_report_document_cache_invalidates_on_file_change(auth_client, report_root):
+    first = _data(auth_client.get(f"/api/reports/{_RUN}/{_NAME}/document/"))
+    path = report_root / _RUN / _NAME
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["meta"]["title"] = "更新后的报告标题"
+    document["meta"]["task"] = "更新后的任务标题"
+    path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+
+    second = _data(auth_client.get(f"/api/reports/{_RUN}/{_NAME}/document/"))
+
+    assert first["meta"]["title"] == ""
+    assert second["meta"]["title"] == "更新后的报告标题"
+    assert second["meta"]["task"] == "更新后的任务标题"

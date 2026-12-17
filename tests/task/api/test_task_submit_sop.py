@@ -71,7 +71,7 @@ def _workflow_and_no_dispatch(monkeypatch):
     )
 
 
-def test_requires_workflow(admin_user):
+def test_requires_workflow(admin_user, connectable_device):
     response = _submit(
         admin_user,
         data={"title": "任务", "device_serial": "R5CT62RH88F"},
@@ -81,7 +81,7 @@ def test_requires_workflow(admin_user):
     assert "工作流" in str(response.data)
 
 
-def test_rejects_unknown_workflow(admin_user, monkeypatch):
+def test_rejects_unknown_workflow(admin_user, monkeypatch, connectable_device):
     from backend.apps.ai_assistant.models import AISopWorkflow
 
     monkeypatch.setattr(
@@ -107,7 +107,7 @@ def test_requires_device(admin_user):
     assert "设备" in str(response.data)
 
 
-def test_requires_yaml(admin_user):
+def test_requires_yaml(admin_user, connectable_device):
     response = _submit(
         admin_user,
         data={"title": "任务", "workflow_id": 7, "device_serial": "R5CT62RH88F"},
@@ -116,7 +116,7 @@ def test_requires_yaml(admin_user):
     assert "YAML" in str(response.data)
 
 
-def test_milestone_upload_does_not_store_filename_as_case_identity(admin_user):
+def test_milestone_upload_does_not_store_filename_as_case_identity(admin_user, connectable_device):
     response = _submit(
         admin_user,
         data={
@@ -148,7 +148,7 @@ def test_run_input_template_only_uses_device_serial():
     )
 
 
-def test_platform_cases_compile_subject_from_action(admin_user):
+def test_platform_cases_compile_subject_from_action(admin_user, connectable_device):
     from backend.apps.case_manager.models import (
         LIBRARY_AUTOMATION,
         AutomationCase,
@@ -192,7 +192,7 @@ def test_platform_cases_compile_subject_from_action(admin_user):
     assert "断言：停在详情页" in steps[0]["description"]
 
 
-def test_platform_cases_create_one_queued_task_each(admin_user, monkeypatch):
+def test_platform_cases_create_one_queued_task_each(admin_user, monkeypatch, connectable_device):
     from backend.apps.case_manager.models import (
         LIBRARY_AUTOMATION,
         AutomationCase,
@@ -250,7 +250,7 @@ def test_platform_cases_create_one_queued_task_each(admin_user, monkeypatch):
     assert dispatched == ["R5CT62RH88F"]
 
 
-def test_platform_cases_reject_whole_batch_without_creating_tasks(admin_user):
+def test_platform_cases_reject_whole_batch_without_creating_tasks(admin_user, connectable_device):
     from backend.apps.case_manager.models import (
         LIBRARY_AUTOMATION,
         AutomationCase,
@@ -394,7 +394,7 @@ def test_platform_cases_reject_case_without_steps(admin_user, connectable_device
     assert Task.objects.count() == 0
 
 
-def test_release_version_is_recorded_only_for_sop(admin_user, monkeypatch):
+def test_release_version_is_recorded_only_for_sop(admin_user, monkeypatch, connectable_device):
     from backend.apps.ai_assistant.models import AssistantRelease
 
     AssistantRelease.objects.create(
@@ -440,7 +440,7 @@ def test_release_version_is_recorded_only_for_sop(admin_user, monkeypatch):
     assert Task.objects.get(id=goal.data["id"]).release_version is None
 
 
-def test_rejects_draft_workflow(admin_user, monkeypatch):
+def test_rejects_draft_workflow(admin_user, monkeypatch, connectable_device):
     draft = type(
         "Workflow",
         (),

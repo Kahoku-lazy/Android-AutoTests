@@ -95,7 +95,7 @@ export interface WorkflowOption extends WorkflowFilterOption {
 
 export interface TaskListResponse {
   status?: boolean
-  data?: { tasks: TaskRecord[]; workflows?: WorkflowFilterOption[] }
+  data?: { tasks: TaskRecord[]; workflows?: WorkflowFilterOption[]; stats?: TaskStats }
   message?: string
 }
 

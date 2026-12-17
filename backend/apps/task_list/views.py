@@ -246,13 +246,24 @@ class WorkflowOptionsAPIView(APIView):
 class AgentTaskListAPIView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request):
-        if not getattr(request, "user_id", None):
-            return Response({"tasks": [], "workflows": []})
+        user_id = getattr(request, "user_id", None)
+        if not user_id:
+            return Response(
+                {
+                    "tasks": [],
+                    "workflows": [],
+                    "stats": api.task_stats(Task.objects.none()),
+                }
+            )
         workflow_id = str(request.query_params.get("workflow_id") or "").strip()
         status_name = str(request.query_params.get("status") or "").strip()
-        tasks = api.visible_tasks(getattr(request, "user_id", None))
+        visible = api.visible_tasks(user_id)
+        tasks = visible
         if workflow_id:
-            tasks = tasks.filter(result__contains=f'"workflow_id": {workflow_id}')
+            try:
+                tasks = tasks.filter(workflow_id=int(workflow_id))
+            except ValueError:
+                tasks = tasks.none()
         if status_name:
             tasks = tasks.filter(status=status_name)
         rows = list(
@@ -261,15 +272,21 @@ class AgentTaskListAPIView(APIView):
             .order_by("-id")[:100]
         )
         creator_names = usernames_by_id(row.created_by for row in rows)
+        workflows = api.workflow_filter_options()
+        workflow_names = {item["id"]: item["name"] for item in workflows}
+        stats = api.task_stats(visible)
         return Response(
             {
                 "tasks": [
                     api.serialize_agent_task_row(
-                        task, created_by_name=creator_names.get(task.created_by, "")
+                        task,
+                        created_by_name=creator_names.get(task.created_by, ""),
+                        workflow_names=workflow_names,
                     )
                     for task in rows
                 ],
-                "workflows": api.workflow_filter_options(),
+                "workflows": workflows,
+                "stats": stats,
             },
         )
 

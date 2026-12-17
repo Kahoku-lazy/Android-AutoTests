@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import json
 
+from functools import lru_cache
 from pathlib import Path
-
-from backend.apps.report_generator.report_inventory import build_report_inventory
 
 __all__ = ["document_part", "legacy_file", "media_file", "report_paths", "visible_report"]
 
@@ -64,12 +63,7 @@ def _cancelled_row(user_id: object, run: str, stem: str) -> dict | None:
         result__contains=run,
     ).order_by("-id")[:20]
     for task in rows:
-        try:
-            payload = json.loads(task.result or "{}")
-        except ValueError:
-            continue
-        if not isinstance(payload, dict):
-            continue
+        payload = _result_payload(task.result)
         if str(payload.get("report_run") or "") != run:
             continue
         if _stem(str(payload.get("report_name") or "")) != stem:
@@ -84,18 +78,68 @@ def _cancelled_row(user_id: object, run: str, stem: str) -> dict | None:
     return None
 
 
+def _result_payload(raw: str) -> dict:
+    try:
+        payload = json.loads(raw or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _terminal_row(user_id: object, run: str, stem: str) -> dict | None:
+    from backend.apps.task_list.case_identity import case_identity_label
+    from backend.apps.task_list.models import Task
+
+    rows = (
+        Task.objects.filter(
+            created_by=str(user_id),
+            status__in=["completed", "failed", "success"],
+            result__contains=run,
+        )
+        .only(
+            "id",
+            "title",
+            "status",
+            "orchestration",
+            "kind",
+            "device_serial",
+            "device_label",
+            "case_identity",
+            "result",
+        )
+        .order_by("-id")[:20]
+    )
+    for task in rows:
+        payload = _result_payload(task.result)
+        if str(payload.get("report_run") or "") != run:
+            continue
+        if _stem(str(payload.get("report_name") or "")) != stem:
+            continue
+        return {
+            "case_label": ""
+            if task.kind == "requirement_breakdown"
+            else case_identity_label(task.case_identity),
+            "task_title": task.title or "",
+            "orchestration": task.orchestration or "",
+            "workflow_kind": task.kind or "",
+            "device": ""
+            if task.kind in {"case_authoring", "requirement_breakdown"}
+            else (task.device_label or task.device_serial or "").strip(),
+        }
+    return None
+
+
 def report_row(user_id: object, run: str, name: str) -> dict | None:
     if not user_id:
         return None
+    try:
+        int(user_id)
+    except (TypeError, ValueError):
+        return None
     stem = _stem(name)
-    inventory = build_report_inventory(str(user_id))
-    for item in inventory.get("items") or []:
-        if item.get("source") != "sop":
-            continue
-        if str(item.get("report_run") or "") != run:
-            continue
-        if _stem(str(item.get("report_name") or "")) == stem:
-            return item
+    row = _terminal_row(user_id, run, stem)
+    if row is not None:
+        return row
     return _cancelled_row(user_id, run, stem)
 
 
@@ -103,14 +147,23 @@ def visible_report(user_id: object, run: str, name: str) -> bool:
     return report_row(user_id, run, name) is not None
 
 
-def _load(path: Path) -> dict | None:
-    if not path.is_file():
-        return None
+@lru_cache(maxsize=32)
+def _read_document(path_text: str, mtime_ns: int, size: int) -> dict | None:
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(Path(path_text).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     return payload if isinstance(payload, dict) else None
+
+
+def _load(path: Path) -> dict | None:
+    try:
+        if not path.is_file():
+            return None
+        stat = path.stat()
+    except OSError:
+        return None
+    return _read_document(str(path), stat.st_mtime_ns, stat.st_size)
 
 
 def _media_dir(paths: dict, document: dict) -> Path | None:

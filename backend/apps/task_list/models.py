@@ -36,6 +36,13 @@ class Task(models.Model):
         db_table = "task_tasks"
         verbose_name = "任务"
         verbose_name_plural = "任务"
+        indexes = [
+            models.Index(fields=["created_by", "task_kind", "id"], name="task_owner_idx"),
+            models.Index(fields=["device_serial", "status", "id"], name="task_dispatch_idx"),
+            models.Index(fields=["status", "heartbeat_at"], name="task_sweep_idx"),
+            models.Index(fields=["created_by", "workflow_id", "id"], name="task_workflow_idx"),
+            models.Index(fields=["created_by", "status", "finished_at"], name="task_report_idx"),
+        ]
 
     def __str__(self):
         return f"{self.title} [{self.status}]"

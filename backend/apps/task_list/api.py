@@ -1,6 +1,7 @@
 import base64
 import json
 import re
+import threading
 
 from collections.abc import Iterable
 
@@ -43,6 +44,8 @@ __all__ = [
     "count_running_tasks",
     "dispatch_device",
     "dispatch_case_authoring",
+    "dispatch_pending_tasks",
+    "release_device_reservation",
     "build_case_requirement",
     "case_project_code",
     "build_planner_user_input",
@@ -58,6 +61,8 @@ __all__ = [
 ]
 
 _DRAINING = False
+_dispatch_lock = threading.RLock()
+_reserved_serials: dict[str, int] = {}
 
 
 def begin_drain() -> None:
@@ -75,6 +80,26 @@ def running_task_ids() -> list[int]:
 
 def count_running_tasks() -> int:
     return Task.objects.filter(status=TaskStatus.RUNNING).count()
+
+
+def max_concurrent_tasks() -> int:
+    from django.conf import settings
+
+    try:
+        value = int(getattr(settings, "TASK_MAX_CONCURRENT", 4))
+    except (TypeError, ValueError):
+        value = 4
+    return max(1, value)
+
+
+def release_device_reservation(task_id: int, serial: str = "") -> None:
+    clean = (serial or "").strip()
+    with _dispatch_lock:
+        if clean and _reserved_serials.get(clean) == task_id:
+            _reserved_serials.pop(clean, None)
+        for key, value in list(_reserved_serials.items()):
+            if value == task_id:
+                _reserved_serials.pop(key, None)
 
 
 def _status_buckets(counts: dict[str, int]) -> dict:
@@ -322,6 +347,7 @@ def resolve_rerun_workflow_id(task: Task) -> int:
 
 
 def rerun_task(task: Task) -> Task:
+    workflow_id = resolve_rerun_workflow_id(task) or task.workflow_id or 0
     created = create_task(
         title=task.title or "",
         goal=task.goal or "",
@@ -333,12 +359,11 @@ def rerun_task(task: Task) -> Task:
         case_identity=task.case_identity or {},
         task_kind=task.task_kind,
         created_by=task.created_by,
-        workflow_id=task.workflow_id,
+        workflow_id=workflow_id or None,
         release_version=task.release_version,
         orchestration=task.orchestration or "",
         kind=task.kind or "",
     )
-    workflow_id = resolve_rerun_workflow_id(task)
     if workflow_id:
         created.result = dump_task_run_payload({"workflow_id": workflow_id})
         created.save(update_fields=["result"])
@@ -385,7 +410,9 @@ def dispatch_device(serial: str) -> Task | None:
             backend_log.warning("停机排空拒绝派发 task_id=%s device_serial=%s", waiting.id, serial)
         return None
 
-    with transaction.atomic():
+    with _dispatch_lock, transaction.atomic():
+        if serial in _reserved_serials:
+            return None
         locked = (
             Task.objects.select_for_update()
             .filter(
@@ -399,7 +426,10 @@ def dispatch_device(serial: str) -> Task | None:
         next_task = locked.filter(status=TaskStatus.PENDING).first()
         if next_task is None:
             return None
+        if count_running_tasks() >= max_concurrent_tasks():
+            return None
         claimed = start_task(next_task)
+        _reserved_serials[serial] = claimed.id
         task_id = claimed.id
 
         def _spawn() -> None:
@@ -414,9 +444,11 @@ def dispatch_device(serial: str) -> Task | None:
 def dispatch_case_authoring(task: Task) -> Task | None:
     if _DRAINING:
         return None
-    with transaction.atomic():
+    with _dispatch_lock, transaction.atomic():
         locked = Task.objects.select_for_update().filter(pk=task.pk).first()
         if locked is None or locked.status != TaskStatus.PENDING:
+            return None
+        if count_running_tasks() >= max_concurrent_tasks():
             return None
         claimed = start_task(locked)
         task_id = claimed.id
@@ -428,6 +460,44 @@ def dispatch_case_authoring(task: Task) -> Task | None:
 
         transaction.on_commit(_spawn)
         return claimed
+
+
+def dispatch_pending_tasks() -> int:
+    if _DRAINING:
+        return 0
+    started = 0
+    with _dispatch_lock:
+        serials: list[str] = []
+        seen: set[str] = set()
+        for raw in (
+            Task.objects.filter(status=TaskStatus.PENDING)
+            .exclude(device_serial="")
+            .order_by("id")
+            .values_list("device_serial", flat=True)
+        ):
+            serial = str(raw or "").strip()
+            if serial and serial not in seen:
+                seen.add(serial)
+                serials.append(serial)
+        for serial in serials:
+            if serial in _reserved_serials:
+                continue
+            if count_running_tasks() >= max_concurrent_tasks():
+                break
+            if dispatch_device(serial) is not None:
+                started += 1
+        while count_running_tasks() < max_concurrent_tasks():
+            task = (
+                Task.objects.filter(status=TaskStatus.PENDING, device_serial="")
+                .order_by("id")
+                .first()
+            )
+            if task is None:
+                break
+            if dispatch_case_authoring(task) is None:
+                break
+            started += 1
+    return started
 
 
 def attach_run_report(
@@ -475,12 +545,12 @@ def claim_terminal(
         fields = ["status", "result", "finished_at"]
         fields.extend(_apply_usage(locked, usage, costs))
         locked.save(update_fields=fields)
-        serial = (locked.device_serial or "").strip()
         claimed_id = locked.id
     task = Task.objects.get(pk=claimed_id)
     _record_bug_safely(task)
-    if release_device and serial:
-        dispatch_device(serial)
+    if release_device:
+        release_device_reservation(claimed_id, task.device_serial or "")
+        dispatch_pending_tasks()
     return task
 
 
@@ -536,9 +606,9 @@ def finalize_task(
     fields.extend(_apply_usage(task, usage, costs))
     task.save(update_fields=fields)
     _record_bug_safely(task)
-    serial = (task.device_serial or "").strip()
-    if release_device and serial:
-        dispatch_device(serial)
+    if release_device:
+        release_device_reservation(task.id, task.device_serial or "")
+        dispatch_pending_tasks()
     return task
 
 
@@ -572,12 +642,13 @@ def delete_task(task: Task) -> None:
     from backend.apps.task_list.media_storage import get_media_storage
 
     task_id = task.id
-    serial = (task.device_serial or "").strip()
     queued = task.status in {TaskStatus.PENDING, TaskStatus.RUNNING}
+    serial = task.device_serial or ""
     task.delete()
     get_media_storage().delete_task(task_id)
-    if queued and serial:
-        dispatch_device(serial)
+    if queued:
+        release_device_reservation(task_id, serial)
+        dispatch_pending_tasks()
 
 
 def clear_agent_tasks(agent=None) -> int:
@@ -721,12 +792,17 @@ TASK_LIST_FIELDS = (
     "id",
     "title",
     "task_kind",
+    "workflow_id",
+    "release_version",
+    "orchestration",
+    "kind",
     "goal",
     "status",
     "result",
     "device_serial",
     "device_label",
     "case_title",
+    "case_identity",
     "attachment_filename",
     "created_by",
     "created_at",
@@ -749,19 +825,24 @@ def _report_locator(task: Task) -> dict:
     }
 
 
-def _workflow_name(payload: dict) -> str:
-    from backend.apps.ai_assistant import api as assistant_api
-
+def _workflow_name(payload: dict, workflow_names: dict[int, str] | None = None) -> str:
     raw_id = payload.get("workflow_id")
     try:
         workflow_id = int(raw_id)
     except (TypeError, ValueError):
         workflow_id = 0
     if workflow_id:
-        try:
-            return assistant_api.get_sop_workflow(workflow_id).name
-        except assistant_api.AISopWorkflow.DoesNotExist:
-            pass
+        if workflow_names is not None:
+            name = workflow_names.get(workflow_id)
+            if name:
+                return name
+        else:
+            from backend.apps.ai_assistant import api as assistant_api
+
+            try:
+                return assistant_api.get_sop_workflow(workflow_id).name
+            except assistant_api.AISopWorkflow.DoesNotExist:
+                pass
     executor = str(payload.get("executor_run_name") or "")
     verifier = str(payload.get("verifier_run_name") or "")
     return " / ".join(part for part in (executor, verifier) if part)
@@ -807,11 +888,15 @@ def list_published_workflow_options() -> list[dict]:
 
 
 def serialize_agent_task_row(
-    task: Task, *, assistant_name: str | None = None, created_by_name: str = ""
+    task: Task,
+    *,
+    assistant_name: str | None = None,
+    created_by_name: str = "",
+    workflow_names: dict[int, str] | None = None,
 ) -> dict:
     names = _attachment_names(task)
     payload = parse_task_result(task.result)
-    workflow_name = _workflow_name(payload)
+    workflow_name = _workflow_name(payload, workflow_names)
     if assistant_name is None:
         assistant_name = workflow_name
     return {

@@ -303,9 +303,8 @@ def release_device_now(task_id: int, serial: str) -> None:
     if timer is not None:
         timer.cancel()
     _workers.pop(task_id, None)
-    serial = (serial or "").strip()
-    if serial:
-        api.dispatch_device(serial)
+    api.release_device_reservation(task_id, serial)
+    api.dispatch_pending_tasks()
 
 
 def _force_release_device(task_id: int, serial: str) -> None:
@@ -314,7 +313,8 @@ def _force_release_device(task_id: int, serial: str) -> None:
         thread = _workers.get(task_id)
         if thread is not None and thread.is_alive():
             _record_cancel_timeout(task_id)
-        api.dispatch_device(serial)
+        api.release_device_reservation(task_id, serial)
+        api.dispatch_pending_tasks()
         _release_timers.pop(task_id, None)
     except Exception:  # noqa: BLE001 - 兜底放行失败只记日志，不能让计时器线程崩掉
         backend_log.exception("取消兜底放行失败 task_id=%s", task_id)

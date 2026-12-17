@@ -31,6 +31,10 @@ const TERMINAL_STATUSES = new Set([
   "paused",
 ])
 
+function isPageHidden(): boolean {
+  return typeof document !== "undefined" && document.hidden
+}
+
 export function useTaskList() {
   const tasks = ref<TaskRecord[]>([])
   const workflows = ref<WorkflowFilterOption[]>([])
@@ -76,14 +80,15 @@ export function useTaskList() {
     }
   }
 
+  function hasActiveTasks(): boolean {
+    return tasks.value.some((t) => !TERMINAL_STATUSES.has((t.status || "").toLowerCase()))
+  }
+
   function schedulePoll() {
     stopPoll()
 
-    if (deactivated) return
-    const hasActive = tasks.value.some(
-      (t) => !TERMINAL_STATUSES.has((t.status || "").toLowerCase()),
-    )
-    if (hasActive) {
+    if (deactivated || isPageHidden()) return
+    if (hasActiveTasks()) {
       pollTimer = setInterval(() => load(true), POLL_INTERVAL_MS)
     }
   }
@@ -105,8 +110,9 @@ export function useTaskList() {
       if (data.status && data.data) {
         tasks.value = data.data.tasks
         workflows.value = data.data.workflows || []
+        if (data.data.stats) stats.value = data.data.stats
         schedulePoll()
-        await loadStats()
+        if (!data.data.stats) await loadStats()
       } else {
         error.value = data.message || "加载失败"
       }
@@ -115,6 +121,16 @@ export function useTaskList() {
     } finally {
       inFlight -= 1
       loading.value = false
+    }
+  }
+
+  function onVisibilityChange(): void {
+    if (isPageHidden()) {
+      stopPoll()
+      return
+    }
+    if (!deactivated && hasActiveTasks()) {
+      void load(true)
     }
   }
 
@@ -216,7 +232,12 @@ export function useTaskList() {
     cancellingId.value = null
   }
 
-  onMounted(load)
+  onMounted(() => {
+    void load()
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibilityChange)
+    }
+  })
   onDeactivated(() => {
     deactivated = true
     stopPoll()
@@ -230,7 +251,12 @@ export function useTaskList() {
 
     void load(true)
   })
-  onUnmounted(stopPoll)
+  onUnmounted(() => {
+    stopPoll()
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", onVisibilityChange)
+    }
+  })
 
   return {
     tasks,

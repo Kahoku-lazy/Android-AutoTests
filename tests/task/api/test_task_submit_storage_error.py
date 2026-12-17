@@ -53,6 +53,11 @@ def _workflow_and_no_dispatch(monkeypatch):
     )
 
 
+@pytest.fixture
+def connectable_device(monkeypatch):
+    monkeypatch.setattr("backend.apps.device_pool.api.list_connectable_serials", lambda: [DEVICE])
+
+
 def _boom(*args, **kwargs):
     raise PermissionError(13, "Permission denied")
 
@@ -85,7 +90,7 @@ def _submit_yaml(user):
     )
 
 
-def test_storage_failure_returns_readable_envelope(admin_user, monkeypatch):
+def test_storage_failure_returns_readable_envelope(admin_user, monkeypatch, connectable_device):
     monkeypatch.setattr("backend.apps.task_list.attachments.store_flat_upload", _boom)
     response = _submit_yaml(admin_user)
     envelope = _envelope(response)
@@ -96,14 +101,14 @@ def test_storage_failure_returns_readable_envelope(admin_user, monkeypatch):
     assert "Traceback" not in str(envelope)
 
 
-def test_storage_failure_keeps_task_out_of_db(admin_user, monkeypatch):
+def test_storage_failure_keeps_task_out_of_db(admin_user, monkeypatch, connectable_device):
     monkeypatch.setattr("backend.apps.task_list.attachments.store_flat_upload", _boom)
     before = Task.objects.count()
     assert _submit_yaml(admin_user).status_code == 500
     assert Task.objects.count() == before
 
 
-def test_success_envelope_and_missing_workflow_message(admin_user, monkeypatch):
+def test_success_envelope_and_missing_workflow_message(admin_user, monkeypatch, connectable_device):
     monkeypatch.setattr(
         "backend.apps.task_list.attachments.store_flat_upload",
         lambda filename, content: "stub.yaml",
@@ -125,14 +130,16 @@ def test_success_envelope_and_missing_workflow_message(admin_user, monkeypatch):
     assert "写入失败" not in missing_message
 
 
-def test_platform_case_storage_failure_uses_same_message(admin_user, monkeypatch):
+def test_platform_case_storage_failure_uses_same_message(
+    admin_user, monkeypatch, connectable_device
+):
     monkeypatch.setattr(
         "backend.apps.case_manager.api.automation_case_identity",
-        lambda case_ids, user_id: [{"case_id": case_ids[0]}],
+        lambda case_ids, user_id, include_all=False: [{"case_id": case_ids[0]}],
     )
     monkeypatch.setattr(
         "backend.apps.case_manager.api.compile_automation_cases",
-        lambda case_ids, user_id: MILESTONE,
+        lambda case_ids, user_id, include_all=False: MILESTONE,
     )
     monkeypatch.setattr("backend.apps.task_list.attachments.store_flat_upload", _boom)
     before = Task.objects.count()

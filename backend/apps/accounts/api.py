@@ -1,4 +1,5 @@
 import logging
+import threading
 
 from datetime import timedelta
 
@@ -14,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 __all__ = [
     "ConflictError",
+    "create_first_superuser",
     "create_user",
     "is_revoked",
     "purge_expired",
@@ -21,6 +23,7 @@ __all__ = [
     "revoke_session",
     "revoke_token",
     "revoke_user",
+    "setup_required",
     "user_revoked_before",
     "set_user_active",
     "set_user_password",
@@ -30,6 +33,28 @@ __all__ = [
 
 class ConflictError(Exception):
     pass
+
+
+_SETUP_LOCK = threading.Lock()
+_SETUP_DONE_MESSAGE = "平台已完成初始化，请直接登录"
+
+
+def setup_required() -> bool:
+    return not User.objects.filter(is_superuser=True).exists()
+
+
+def create_first_superuser(username: str, password: str, email: str) -> dict:
+    with _SETUP_LOCK:
+        with transaction.atomic():
+            if User.objects.filter(is_superuser=True).exists():
+                raise ConflictError(_SETUP_DONE_MESSAGE)
+            try:
+                user = User.objects.create_superuser(
+                    username=username, email=email, password=password
+                )
+            except IntegrityError as exc:
+                raise ConflictError("用户名已存在") from exc
+    return {"id": user.id, "username": user.username, "email": user.email}
 
 
 def create_user(username: str, password: str, email: str) -> dict:

@@ -19,6 +19,7 @@ RETIRED_AUTH_PATHS = {
 PUBLIC_PREFIXES = [
     "/api/auth/login",
     "/api/auth/register",
+    "/api/auth/setup",
     "/api/auth/refresh",
     "/admin/",
     "/static/",

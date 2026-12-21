@@ -75,6 +75,8 @@ TAILS = {
 }
 
 OVERRIDES = {
+    ("get", "api/auth/setup/"): "读取首启初始化状态",
+    ("post", "api/auth/setup/"): "创建首个超级管理员",
     ("post", "api/bugs/clear/"): "清空 BUG 单",
     ("post", "api/reports/clear/"): "清空测试报告",
     ("post", "api/reports/delete/"): "批量删除测试报告",

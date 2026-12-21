@@ -12,7 +12,12 @@ pytestmark = [pytest.mark.unit, pytest.mark.auth]
 NL = chr(10)
 AUTH_ROUTE_PREFIX = "api/auth/"
 
-PUBLIC_PATHS = ("/api/auth/login/", "/api/auth/register/", "/api/auth/refresh/")
+PUBLIC_PATHS = (
+    "/api/auth/login/",
+    "/api/auth/register/",
+    "/api/auth/setup/",
+    "/api/auth/refresh/",
+)
 PROTECTED_PATHS = ("/api/auth/logout/", "/api/auth/me/")
 
 

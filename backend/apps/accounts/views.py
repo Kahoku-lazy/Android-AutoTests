@@ -89,6 +89,44 @@ class RegisterView(APIView):
         )
 
 
+class SetupView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes: ClassVar[list] = []
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        return Response({"needs_setup": api.setup_required()})
+
+    @extend_schema(request=RegisterSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        ser = RegisterSerializer(data=request.data)
+        if not ser.is_valid():
+            return Response(
+                {"detail": _first_error(ser.errors)}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        data = ser.validated_data
+        try:
+            user = api.create_first_superuser(
+                username=data["username"],
+                password=data["password"],
+                email=data["email"],
+            )
+        except api.ConflictError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+        tokens = create_token_pair(str(user["id"]))
+        return Response(
+            {
+                **tokens,
+                "user": {
+                    "id": user["id"],
+                    "username": user["username"],
+                    "email": user["email"],
+                },
+            }
+        )
+
+
 class RefreshView(APIView):
     permission_classes = [AllowAny]
     authentication_classes: ClassVar[list] = []

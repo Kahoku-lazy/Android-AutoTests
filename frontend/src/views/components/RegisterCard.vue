@@ -11,10 +11,12 @@ interface RegisterCardProps {
   loading?: boolean
   errors: FieldErrors
   canSubmit: boolean
+  submitText?: string
 }
 
 withDefaults(defineProps<RegisterCardProps>(), {
   loading: false,
+  submitText: "完成注册 →",
 })
 
 const emit = defineEmits<{
@@ -90,9 +92,9 @@ const emit = defineEmits<{
       <p v-if="errors.password2" class="field-error">{{ errors.password2 }}</p>
 
       <div class="form-submit" data-testid="register-submit">
-        <DoodleBtn :loading="loading" :disabled="!canSubmit" @click="emit('submit')"
-          >完成注册 →</DoodleBtn
-        >
+        <DoodleBtn :loading="loading" :disabled="!canSubmit" @click="emit('submit')">{{
+          submitText
+        }}</DoodleBtn>
       </div>
     </form>
 

@@ -2,11 +2,12 @@
 
 > 本表是路由页验收的唯一清单。新增路由必须同时更新本表，`node tests/check-page-matrix.mjs` 会校验。
 
-## 路由清单（20 条，17 个页面组件）
+## 路由清单（21 条，18 个页面组件）
 
 | 路由 | 模块 | 页面 | 入口 | 类型 |
 | --- | --- | --- | --- | --- |
 | `/login` | 共享 | LoginView | 未登录跳转 | 公共 |
+| `/setup` | 共享 | SetupView | 未初始化自动跳转 | 公共 |
 | `/dashboard` | Dashboard | index | 侧栏 | 主页面 |
 | `/ai-assistant` | AI 助手 | index（聊天/配置） | 侧栏；`?mode=config` 切配置 | 主页面 |
 | `/ai-assistant/assistants/new` | AI 助手 | AssistantConfigPage（新建） | 配置模式「新建助手」 | 隐藏子页 |

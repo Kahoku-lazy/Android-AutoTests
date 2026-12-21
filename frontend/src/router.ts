@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router"
+import { getSetupStatus } from "@/shared/api/auth"
+import { guestRedirectTarget, signedInRedirectTarget } from "@/shared/auth/setup-gate"
 import { getToken } from "@/shared/auth/token-storage"
 import { resetAuthUser, useAuthUser } from "@/shared/composables/useAuthUser"
 import { closeAllOverlays } from "@/shared/composables/overlay-stack"
@@ -15,6 +17,12 @@ import reportRoutes from "@/modules/report-generator/routes"
 import opsRoutes from "@/modules/ops-console/routes"
 
 const routes = [
+  {
+    path: "/setup",
+    name: "setup",
+    component: () => import("@/views/SetupView.vue"),
+    meta: { title: "首次初始化" },
+  },
   { path: "/login", name: "login", component: () => import("@/views/LoginView.vue") },
   ...dbRoutes,
   ...dpRoutes,
@@ -58,10 +66,11 @@ router.beforeEach(async (to) => {
 
   if (!token) {
     resetAuthUser()
-    if (to.path !== "/login") return "/login"
-    return
+    const needsSetup = await getSetupStatus().catch(() => false)
+    return guestRedirectTarget(to.path, needsSetup)
   }
-  if (to.path === "/login") return "/dashboard"
+  const signedInTarget = signedInRedirectTarget(to.path)
+  if (signedInTarget !== true) return signedInTarget
 
   if (to.meta?.requiresOperator) {
     const { ensure, isOperator } = useAuthUser()

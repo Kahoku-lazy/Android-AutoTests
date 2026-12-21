@@ -5,8 +5,9 @@ import AppSidebar from "@/shared/components/AppSidebar.vue"
 import PaperDoodles from "@/shared/components/PaperDoodles.vue"
 
 const route = useRoute()
-const showSidebar = computed(() => route.path !== "/login")
-const showBackdrop = computed(() => route.path !== "/login")
+const isAuthPage = computed(() => route.path === "/login" || route.path === "/setup")
+const showSidebar = computed(() => !isAuthPage.value)
+const showBackdrop = computed(() => !isAuthPage.value)
 </script>
 
 <template>

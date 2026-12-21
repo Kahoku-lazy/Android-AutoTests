@@ -148,13 +148,10 @@ cp .env.example .env
 # DEEPSEEK_API_KEY / DASHSCOPE_API_KEY / OPENAI_API_KEY 按模型配置填写；不把密钥写进页面或仓库
 
 python manage.py migrate
-python manage.py shell -c "
-from django.contrib.auth.models import User
-User.objects.filter(username='admin').exists() or User.objects.create_superuser('admin','admin@local','admin123')
-"
+python run.py start
 ```
 
-`admin` / `admin123` 只用于本机引导。共享或生产环境请改掉，不要把口令写进仓库。
+全新空库启动后打开前端地址（默认 `http://localhost:5173`），平台会自动进入 `/setup` 首启设置页，创建首个超级管理员并自动登录；初始化完成后该入口自动关闭。已有超级管理员的环境不会进入该页。也可在命令行用 `python manage.py createsuperuser` 手动创建超级管理员；不要把默认口令写进仓库。
 
 数据库默认 MySQL（`DB_ENGINE=mysql`）。改成 `DB_ENGINE=sqlite` 时，库文件是仓库根目录的 `db.sqlite3`，不是 `data/` 下面那个历史路径。
 

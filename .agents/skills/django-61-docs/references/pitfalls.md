@@ -93,7 +93,7 @@ ImportError: cannot import name 'cc_delim_re' from 'django.utils.cache'
 
 ## 6. 「用错 backend 就得出错误结论」——OpenAPI 基线
 
-不是 Django 文档问题，但同属证据链陷阱：用 `DB_ENGINE=sqlite` 重新生成 `openspec/openapi.yaml`，
+不是 Django 文档问题，但同属证据链陷阱：用 `DB_ENGINE=sqlite` 重新生成 `openapi.yaml`，
 会出现 6 增 4 删的假漂移（`sort_order` 的 `maximum/minimum` 从 32 位变 64 位、多出 `format: int64`）。
 根因是 sqlite 的 `integer_field_range` 返回 64 位，mysql 返回 32 位。
 

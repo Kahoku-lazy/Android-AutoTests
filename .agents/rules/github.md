@@ -5,7 +5,7 @@
 - PR 按主题打包，不按改动次数：一次会话、一个主题只开一个 PR。同一模块的连续微调（删列 → 拆列 → 改交互）合并进同一个 PR；文档、笔记、纯文案改动不单独开 PR，跟最近一次代码 PR 一起提，或攒成一批。禁止为一次微调单独开 PR。
 
 - 按功能模块提交：一次提交只含一个模块的最终状态。模块内改过多少轮、被后一轮覆盖过多少，都不拆——提交的是净结果，不是过程。信息用 `{type}({scope}): {描述}`，type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`，scope 取模块名（`ai-assistant` / `ops-console` / `report-generator` / `task-list` …），描述写净变动；一个提交同时含 feat 与 fix 时取主导类型。
-- 共享层（`frontend/src/shared/**`、`frontend/src/style.css`、`tokens`、`patterns`）、`engines/**`、`openspec/**` 各单独成一提交，排在被消费模块之前；一个模块的提交不得夹带另一模块的文件。
+- 共享层（`frontend/src/shared/**`、`frontend/src/style.css`、`tokens`、`patterns`）、`engines/**` 各单独成一提交，排在被消费模块之前；一个模块的提交不得夹带另一模块的文件。
 - 按路径 `git add <模块路径>`。不用 `git add -A`，也不用 `git add .`：添加后重读该路径的 `git status`，确认没夹带未申报文件（归档目录、迁移、临时产物）；`-A` 会让已删除的包复活。
 - 交付前全量门禁至少由 CI 覆盖一次，本地按风险分级：
   - **高风险**（接口、模型或迁移、依赖、`engines/**`、共享层、跨模块）：本地先 `python -m run check` 全绿，再提交。

@@ -1,0 +1,4193 @@
+openapi: 3.0.3
+info:
+  title: Android-AutoTests API
+  version: 2.0.0
+  description: Android UI 自动化测试平台 — 覆盖设备管理、文档式用例、AI 任务执行与验收、串口日志、测试报告与仪表盘。
+paths:
+  /api/ai/assistants/:
+    get:
+      operationId: ai_assistants_list
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssistantOutput'
+          description: ''
+      summary: 助手列表
+    post:
+      operationId: ai_assistants_create
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssistantInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssistantInput'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantInput'
+          description: ''
+      summary: 创建助手
+  /api/ai/assistants/{assistant_id}/:
+    get:
+      operationId: ai_assistants_retrieve
+      parameters:
+      - in: path
+        name: assistant_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantOutput'
+          description: ''
+      summary: 助手详情
+    patch:
+      operationId: ai_assistants_partial_update
+      parameters:
+      - in: path
+        name: assistant_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssistantInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAssistantInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAssistantInput'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantInput'
+          description: ''
+      summary: 更新助手
+    delete:
+      operationId: ai_assistants_destroy
+      parameters:
+      - in: path
+        name: assistant_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除助手
+  /api/ai/assistants/{assistant_id}/avatar/:
+    get:
+      operationId: ai_assistants_avatar_retrieve
+      parameters:
+      - in: path
+        name: assistant_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 读取助手头像
+  /api/ai/assistants/{assistant_id}/publish/:
+    post:
+      operationId: ai_assistants_publish_create
+      parameters:
+      - in: path
+        name: assistant_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 发布
+  /api/ai/assistants/sessions/:
+    get:
+      operationId: ai_assistant_sessions_list
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 助手列表
+    post:
+      operationId: ai_assistant_sessions_create
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建助手
+  /api/ai/assistants/threads/{thread_id}/:
+    get:
+      operationId: ai_assistant_thread_detail
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 对话栏详情
+    post:
+      operationId: ai_assistant_thread_send
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 发送消息
+    patch:
+      operationId: ai_assistants_threads_partial_update
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 重命名对话栏
+    delete:
+      operationId: ai_assistants_threads_destroy
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除对话栏
+  /api/ai/assistants/threads/{thread_id}/attachments/:
+    post:
+      operationId: ai_assistant_thread_attachment_upload
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: string
+              format: binary
+          application/x-www-form-urlencoded:
+            schema:
+              type: string
+              format: binary
+          multipart/form-data:
+            schema:
+              type: string
+              format: binary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建对话栏
+  /api/ai/assistants/threads/{thread_id}/attachments/{attachment_id}/:
+    delete:
+      operationId: ai_assistants_threads_attachments_destroy
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除对话栏
+  /api/ai/assistants/threads/{thread_id}/attachments/{attachment_id}/thumb/:
+    get:
+      operationId: ai_assistant_thread_attachment_thumb
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+      summary: 对话栏列表
+  /api/ai/assistants/threads/{thread_id}/delete/:
+    post:
+      operationId: ai_assistants_threads_delete_create
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 删除任务
+  /api/ai/assistants/threads/{thread_id}/logs/:
+    get:
+      operationId: ai_assistant_thread_logs_list
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 运行日志列表
+    post:
+      operationId: ai_assistant_thread_log_ticket
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 签发日志票据
+  /api/ai/assistants/threads/{thread_id}/logs/{report_id}/:
+    get:
+      operationId: ai_assistant_thread_log_file
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            text/html:
+              schema:
+                type: string
+                format: binary
+          description: ''
+      summary: 读取日志文件
+    post:
+      operationId: ai_assistants_threads_logs_create
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 签发日志票据
+  /api/ai/assistants/threads/{thread_id}/stream/:
+    get:
+      operationId: ai_assistant_thread_stream
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 对话栏列表
+  /api/ai/model-options/:
+    get:
+      operationId: ai_model_options_retrieve
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: model-options列表
+  /api/ai/skill-catalog/:
+    get:
+      operationId: ai_skill_catalog_retrieve
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: skill-catalog列表
+  /api/ai/sop-workflows/:
+    get:
+      operationId: ai_sop_workflows_list
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SopWorkflowOutput'
+          description: ''
+      summary: 工作流列表
+    post:
+      operationId: ai_sop_workflows_create
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SopWorkflowInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SopWorkflowInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SopWorkflowInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SopWorkflowOutput'
+          description: ''
+      summary: 创建工作流
+  /api/ai/sop-workflows/{workflow_id}/:
+    patch:
+      operationId: ai_sop_workflows_partial_update
+      parameters:
+      - in: path
+        name: workflow_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSopWorkflowInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSopWorkflowInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSopWorkflowInput'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SopWorkflowOutput'
+          description: ''
+      summary: 更新工作流
+    delete:
+      operationId: ai_sop_workflows_destroy
+      parameters:
+      - in: path
+        name: workflow_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除工作流
+  /api/ai/sop-workflows/{workflow_id}/publish/:
+    post:
+      operationId: ai_sop_workflows_publish_create
+      parameters:
+      - in: path
+        name: workflow_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 发布
+  /api/ai/tool-catalog/:
+    get:
+      operationId: ai_tool_catalog_retrieve
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 工具目录列表
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 登录
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 登出
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 读取当前用户
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 刷新令牌
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 注册账号
+  /api/bugs/:
+    get:
+      operationId: bug_ticket_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: keyword
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - bugs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: bug 单列表
+  /api/bugs/{bug_id}/:
+    get:
+      operationId: bug_ticket_detail
+      parameters:
+      - in: path
+        name: bug_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bugs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: bug 单详情
+    patch:
+      operationId: bug_ticket_update_status
+      parameters:
+      - in: path
+        name: bug_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bugs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBugStatusInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBugStatusInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBugStatusInput'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 更新bug 单
+  /api/bugs/batch-status/:
+    post:
+      operationId: bug_ticket_batch_status
+      tags:
+      - bugs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BugBatchStatusInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BugBatchStatusInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BugBatchStatusInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建bug 单
+  /api/bugs/clear/:
+    post:
+      operationId: bug_ticket_clear
+      tags:
+      - bugs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 清空 BUG 单
+  /api/bugs/sync/:
+    post:
+      operationId: bug_ticket_sync
+      tags:
+      - bugs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 同步 bug 单
+  /api/cases/projects/:
+    get:
+      operationId: cases_projects_list
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {}
+          description: ''
+      summary: 用例项目列表
+    post:
+      operationId: cases_projects_create
+      tags:
+      - cases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建用例项目
+  /api/cases/projects/{id}/:
+    get:
+      operationId: cases_projects_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 用例项目详情
+    patch:
+      operationId: cases_projects_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 更新用例项目
+    delete:
+      operationId: cases_projects_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除用例项目
+  /api/cases/projects/{id}/import-yaml/:
+    post:
+      operationId: cases_projects_import_yaml_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 导入 YAML 用例
+  /api/cases/projects/{id}/rows/:
+    post:
+      operationId: cases_projects_rows_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 新增用例行
+  /api/cases/projects/{id}/rows/{case_id}/:
+    patch:
+      operationId: cases_projects_rows_partial_update
+      parameters:
+      - in: path
+        name: case_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 更新用例行
+    delete:
+      operationId: cases_projects_rows_destroy
+      parameters:
+      - in: path
+        name: case_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除用例行
+  /api/cases/projects/{id}/view/:
+    put:
+      operationId: cases_projects_view_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 保存用例视图
+  /api/cases/projects/automation/:
+    get:
+      operationId: cases_projects_automation_retrieve
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {}
+          description: ''
+      summary: 用例项目列表
+  /api/dashboard/activities/:
+    get:
+      operationId: dashboard_activities_retrieve
+      tags:
+      - dashboard
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {}
+          description: ''
+      summary: 仪表盘动态列表
+  /api/dashboard/stats/:
+    get:
+      operationId: dashboard_stats_retrieve
+      tags:
+      - dashboard
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+          description: ''
+      summary: 统计
+  /api/devices/:
+    get:
+      operationId: devices_retrieve
+      tags:
+      - devices
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 设备列表
+  /api/devices/{serial}/:
+    post:
+      operationId: devices_create
+      parameters:
+      - in: path
+        name: serial
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 连接设备
+  /api/devices/{serial}/activate/:
+    post:
+      operationId: devices_activate_create
+      parameters:
+      - in: path
+        name: serial
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 激活设备
+  /api/devices/{serial}/disconnect/:
+    post:
+      operationId: devices_disconnect_create
+      parameters:
+      - in: path
+        name: serial
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 断开设备
+  /api/devices/{serial}/disconnect-observe/:
+    post:
+      operationId: devices_disconnect_observe_create
+      parameters:
+      - in: path
+        name: serial
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 断开观察占用
+  /api/devices/{serial}/lock/:
+    post:
+      operationId: devices_lock_create
+      parameters:
+      - in: path
+        name: serial
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 加锁设备
+  /api/devices/{serial}/release/:
+    post:
+      operationId: devices_release_create
+      parameters:
+      - in: path
+        name: serial
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 释放设备占用
+  /api/devices/current/:
+    get:
+      operationId: devices_current_retrieve
+      tags:
+      - devices
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 读取当前设备
+  /api/devices/heartbeat/:
+    get:
+      operationId: devices_heartbeat_retrieve
+      tags:
+      - devices
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 设备心跳
+  /api/devices/scan/:
+    post:
+      operationId: devices_scan_create
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 扫描设备
+  /api/knowledge-search/modules/:
+    get:
+      operationId: knowledge_search_modules_retrieve
+      tags:
+      - knowledge-search
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 知识库模块列表
+    post:
+      operationId: knowledge_search_modules_create
+      tags:
+      - knowledge-search
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModuleWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModuleWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建知识库模块
+  /api/knowledge-search/modules/{id}/:
+    patch:
+      operationId: knowledge_search_modules_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - knowledge-search
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModulePatch'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModulePatch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModulePatch'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 更新知识库模块
+    delete:
+      operationId: knowledge_search_modules_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - knowledge-search
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除知识库模块
+  /api/knowledge-search/modules/{id}/index/:
+    post:
+      operationId: knowledge_search_modules_index_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - knowledge-search
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 重建知识库索引
+  /api/knowledge-search/query/:
+    post:
+      operationId: knowledge_search_query_create
+      tags:
+      - knowledge-search
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Query'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Query'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Query'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 知识库检索
+  /api/knowledge-search/settings/:
+    get:
+      operationId: knowledge_search_settings_retrieve
+      tags:
+      - knowledge-search
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 读取或保存检索设置
+    put:
+      operationId: knowledge_search_settings_update
+      tags:
+      - knowledge-search
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetrievalSettings'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RetrievalSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RetrievalSettings'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 读取或保存检索设置
+  /api/model-configs/:
+    get:
+      operationId: model_configs_list
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: model-configs列表
+    post:
+      operationId: model_configs_create
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModelConfig'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: 创建model-configs
+  /api/model-configs/{id}/:
+    get:
+      operationId: model_configs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: model-configs详情
+    patch:
+      operationId: model_configs_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfig'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfig'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfig'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfig'
+          description: ''
+      summary: 更新model-configs
+    delete:
+      operationId: model_configs_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除model-configs
+  /api/model-configs/{id}/probe-image/:
+    post:
+      operationId: model_configs_probe_image_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建probe-image
+  /api/model-configs/catalog/:
+    get:
+      operationId: model_configs_catalog_retrieve
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: catalog列表
+  /api/model-configs/credentials/:
+    get:
+      operationId: model_configs_credentials_retrieve
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: credentials列表
+  /api/model-configs/discover/:
+    post:
+      operationId: model_configs_discover_create
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelDiscover'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModelDiscover'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModelDiscover'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 发现可用模型
+  /api/model-configs/sources/:
+    get:
+      operationId: model_configs_sources_list
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModelSource'
+          description: ''
+      summary: sources列表
+    post:
+      operationId: model_configs_sources_create
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelSource'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModelSource'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModelSource'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSource'
+          description: ''
+      summary: 创建sources
+  /api/model-configs/sources/{id}/:
+    get:
+      operationId: model_configs_sources_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSource'
+          description: ''
+      summary: sources详情
+    patch:
+      operationId: model_configs_sources_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModelSource'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModelSource'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModelSource'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSource'
+          description: ''
+      summary: 更新sources
+    delete:
+      operationId: model_configs_sources_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - model-configs
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除sources
+  /api/ops/users/:
+    get:
+      operationId: ops_users_retrieve
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 运营账号列表
+  /api/ops/users/{user_id}/disable/:
+    post:
+      operationId: ops_users_disable_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 停用账号
+  /api/ops/users/{user_id}/enable/:
+    post:
+      operationId: ops_users_enable_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 启用账号
+  /api/ops/users/{user_id}/grant-author/:
+    post:
+      operationId: ops_users_grant_author_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 授予作者权限
+  /api/ops/users/{user_id}/grant-operator/:
+    post:
+      operationId: ops_users_grant_operator_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 授予运营权限
+  /api/ops/users/{user_id}/model-grants/:
+    post:
+      operationId: ops_users_model_grants_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 维护模型使用名单
+  /api/ops/users/{user_id}/reset-password/:
+    post:
+      operationId: ops_users_reset_password_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 重置账号密码
+  /api/ops/users/{user_id}/revoke-author/:
+    post:
+      operationId: ops_users_revoke_author_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 撤销作者权限
+  /api/ops/users/{user_id}/revoke-operator/:
+    post:
+      operationId: ops_users_revoke_operator_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - ops
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 撤销运营权限
+  /api/ops/users/disable/:
+    post:
+      operationId: ops_users_batch_disable
+      tags:
+      - ops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 批量停用账号
+  /api/ops/users/purge/:
+    post:
+      operationId: ops_users_purge
+      tags:
+      - ops
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 批量注销账号
+  /api/reports/:
+    get:
+      operationId: report_list
+      parameters:
+      - in: query
+        name: end_date
+        schema:
+          type: string
+          format: date
+        description: 结束日期
+      - in: query
+        name: keyword
+        schema:
+          type: string
+        description: 关键字：用例名称 / 任务 ID / 助手名称 / 助手编号
+      - in: query
+        name: source
+        schema:
+          type: string
+        description: 来源过滤：sop / agent
+      - in: query
+        name: start_date
+        schema:
+          type: string
+          format: date
+        description: 起始日期
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 测试报告列表
+  /api/reports/{run}/{name}/document/:
+    get:
+      operationId: report_document
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+        description: 事件游标
+      - in: query
+        name: limit
+        schema:
+          type: string
+        description: 事件单页条数
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: part
+        schema:
+          type: string
+        description: 分段：meta / report / trace / events / raw（默认 meta）
+      - in: path
+        name: run
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 测试报告列表
+  /api/reports/{run}/{name}/file/:
+    get:
+      operationId: report_legacy
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: run
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 测试报告列表
+  /api/reports/{run}/{name}/media/{key}/:
+    get:
+      operationId: report_media
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: run
+        schema:
+          type: string
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+          description: ''
+      summary: 测试报告详情
+  /api/reports/clear/:
+    post:
+      operationId: report_clear
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 清空测试报告
+  /api/reports/delete/:
+    post:
+      operationId: report_delete
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 批量删除测试报告
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - ht
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/serial-log/keywords/:
+    get:
+      operationId: serial_log_keywords_retrieve
+      tags:
+      - serial-log
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 串口关键词列表
+    post:
+      operationId: serial_log_keywords_create
+      tags:
+      - serial-log
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建串口关键词
+  /api/serial-log/keywords/{row_id}/:
+    patch:
+      operationId: serial_log_keywords_partial_update
+      parameters:
+      - in: path
+        name: row_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - serial-log
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 更新串口关键词
+    delete:
+      operationId: serial_log_keywords_destroy
+      parameters:
+      - in: path
+        name: row_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - serial-log
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除串口关键词
+  /api/serial-log/ports/:
+    get:
+      operationId: serial_log_ports_retrieve
+      tags:
+      - serial-log
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 串口端口列表
+    post:
+      operationId: serial_log_ports_create
+      tags:
+      - serial-log
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建串口端口
+  /api/serial-log/ports/{port}/:
+    patch:
+      operationId: serial_log_ports_partial_update
+      parameters:
+      - in: path
+        name: port
+        schema:
+          type: integer
+        required: true
+      tags:
+      - serial-log
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 更新串口端口
+    delete:
+      operationId: serial_log_ports_destroy
+      parameters:
+      - in: path
+        name: port
+        schema:
+          type: integer
+        required: true
+      tags:
+      - serial-log
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+      summary: 删除串口端口
+  /api/serial-log/ports/{port}/lines/:
+    get:
+      operationId: serial_log_ports_lines_retrieve
+      parameters:
+      - in: path
+        name: port
+        schema:
+          type: integer
+        required: true
+      tags:
+      - serial-log
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 读取串口日志行
+  /api/serial-log/ports/toggle/:
+    post:
+      operationId: serial_log_ports_toggle_create
+      tags:
+      - serial-log
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 切换端口开关
+  /api/system/drain/:
+    get:
+      operationId: task_drain_status
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 系统排空
+    post:
+      operationId: task_drain_begin
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 系统排空
+  /api/tasks/:
+    get:
+      operationId: tasks_retrieve
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 任务列表
+  /api/tasks/{task_id}/:
+    get:
+      operationId: ai_agent_task_detail
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 任务详情
+  /api/tasks/{task_id}/cancel/:
+    post:
+      operationId: tasks_cancel_create
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 取消任务
+  /api/tasks/{task_id}/delete/:
+    post:
+      operationId: tasks_delete_create
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 删除任务
+  /api/tasks/{task_id}/media/{media_id}/:
+    get:
+      operationId: task_media
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+      summary: 读取任务媒体
+  /api/tasks/{task_id}/media/{media_id}/link/:
+    post:
+      operationId: task_media_link
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 关联任务媒体
+  /api/tasks/{task_id}/rerun/:
+    post:
+      operationId: tasks_rerun_create
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 重跑任务
+  /api/tasks/clear/:
+    post:
+      operationId: tasks_clear_create
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 清空任务
+  /api/tasks/delete/:
+    post:
+      operationId: task_delete_bulk
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 批量删除任务
+  /api/tasks/stats/:
+    get:
+      operationId: tasks_stats_retrieve
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 统计
+  /api/tasks/submit/:
+    post:
+      operationId: tasks_submit_create
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskSubmitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaskSubmitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaskSubmitInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 提交任务
+  /api/tasks/upload-file/:
+    post:
+      operationId: tasks_upload_file_create
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 上传任务文件
+  /api/tasks/workflow-options/:
+    get:
+      operationId: tasks_workflow_options_retrieve
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 任务列表
+  /media/signed/{task_id}/{media_id}/{expires}/{signature}/:
+    get:
+      operationId: task_media_signed
+      parameters:
+      - in: path
+        name: expires
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: signature
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+      summary: 读取签名媒体
+components:
+  schemas:
+    Activity:
+      type: object
+      properties:
+        type:
+          type: string
+        action:
+          type: string
+        time:
+          type: string
+        status:
+          type: string
+        detail:
+          type: string
+      required:
+      - action
+      - time
+      - type
+    AiTokensChart:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        total_tokens:
+          type: array
+          items:
+            type: integer
+        cache_tokens:
+          type: array
+          items:
+            type: integer
+        by_model:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelDailySeries'
+      required:
+      - by_model
+      - cache_tokens
+      - labels
+      - total_tokens
+    AiUsage:
+      type: object
+      properties:
+        task_count:
+          $ref: '#/components/schemas/Metric'
+        input_tokens:
+          $ref: '#/components/schemas/Metric'
+        output_tokens:
+          $ref: '#/components/schemas/Metric'
+        total_tokens:
+          $ref: '#/components/schemas/Metric'
+        cache_hit_tokens:
+          $ref: '#/components/schemas/Metric'
+        cache_hit_rate:
+          $ref: '#/components/schemas/RateMetric'
+        avg_tokens_per_task:
+          $ref: '#/components/schemas/Metric'
+        deepseek_cost:
+          $ref: '#/components/schemas/RateMetric'
+        unpriced_tokens:
+          $ref: '#/components/schemas/Metric'
+        display_fx:
+          $ref: '#/components/schemas/DisplayFx'
+      required:
+      - avg_tokens_per_task
+      - cache_hit_rate
+      - cache_hit_tokens
+      - deepseek_cost
+      - display_fx
+      - input_tokens
+      - output_tokens
+      - task_count
+      - total_tokens
+      - unpriced_tokens
+    AssistantInput:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 200
+        model_config_id:
+          type: integer
+          minimum: 1
+        system_prompt:
+          type: string
+        agent_kind:
+          enum:
+          - executor
+          - verifier
+          - planner
+          type: string
+          description: |-
+            * `executor` - executor
+            * `verifier` - verifier
+            * `planner` - planner
+          x-spec-enum-id: c65c89c330579f9a
+        tools:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        skills:
+          type: array
+          items:
+            type: string
+        revision:
+          type: integer
+    AssistantOutput:
+      type: object
+      properties:
+        assistant_id:
+          type: string
+        display_name:
+          type: string
+        has_avatar:
+          type: boolean
+          readOnly: true
+        marker:
+          type: string
+        model_config_id:
+          type: integer
+          nullable: true
+        provider:
+          type: string
+          readOnly: true
+        api_key_env:
+          type: string
+          readOnly: true
+        model_name:
+          type: string
+          readOnly: true
+        base_url:
+          type: string
+          readOnly: true
+        system_prompt:
+          type: string
+        agent_kind:
+          type: string
+        tools: {}
+        skills: {}
+        release_state:
+          type: string
+        revision:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - agent_kind
+      - api_key_env
+      - assistant_id
+      - base_url
+      - created_at
+      - display_name
+      - has_avatar
+      - marker
+      - model_config_id
+      - model_name
+      - provider
+      - release_state
+      - revision
+      - skills
+      - system_prompt
+      - tools
+    BugBatchStatusInput:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 500
+        status:
+          enum:
+          - open
+          - resolved
+          - ignored
+          type: string
+          description: |-
+            * `open` - open
+            * `resolved` - resolved
+            * `ignored` - ignored
+          x-spec-enum-id: 4f1e5cf622b4b8df
+      required:
+      - ids
+      - status
+    CaseBreakdownItem:
+      type: object
+      properties:
+        project_id:
+          type: integer
+        name:
+          type: string
+        total:
+          type: integer
+      required:
+      - name
+      - project_id
+      - total
+    Cases:
+      type: object
+      properties:
+        total:
+          type: integer
+        breakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseBreakdownItem'
+      required:
+      - breakdown
+      - total
+    Charts:
+      type: object
+      properties:
+        ai_tokens:
+          $ref: '#/components/schemas/AiTokensChart'
+        deepseek_cost:
+          $ref: '#/components/schemas/DeepseekCostChart'
+        workflow_progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowProgressItem'
+      required:
+      - ai_tokens
+      - deepseek_cost
+      - workflow_progress
+    DashboardStats:
+      type: object
+      properties:
+        devices:
+          $ref: '#/components/schemas/Devices'
+        cases:
+          $ref: '#/components/schemas/Cases'
+        assistants:
+          $ref: '#/components/schemas/Total'
+        workflows:
+          $ref: '#/components/schemas/Total'
+        runs:
+          $ref: '#/components/schemas/Runs'
+        models:
+          $ref: '#/components/schemas/Total'
+        ai_usage:
+          $ref: '#/components/schemas/AiUsage'
+        charts:
+          $ref: '#/components/schemas/Charts'
+        recent_activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+        last_updated:
+          type: string
+        system_status:
+          type: string
+      required:
+      - ai_usage
+      - assistants
+      - cases
+      - charts
+      - devices
+      - last_updated
+      - models
+      - recent_activities
+      - runs
+      - system_status
+      - workflows
+    DeepseekCostChart:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        cost:
+          type: array
+          items:
+            type: number
+            format: double
+      required:
+      - cost
+      - labels
+    Devices:
+      type: object
+      properties:
+        online:
+          type: integer
+        total:
+          type: integer
+      required:
+      - online
+      - total
+    DisplayFx:
+      type: object
+      properties:
+        date:
+          type: string
+        usd_cny:
+          type: string
+      required:
+      - date
+      - usd_cny
+    Login:
+      type: object
+      properties:
+        username:
+          type: string
+          default: ''
+        password:
+          type: string
+          default: ''
+    Metric:
+      type: object
+      properties:
+        today:
+          type: integer
+        total:
+          type: integer
+      required:
+      - today
+      - total
+    ModelConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        source:
+          type: string
+          maxLength: 32
+        credential_type:
+          type: string
+          readOnly: true
+        connection:
+          readOnly: true
+        model_class:
+          type: string
+          maxLength: 40
+        model_kind:
+          enum:
+          - chat
+          - tts
+          - asr
+          - realtime
+          - embedding
+          type: string
+          description: |-
+            * `chat` - chat
+            * `tts` - tts
+            * `asr` - asr
+            * `realtime` - realtime
+            * `embedding` - embedding
+          x-spec-enum-id: d54e00d5acfee073
+          default: chat
+        parameters: {}
+        input_types:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          nullable: true
+        context_size:
+          type: integer
+          minimum: 1
+          nullable: true
+        enabled:
+          type: boolean
+        voice:
+          type: string
+          maxLength: 64
+        dimensions:
+          type: integer
+          minimum: 1
+          nullable: true
+        api_key_env:
+          type: string
+          readOnly: true
+        base_url:
+          type: string
+          readOnly: true
+        model_name:
+          type: string
+          maxLength: 100
+      required:
+      - api_key_env
+      - base_url
+      - connection
+      - credential_type
+      - id
+      - provider
+    ModelDailySeries:
+      type: object
+      properties:
+        name:
+          type: string
+        tokens:
+          type: array
+          items:
+            type: integer
+        cost:
+          type: array
+          items:
+            type: number
+            format: double
+      required:
+      - cost
+      - name
+      - tokens
+    ModelDiscover:
+      type: object
+      properties:
+        source:
+          type: string
+          maxLength: 32
+      required:
+      - source
+    ModelSource:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 32
+        credential_type:
+          type: string
+          maxLength: 64
+        api_key_env:
+          type: string
+          maxLength: 64
+        connection: {}
+        kinds:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        sort_order:
+          type: integer
+          minimum: 0
+      required:
+      - credential_type
+      - id
+      - kinds
+      - name
+    ModuleWrite:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 64
+        description:
+          type: string
+          maxLength: 200
+        data_dir:
+          type: string
+          maxLength: 500
+        enabled:
+          type: boolean
+          default: true
+      required:
+      - data_dir
+      - description
+      - name
+    PatchedAssistantInput:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 200
+        model_config_id:
+          type: integer
+          minimum: 1
+        system_prompt:
+          type: string
+        agent_kind:
+          enum:
+          - executor
+          - verifier
+          - planner
+          type: string
+          description: |-
+            * `executor` - executor
+            * `verifier` - verifier
+            * `planner` - planner
+          x-spec-enum-id: c65c89c330579f9a
+        tools:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        skills:
+          type: array
+          items:
+            type: string
+        revision:
+          type: integer
+    PatchedBugStatusInput:
+      type: object
+      properties:
+        status:
+          enum:
+          - open
+          - resolved
+          - ignored
+          type: string
+          description: |-
+            * `open` - open
+            * `resolved` - resolved
+            * `ignored` - ignored
+          x-spec-enum-id: 4f1e5cf622b4b8df
+    PatchedModelConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        source:
+          type: string
+          maxLength: 32
+        credential_type:
+          type: string
+          readOnly: true
+        connection:
+          readOnly: true
+        model_class:
+          type: string
+          maxLength: 40
+        model_kind:
+          enum:
+          - chat
+          - tts
+          - asr
+          - realtime
+          - embedding
+          type: string
+          description: |-
+            * `chat` - chat
+            * `tts` - tts
+            * `asr` - asr
+            * `realtime` - realtime
+            * `embedding` - embedding
+          x-spec-enum-id: d54e00d5acfee073
+          default: chat
+        parameters: {}
+        input_types:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          nullable: true
+        context_size:
+          type: integer
+          minimum: 1
+          nullable: true
+        enabled:
+          type: boolean
+        voice:
+          type: string
+          maxLength: 64
+        dimensions:
+          type: integer
+          minimum: 1
+          nullable: true
+        api_key_env:
+          type: string
+          readOnly: true
+        base_url:
+          type: string
+          readOnly: true
+        model_name:
+          type: string
+          maxLength: 100
+    PatchedModelSource:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 32
+        credential_type:
+          type: string
+          maxLength: 64
+        api_key_env:
+          type: string
+          maxLength: 64
+        connection: {}
+        kinds:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        sort_order:
+          type: integer
+          minimum: 0
+    PatchedModulePatch:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 64
+        description:
+          type: string
+          maxLength: 200
+        data_dir:
+          type: string
+          maxLength: 500
+        enabled:
+          type: boolean
+    PatchedSopWorkflowInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        orchestration:
+          type: string
+          default: sop
+          maxLength: 16
+        kind:
+          type: string
+          default: ui_automation
+          maxLength: 32
+        executor_assistant_id:
+          type: string
+          maxLength: 12
+        verifier_assistant_id:
+          type: string
+          maxLength: 12
+        leader_assistant_id:
+          type: string
+          maxLength: 12
+        members:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        revision:
+          type: integer
+          minimum: 0
+    Query:
+      type: object
+      properties:
+        question:
+          type: string
+        bases:
+          type: array
+          items:
+            type: string
+        top_k:
+          type: integer
+          minimum: 1
+      required:
+      - bases
+      - question
+    RateMetric:
+      type: object
+      properties:
+        today:
+          type: number
+          format: double
+        total:
+          type: number
+          format: double
+      required:
+      - today
+      - total
+    Refresh:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+          default: ''
+    Register:
+      type: object
+      properties:
+        username:
+          type: string
+          default: ''
+        password:
+          type: string
+          default: ''
+        password2:
+          type: string
+          default: ''
+        email:
+          type: string
+          default: ''
+    RetrievalSettings:
+      type: object
+      properties:
+        embedding_model_id:
+          type: integer
+          minimum: 1
+        top_k:
+          type: integer
+          minimum: 1
+        score_threshold:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+        chunk_size:
+          type: integer
+          minimum: 1
+        chunk_overlap:
+          type: integer
+          minimum: 1
+        index_epoch:
+          type: integer
+          readOnly: true
+        reindex_required:
+          type: boolean
+          readOnly: true
+      required:
+      - chunk_overlap
+      - chunk_size
+      - embedding_model_id
+      - index_epoch
+      - reindex_required
+      - score_threshold
+      - top_k
+    Runs:
+      type: object
+      properties:
+        active:
+          type: integer
+        pending:
+          type: integer
+      required:
+      - active
+      - pending
+    SopWorkflowInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        orchestration:
+          type: string
+          default: sop
+          maxLength: 16
+        kind:
+          type: string
+          default: ui_automation
+          maxLength: 32
+        executor_assistant_id:
+          type: string
+          maxLength: 12
+        verifier_assistant_id:
+          type: string
+          maxLength: 12
+        leader_assistant_id:
+          type: string
+          maxLength: 12
+        members:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        revision:
+          type: integer
+          minimum: 0
+      required:
+      - name
+    SopWorkflowOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        orchestration:
+          type: string
+        kind:
+          type: string
+        executor_assistant_id:
+          type: string
+        verifier_assistant_id:
+          type: string
+        leader_assistant_id:
+          type: string
+        members: {}
+        release_state:
+          type: string
+        revision:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - executor_assistant_id
+      - id
+      - kind
+      - leader_assistant_id
+      - members
+      - name
+      - orchestration
+      - release_state
+      - revision
+      - updated_at
+      - verifier_assistant_id
+    TaskSubmitInput:
+      type: object
+      properties:
+        title:
+          type: string
+        workflow_id:
+          type: integer
+          minimum: 1
+        device_serial:
+          type: string
+          default: ''
+        case_title:
+          type: string
+          default: ''
+        case_source:
+          enum:
+          - yaml
+          - platform
+          type: string
+          description: |-
+            * `yaml` - yaml
+            * `platform` - platform
+          x-spec-enum-id: e114db390a0f14bc
+          default: yaml
+        case_ids:
+          type: string
+          default: ''
+        goal:
+          type: string
+          default: ''
+        assistant_route:
+          type: string
+          default: ''
+        device_label:
+          type: string
+          default: ''
+        attachment:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - title
+      - workflow_id
+    Total:
+      type: object
+      properties:
+        total:
+          type: integer
+      required:
+      - total
+    WorkflowProgressItem:
+      type: object
+      properties:
+        name:
+          type: string
+        done:
+          type: integer
+        running:
+          type: integer
+      required:
+      - done
+      - name
+      - running
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+- name: dashboard
+  description: 仪表盘：全平台只读聚合统计
+- name: devices
+  description: 设备管理：扫描 / 连接 / 断开 / 激活 / 心跳 / 占用释放
+- name: cases
+  description: 用例管理：项目 → 目录 → 文件 → 用例行
+- name: auth
+  description: 登录鉴权：登录 / 注册 / 刷新 / 登出 / 当前用户
+- name: ai
+  description: AI 助手：智能体配置、任务发布 / 重跑 / 取消、任务清单
+- name: tasks
+  description: 任务清单：任务提交、重跑、取消、事件流程报告
+- name: bugs
+  description: BUG 单管理：任务错误分类登记、检索与处理状态
+- name: reports
+  description: 测试报告：已生成报告台账（SOP + 智能体）、报告数量统计
+- name: serial-log
+  description: 串口日志：端口监听开关、当前日志查看与关键词对照表
+- name: ops
+  description: 运营后台：账号列表 / 停用启用 / 重置密码
+- name: schema
+  description: OpenAPI schema 端点（drf-spectacular 自带）

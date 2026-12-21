@@ -12,7 +12,7 @@ backend/apps/  backend/config/  backend/gateway/  backend/shared/  backend/model
 |---|---|---|---|
 | django-check | Django 系统检查 | 当前 settings 装载的检查 | `python -m manage check` |
 | makemigrations-check | 模型与迁移一致 | 全部已安装 App | `makemigrations --check --dry-run` |
-| openapi-schema | 契约能生成、无警告，且与基线逐字一致 | spectacular 的全部输出 | 基线 `openspec/openapi.yaml`；临时件 `temps/openapi.generated.yaml` |
+| openapi-schema | 契约能生成、无警告，且与基线逐字一致 | spectacular 的全部输出 | 基线 `openapi.yaml`；临时件 `temps/openapi.generated.yaml` |
 | openapi-coverage | 业务路径都已写进契约 | 以 `api/` 开头的路由 | `utils/check_openapi_coverage.py` |
 | silent-except | 捕获后什么都不做 | 见下 | `check_gates.py` 的 AST |
 | business-asset | 厂商标识与禁用路径 | 见下 | `check_gates.py` |

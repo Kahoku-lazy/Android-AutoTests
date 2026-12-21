@@ -209,7 +209,7 @@ def inline_style_gate() -> Gate:
     )
 
 
-OPENAPI_BASELINE = ROOT / "openspec" / "openapi.yaml"
+OPENAPI_BASELINE = ROOT / "openapi.yaml"
 OPENAPI_GENERATED = ROOT / "temps" / "openapi.generated.yaml"
 MODEL_KEY_ENV = {
     "DEEPSEEK_API_KEY": "local-collect-placeholder",
@@ -249,12 +249,12 @@ def openapi_schema_gate() -> Gate:
         if not OPENAPI_BASELINE.exists():
             return False, [
                 f"缺少契约基线 {OPENAPI_BASELINE.relative_to(ROOT)}",
-                "首次生成：python -m manage spectacular --file openspec/openapi.yaml --validate --fail-on-warn",
+                "首次生成：python -m manage spectacular --file openapi.yaml --validate --fail-on-warn",
             ]
         if _openapi_text(OPENAPI_GENERATED) != _openapi_text(OPENAPI_BASELINE):
             return False, [
                 "OpenAPI 与基线不一致：接口改了但基线没更新",
-                "更新基线：python -m manage spectacular --file openspec/openapi.yaml --validate --fail-on-warn",
+                "更新基线：python -m manage spectacular --file openapi.yaml --validate --fail-on-warn",
                 "（基线变更要随本次接口改动一起提交）",
             ]
         return True, ["OpenAPI 与基线一致"]
@@ -655,7 +655,7 @@ ROOT_CONFIG_PROFILES = {
     ".linting": ("backend",),
     "ruff.toml": ("backend", "engines"),
     "requirements.txt": ("backend", "engines"),
-    "openspec/openapi.yaml": ("backend",),
+    "openapi.yaml": ("backend",),
 }
 DOC_PREFIXES = ("docs/", "dev_docs/", "temps/", "openspec/")
 DOC_SUFFIXES = (".md", ".mdx")
@@ -694,7 +694,7 @@ def changed_paths(base: str) -> tuple[list[str], str]:
 
 
 def _is_doc_path(path: str) -> bool:
-    if path == "openspec/openapi.yaml":
+    if path == "openapi.yaml":
         return False
     if path.startswith(DOC_PREFIXES):
         return True
@@ -718,7 +718,7 @@ def profiles_for_paths(paths: list[str]) -> tuple[set[str], bool, bool]:
                 touches_api = True
         elif path in ROOT_CONFIG_PROFILES:
             profiles.update(ROOT_CONFIG_PROFILES[path])
-            if path == "openspec/openapi.yaml":
+            if path == "openapi.yaml":
                 touches_api = True
         elif path.startswith((".github/", "utils/")):
             profiles.update(FULL_PROFILES)

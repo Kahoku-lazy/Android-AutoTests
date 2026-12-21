@@ -70,7 +70,7 @@ Vue SPA :5173 ──HTTP(/api,/media)──▶ Vite 代理 ──▶ Daphne :876
 | 层 | 技术 | 说明 |
 |----|------|------|
 | **前端** | Vue 3.5（声明 `^3.4`）+ Vite 6 + Element Plus + TypeScript 5.4 | 10 个业务模块，Doodle Craft 手绘主题。HTTP 经各模块 `api.ts` 进入 `frontend/src/shared/api-client.ts` |
-| **后端** | Django 6.0.6 + DRF + Daphne | 12 个 App。自有业务表 33 张（另复用 Django `auth_user`）。契约基线 `openspec/openapi.yaml`，当前 81 条 path |
+| **后端** | Django 6.0.6 + DRF + Daphne | 12 个 App。自有业务表 33 张（另复用 Django `auth_user`）。契约基线 `openapi.yaml`，当前 81 条 path |
 | **AI 引擎** | AgentScope ≥ 2.0.12，跑在 Daphne 进程内 | 原语在 `ae_harness`；平台装配在 `backend_bridge`。角色只经 `create_agent` 创建 |
 | **设备控制** | ADB | 对外入口 `engines.device.action`。角色侧工具是 `ae_harness` 的 `build_adb_tools()`（16 个）与只读子集（5 个）。验收角色不得挂写操作 |
 | **数据** | MySQL（默认）/ SQLite | 自有表前缀 `acc_ ai_ bug_ cm_ dp_ ks_ sl_ task_`。`report_generator` 已无业务表。JWT 吊销记录落库（`acc_token_revocations`）。平台无外部 KV：Redis 已退役，channel layer 用内存实现 |
@@ -198,7 +198,7 @@ python run.py check      # 本地质量门禁（与 CI 同一批检查，不跑�
 | `frontend/` | Vue SPA。业务在 `src/modules/`（10 个模块），共享件与设计令牌在 `src/shared/` |
 | `utils/` | 运行日志，以及质量门禁、架构统计等开发脚本 |
 | `tests/` | 测试资产都在这里。入口：`python -m pytest -c tests/pytest.ini` |
-| `openspec/` | 能力规格 `specs/`、变更 `changes/`、OpenAPI 基线 `openapi.yaml` |
+| `openapi.yaml` | OpenAPI 契约基线 |
 | `.agents/docs/` | agent 主动阅读的文档：术语表 `glossary/`、工作流 `workflow/`，随代码实时维护 |
 | `dev_docs/` | 需求方本地管理的开发文档，已 gitignore，只有 `笔记/` 入库；架构真值以代码为准 |
 | `data/` | **运行时数据根**，已 gitignore。截图、上传、任务媒体都在这里。可用 `DATA_DIR` 指到仓库外 |
@@ -226,7 +226,7 @@ python run.py check      # 本地质量门禁（与 CI 同一批检查，不跑�
 
 **智能体纪律**：平台角色只在 `engines/backend_bridge` 装配，原语只来自 `engines/ae_harness`。不得 `import engines.ae_harness.assistant`，不得直接 `Agent(...)`。系统提示词由调用方传入正文，来源是运营配置库。`engines/` 不得 import `backend.apps.*` 或 `django.*`。
 
-**功能开发**走 OpenSpec 四步：explore → propose → apply → archive。规格在 `openspec/`。
+**功能开发**走 OpenSpec 四步：explore → propose → apply → archive。规格在本地 `openspec/`（不入库）。
 
 **硬约束**：
 
@@ -241,7 +241,7 @@ python run.py check      # 本地质量门禁（与 CI 同一批检查，不跑�
 **版本控制**（见根目录 `AGENTS.md`）：
 
 - 长期分支只有 `Kahoku`。Conventional Commits：`{type}({scope}): {描述}`，type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`。
-- 一次提交只含一个模块的最终状态。按模块路径 `git add`，不要 `git add -A`；共享层、`engines/`、`openspec/` 各单独提交并排在被消费模块之前。禁止对 `Kahoku` 强推。
+- 一次提交只含一个模块的最终状态。按模块路径 `git add`，不要 `git add -A`；共享层、`engines/` 各单独提交并排在被消费模块之前。禁止对 `Kahoku` 强推。
 - 提交前跑 `python run.py check`。推送后确认 `ci-phase1.yml` 的 `python` 与 `frontend` 两个 job 全绿。
 
 ---
@@ -255,7 +255,7 @@ python -m pytest -c tests/pytest.ini   # 全量用例；check 不会跑这个
 
 - 检查清单以 `utils/check_gates.py` 的 `build_gates()` 为真相源。当前 37 项：34 个阻塞项与 3 条告警（`cred-default-pwd`、`inline-style`、`engines-agents-style`）；前两条命中仍返回通过，最后一条只提示。按模块的范围见 `.agents/lint/lint.md`。
 - 覆盖：Django system check、ruff（平台范围、`tests/` 与 `engines/`，版本钉在 `requirements.txt`）、迁移与模型一致、pytest **收集**（不执行用例）、OpenAPI 契约与业务路径覆盖、前端 vitest / vite build / eslint / vue-tsc / prettier / 样式令牌、硬编码凭据（含 `engines/` 与 `.ts`）、模块边界（含底座包不得反向依赖）、Vue 文件体积、伪造数据、内联样式、静默吞异常、`engines/agents` 退役守门，以及 `Agent(...)` 只能出现在 `creator.py`。
-- 改接口必须同步 `openspec/openapi.yaml`，否则门禁失败。
+- 改接口必须同步 `openapi.yaml`，否则门禁失败。
 - CI 为 `.github/workflows/ci-phase1.yml` 的 2 个 job：`python` · `frontend`。判定调用 `utils/check_gates.py --only`，不在 workflow 里另写一套命令。只在推送 `Kahoku` 和指向 `Kahoku` 的 pull request 时跑。
 
 ---

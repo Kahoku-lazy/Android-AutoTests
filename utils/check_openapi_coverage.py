@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-BASELINE = ROOT / "openspec" / "openapi.yaml"
+BASELINE = ROOT / "openapi.yaml"
 
 EXCLUDED = {
     "/api/ai/",
@@ -69,7 +69,7 @@ def main() -> int:
     if not BASELINE.exists():
         print(f"缺少基线：{BASELINE.relative_to(ROOT)}", file=sys.stderr)
         print(
-            "生成：python manage.py spectacular --file openspec/openapi.yaml --validate",
+            "生成：python manage.py spectacular --file openapi.yaml --validate",
             file=sys.stderr,
         )
         return 1
@@ -81,7 +81,7 @@ def main() -> int:
         for path in missing:
             print(f"  - {path}", file=sys.stderr)
         print(
-            "更新基线：python manage.py spectacular --file openspec/openapi.yaml --validate",
+            "更新基线：python manage.py spectacular --file openapi.yaml --validate",
             file=sys.stderr,
         )
         return 1

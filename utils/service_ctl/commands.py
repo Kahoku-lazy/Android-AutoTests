@@ -118,7 +118,10 @@ def cmd_start(services: list[str], skip_db: bool = False) -> None:
     if "backend" in order:
         print(f"  API (Django): http://localhost:{registry['backend'].port}")
         print("  AI (Agent)  : in-process (runs inside Django)")
-    print(f"  Admin       : http://localhost:{registry['backend'].port}/admin/  (admin/admin123)")
+    print(
+        f"  Admin       : http://localhost:{registry['backend'].port}/admin/  "
+        "（首次启动按页面引导创建超级管理员）"
+    )
     print("=" * 54)
 
 

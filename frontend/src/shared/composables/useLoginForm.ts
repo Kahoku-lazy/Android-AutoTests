@@ -8,32 +8,13 @@ export interface UseLoginFormReturn {
   canRegister: ComputedRef<boolean>
 }
 
-export function useLoginForm(
-  loginUsername: Ref<string>,
-  loginPassword: Ref<string>,
+export function validateRegisterFields(
   regUsername: Ref<string>,
   regPassword: Ref<string>,
   regPassword2: Ref<string>,
   regEmail: Ref<string>,
-): UseLoginFormReturn {
-  const loginErrors = computed<FieldErrors>(() => {
-    const errs: FieldErrors = {}
-    if (!loginUsername.value) {
-      errs.username = "请输入用户名"
-    } else if (!loginUsername.value.trim()) {
-      errs.username = "用户名不能为空白"
-    } else if (loginUsername.value.length > 150) {
-      errs.username = "用户名过长，最多150个字符"
-    }
-    if (!loginPassword.value) {
-      errs.password = "请输入密码"
-    }
-    return errs
-  })
-
-  const canLogin = computed<boolean>(() => Object.keys(loginErrors.value).length === 0)
-
-  const regErrors = computed<FieldErrors>(() => {
+): ComputedRef<FieldErrors> {
+  return computed<FieldErrors>(() => {
     const username = regUsername.value.trim()
     const email = regEmail.value.trim()
     const password = regPassword.value.trim()
@@ -63,6 +44,34 @@ export function useLoginForm(
     }
     return errs
   })
+}
+
+export function useLoginForm(
+  loginUsername: Ref<string>,
+  loginPassword: Ref<string>,
+  regUsername: Ref<string>,
+  regPassword: Ref<string>,
+  regPassword2: Ref<string>,
+  regEmail: Ref<string>,
+): UseLoginFormReturn {
+  const loginErrors = computed<FieldErrors>(() => {
+    const errs: FieldErrors = {}
+    if (!loginUsername.value) {
+      errs.username = "请输入用户名"
+    } else if (!loginUsername.value.trim()) {
+      errs.username = "用户名不能为空白"
+    } else if (loginUsername.value.length > 150) {
+      errs.username = "用户名过长，最多150个字符"
+    }
+    if (!loginPassword.value) {
+      errs.password = "请输入密码"
+    }
+    return errs
+  })
+
+  const canLogin = computed<boolean>(() => Object.keys(loginErrors.value).length === 0)
+
+  const regErrors = validateRegisterFields(regUsername, regPassword, regPassword2, regEmail)
 
   const canRegister = computed<boolean>(() => Object.keys(regErrors.value).length === 0)
 

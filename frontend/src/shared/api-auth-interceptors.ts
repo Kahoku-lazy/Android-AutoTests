@@ -19,7 +19,12 @@ interface RetryableRequest extends InternalAxiosRequestConfig {
   _retry?: boolean
 }
 
-export const PUBLIC_AUTH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh"] as const
+export const PUBLIC_AUTH_PATHS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/setup",
+  "/auth/refresh",
+] as const
 
 function isPublicAuthRequest(config: InternalAxiosRequestConfig | undefined): boolean {
   const url = config?.url ?? ""

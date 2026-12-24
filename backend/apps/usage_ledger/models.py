@@ -9,6 +9,14 @@ class ModelUsage(models.Model):
     execution_id = models.CharField(max_length=128, blank=True, default="", db_index=True)
     source = models.CharField(max_length=32, default="")
     provider = models.CharField(max_length=16, db_index=True)
+    model_config = models.ForeignKey(
+        "model_config.AIModelConfig",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="usage_records",
+        db_index=True,
+    )
     category = models.CharField(max_length=16, db_index=True)
     model = models.CharField(max_length=80)
     occurred_at = models.DateTimeField(db_index=True)

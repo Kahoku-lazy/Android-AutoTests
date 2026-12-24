@@ -6,8 +6,9 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from django.apps import apps
 from django.conf import settings
-from django.db import OperationalError, ProgrammingError
+from django.db import IntegrityError, OperationalError, ProgrammingError, transaction
 from django.utils import timezone
 
 from utils.logs import backend_log
@@ -42,17 +43,6 @@ def _usage_moment(text: object) -> datetime:
     return naive
 
 
-def _provider_of(api_key_env: object) -> str:
-    text = str(api_key_env or "").upper()
-    if "DASHSCOPE" in text:
-        return "dashscope"
-    if "DEEPSEEK" in text:
-        return "deepseek"
-    if "OPENAI" in text:
-        return "openai"
-    return ""
-
-
 def record_run_usages(
     usages: list[dict],
     *,
@@ -65,20 +55,40 @@ def record_run_usages(
         if not isinstance(item, dict):
             continue
         round_index = item.get("round") or index
-        result = record_usage(
-            event_id=f"{source}:{execution_id}:{round_index}",
-            provider=_provider_of(item.get("api_key_env")),
-            model=model or str(item.get("model_name") or ""),
-            occurred_at=_usage_moment(item.get("started_at")),
-            input_tokens=int(item.get("input_tokens") or 0),
-            output_tokens=int(item.get("output_tokens") or 0),
-            cache_input_tokens=int(item.get("cache_input_tokens") or 0),
-            cache_creation_tokens=int(item.get("cache_creation_input_tokens") or 0),
-            category="LLM",
-            source=source,
-            execution_id=execution_id,
-            metadata={"api_key_env": str(item.get("api_key_env") or "")},
-        )
+        row_model = str(item.get("model") or item.get("model_name") or model or "")
+        explicit_provider = str(item.get("billing_provider") or "").strip()
+        metadata = {"api_key_env": str(item.get("api_key_env") or "")}
+        if explicit_provider:
+            provider = explicit_provider
+            config_id = item.get("model_config_id")
+        else:
+            provider = normalize_provider("", row_model)
+            config_id = None
+            metadata["attribution_source"] = "model_name_fallback"
+        try:
+            result = record_usage(
+                event_id=f"{source}:{execution_id}:{round_index}",
+                provider=provider,
+                model=row_model,
+                model_config_id=config_id,
+                occurred_at=_usage_moment(item.get("started_at")),
+                input_tokens=int(item.get("input_tokens") or 0),
+                output_tokens=int(item.get("output_tokens") or 0),
+                cache_input_tokens=int(item.get("cache_input_tokens") or 0),
+                cache_creation_tokens=int(item.get("cache_creation_input_tokens") or 0),
+                category="LLM",
+                source=source,
+                execution_id=execution_id,
+                metadata=metadata,
+            )
+        except Exception:
+            backend_log.exception(
+                "usage ledger write failed source=%s execution=%s round=%s",
+                source,
+                execution_id,
+                round_index,
+            )
+            continue
         if result is not None:
             written += 1
     return written
@@ -120,22 +130,33 @@ def record_embedding_usages(
         if tokens <= 0:
             continue
         round_key = str(item.get("usage_id") or index)
+        row_model = str(item.get("model") or "")
+        explicit_provider = str(item.get("billing_provider") or "").strip()
+        metadata = {
+            "api_key_env": str(item.get("api_key_env") or ""),
+            "phase": str(item.get("phase") or ""),
+            "base": str(item.get("base") or ""),
+        }
+        if explicit_provider:
+            provider = explicit_provider
+            config_id = item.get("model_config_id")
+        else:
+            provider = normalize_provider("", row_model)
+            config_id = None
+            metadata["attribution_source"] = "model_name_fallback"
         try:
             result = record_usage(
                 event_id=f"{source}:{execution_id}:{round_key}",
-                provider=_provider_of(item.get("api_key_env")),
-                model=str(item.get("model") or ""),
+                provider=provider,
+                model=row_model,
+                model_config_id=config_id,
                 occurred_at=_iso_moment(item.get("occurred_at")),
                 input_tokens=tokens,
                 output_tokens=0,
                 category="Embedding",
                 source=source,
                 execution_id=execution_id,
-                metadata={
-                    "api_key_env": str(item.get("api_key_env") or ""),
-                    "phase": str(item.get("phase") or ""),
-                    "base": str(item.get("base") or ""),
-                },
+                metadata=metadata,
             )
         except Exception:
             backend_log.exception(
@@ -154,6 +175,7 @@ def record_usage(
     event_id: str,
     provider: str,
     model: str,
+    model_config_id: int | None = None,
     occurred_at: datetime,
     input_tokens: int = 0,
     output_tokens: int = 0,
@@ -173,6 +195,7 @@ def record_usage(
     pricing_status: str = "",
 ) -> ModelUsage | None:
     provider = normalize_provider(provider, model)
+    config_id = int(model_config_id) if model_config_id not in (None, "") else None
     category = category or category_of(model, provider)
     total = max(int(input_tokens or 0), 0) + max(int(output_tokens or 0), 0)
     if cost_total is None:
@@ -195,6 +218,7 @@ def record_usage(
 
     payload = {
         "provider": provider,
+        "model_config_id": config_id,
         "category": category,
         "model": model[:80],
         "occurred_at": occurred_at,
@@ -215,7 +239,8 @@ def record_usage(
         "execution_id": execution_id[:128],
         "metadata": _json_safe(metadata or {}),
     }
-    try:
+
+    def write_row() -> ModelUsage:
         existing = ModelUsage.objects.filter(event_id=event_id[:180]).first()
         if existing is not None:
             for field, value in payload.items():
@@ -227,8 +252,39 @@ def record_usage(
             event_id=event_id[:180],
             **payload,
         )
+
+    try:
+        with transaction.atomic():
+            if config_id is not None:
+                model_config_model = apps.get_model("model_config", "AIModelConfig")
+                if not model_config_model.objects.filter(pk=config_id).exists():
+                    payload["model_config_id"] = None
+                    failed_metadata = dict(payload.get("metadata") or {})
+                    failed_metadata["stale_model_config_id"] = config_id
+                    payload["metadata"] = failed_metadata
+                    config_id = None
+            return write_row()
     except (OperationalError, ProgrammingError):
         return None
+    except IntegrityError:
+        if config_id is None:
+            return None
+        try:
+            model_config_model = apps.get_model("model_config", "AIModelConfig")
+            still_exists = model_config_model.objects.filter(pk=config_id).exists()
+        except (OperationalError, ProgrammingError):
+            return None
+        if still_exists:
+            return None
+        payload["model_config_id"] = None
+        failed_metadata = dict(payload.get("metadata") or {})
+        failed_metadata["stale_model_config_id"] = config_id
+        payload["metadata"] = failed_metadata
+        try:
+            with transaction.atomic():
+                return write_row()
+        except (IntegrityError, OperationalError, ProgrammingError):
+            return None
 
 
 def record_voice_event(
@@ -237,6 +293,7 @@ def record_voice_event(
     user_id: str = "",
     *,
     source: str = "voice",
+    model_config_id: int | None = None,
 ) -> ModelUsage | None:
     kind = str(payload.get("event") or "")
     provider = normalize_provider(
@@ -267,6 +324,7 @@ def record_voice_event(
         event_id=event_id,
         provider=provider,
         model=model,
+        model_config_id=model_config_id,
         occurred_at=occurred_at,
         input_tokens=int(
             payload.get("input_tokens")

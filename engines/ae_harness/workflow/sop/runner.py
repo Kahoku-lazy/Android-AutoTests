@@ -113,6 +113,8 @@ async def run_sop(
     api_key_env: str = "",
     role_api_keys: dict[str, str] | None = None,
     role_models: dict[str, str] | None = None,
+    attribution: dict | None = None,
+    role_attributions: dict[str, dict] | None = None,
     observations: list | None = None,
     step_roles_factory: Callable[[int], Any] | None = None,
 ) -> SopResult:
@@ -134,6 +136,8 @@ async def run_sop(
         api_key_env=api_key_env,
         role_api_keys=role_api_keys,
         role_models=role_models,
+        attribution=attribution,
+        role_attributions=role_attributions,
         sop_roles={
             str(getattr(executor, "name", "") or ""): "executor",
             str(getattr(verifier, "name", "") or ""): "verifier",

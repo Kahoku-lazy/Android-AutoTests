@@ -14,7 +14,7 @@ from engines.backend_bridge.agents.tool_selection import select_tools
 from engines.backend_bridge.skills.registry import list_skills
 from engines.backend_bridge.workflow.roles import SopRoles
 
-__all__ = ["RoleBinding", "build_bound_roles"]
+__all__ = ["RoleBinding", "binding_attribution", "build_bound_roles"]
 
 
 @dataclass(frozen=True)
@@ -31,9 +31,17 @@ class RoleBinding:
     input_types: tuple[str, ...] = ()
     parameters: dict | None = None
     model_config_id: int | None = None
+    billing_provider: str = ""
     tools: tuple[dict, ...] = ()
     skills: tuple[str, ...] = ()
     include_admin_skills: bool = False
+
+
+def binding_attribution(binding: RoleBinding) -> dict:
+    return {
+        "model_config_id": binding.model_config_id,
+        "billing_provider": binding.billing_provider,
+    }
 
 
 def _readonly_intersection(selections: tuple[dict, ...] | list[dict]) -> list:

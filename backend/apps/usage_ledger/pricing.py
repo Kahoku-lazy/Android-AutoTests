@@ -34,7 +34,7 @@ _PRICING = _load()
 
 def normalize_provider(provider: str, model: str = "") -> str:
     value = (provider or "").strip().lower()
-    if value in ("deepseek", "dashscope", "openai"):
+    if value in ("deepseek", "dashscope", "openai", "other"):
         return value
     if value in ("omni", "qwen", "sambert"):
         return "dashscope"

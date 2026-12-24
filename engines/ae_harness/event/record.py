@@ -18,6 +18,20 @@ _MAX_TEXT = 4000
 _DEFAULT_PHASE_PATTERN = r"###\s*目标[：:]\s*([^\s。，,；;]{1,24})"
 
 
+def _normalize_attribution(value: object) -> dict:
+    if not isinstance(value, dict):
+        return {}
+    raw_id = value.get("model_config_id")
+    try:
+        config_id = int(raw_id) if raw_id not in (None, "") else None
+    except (TypeError, ValueError):
+        config_id = None
+    return {
+        "model_config_id": config_id,
+        "billing_provider": str(value.get("billing_provider") or ""),
+    }
+
+
 def _shrink(value: object, limit: int | None = _MAX_TEXT) -> object:
     if limit is None:
         return value
@@ -82,6 +96,8 @@ class AgentEventRecorder:
         role_api_keys: dict[str, str] | None = None,
         role_models: dict[str, str] | None = None,
         sop_roles: dict[str, str] | None = None,
+        attribution: dict | None = None,
+        role_attributions: dict[str, dict] | None = None,
         observations: list | None = None,
         observation_sink: Callable[[object], None] | None = None,
         full: bool = True,
@@ -93,6 +109,11 @@ class AgentEventRecorder:
         self._role_api_keys = dict(role_api_keys or {})
         self._role_models = dict(role_models or {})
         self._sop_roles = dict(sop_roles or {})
+        self._attribution = _normalize_attribution(attribution)
+        self._role_attributions = {
+            str(key or ""): _normalize_attribution(value)
+            for key, value in (role_attributions or {}).items()
+        }
         self._observations = observations if observations is not None else []
         self._observation_sink = observation_sink
         self._observed: list[dict] = []
@@ -132,6 +153,7 @@ class AgentEventRecorder:
         self._wall_start: datetime | None = None
         self._reply_label: dict[str, str] = {}
         self._reply_model: dict[str, str] = {}
+        self._reply_attribution: dict[str, dict] = {}
 
     def _make_paths(self) -> None:
         self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -162,7 +184,15 @@ class AgentEventRecorder:
         moment = self._wall_start + timedelta(milliseconds=offset_ms)
         return moment.strftime("%Y-%m-%d_%H-%M-%S.%f")[:-3]
 
-    def _usage_row(self, event: object, end_ms: float, label: str, model: str = "") -> TokenUsage:
+    def _usage_row(
+        self,
+        event: object,
+        end_ms: float,
+        label: str,
+        model: str = "",
+        attribution: dict | None = None,
+    ) -> TokenUsage:
+        attr = attribution or {}
         return TokenUsage(
             api_key_env=label,
             round_index=self._round,
@@ -173,6 +203,8 @@ class AgentEventRecorder:
             cache_input_tokens=int(getattr(event, "cache_input_tokens", 0) or 0),
             cache_creation_input_tokens=int(getattr(event, "cache_creation_input_tokens", 0) or 0),
             model=model,
+            model_config_id=attr.get("model_config_id"),
+            billing_provider=str(attr.get("billing_provider") or ""),
         )
 
     def _new_row(self, kind: str, event: object) -> dict:
@@ -237,6 +269,7 @@ class AgentEventRecorder:
         self._observed = []
         self._wall_start = datetime.now()
         self._reply_label = {}
+        self._reply_attribution = {}
         self._write(
             {
                 "event": "reply_start",
@@ -348,13 +381,22 @@ class AgentEventRecorder:
             label = self._reply_label.get(reply_id, self._api_key_env)
             row["api_key_env"] = label
             row["model"] = self._reply_model.get(reply_id, "")
+            attribution = self._reply_attribution.get(reply_id, self._attribution)
+            row["model_config_id"] = attribution.get("model_config_id")
+            row["billing_provider"] = attribution.get("billing_provider", "")
             self._tokens["input"] += event.input_tokens or 0
             self._tokens["output"] += event.output_tokens or 0
             self._tokens["cache_hit"] += getattr(event, "cache_input_tokens", 0) or 0
             self._tokens["cache_creation"] += getattr(event, "cache_creation_input_tokens", 0) or 0
             end_ms = self._now()
             self._usages.append(
-                self._usage_row(event, end_ms, label, self._reply_model.get(reply_id, ""))
+                self._usage_row(
+                    event,
+                    end_ms,
+                    label,
+                    self._reply_model.get(reply_id, ""),
+                    attribution,
+                )
             )
             self._spans.append(
                 {
@@ -439,19 +481,23 @@ class AgentEventRecorder:
             agent_name = str(getattr(event, "name", "") or "")
             self._reply_label[reply_id] = self._role_api_keys.get(agent_name, self._api_key_env)
             self._reply_model[reply_id] = self._role_models.get(agent_name, "")
-
+            role = self._sop_roles.get(agent_name)
+            if self._sop_step:
+                self._reply_in_step += 1
+                if role is None:
+                    role = "executor" if self._reply_in_step % 2 == 1 else "verifier"
+                self._reply_role[reply_id] = role
+                row["reply_id"] = reply_id
+                row["agent_name"] = agent_name
+                row["role"] = role
+                if self._full and getattr(event, "session_id", None):
+                    row["session_id"] = str(event.session_id)
+            mapped = self._role_attributions.get(agent_name)
+            if mapped is None and role:
+                mapped = self._role_attributions.get(role)
+            self._reply_attribution[reply_id] = mapped if mapped is not None else self._attribution
             if not self._sop_step:
                 return
-            self._reply_in_step += 1
-            role = self._sop_roles.get(agent_name)
-            if role is None:
-                role = "executor" if self._reply_in_step % 2 == 1 else "verifier"
-            self._reply_role[event.reply_id] = role
-            row["reply_id"] = event.reply_id
-            row["agent_name"] = agent_name
-            row["role"] = role
-            if self._full and getattr(event, "session_id", None):
-                row["session_id"] = str(event.session_id)
 
         self._write(row)
 

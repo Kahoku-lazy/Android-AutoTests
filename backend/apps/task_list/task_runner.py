@@ -11,6 +11,7 @@ from backend.models.constants import TaskStatus
 from engines.ae_harness.middleware.control import BudgetExceeded, RunCancelled
 from utils.adb_keyboard import ensure_ready
 from utils.logs import backend_log
+from utils.model_provider import billing_provider_from_credential_type
 
 from . import api
 from .models import Task
@@ -162,11 +163,15 @@ def _workflow_id(task: Task) -> int:
 def _binding(side: dict, *, include_admin_skills: bool = False):
     from engines.backend_bridge.workflow.bound_roles import RoleBinding
 
+    credential_type = side.get("credential_type") or ""
+    billing_provider = side.get("billing_provider") or ""
+    if not billing_provider and credential_type:
+        billing_provider = billing_provider_from_credential_type(credential_type)
     return RoleBinding(
         run_name=side["run_name"],
         system_prompt=side["system_prompt"],
         provider=side["provider"],
-        credential_type=side.get("credential_type") or "",
+        credential_type=credential_type,
         api_key_env=side["api_key_env"],
         model_name=side["model_name"],
         base_url=side.get("base_url") or "",
@@ -175,6 +180,7 @@ def _binding(side: dict, *, include_admin_skills: bool = False):
         input_types=tuple(side.get("input_types") or ()),
         parameters=dict(side.get("parameters") or {}),
         model_config_id=side.get("model_config_id"),
+        billing_provider=billing_provider,
         tools=tuple(side.get("tools") or []),
         skills=tuple(side.get("skills") or ()),
         include_admin_skills=include_admin_skills,

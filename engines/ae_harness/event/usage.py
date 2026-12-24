@@ -18,6 +18,8 @@ class TokenUsage:
     cache_input_tokens: int
     cache_creation_input_tokens: int
     model: str = ""
+    model_config_id: int | None = None
+    billing_provider: str = ""
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -30,6 +32,8 @@ class TokenUsage:
             "output_tokens": self.output_tokens,
             "cache_input_tokens": self.cache_input_tokens,
             "cache_creation_input_tokens": self.cache_creation_input_tokens,
+            "model_config_id": self.model_config_id,
+            "billing_provider": self.billing_provider,
         }
 
 

@@ -4,31 +4,68 @@ from typing import Any
 
 from agentscope.credential import CredentialFactory
 
+from utils.model_provider import (
+    billing_provider_from_credential_type,
+    provider_from_credential_type,
+)
+
 __all__ = [
+    "api_key_required",
+    "billing_provider_from_credential_type",
+    "credential_address_field",
     "credential_kinds",
     "credential_options",
+    "default_model_class",
+    "model_cards_by_name",
     "model_catalog",
     "model_classes",
+    "normalize_provider_id",
     "provider_from_credential_type",
+    "SUPPORTED_MODEL_KINDS",
     "validate_source",
 ]
 
-_KINDS = ("chat", "tts", "asr", "realtime", "embedding")
+SUPPORTED_MODEL_KINDS = ("chat", "embedding")
+_KINDS = SUPPORTED_MODEL_KINDS
+QUICK_MODEL_KINDS = SUPPORTED_MODEL_KINDS
+QUICK_CREDENTIAL_TYPES = {
+    kind: {
+        "chat": ("deepseek_credential", "dashscope_credential", "openai_credential"),
+        "embedding": ("dashscope_credential", "openai_credential"),
+    }[kind]
+    for kind in SUPPORTED_MODEL_KINDS
+}
 _KIND_GETTER = {
     "chat": "get_chat_model_classes",
-    "tts": "get_tts_model_classes",
-    "asr": "get_asr_model_classes",
-    "realtime": "get_realtime_model_classes",
     "embedding": "get_embedding_model_class",
 }
 _META_FIELDS = {"id", "name", "type", "api_key"}
 _SKIPPED_CREDENTIALS = {"typesafe_credential"}
 
 
-def provider_from_credential_type(credential_type: str) -> str:
-    value = str(credential_type or "").strip()
-    suffix = "_credential"
-    return value[: -len(suffix)] if value.endswith(suffix) else value
+def normalize_provider_id(value: str) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if len(text) > 32:
+        raise ValueError("厂商（Provider ID）不能超过 32 个字符")
+    if any(char.isspace() for char in text) or "#" in text:
+        raise ValueError("厂商（Provider ID）不能包含空白或 #")
+    return text
+
+
+def api_key_required(credential_type: str) -> bool:
+    credential_cls = _credential_class(credential_type)
+    return "api_key" in (getattr(credential_cls, "model_fields", {}) or {})
+
+
+def credential_address_field(credential_type: str) -> str:
+    credential_cls = _credential_class(credential_type)
+    fields = getattr(credential_cls, "model_fields", {}) or {}
+    for name in ("base_url", "api_host", "host"):
+        if name in fields:
+            return name
+    return ""
 
 
 def _schema_type(schema: dict) -> str:
@@ -101,6 +138,7 @@ def credential_options() -> list[dict]:
                 "label": str(schema.get("title") or credential_type),
                 "description": str(schema.get("description") or ""),
                 "api_key_required": "api_key" in properties,
+                "kinds": credential_kinds(credential_type),
                 "fields": fields,
             }
         )
@@ -171,6 +209,13 @@ def model_classes(credential_type: str, model_kind: str) -> list:
     return [found]
 
 
+def default_model_class(credential_type: str, model_kind: str) -> str:
+    classes = model_classes(credential_type, model_kind)
+    if not classes:
+        raise ValueError(f"该凭证没有可用的 {model_kind} 实现")
+    return str(getattr(classes[0], "type", "") or "")
+
+
 def _card_dict(card, model_class: str) -> dict:
     return {
         "name": str(getattr(card, "name", "") or ""),
@@ -185,28 +230,50 @@ def _card_dict(card, model_class: str) -> dict:
     }
 
 
-def model_catalog(credential_type: str, model_kind: str) -> dict:
+def model_catalog(credential_type: str, model_kind: str, model_class: str = "") -> dict:
     classes = model_classes(credential_type, model_kind)
-    entries = []
-    for model_cls in classes:
-        model_class = str(getattr(model_cls, "type", "") or "")
+    if not classes:
+        raise ValueError(f"该凭证没有可用的 {model_kind} 实现")
+    wanted_class = str(model_class or "").strip()
+    if wanted_class:
+        classes = [item for item in classes if str(getattr(item, "type", "") or "") == wanted_class]
+        if not classes:
+            raise ValueError(f"该凭证不支持模型实现 {wanted_class!r}")
+    model_cls = classes[0]
+    model_class = str(getattr(model_cls, "type", "") or "")
+    try:
+        cards = list(model_cls.list_models() or [])
+    except Exception:
+        cards = []
+    params_cls = getattr(model_cls, "Parameters", None)
+    if params_cls is not None:
         try:
-            cards = list(model_cls.list_models() or [])
+            default_schema = params_cls.model_json_schema()
         except Exception:
-            cards = []
-        params_cls = getattr(model_cls, "Parameters", None)
-        if params_cls is not None:
-            try:
-                default_schema = params_cls.model_json_schema()
-            except Exception:
-                default_schema = {"type": "object", "properties": {}}
-        else:
             default_schema = {"type": "object", "properties": {}}
-        entries.append(
-            {
-                "model_class": model_class or type(model_cls).__name__,
-                "default_parameter_schema": default_schema,
-                "models": [_card_dict(card, model_class) for card in cards],
-            }
-        )
+    else:
+        default_schema = {"type": "object", "properties": {}}
+    entries = [
+        {
+            "model_class": model_class,
+            "default_parameter_schema": default_schema,
+            "models": [_card_dict(card, model_class) for card in cards],
+        }
+    ]
     return {"credential_type": credential_type, "model_kind": model_kind, "model_classes": entries}
+
+
+def model_cards_by_name(credential_type: str, model_kind: str) -> dict[str, dict]:
+    result: dict[str, dict] = {}
+    for entry in model_catalog(credential_type, model_kind)["model_classes"]:
+        fallback_class = str(entry.get("model_class") or "")
+        if fallback_class == "type":
+            fallback_class = ""
+        for card in entry.get("models") or []:
+            name = str(card.get("name") or "").strip()
+            if not name or name in result:
+                continue
+            merged = dict(card)
+            merged["model_class"] = str(card.get("model_class") or fallback_class)
+            result[name] = merged
+    return result

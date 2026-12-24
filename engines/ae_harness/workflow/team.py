@@ -44,6 +44,8 @@ async def run_team(
     log_dir: Path | None = None,
     role: str = "team",
     api_key_env: str = "",
+    attribution: dict | None = None,
+    role_attributions: dict[str, dict] | None = None,
     observations: list | None = None,
     verdict_of: Callable[[str], dict] | None = None,
 ) -> TeamResult:
@@ -56,6 +58,8 @@ async def run_team(
         log_dir if log_dir is not None else DEFAULT_LOG_DIR,
         role,
         api_key_env=api_key_env,
+        attribution=attribution,
+        role_attributions=role_attributions,
         observations=observations,
     )
     recorder.begin(task)

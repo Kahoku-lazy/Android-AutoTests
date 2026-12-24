@@ -83,14 +83,6 @@
   "adopters": {
     "modules/ops-console/index.vue": { "owner": "ops", "accepted": "2026-12-03" },
     "modules/ops-console/model-configs.vue": { "owner": "ops", "accepted": "2026-12-03" },
-    "modules/ops-console/components/ModelEditorDialog.vue": {
-      "owner": "ops",
-      "accepted": "2026-12-03"
-    },
-    "modules/ops-console/components/ModelSourcePanel.vue": {
-      "owner": "ops",
-      "accepted": "2026-12-15"
-    },
     "modules/bug-manager/index.vue": { "owner": "bug", "accepted": "2026-12-04" },
     "modules/device-pool/index.vue": { "owner": "device", "accepted": "2026-12-04" },
     "modules/report-generator/index.vue": { "owner": "report", "accepted": "2026-12-04" },

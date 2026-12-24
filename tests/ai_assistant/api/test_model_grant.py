@@ -7,7 +7,7 @@ from django.contrib.auth.models import Group
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from backend.apps.ai_assistant.views_drf import ModelOptionsView
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.ops_console.views import OpsUserModelGrantView
 from backend.shared.users import OPERATOR_GROUP
 
@@ -26,9 +26,18 @@ def _user(name: str, *, superuser: bool = False, operator: bool = False):
 
 
 def _config(name: str = "deepseek-listed") -> AIModelConfig:
+    source, _ = AIModelSource.objects.get_or_create(
+        name="DEEPSEEK",
+        defaults={
+            "credential_type": "deepseek_credential",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "connection": {"base_url": "https://api.deepseek.com"},
+            "kinds": ["chat"],
+        },
+    )
     return AIModelConfig.objects.create(
         provider="deepseek",
-        api_key_env="DEEPSEEK_API_KEY",
+        source=source,
         model_name=name,
     )
 

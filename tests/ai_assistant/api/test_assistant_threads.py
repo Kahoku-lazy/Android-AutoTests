@@ -14,7 +14,7 @@ from backend.apps.ai_assistant.views_drf import (
     AssistantThreadLogView,
     AssistantThreadStreamView,
 )
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -24,10 +24,19 @@ def _user(name: str = "thread-user"):
 
 
 def _config() -> AIModelConfig:
+    source, _ = AIModelSource.objects.get_or_create(
+        name="DEEPSEEK",
+        defaults={
+            "credential_type": "deepseek_credential",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "connection": {"base_url": "https://api.deepseek.com"},
+            "kinds": ["chat"],
+        },
+    )
     config, _ = AIModelConfig.objects.get_or_create(
-        api_key_env="DEEPSEEK_API_KEY",
+        source=source,
         model_name="deepseek-flash",
-        defaults={"provider": "deepseek", "base_url": "https://api.deepseek.com"},
+        defaults={"provider": "deepseek"},
     )
     return config
 
@@ -349,8 +358,8 @@ def test_send_reads_live_model_config():
     thread = AIAssistantThread.objects.create(
         thread_id="live-thread", assistant_id=card.assistant_id
     )
-    config.base_url = "https://changed.example.com/v2"
-    config.save(update_fields=["base_url"])
+    config.source.connection = {"base_url": "https://changed.example.com/v2"}
+    config.source.save(update_fields=["connection"])
 
     assistant_threads.send_message(thread, "你好")
     thread.refresh_from_db()

@@ -61,11 +61,20 @@ class _FakeRetriever:
 @pytest.fixture
 def fake_retriever(monkeypatch, tmp_path):
     from backend.apps.knowledge_search.models import RetrievalSettings
-    from backend.apps.model_config.models import AIModelConfig
+    from backend.apps.model_config.models import AIModelConfig, AIModelSource
 
+    source, _ = AIModelSource.objects.get_or_create(
+        name="DASHSCOPE",
+        defaults={
+            "credential_type": "dashscope_credential",
+            "api_key_env": "DASHSCOPE_API_KEY",
+            "connection": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1"},
+            "kinds": ["embedding"],
+        },
+    )
     model = AIModelConfig.objects.create(
         provider="dashscope",
-        api_key_env="DASHSCOPE_API_KEY",
+        source=source,
         model_kind="embedding",
         model_name="text-embedding-v4",
         dimensions=1024,

@@ -1,4 +1,4 @@
-import type { OpsIdentity, OpsModelKind, OpsModelSource, OpsStatusFilter } from "./types"
+import type { OpsIdentity, OpsModelKind, OpsStatusFilter } from "./types"
 
 export const OPS_PAGE_TITLE = "用户管理"
 export const OPS_PAGE_SUBTITLE = "运营后台：停用 / 启用账号，重置一次性密码；可对本页勾选批量停用"
@@ -92,174 +92,70 @@ export const OPS_MODEL_COLUMNS = [
   {
     label: "模型",
     prop: "model",
-    minWidth: 270,
+    minWidth: 240,
     align: "left",
+    headerAlign: "left",
+  },
+  {
+    label: "厂商",
+    prop: "provider",
+    minWidth: 150,
+    align: "center",
     headerAlign: "center",
-    showOverflowTooltip: false,
   },
   {
     label: "类型",
     prop: "model_kind",
-    width: 110,
+    width: 100,
     align: "center",
     headerAlign: "center",
   },
   {
-    label: "密钥环境变量",
-    prop: "api_key_env",
-    minWidth: 190,
+    label: "输入格式",
+    prop: "input_types",
+    minWidth: 160,
     align: "center",
     headerAlign: "center",
   },
   {
-    label: "地址",
-    prop: "base_url",
-    minWidth: 230,
+    label: "最新修改时间",
+    prop: "updated_at",
+    width: 175,
     align: "center",
     headerAlign: "center",
   },
   { label: "操作", prop: "actions", width: 110, align: "center", headerAlign: "center" },
 ]
 
-export const OPS_SOURCE_COLUMNS = [
-  {
-    label: "厂商",
-    prop: "name",
-    minWidth: 160,
-    align: "left",
-    headerAlign: "center",
-    showOverflowTooltip: false,
-  },
-  {
-    label: "凭证类型",
-    prop: "credential_type",
-    minWidth: 170,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    label: "密钥环境变量",
-    prop: "api_key_env",
-    minWidth: 170,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    label: "API 地址",
-    prop: "connection",
-    minWidth: 210,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    label: "可用模型类型",
-    prop: "kinds",
-    minWidth: 210,
-    align: "center",
-    headerAlign: "center",
-  },
-  { label: "操作", prop: "actions", width: 110, align: "center", headerAlign: "center" },
-]
+export function modelInputFormatsLabel(inputTypes?: string[] | null): string {
+  const values = (inputTypes || []).map((value) => String(value || "").trim()).filter(Boolean)
+  if (!values.length) return "—"
+  const normalized = values.map((value) => value.toLowerCase())
+  const labels: string[] = []
+  if (normalized.includes("text/plain")) labels.push("文本")
+  if (normalized.some((value) => value.startsWith("image/"))) labels.push("图片")
+  const extras = values.filter((_, index) => {
+    const value = normalized[index] || ""
+    return value !== "text/plain" && !value.startsWith("image/")
+  })
+  labels.push(...Array.from(new Set(extras)))
+  return labels.length ? labels.join("、") : "—"
+}
 
 export const OPS_MODEL_KIND_TABS: { key: OpsModelKind | "all"; label: string }[] = [
   { key: "all", label: "全部" },
   { key: "chat", label: "聊天" },
-  { key: "tts", label: "语音合成" },
-  { key: "realtime", label: "实时语音" },
-  { key: "asr", label: "语音识别" },
   { key: "embedding", label: "向量" },
 ]
 
-export const OPS_DEFAULT_MODEL_KIND: OpsModelKind = "chat"
-export const OPS_MODEL_KIND_OPTIONS: { value: OpsModelKind; label: string }[] = [
-  { value: "chat", label: "聊天" },
-  { value: "tts", label: "语音合成" },
-  { value: "realtime", label: "实时语音" },
-  { value: "asr", label: "语音识别" },
-  { value: "embedding", label: "向量" },
-]
-export const OPS_TTS_VOICES = ["Cherry", "Serena", "Ethan", "Chelsie"]
-export const OPS_OMNI_VOICES = [
-  "Tina",
-  "Cindy",
-  "Liora Mira",
-  "Raymond",
-  "Zane",
-  "Katerina",
-  "Ryan",
-  "Mia",
-  "Cici",
-  "Theo Calm",
-  "Serena",
-  "Maia",
-  "Evan",
-  "Qiao",
-  "Momo",
-  "Wil",
-  "Angel",
-  "Li Cassian",
-  "Joyner",
-  "Gold",
-  "Jennifer",
-  "Aiden",
-  "Mione",
-  "Sunny",
-  "Dylan",
-  "Eric",
-  "Peter",
-  "Joseph Chen",
-  "Marcus",
-  "Li",
-  "Rocky",
-  "Kiki",
-  "Sohee",
-  "Eliška",
-  "Alek",
-  "Arda",
-  "Dolce",
-  "Lenn",
-  "Ono Anna",
-  "Sonrisa",
-  "Bodega",
-  "Emilien",
-  "Andre",
-  "Radio Gol",
-  "Rizky",
-  "Roya",
-  "Hana",
-  "Jakub",
-  "Griet",
-  "Marina",
-  "Siiri",
-  "Ingrid",
-  "Sigga",
-  "Bea",
-  "Chloe",
-  "Cherry",
-  "Nofish",
-  "Jada",
-]
-export function sourcesForKind(sources: OpsModelSource[], kind?: string): OpsModelSource[] {
-  const target = kind || OPS_DEFAULT_MODEL_KIND
-  return sources.filter((item) => item.kinds.includes(target as OpsModelKind))
+export function isVisibleModelKind(kind?: string | null): kind is OpsModelKind {
+  return kind === "chat" || kind === "embedding"
 }
 
-export function defaultSourceForKind(sources: OpsModelSource[], kind?: string): string {
-  return sourcesForKind(sources, kind)[0]?.name ?? ""
-}
-
-export function normalizeSource(sources: OpsModelSource[], kind?: string, source?: string): string {
-  const allowed = sourcesForKind(sources, kind)
-  return allowed.some((item) => item.name === source)
-    ? (source as string)
-    : defaultSourceForKind(sources, kind)
-}
-
-export function modelKindLabel(kind?: string): string {
-  const matched = OPS_MODEL_KIND_OPTIONS.find(
-    (item) => item.value === (kind || OPS_DEFAULT_MODEL_KIND),
-  )
-  return matched?.label ?? "聊天"
+export function modelKindLabel(kind?: string | null): string {
+  if (kind === "chat") return "聊天"
+  if (kind === "embedding") return "向量"
+  return "—"
 }
 
 export const OPS_GRANT_HINT = "对方将能进入运营后台，查看账号并停用、重置普通用户。"
@@ -273,8 +169,7 @@ export function identityTone(identity: OpsIdentity): TypeChipTone {
   return "neutral"
 }
 
-export function modelKindTone(kind?: OpsModelKind): TypeChipTone {
-  if (kind === "tts") return "warning"
-  if (kind === "realtime" || kind === "embedding") return "info"
+export function modelKindTone(kind?: string | null): TypeChipTone {
+  if (kind === "embedding") return "info"
   return "neutral"
 }

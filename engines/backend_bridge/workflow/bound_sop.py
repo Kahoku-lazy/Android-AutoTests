@@ -17,7 +17,11 @@ from engines.ae_harness.tools.adb import screen_warm
 from engines.ae_harness.workflow.sop import SopSpec, run_sop
 from engines.backend_bridge.device_guard import require_online, serial_lock
 from engines.backend_bridge.reports import REPORT_ROOT
-from engines.backend_bridge.workflow.bound_roles import RoleBinding, build_bound_roles
+from engines.backend_bridge.workflow.bound_roles import (
+    RoleBinding,
+    binding_attribution,
+    build_bound_roles,
+)
 from engines.backend_bridge.workflow.cancel import cancel_controls
 from engines.backend_bridge.workflow.sop_ui import SopRunResult, SopStepResult
 from utils.logs import agent_event_log
@@ -272,6 +276,13 @@ async def run_bound_sop(
         roles.executor.agent.name: executor.model_name,
         roles.verifier.agent.name: verifier.model_name,
     }
+    attribution = binding_attribution(executor)
+    role_attributions = {
+        roles.executor.agent.name: binding_attribution(executor),
+        roles.verifier.agent.name: binding_attribution(verifier),
+        "executor": binding_attribution(executor),
+        "verifier": binding_attribution(verifier),
+    }
     inputs = await _role_inputs(roles, executor, verifier)
     run_meta = _run_meta(executor, verifier, inputs, clean, spec, report_title)
 
@@ -313,6 +324,8 @@ async def run_bound_sop(
                     roles.verifier.agent.name: roles.verifier.api_key_env,
                 },
                 role_models=role_models,
+                attribution=attribution,
+                role_attributions=role_attributions,
                 observations=roles.observer.records,
                 step_roles_factory=_step_roles,
             )

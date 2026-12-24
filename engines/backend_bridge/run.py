@@ -20,6 +20,8 @@ async def run_ui_task(
     credential_type: str = "",
     connection: dict | None = None,
     model_class: str = "",
+    model_config_id: int | None = None,
+    billing_provider: str = "",
     report_root: Path | None = None,
     controls: list | None = None,
     capture_messages: bool = False,
@@ -34,6 +36,8 @@ async def run_ui_task(
         base_url=base_url,
         connection=dict(connection or {}),
         model_class=model_class,
+        model_config_id=model_config_id,
+        billing_provider=billing_provider,
         controls=controls,
         capture_messages=capture_messages,
     )

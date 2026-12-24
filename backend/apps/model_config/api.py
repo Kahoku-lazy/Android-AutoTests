@@ -1,42 +1,39 @@
 from __future__ import annotations
 
-import base64
-import io
+import uuid
 
 from dataclasses import dataclass
+from datetime import datetime
+from urllib.parse import urlsplit
 
 from django.db.models.deletion import ProtectedError
-from PIL import Image
 
 from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.model_config.services import catalog, credentials
-from backend.apps.model_config.services.discover import discover_model_names
+from backend.apps.model_config.services.discover import discover_models_for_kind
+from backend.apps.model_config.services.params import validate_parameters
+from backend.apps.model_config.services.secrets import (
+    api_key_hint,
+    encrypt_api_key,
+    resolve_configured_api_key,
+)
 
 __all__ = [
     "ModelConfigDTO",
     "ModelSourceDTO",
+    "billing_provider_from_credential_type",
     "count_model_configs",
-    "create_model_config",
-    "create_model_source",
     "delete_model_config",
-    "delete_model_source",
-    "discover_model_names",
+    "discover_models_for_kind",
     "find_by_api_key_env",
     "get_model_config",
-    "get_model_source",
     "list_model_configs",
-    "list_model_sources",
-    "probe_image_data_url",
-    "update_model_config",
-    "update_model_source",
+    "quick_create_model_configs",
+    "quick_update_model_config",
+    "resolve_configured_api_key",
 ]
 
-
-def probe_image_data_url() -> str:
-    buffer = io.BytesIO()
-    Image.new("RGB", (64, 64), (220, 30, 30)).save(buffer, format="PNG")
-    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
-    return f"data:image/png;base64,{encoded}"
+billing_provider_from_credential_type = credentials.billing_provider_from_credential_type
 
 
 @dataclass(frozen=True)
@@ -46,6 +43,7 @@ class ModelConfigDTO:
     source: str
     credential_type: str
     connection: dict
+    billing_provider: str
     api_key_env: str
     model_class: str
     model_kind: str
@@ -57,12 +55,14 @@ class ModelConfigDTO:
     dimensions: int | None
     base_url: str
     model_name: str
+    updated_at: datetime
 
     def runtime_spec(self) -> dict:
         return {
             "model_kind": self.model_kind,
             "provider": self.provider,
             "credential_type": self.credential_type,
+            "billing_provider": self.billing_provider,
             "api_key_env": self.api_key_env,
             "connection": dict(self.connection or {}),
             "base_url": self.base_url,
@@ -88,63 +88,12 @@ class ModelSourceDTO:
     sort_order: int
 
 
-def _to_dto(config: AIModelConfig) -> ModelConfigDTO:
-    credential_type = ""
-    connection: dict = {}
-    if config.source:
-        source = catalog.list_model_sources().filter(name=config.source).first()
-        if source is not None:
-            credential_type = source.credential_type
-            connection = dict(source.connection or {})
-    if not credential_type:
-        credential_type = f"{config.provider}_credential"
-    if not connection and config.base_url:
-        connection = {"base_url": config.base_url}
-    return ModelConfigDTO(
-        id=config.id,
-        provider=config.provider,
-        source=config.source,
-        credential_type=credential_type,
-        connection=connection,
-        api_key_env=config.api_key_env,
-        model_class=config.model_class,
-        model_kind=config.model_kind,
-        parameters=dict(config.parameters or {}),
-        input_types=config.input_types,
-        context_size=config.context_size,
-        enabled=config.enabled,
-        voice=config.voice,
-        dimensions=config.dimensions,
-        base_url=config.base_url,
-        model_name=config.model_name,
-    )
+def _source_base_url(source) -> str:
+    connection = dict(source.connection or {})
+    return str(connection.get("base_url") or connection.get("host") or "")
 
 
-def get_model_config(config_id: int) -> ModelConfigDTO:
-    return _to_dto(catalog.get_model_config(config_id))
-
-
-def list_model_configs(model_kind: str = "") -> list[ModelConfigDTO]:
-    return [_to_dto(config) for config in catalog.list_model_configs(model_kind)]
-
-
-def list_model_sources() -> list[ModelSourceDTO]:
-    return [
-        ModelSourceDTO(
-            id=source.id,
-            name=source.name,
-            credential_type=source.credential_type,
-            api_key_env=source.api_key_env,
-            connection=dict(source.connection or {}),
-            kinds=list(source.kinds or []),
-            sort_order=source.sort_order,
-        )
-        for source in catalog.list_model_sources()
-    ]
-
-
-def get_model_source(source_id: int) -> ModelSourceDTO:
-    source = catalog.get_model_source_by_id(source_id)
+def _source_dto(source: AIModelSource) -> ModelSourceDTO:
     return ModelSourceDTO(
         id=source.id,
         name=source.name,
@@ -156,76 +105,38 @@ def get_model_source(source_id: int) -> ModelSourceDTO:
     )
 
 
-def _source_base_url(source) -> str:
+def _to_dto(config: AIModelConfig) -> ModelConfigDTO:
+    source = config.source
     connection = dict(source.connection or {})
-    return str(connection.get("base_url") or connection.get("host") or "")
-
-
-def _sync_source_configs(source) -> None:
-    provider = credentials.provider_from_credential_type(source.credential_type)
-    AIModelConfig.objects.filter(source=source.name).update(
-        provider=provider,
-        api_key_env=source.api_key_env,
-        base_url=_source_base_url(source),
-    )
-
-
-def create_model_source(data: dict) -> ModelSourceDTO:
-    credential_type = str(data.get("credential_type") or "").strip()
-    api_key_env = str(data.get("api_key_env") or "").strip()
-    connection = credentials.validate_source(
-        credential_type, api_key_env, data.get("connection") or {}
-    )
-    source = AIModelSource.objects.create(
-        name=str(data["name"]).strip(),
-        credential_type=credential_type,
-        api_key_env=api_key_env,
+    return ModelConfigDTO(
+        id=config.id,
+        provider=config.provider,
+        source=source.name,
+        credential_type=source.credential_type,
         connection=connection,
-        kinds=credentials.credential_kinds(credential_type),
-        sort_order=int(data.get("sort_order") or 0),
+        billing_provider=credentials.billing_provider_from_credential_type(source.credential_type),
+        api_key_env=source.api_key_env,
+        model_class=config.model_class,
+        model_kind=config.model_kind,
+        parameters=dict(config.parameters or {}),
+        input_types=config.input_types,
+        context_size=config.context_size,
+        enabled=config.enabled,
+        voice=config.voice,
+        dimensions=config.dimensions,
+        base_url=_source_base_url(source),
+        model_name=config.model_name,
+        updated_at=config.updated_at,
     )
-    return get_model_source(source.id)
 
 
-def update_model_source(source_id: int, data: dict) -> ModelSourceDTO:
-    source = catalog.get_model_source_by_id(source_id)
-    old_name = source.name
-    name = str(data.get("name") or source.name).strip()
-    credential_type = str(data.get("credential_type") or source.credential_type).strip()
-    api_key_env = str(
-        data.get("api_key_env") if "api_key_env" in data else source.api_key_env
-    ).strip()
-    connection = credentials.validate_source(
-        credential_type,
-        api_key_env,
-        data.get("connection") if "connection" in data else dict(source.connection or {}),
-    )
-    kinds = credentials.credential_kinds(credential_type)
-    existing = list(
-        AIModelConfig.objects.filter(source=old_name).values_list("model_kind", flat=True)
-    )
-    unsupported = sorted({kind for kind in existing if kind not in kinds})
-    if unsupported:
-        raise ValueError(f"该来源仍被 {'、'.join(unsupported)} 模型配置引用")
-    source.name = name
-    source.credential_type = credential_type
-    source.api_key_env = api_key_env
-    source.connection = connection
-    source.kinds = kinds
-    if "sort_order" in data and data["sort_order"] is not None:
-        source.sort_order = int(data["sort_order"])
-    source.save()
-    if name != old_name:
-        AIModelConfig.objects.filter(source=old_name).update(source=name)
-    _sync_source_configs(source)
-    return get_model_source(source.id)
+def get_model_config(config_id: int) -> ModelConfigDTO:
+    config = catalog.get_model_config(config_id)
+    return _to_dto(config)
 
 
-def delete_model_source(source_id: int) -> None:
-    source = catalog.get_model_source_by_id(source_id)
-    if AIModelConfig.objects.filter(source=source.name).exists():
-        raise ValueError("仍被模型配置使用，不能删除")
-    source.delete()
+def list_model_configs(model_kind: str = "") -> list[ModelConfigDTO]:
+    return [_to_dto(config) for config in catalog.list_model_configs(model_kind)]
 
 
 def count_model_configs() -> int:
@@ -237,38 +148,291 @@ def find_by_api_key_env(api_key_env: str) -> ModelConfigDTO | None:
     return _to_dto(config) if config is not None else None
 
 
-def create_model_config(data: dict) -> ModelConfigDTO:
-    return _to_dto(AIModelConfig.objects.create(**catalog.prepare_model_config(data)))
-
-
-def update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
-    config = catalog.get_model_config(config_id)
-    nullable = {"input_types", "context_size", "dimensions"}
-    for field in (
-        "provider",
-        "source",
-        "model_class",
-        "model_kind",
-        "parameters",
-        "input_types",
-        "context_size",
-        "enabled",
-        "voice",
-        "api_key_env",
-        "base_url",
-        "model_name",
-        "dimensions",
-    ):
-        if field in data and (data[field] is not None or field in nullable):
-            setattr(config, field, data[field])
-    config.save()
-    return _to_dto(config)
-
-
 def delete_model_config(config_id: int) -> None:
     config = catalog.get_model_config(config_id)
+    source_id = config.source_id
     try:
-        config.delete()
+        from django.db import transaction
+
+        with transaction.atomic():
+            config.delete()
+            source = AIModelSource.objects.filter(pk=source_id).first()
+            if source is not None and source.api_key_encrypted and not source.configs.exists():
+                source.delete()
     except ProtectedError as exc:
         labels = sorted({f"{obj._meta.verbose_name}「{obj}」" for obj in exc.protected_objects})
         raise ValueError("仍被" + "、".join(labels) + "使用，不能删除") from exc
+
+
+def _quick_source_name() -> str:
+    for _ in range(8):
+        name = f"quick-{uuid.uuid4().hex[:8]}"
+        if not AIModelSource.objects.filter(name=name).exists():
+            return name
+    raise ValueError("无法生成临时来源名")
+
+
+def _require_api_url(base_url: str) -> str:
+    text = str(base_url or "").strip()
+    parts = urlsplit(text)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise ValueError("API 地址必须是 http:// 或 https:// 地址")
+    return text
+
+
+def _normalize_input_types(raw_input_types, *, default=None):
+    if raw_input_types is None:
+        return default
+    cleaned = list(
+        dict.fromkeys(
+            str(item or "").strip() for item in raw_input_types if str(item or "").strip()
+        )
+    )
+    if not cleaned:
+        raise ValueError("请至少选择一种支持的输入")
+    return cleaned
+
+
+def _address_from_connection(connection: dict, field: str) -> str:
+    if not field:
+        return ""
+    return str((connection or {}).get(field) or "")
+
+
+def quick_create_model_configs(data: dict) -> tuple[ModelSourceDTO, list[ModelConfigDTO]]:
+    credential_type = str(data.get("credential_type") or "").strip()
+    model_kind = str(data.get("model_kind") or "").strip()
+    if model_kind not in credentials.SUPPORTED_MODEL_KINDS:
+        raise ValueError("快速新建目前只支持聊天与向量模型")
+    kinds = credentials.credential_kinds(credential_type)
+    if model_kind not in kinds:
+        raise ValueError(f"该 API 协议不支持 {model_kind} 模型")
+    if credential_type not in credentials.QUICK_CREDENTIAL_TYPES[model_kind]:
+        raise ValueError("当前只支持 DeepSeek、DashScope 与 OpenAI 兼容协议")
+
+    api_key = str(data.get("api_key") or "").strip()
+    if credentials.api_key_required(credential_type) and not api_key:
+        raise ValueError("该 API 协议需要填写 API Key")
+
+    address_field = credentials.credential_address_field(credential_type)
+    base_url = _require_api_url(data.get("base_url") or "") if address_field else ""
+    connection = {address_field: base_url} if address_field else {}
+
+    model_names = list(
+        dict.fromkeys(str(item or "").strip() for item in data.get("model_names") or [])
+    )
+    model_names = [item for item in model_names if item]
+    if not model_names:
+        raise ValueError("请选择或添加至少一个模型")
+    if model_kind != "chat" and len(model_names) != 1:
+        raise ValueError("该模型类型一次只能创建一个模型")
+    input_types = _normalize_input_types(data.get("input_types"), default=["text/plain"])
+
+    dimensions = data.get("dimensions") if model_kind == "embedding" else None
+    if model_kind == "embedding":
+        if not isinstance(dimensions, int) or isinstance(dimensions, bool) or dimensions <= 0:
+            raise ValueError("向量维度必须是正整数")
+
+    protocol_provider = credentials.provider_from_credential_type(credential_type)
+    provider = credentials.normalize_provider_id(data.get("provider") or "") or protocol_provider
+    raw_parameters = data.get("parameters") or {}
+    source_name = _quick_source_name()
+    secret_ref = f"{protocol_provider.upper()}_API_KEY#{uuid.uuid4().hex[:16]}"
+    cleaned_connection = credentials.validate_source(credential_type, secret_ref, connection)
+    cards = credentials.model_cards_by_name(credential_type, model_kind)
+    model_class = credentials.default_model_class(credential_type, model_kind)
+    prepared: list[tuple[str, dict, str, dict]] = []
+    for model_name in model_names:
+        card = cards.get(model_name) or {}
+        try:
+            validated_parameters = validate_parameters(
+                credential_type, model_class, model_kind, raw_parameters
+            )
+        except ValueError as exc:
+            raise ValueError(f"模型 {model_name} 的创建参数不合法：{exc}") from exc
+        prepared.append((model_name, card, model_class, validated_parameters))
+
+    from django.db import transaction
+
+    with transaction.atomic():
+        source = AIModelSource.objects.create(
+            name=source_name,
+            credential_type=credential_type,
+            api_key_env=secret_ref,
+            api_key_encrypted=encrypt_api_key(api_key) if api_key else "",
+            api_key_hint=api_key_hint(api_key),
+            connection=cleaned_connection,
+            kinds=kinds,
+        )
+        configs: list[ModelConfigDTO] = []
+        for model_name, card, prepared_class, validated_parameters in prepared:
+            config = AIModelConfig.objects.create(
+                provider=provider,
+                source=source,
+                model_class=prepared_class,
+                model_kind=model_kind,
+                parameters=validated_parameters,
+                input_types=input_types,
+                context_size=card.get("context_size"),
+                enabled=True,
+                voice="",
+                dimensions=dimensions if model_kind == "embedding" else None,
+                model_name=model_name,
+            )
+            configs.append(_to_dto(config))
+        return _source_dto(source), configs
+
+
+def quick_update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
+    config = catalog.get_model_config(config_id)
+    requested_kind = str(data.get("model_kind") or "").strip()
+    if requested_kind and requested_kind != config.model_kind:
+        raise ValueError("模型类型不可修改")
+    kind = str(config.model_kind or "").strip()
+    if kind not in credentials.SUPPORTED_MODEL_KINDS:
+        raise ValueError("快速更新目前只支持聊天与向量模型")
+
+    source = config.source
+    original_credential_type = source.credential_type
+    original_connection = dict(source.connection or {})
+    original_api_key_env = source.api_key_env
+    credential_type = str(data.get("credential_type") or original_credential_type or "").strip()
+    if not credential_type:
+        raise ValueError("请选择 API 协议")
+    kinds = credentials.credential_kinds(credential_type)
+    if kind not in kinds:
+        raise ValueError(f"该 API 协议不支持 {kind} 模型")
+    if credential_type not in credentials.QUICK_CREDENTIAL_TYPES[kind]:
+        raise ValueError("当前只支持 DeepSeek、DashScope 与 OpenAI 兼容协议")
+
+    protocol_provider = credentials.provider_from_credential_type(credential_type)
+    explicit_provider = credentials.normalize_provider_id(data.get("provider") or "")
+    if explicit_provider:
+        provider = explicit_provider
+    elif "provider" in data:
+        provider = protocol_provider
+    elif credential_type != original_credential_type:
+        provider = protocol_provider
+    else:
+        provider = config.provider or protocol_provider
+
+    address_field = credentials.credential_address_field(credential_type)
+    connection = dict(original_connection)
+    if address_field:
+        original_address = _address_from_connection(original_connection, address_field).strip()
+        submitted_address = (
+            str(data.get("base_url") or "").strip() if "base_url" in data else original_address
+        )
+        if credential_type != original_credential_type or submitted_address != original_address:
+            base_url = _require_api_url(submitted_address)
+            connection[address_field] = base_url
+        elif submitted_address:
+            base_url = _require_api_url(submitted_address)
+            connection[address_field] = base_url
+        else:
+            base_url = ""
+            connection.pop(address_field, None)
+    else:
+        base_url = str(data.get("base_url") or "").strip()
+    api_key = str(data.get("api_key") or "").strip()
+    credential_changed = (
+        credential_type != original_credential_type
+        or connection != original_connection
+        or bool(api_key)
+    )
+    needs_key = credentials.api_key_required(credential_type)
+    if credential_type != original_credential_type and needs_key and not api_key:
+        raise ValueError("切换 API 协议时请填写新的 API 密钥")
+
+    model_name = str(data.get("model_name") or config.model_name or "").strip()
+    if not model_name:
+        raise ValueError("模型名称不能为空")
+    cards = credentials.model_cards_by_name(credential_type, kind)
+    card = cards.get(model_name) or {}
+    default_class = credentials.default_model_class(credential_type, kind)
+    valid_classes = {
+        str(getattr(item, "type", "") or "")
+        for item in credentials.model_classes(credential_type, kind)
+    }
+    if (
+        credential_type == original_credential_type
+        and config.model_class
+        and config.model_class in valid_classes
+    ):
+        model_class = config.model_class
+    else:
+        model_class = default_class
+    raw_parameters = (
+        data.get("parameters")
+        if "parameters" in data and data.get("parameters") is not None
+        else dict(config.parameters or {})
+    )
+    try:
+        validated_parameters = validate_parameters(
+            credential_type, model_class, kind, raw_parameters
+        )
+    except ValueError as exc:
+        raise ValueError(f"模型 {model_name} 的创建参数不合法：{exc}") from exc
+
+    if kind == "embedding":
+        dimensions = data.get("dimensions") if "dimensions" in data else config.dimensions
+        if not isinstance(dimensions, int) or isinstance(dimensions, bool) or dimensions <= 0:
+            raise ValueError("向量维度必须是正整数")
+    else:
+        dimensions = None
+
+    api_key_env = original_api_key_env
+    encrypted = source.api_key_encrypted
+    hint = source.api_key_hint
+    if api_key:
+        api_key_env = f"{protocol_provider.upper()}_API_KEY#{uuid.uuid4().hex[:16]}"
+        encrypted = encrypt_api_key(api_key)
+        hint = api_key_hint(api_key)
+    cleaned_connection = credentials.validate_source(credential_type, api_key_env, connection)
+
+    if "input_types" in data and data.get("input_types") is not None:
+        input_types = _normalize_input_types(data.get("input_types"))
+    else:
+        input_types = config.input_types
+    meta_changed = model_name != config.model_name or credential_type != original_credential_type
+    context_size = card.get("context_size") if meta_changed else config.context_size
+
+    from django.db import transaction
+
+    with transaction.atomic():
+        share_count = (
+            AIModelConfig.objects.filter(source_id=source.id).exclude(pk=config.pk).count()
+        )
+        if credential_changed and share_count > 0:
+            final_source = AIModelSource.objects.create(
+                name=_quick_source_name(),
+                credential_type=credential_type,
+                api_key_env=api_key_env,
+                api_key_encrypted=encrypted,
+                api_key_hint=hint,
+                connection=cleaned_connection,
+                kinds=kinds,
+                sort_order=source.sort_order,
+            )
+        else:
+            final_source = source
+            if credential_changed:
+                source.credential_type = credential_type
+                source.connection = cleaned_connection
+                source.kinds = kinds
+                source.api_key_env = api_key_env
+                source.api_key_encrypted = encrypted
+                source.api_key_hint = hint
+                source.save()
+        config.provider = provider
+        config.source = final_source
+        config.model_class = model_class
+        config.model_kind = kind
+        config.parameters = validated_parameters
+        config.input_types = input_types
+        config.context_size = context_size
+        config.voice = config.voice if kind == "chat" else ""
+        config.dimensions = dimensions
+        config.model_name = model_name
+        config.save()
+        return _to_dto(config)

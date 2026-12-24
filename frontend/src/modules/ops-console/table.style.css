@@ -49,6 +49,10 @@
   gap: var(--app-space-xs);
 }
 
+.ops-workbench :deep(.el-table th.is-left .cell) {
+  justify-content: flex-start;
+}
+
 .ops-workbench :deep(.el-table td .cell:has(.ops-check)) {
   display: flex;
   align-items: center;

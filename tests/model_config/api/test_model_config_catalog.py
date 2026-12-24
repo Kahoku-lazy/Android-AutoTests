@@ -4,6 +4,7 @@ import pytest
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.db import IntegrityError, transaction
 from django.urls import Resolver404, resolve
 from rest_framework.test import APIRequestFactory, force_authenticate
 
@@ -11,7 +12,7 @@ from backend.apps.ai_assistant import api as assistant_api
 from backend.apps.ai_assistant.models import AIAssistant, ModelUseGrant
 from backend.apps.ai_assistant.views_drf import AssistantViewSet, ModelOptionsView
 from backend.apps.knowledge_search.models import RetrievalSettings
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.model_config.views import ModelConfigDiscoverView, ModelConfigViewSet
 from backend.shared.users import OPERATOR_GROUP
 
@@ -30,12 +31,12 @@ def _user(name: str, *, superuser: bool = False, operator: bool = False):
 
 
 def _config(name: str = "deepseek-catalog", kind: str = "chat") -> AIModelConfig:
+    source = AIModelSource.objects.get(name="DEEPSEEK" if kind == "chat" else "DASHSCOPE")
     return AIModelConfig.objects.create(
         provider="deepseek" if kind == "chat" else "dashscope",
-        api_key_env="DEEPSEEK_API_KEY" if kind == "chat" else "DASHSCOPE_API_KEY",
+        source=source,
         model_kind=kind,
         model_name=name,
-        base_url="https://api.example.test",
     )
 
 
@@ -57,19 +58,7 @@ def test_non_operator_cannot_list_or_write_models():
         "/api/model-configs/",
         view=ModelConfigViewSet.as_view({"get": "list"}),
     )
-    created = _call(
-        plain,
-        "post",
-        "/api/model-configs/",
-        {
-            "source": "TESTLLM",
-            "model_name": "should-not-create",
-        },
-        view=ModelConfigViewSet.as_view({"post": "create"}),
-    )
-
     assert listed.status_code == 403
-    assert created.status_code == 403
     assert AIModelConfig.objects.count() == 1
     assert AIModelConfig.objects.filter(pk=config.pk).exists()
 
@@ -137,22 +126,15 @@ def test_delete_unreferenced_model_cascades_grants():
 
 
 def test_duplicate_model_is_rejected():
-    operator = _user("catalog-operator-4", operator=True)
-    _config("duplicate-catalog")
-    payload = {
-        "source": "DEEPSEEK",
-        "model_name": "duplicate-catalog",
-    }
-
-    response = _call(
-        operator,
-        "post",
-        "/api/model-configs/",
-        payload,
-        view=ModelConfigViewSet.as_view({"post": "create"}),
-    )
-
-    assert response.status_code == 400
+    existing = _config("duplicate-catalog")
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            AIModelConfig.objects.create(
+                provider="deepseek",
+                source=existing.source,
+                model_kind="chat",
+                model_name="duplicate-catalog",
+            )
     assert AIModelConfig.objects.filter(model_name="duplicate-catalog").count() == 1
 
 
@@ -198,11 +180,14 @@ def test_author_with_empty_grant_sees_no_models_and_cannot_select():
 def test_discover_returns_models_without_secret(monkeypatch):
     operator = _user("catalog-discover", operator=True)
     monkeypatch.setattr(
-        "backend.apps.model_config.views.api.discover_model_names",
+        "backend.apps.model_config.views.api.discover_models_for_kind",
         lambda *args, **kwargs: {"models": ["deepseek-chat"], "source": "test", "reason": ""},
     )
     payload = {
-        "source": "TESTLLM",
+        "credential_type": "openai_credential",
+        "base_url": "https://gateway.example.test/v1",
+        "api_key": "sk-discover-test-1234",
+        "model_kind": "chat",
     }
 
     response = _call(

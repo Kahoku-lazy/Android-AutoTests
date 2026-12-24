@@ -8,7 +8,7 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from backend.apps.ai_assistant.api import grant_assistant_author, grant_model_use
 from backend.apps.ai_assistant.models import AIAssistant
 from backend.apps.ai_assistant.views_drf import AssistantViewSet
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -23,12 +23,23 @@ def _user(name: str, *, author: bool = False, superuser: bool = False):
 
 
 def _config(name: str = "deepseek-agent", kind: str = "chat") -> AIModelConfig:
+    source_name = "DEEPSEEK" if kind == "chat" else "DASHSCOPE"
+    credential_type = "deepseek_credential" if kind == "chat" else "dashscope_credential"
+    api_key_env = "DEEPSEEK_API_KEY" if kind == "chat" else "DASHSCOPE_API_KEY"
+    source, _ = AIModelSource.objects.get_or_create(
+        name=source_name,
+        defaults={
+            "credential_type": credential_type,
+            "api_key_env": api_key_env,
+            "connection": {"base_url": "https://api.example.test"},
+            "kinds": ["chat"] if kind == "chat" else ["embedding"],
+        },
+    )
     return AIModelConfig.objects.create(
         provider="deepseek" if kind == "chat" else "dashscope",
-        api_key_env="DEEPSEEK_API_KEY" if kind == "chat" else "DASHSCOPE_API_KEY",
+        source=source,
         model_kind=kind,
         model_name=name,
-        base_url="https://api.example.test",
     )
 
 

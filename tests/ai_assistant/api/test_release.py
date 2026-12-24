@@ -16,15 +16,24 @@ from backend.apps.ai_assistant.views_drf import (
     AssistantViewSet,
     WorkflowPublishView,
 )
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
 
 def _config(prompt: str = "第一版提示词") -> AIModelConfig:
+    source, _ = AIModelSource.objects.get_or_create(
+        name="DEEPSEEK",
+        defaults={
+            "credential_type": "deepseek_credential",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "connection": {"base_url": "https://api.deepseek.com"},
+            "kinds": ["chat"],
+        },
+    )
     return AIModelConfig.objects.create(
         provider="deepseek",
-        api_key_env="DEEPSEEK_API_KEY",
+        source=source,
         model_name=f"model-{prompt}",
     )
 

@@ -6,31 +6,12 @@ import subprocess
 
 from dataclasses import dataclass
 
-import uiautomator2 as u2
-
 from engines.device.action import DeviceConnection, DeviceControl, DeviceInfo, EngineConnectError
 from utils.adb import adb_binary
 from utils.adb_keyboard import input_text as _ime_input_text
 from utils.logs import device_log
 
-U2_OP_TIMEOUT = 20
-
 _SUBPROCESS_TIMEOUT = subprocess.TimeoutExpired
-
-
-def _tune_u2_http_timeout() -> None:
-    try:
-        from uiautomator2 import base as u2_base
-    except ImportError:  # pragma: no cover - 仅 u2 结构变化时触发
-        device_log.warning("uiautomator2.base 不可导入，u2 请求超时保持默认值")
-        return
-    current = getattr(u2_base, "HTTP_TIMEOUT", None)
-    if current == U2_OP_TIMEOUT:
-        return
-    if current is None:  # pragma: no cover - 仅 u2 结构变化时触发
-        device_log.warning("uiautomator2 没有 HTTP_TIMEOUT，u2 请求超时保持默认值")
-        return
-    u2_base.HTTP_TIMEOUT = U2_OP_TIMEOUT
 
 
 _CONNECTED_KEYWORDS = ("connected", "already", "已连接", "已经连接", "成功")
@@ -132,14 +113,6 @@ class AndroidConnection(DeviceConnection):
 
     def adb_devices(self) -> str:
         return self._run_adb("devices")
-
-
-def _bounds_center(bounds: str) -> tuple[int, int]:
-    parts = bounds.replace("][", ",").replace("[", "").replace("]", "").split(",")
-    if len(parts) != 4 or not all(re.fullmatch(r"-?\d+", part.strip()) for part in parts):
-        return 0, 0
-    left, top, right, bottom = (int(part) for part in parts)
-    return (left + right) // 2, (top + bottom) // 2
 
 
 _UIDUMP_PATH = "/data/local/tmp/window_dump.xml"
@@ -403,30 +376,4 @@ class AdbControl(DeviceControl):
 
 
 class AndroidControl(AdbControl):
-    def __init__(self, serial: str) -> None:
-        super().__init__(serial)
-        self._u2_device = None
-
-    @property
-    def device(self):
-        if self._u2_device is None:
-            _tune_u2_http_timeout()
-            try:
-                self._u2_device = u2.connect(self.adb.serial)
-            except Exception as exc:  # noqa: BLE001 - u2 各类异常统一转可读失败
-                raise RuntimeError(f"uiautomator2 连接失败：{exc}") from exc
-        return self._u2_device
-
-    def find_xpath(self, xpath: str) -> list[dict]:
-        device = self.device
-        try:
-            elements = device.xpath(str(xpath)).all()
-        except Exception as exc:  # noqa: BLE001 - 查询失败按「没查到」处理，但要留痕
-            self.log.debug("xpath 查询失败，按空结果处理: %s", exc)
-            return []
-        found: list[dict] = []
-        for el in elements or []:
-            attrib = getattr(el, "attrib", None) or {}
-            x, y = _bounds_center(str(attrib.get("bounds") or ""))
-            found.append({"text": str(attrib.get("text") or ""), "x": x, "y": y})
-        return found
+    pass

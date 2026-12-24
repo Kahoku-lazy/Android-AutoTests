@@ -15,6 +15,8 @@ class CreatedEmbedding:
     model: Any
     api_key_env: str
     dimensions: int
+    model_config_id: int | None = None
+    billing_provider: str = ""
 
 
 def create_embedding_model(
@@ -41,4 +43,6 @@ def create_embedding_model(
         model=created.model,
         api_key_env=spec.api_key,
         dimensions=spec.dimensions,
+        model_config_id=spec.model_config_id,
+        billing_provider=spec.billing_provider,
     )

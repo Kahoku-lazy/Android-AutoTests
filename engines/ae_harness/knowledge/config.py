@@ -4,7 +4,7 @@ import re
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Final, Literal, Mapping
+from typing import Any, Final, Mapping
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -33,15 +33,15 @@ class EmbeddingModelSpec(BaseModel):
 
     provider: str = "dashscope"
     credential_type: str = ""
-    api_key: Literal["DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY", "OPENAI_API_KEY"] = (
-        "DASHSCOPE_API_KEY"
-    )
+    api_key: str = "DASHSCOPE_API_KEY"
     model_name: str = Field(min_length=1)
     model_class: str = ""
     dimensions: int = Field(default=1024, ge=1)
     base_url: str = ""
     connection: dict[str, Any] | None = None
     parameters: dict[str, Any] | None = None
+    model_config_id: int | None = None
+    billing_provider: str = ""
 
 
 @dataclass(frozen=True)

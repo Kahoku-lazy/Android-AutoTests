@@ -45,10 +45,12 @@ class UiExecutorSession:
         *,
         session_id: str = "",
         system_prompt: str = "",
+        attribution: dict | None = None,
     ) -> None:
         self.serial = serial
         self.session_id = session_id
         self.system_prompt = system_prompt
+        self.attribution = dict(attribution or {})
         self._bundle = bundle
         self._observer = observer
 
@@ -68,6 +70,7 @@ class UiExecutorSession:
             root,
             role,
             api_key_env=self.api_key_env,
+            attribution=self.attribution,
             observations=self._observer.records,
         )
         schemas = {
@@ -185,6 +188,8 @@ async def open_session(
     credential_type: str = "",
     connection: dict | None = None,
     model_class: str = "",
+    model_config_id: int | None = None,
+    billing_provider: str = "",
     session_id: str = "",
     controls: list | None = None,
     capture_messages: bool = False,
@@ -200,12 +205,21 @@ async def open_session(
         base_url=base_url,
         connection=dict(connection or {}),
         model_class=model_class,
+        model_config_id=model_config_id,
         controls=controls,
         capture_messages=capture_messages,
     )
     apply_run_params(bundle.agent)
     return UiExecutorSession(
-        clean, bundle, observer, session_id=session_id, system_prompt=system_prompt
+        clean,
+        bundle,
+        observer,
+        session_id=session_id,
+        system_prompt=system_prompt,
+        attribution={
+            "model_config_id": model_config_id,
+            "billing_provider": billing_provider,
+        },
     )
 
 
@@ -221,6 +235,8 @@ async def session_for(
     credential_type: str = "",
     connection: dict | None = None,
     model_class: str = "",
+    model_config_id: int | None = None,
+    billing_provider: str = "",
     controls: list | None = None,
 ) -> UiExecutorSession:
     key = session_id.strip()
@@ -238,6 +254,8 @@ async def session_for(
             base_url=base_url,
             connection=dict(connection or {}),
             model_class=model_class,
+            model_config_id=model_config_id,
+            billing_provider=billing_provider,
             session_id=key,
             controls=controls,
         )

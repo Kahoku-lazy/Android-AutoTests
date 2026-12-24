@@ -19,6 +19,8 @@ class UsageEvent:
     phase: str = ""
     base: str = ""
     occurred_at: str = ""
+    model_config_id: int | None = None
+    billing_provider: str = ""
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -29,13 +31,23 @@ class UsageEvent:
             "phase": self.phase,
             "base": self.base,
             "occurred_at": self.occurred_at,
+            "model_config_id": self.model_config_id,
+            "billing_provider": self.billing_provider,
         }
 
 
 class UsageRecordingEmbedding:
-    def __init__(self, model: EmbeddingModelBase, api_key_env: str) -> None:
+    def __init__(
+        self,
+        model: EmbeddingModelBase,
+        api_key_env: str,
+        model_config_id: int | None = None,
+        billing_provider: str = "",
+    ) -> None:
         self._model = model
         self.api_key_env = api_key_env
+        self.model_config_id = model_config_id
+        self.billing_provider = billing_provider
         self._events: list[UsageEvent] = []
 
     @property
@@ -66,6 +78,8 @@ class UsageRecordingEmbedding:
                     tokens=tokens,
                     time=float(usage.time) if usage is not None else 0.0,
                     occurred_at=datetime.now().isoformat(timespec="milliseconds"),
+                    model_config_id=self.model_config_id,
+                    billing_provider=self.billing_provider,
                 )
             )
         return response

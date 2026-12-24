@@ -46,6 +46,8 @@ async def run_goal(
     log_dir: Path | None = None,
     role: str = "goal",
     api_key_env: str = "",
+    attribution: dict | None = None,
+    role_attributions: dict[str, dict] | None = None,
     observations: list | None = None,
 ) -> GoalResult:
     pipeline = GoalPipeline(
@@ -58,6 +60,8 @@ async def run_goal(
         log_dir if log_dir is not None else DEFAULT_LOG_DIR,
         role,
         api_key_env=api_key_env,
+        attribution=attribution,
+        role_attributions=role_attributions,
         observations=observations,
     )
     recorder.begin(task)

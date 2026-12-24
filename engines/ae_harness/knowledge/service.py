@@ -190,7 +190,12 @@ class KnowledgeRetriever:
     def _proxy(self) -> UsageRecordingEmbedding:
         if self._usage_proxy is None:
             created = self._embedding_model()
-            self._usage_proxy = UsageRecordingEmbedding(created.model, created.api_key_env)
+            self._usage_proxy = UsageRecordingEmbedding(
+                created.model,
+                created.api_key_env,
+                model_config_id=created.model_config_id,
+                billing_provider=created.billing_provider,
+            )
         return self._usage_proxy
 
     def _store(self) -> SQLiteVectorStore:

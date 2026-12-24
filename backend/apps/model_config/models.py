@@ -5,6 +5,8 @@ class AIModelSource(models.Model):
     name = models.CharField(max_length=32, unique=True)
     credential_type = models.CharField(max_length=64, default="")
     api_key_env = models.CharField(max_length=64, default="", blank=True)
+    api_key_encrypted = models.TextField(default="", blank=True)
+    api_key_hint = models.CharField(max_length=8, default="", blank=True)
     connection = models.JSONField(default=dict, blank=True)
     kinds = models.JSONField(default=list, blank=True)
     sort_order = models.PositiveSmallIntegerField(default=0)
@@ -21,8 +23,11 @@ class AIModelSource(models.Model):
 
 class AIModelConfig(models.Model):
     provider = models.CharField(max_length=32)
-    source = models.CharField(max_length=32, default="", blank=True)
-    api_key_env = models.CharField(max_length=64)
+    source = models.ForeignKey(
+        AIModelSource,
+        on_delete=models.PROTECT,
+        related_name="configs",
+    )
     model_class = models.CharField(max_length=40, default="", blank=True)
     model_kind = models.CharField(max_length=32, default="chat", blank=True)
     parameters = models.JSONField(default=dict, blank=True)
@@ -31,7 +36,6 @@ class AIModelConfig(models.Model):
     enabled = models.BooleanField(default=True)
     voice = models.CharField(max_length=64, default="", blank=True)
     dimensions = models.PositiveIntegerField(null=True, blank=True)
-    base_url = models.CharField(max_length=500, default="", blank=True)
     model_name = models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -42,10 +46,10 @@ class AIModelConfig(models.Model):
         verbose_name_plural = "模型配置"
         constraints = [
             models.UniqueConstraint(
-                fields=["api_key_env", "model_name"],
-                name="uniq_ai_model_config_key_model",
+                fields=["source", "model_name"],
+                name="uniq_ai_model_config_source_model",
             )
         ]
 
     def __str__(self):
-        return f"{self.api_key_env} / {self.model_name}"
+        return f"{self.source.name} / {self.model_name}"

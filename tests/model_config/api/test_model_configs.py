@@ -1,16 +1,27 @@
 from __future__ import annotations
 
+import importlib
+
+from datetime import timedelta
+
 import pytest
 
+from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
+from django.core.exceptions import FieldDoesNotExist
+from django.db import IntegrityError, models
+from django.urls import Resolver404, resolve
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework.test import APIRequestFactory, force_authenticate
 
+from backend.apps.model_config import api as model_config_api
 from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.model_config.views import (
-    ModelCatalogView,
     ModelConfigViewSet,
     ModelCredentialOptionsView,
-    ModelSourceViewSet,
+    ModelQuickCreateView,
+    ModelQuickUpdateView,
 )
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
@@ -18,371 +29,244 @@ pytestmark = [pytest.mark.django_db, pytest.mark.api]
 _PATH = "/api/model-configs/"
 
 
-@pytest.fixture
-def admin(db):
+def _admin() -> get_user_model:
     return get_user_model().objects.create_user(
         username="model-config-admin", password="pass", is_superuser=True, is_staff=True
     )
 
 
-@pytest.fixture
-def call(admin):
+def _request(user, method: str, path: str, data=None, *, query=""):
     factory = APIRequestFactory()
+    request = getattr(factory, method)(path + query, data or {}, format="json")
+    request.user_id = str(user.id)
+    force_authenticate(request, user=user)
+    return request
 
-    def _call(method, data=None, pk=None):
-        request = getattr(factory, method)(_PATH, data or {}, format="json")
-        request.user_id = str(admin.id)
-        force_authenticate(request, user=admin)
-        view = ModelConfigViewSet.as_view(
-            {"get": "list", "post": "create", "patch": "partial_update", "delete": "destroy"}
+
+def _config(source_name: str = "TESTLLM", name: str = "deepseek-flash", **overrides):
+    source = AIModelSource.objects.get(name=source_name)
+    return AIModelConfig.objects.create(
+        provider="openai" if source_name == "TESTLLM" else source.credential_type.split("_")[0],
+        source=source,
+        model_name=name,
+        **overrides,
+    )
+
+
+def test_model_config_source_is_real_fk_without_redundant_connection_columns():
+    field = AIModelConfig._meta.get_field("source")
+    assert isinstance(field, models.ForeignKey)
+    assert field.remote_field.on_delete is models.PROTECT
+    assert field.remote_field.related_name == "configs"
+    for name in ("api_key_env", "base_url"):
+        with pytest.raises(FieldDoesNotExist):
+            AIModelConfig._meta.get_field(name)
+
+    config = _config()
+    with pytest.raises(models.deletion.ProtectedError):
+        config.source.delete()
+    assert AIModelConfig.objects.filter(pk=config.pk).exists()
+
+    other = _config(name=config.model_name, source_name="DEEPSEEK")
+    with pytest.raises(IntegrityError):
+        AIModelConfig.objects.create(
+            provider="deepseek",
+            source=other.source,
+            model_name=other.model_name,
         )
-        return view(request, pk=pk) if pk else view(request)
-
-    return _call
 
 
-def _sources_call(admin, factory=None):
-    factory = factory or APIRequestFactory()
-    request = factory.get("/api/model-configs/sources/")
-    request.user_id = str(admin.id)
-    force_authenticate(request, user=admin)
-    return ModelSourceViewSet.as_view({"get": "list"})(request)
+def test_model_dto_derives_connection_from_source_and_reflects_changes_immediately():
+    config = _config()
+    original = model_config_api.get_model_config(config.id)
+    assert original.source == "TESTLLM"
+    assert original.api_key_env == "OPENAI_API_KEY"
+    assert original.base_url == "https://test-llm.lanjingerp.com/v1"
+    assert original.credential_type == "openai_credential"
+    assert original.connection == {"base_url": "https://test-llm.lanjingerp.com/v1"}
+
+    source = config.source
+    source.api_key_env = "COMPLETELY_RANDOM_KEY_REF"
+    source.connection = {"base_url": "https://changed.example.test/v2"}
+    source.save(update_fields=["api_key_env", "connection"])
+
+    changed = model_config_api.get_model_config(config.id)
+    assert changed.api_key_env == "COMPLETELY_RANDOM_KEY_REF"
+    assert changed.base_url == "https://changed.example.test/v2"
+    assert changed.connection == {"base_url": "https://changed.example.test/v2"}
+    assert model_config_api.find_by_api_key_env("COMPLETELY_RANDOM_KEY_REF").id == config.id
+    runtime = changed.runtime_spec()
+    assert runtime["model_config_id"] == config.id
+    assert runtime["billing_provider"] == "openai"
+    assert runtime["api_key_env"] == "COMPLETELY_RANDOM_KEY_REF"
 
 
-def _discover(data, admin=None):
-    from backend.apps.model_config.views import ModelConfigDiscoverView
+def test_billing_provider_ignores_display_provider_and_key_label():
+    config = _config()
+    AIModelConfig.objects.filter(pk=config.pk).update(provider="公司网关")
+    config.source.api_key_env = "DEEPSEEK_API_KEY#misleading"
+    config.source.save(update_fields=["api_key_env"])
 
-    admin = admin or get_user_model().objects.get(username="model-config-admin")
-    factory = APIRequestFactory()
-    request = factory.post("/api/model-configs/discover/", data, format="json")
-    request.user_id = str(admin.id)
-    force_authenticate(request, user=admin)
-    return ModelConfigDiscoverView.as_view()(request)
+    dto = model_config_api.get_model_config(config.id)
+    assert dto.provider == "公司网关"
+    assert dto.billing_provider == "openai"
+    assert dto.runtime_spec()["billing_provider"] == "openai"
 
-
-def _chat_payload(**overrides):
-    payload = {
-        "source": "TESTLLM",
-        "model_kind": "chat",
-        "model_name": "deepseek-flash",
-    }
-    payload.update(overrides)
-    return payload
+    with pytest.raises(ValueError):
+        model_config_api.quick_update_model_config(
+            config.id, {"provider": "bad name", "model_name": config.model_name}
+        )
 
 
-def _create_chat(call, **overrides):
-    created = call("post", _chat_payload(**overrides))
-    assert created.status_code == 201
-    return created.data["id"]
-
-
-def test_tts_config_uses_source_preset(call):
-    response = call(
-        "post",
-        {
-            "source": "DASHSCOPE",
-            "model_kind": "tts",
-            "model_name": "qwen3-tts-flash",
-            "voice": "Cherry",
-        },
-    )
-
-    assert response.status_code == 201
-    config = AIModelConfig.objects.get(model_name="qwen3-tts-flash")
-    assert config.model_kind == "tts"
-    assert config.source == "DASHSCOPE"
-    assert config.provider == "dashscope"
-    assert config.api_key_env == "DASHSCOPE_API_KEY"
-    assert config.base_url == "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    assert response.data["base_url"] == config.base_url
-
-
-def test_chat_config_requires_source(call):
-    response = call(
-        "post",
-        {"model_kind": "chat", "model_name": "deepseek-flash"},
-    )
-
-    assert response.status_code == 400
-    assert "来源" in str(response.data)
-    assert AIModelConfig.objects.count() == 0
-
-
-def test_chat_config_rejects_manual_connection_fields(call):
-    response = call(
-        "post",
-        _chat_payload(base_url="https://api.deepseek.com"),
-    )
-
-    assert response.status_code == 400
-    assert "不能手工提交" in str(response.data)
-    assert AIModelConfig.objects.count() == 0
-
-
-def test_chat_source_derives_openai_protocol(call):
-    response = call("post", _chat_payload(source="DEEPSEEK", model_name="deepseek-flash"))
-
-    assert response.status_code == 201
-    config = AIModelConfig.objects.get(model_name="deepseek-flash")
-    assert config.source == "DEEPSEEK"
-    assert config.provider == "deepseek"
-    assert config.api_key_env == "DEEPSEEK_API_KEY"
-    assert config.base_url == "https://api.deepseek.com"
-
-
-def test_tts_config_can_be_saved_again_with_source(call):
-    created = call(
-        "post",
-        {
-            "source": "DASHSCOPE",
-            "model_kind": "tts",
-            "model_name": "qwen3-tts-flash",
-            "voice": "Cherry",
-        },
-    )
-    pk = created.data["id"]
-
-    response = call(
-        "patch",
-        {"model_name": "qwen3-tts-flash-2", "voice": "Serena"},
-        pk=pk,
-    )
-
+def test_credentials_catalog_only_exposes_chat_and_embedding_kinds():
+    admin = _admin()
+    response = ModelCredentialOptionsView.as_view()(_request(admin, "get", f"{_PATH}credentials/"))
     assert response.status_code == 200
-    config = AIModelConfig.objects.get(pk=pk)
-    assert config.model_name == "qwen3-tts-flash-2"
-    assert config.voice == "Serena"
-    assert config.base_url == "https://dashscope.aliyuncs.com/compatible-mode/v1"
-
-
-def test_patch_rejects_unsupported_parameter(call):
-    pk = _create_chat(call, parameters={"temperature": 0.2})
-
-    response = call("patch", {"parameters": {"top_k": 3}}, pk=pk)
-
-    assert response.status_code == 400
-    assert "top_k" in str(response.data)
-    assert AIModelConfig.objects.get(pk=pk).parameters == {"temperature": 0.2}
-
-
-def test_patch_source_updates_connection_fields(call):
-    pk = _create_chat(call, source="TESTLLM")
-
-    response = call("patch", {"source": "DEEPSEEK"}, pk=pk)
-
-    assert response.status_code == 200
-    config = AIModelConfig.objects.get(pk=pk)
-    assert config.source == "DEEPSEEK"
-    assert config.provider == "deepseek"
-    assert config.api_key_env == "DEEPSEEK_API_KEY"
-    assert config.base_url == "https://api.deepseek.com"
-
-
-def test_patch_rejects_manual_provider(call):
-    pk = _create_chat(call)
-
-    response = call("patch", {"provider": "deepseek"}, pk=pk)
-
-    assert response.status_code == 400
-    assert AIModelConfig.objects.get(pk=pk).provider == "openai"
-
-
-def test_source_kind_mismatch_is_rejected(call):
-    response = call(
-        "post",
-        {
-            "source": "DEEPSEEK",
-            "model_kind": "embedding",
-            "model_name": "text-embedding-v4",
-            "dimensions": 1024,
-        },
-    )
-
-    assert response.status_code == 400
-    assert "不支持" in str(response.data)
-    assert AIModelConfig.objects.count() == 0
-
-
-def test_patch_kind_switch_to_chat_uses_source_base_url(call):
-    created = call(
-        "post",
-        {
-            "source": "DASHSCOPE",
-            "model_kind": "embedding",
-            "model_name": "text-embedding-v4",
-            "dimensions": 1024,
-        },
-    )
-    assert created.status_code == 201
-    pk = created.data["id"]
-
-    response = call("patch", {"model_kind": "chat"}, pk=pk)
-
-    assert response.status_code == 200
-    config = AIModelConfig.objects.get(pk=pk)
-    assert config.model_kind == "chat"
-    assert config.provider == "dashscope"
-    assert config.base_url == "https://dashscope.aliyuncs.com/compatible-mode/v1"
-
-
-def test_patch_embedding_dimensions_null_is_rejected(call):
-    created = call(
-        "post",
-        {
-            "source": "DASHSCOPE",
-            "model_kind": "embedding",
-            "model_name": "text-embedding-v4",
-            "dimensions": 1024,
-        },
-    )
-    pk = created.data["id"]
-
-    response = call("patch", {"dimensions": None}, pk=pk)
-
-    assert response.status_code == 400
-    assert AIModelConfig.objects.get(pk=pk).dimensions == 1024
-
-
-def test_source_list_returns_seeded_presets(admin):
-    response = _sources_call(admin)
-
-    assert response.status_code == 200
-    sources = response.data["sources"]
-    assert [item["name"] for item in sources] == ["DASHSCOPE", "DEEPSEEK", "TESTLLM"]
-    assert [item["api_key_env"] for item in sources] == [
-        "DASHSCOPE_API_KEY",
-        "DEEPSEEK_API_KEY",
-        "OPENAI_API_KEY",
-    ]
-    assert (
-        sources[0]["connection"]["base_url"] == "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    )
-
-
-def test_source_list_reads_database_and_rejects_non_operator():
-    plain = get_user_model().objects.create_user(username="model-config-plain", password="pass")
-    denied = _sources_call(plain)
-    assert denied.status_code == 403
-
-    admin = get_user_model().objects.create_user(
-        username="model-config-admin-2", password="pass", is_superuser=True
-    )
-    source = AIModelSource.objects.get(name="TESTLLM")
-    source.connection = {"base_url": "https://gateway.example.test/v1"}
-    source.save(update_fields=["connection"])
-
-    response = _sources_call(admin)
-
-    assert response.status_code == 200
-    testllm = next(item for item in response.data["sources"] if item["name"] == "TESTLLM")
-    assert testllm["connection"]["base_url"] == "https://gateway.example.test/v1"
-
-
-def test_discover_uses_source_and_requires_it(admin, monkeypatch):
-    calls = []
-
-    monkeypatch.setattr(
-        "backend.apps.model_config.views.api.discover_model_names",
-        lambda source: (
-            calls.append(source) or {"models": ["deepseek-chat"], "source": "test", "reason": ""}
-        ),
-    )
-
-    missing = _discover({}, admin)
-    assert missing.status_code == 400
-
-    response = _discover({"source": "TESTLLM"}, admin)
-
-    assert response.status_code == 200
-    assert response.data["models"] == ["deepseek-chat"]
-    assert calls == ["TESTLLM"]
-
-
-def test_credentials_and_catalog_expose_agentscope_metadata(admin):
-    factory = APIRequestFactory()
-    credentials_request = factory.get("/api/model-configs/credentials/")
-    credentials_request.user_id = str(admin.id)
-    force_authenticate(credentials_request, user=admin)
-    credentials_response = ModelCredentialOptionsView.as_view()(credentials_request)
-
-    assert credentials_response.status_code == 200
-    options = {item["type"]: item for item in credentials_response.data["credentials"]}
+    options = {item["type"]: item for item in response.data["credentials"]}
     assert "openai_credential" in options
-    assert "anthropic_credential" in options
-    assert "ollama_credential" in options
-    assert options["ollama_credential"]["api_key_required"] is False
+    assert options["openai_credential"]["api_key_required"] is True
     assert any(field["name"] == "base_url" for field in options["openai_credential"]["fields"])
-
-    catalog_request = factory.get(
-        "/api/model-configs/catalog/", {"source": "TESTLLM", "model_kind": "chat"}
-    )
-    catalog_request.user_id = str(admin.id)
-    force_authenticate(catalog_request, user=admin)
-    catalog_response = ModelCatalogView.as_view()(catalog_request)
-
-    assert catalog_response.status_code == 200
-    assert catalog_response.data["credential_type"] == "openai_credential"
-    class_entry = catalog_response.data["model_classes"][0]
-    assert class_entry["model_class"] == "openai_chat"
-    assert class_entry["models"]
-    assert "parameter_schema" in class_entry["models"][0]
+    assert set(options["dashscope_credential"]["kinds"]) == {"chat", "embedding"}
+    all_kinds = {kind for item in options.values() for kind in item["kinds"]}
+    assert all_kinds == {"chat", "embedding"}
 
 
-def test_source_crud_and_model_config_follow_source_changes(admin):
+def test_old_model_write_routes_return_404_and_data_unchanged():
+    admin = _admin()
+    config = _config()
     factory = APIRequestFactory()
 
-    def _source_call(method, data=None, pk=None):
-        request_url = f"/api/model-configs/sources/{pk}/" if pk else "/api/model-configs/sources/"
-        request = getattr(factory, method)(request_url, data or {}, format="json")
-        request.user_id = str(admin.id)
-        force_authenticate(request, user=admin)
-        actions = {"post": "create", "patch": "partial_update", "delete": "destroy"}
-        view = ModelSourceViewSet.as_view({method: actions[method]})
-        return view(request, pk=pk) if pk else view(request)
-
-    created = _source_call(
-        "post",
-        {
-            "name": "CUSTOM_OPENAI",
-            "credential_type": "openai_credential",
-            "api_key_env": "OPENAI_API_KEY",
-            "connection": {"base_url": "https://custom.example.test/v1"},
-        },
+    post_request = factory.post(
+        _PATH, {"source": "DEEPSEEK", "model_name": "legacy"}, format="json"
     )
-    assert created.status_code == 201
-    source_id = created.data["id"]
-    assert created.data["kinds"] == ["chat", "tts", "asr", "realtime", "embedding"]
+    post_request.user_id = str(admin.id)
+    force_authenticate(post_request, user=admin)
+    post_response = ModelConfigViewSet.as_view({"post": "removed_collection"})(post_request)
+    assert post_response.status_code == 404
 
-    call_view = ModelConfigViewSet.as_view({"post": "create"})
-    request = factory.post(
-        "/api/model-configs/",
+    patch_request = factory.patch(f"{_PATH}{config.id}/", {"provider": "deepseek"}, format="json")
+    patch_request.user_id = str(admin.id)
+    force_authenticate(patch_request, user=admin)
+    patch_response = ModelConfigViewSet.as_view({"patch": "removed_detail"})(
+        patch_request, pk=config.id
+    )
+    assert patch_response.status_code == 404
+
+    for path in (
+        "/api/model-configs/sources/",
+        "/api/model-configs/sources/1/",
+        "/api/model-configs/probe-image/",
+    ):
+        with pytest.raises(Resolver404):
+            resolve(path)
+    assert AIModelConfig.objects.count() == 1
+    config.refresh_from_db()
+    assert config.provider == "openai"
+
+
+def test_updated_at_advances_on_quick_update_and_is_read_only():
+    admin = _admin()
+    created_request = APIRequestFactory().post(
+        f"{_PATH}quick-create/",
         {
-            "source": "CUSTOM_OPENAI",
+            "credential_type": "openai_credential",
+            "base_url": "https://gateway.example.test/v1",
+            "api_key": "sk-test-1234",
             "model_kind": "chat",
-            "model_name": "custom-chat",
+            "model_names": ["gpt-4.1-mini"],
         },
+        format="json",
+    )
+    created_request.user_id = str(admin.id)
+    force_authenticate(created_request, user=admin)
+    created = ModelQuickCreateView.as_view()(created_request)
+    assert created.status_code == 201
+    config_id = created.data["configs"][0]["id"]
+    old = timezone.now() - timedelta(days=1)
+    AIModelConfig.objects.filter(pk=config_id).update(updated_at=old)
+
+    request = APIRequestFactory().patch(
+        f"{_PATH}{config_id}/quick-update/",
+        {"provider": "公司网关", "updated_at": "2000-01-01T00:00:00Z"},
         format="json",
     )
     request.user_id = str(admin.id)
     force_authenticate(request, user=admin)
-    call_create = call_view(request)
-    assert call_create.status_code == 201
-    config = AIModelConfig.objects.get(model_name="custom-chat")
-    assert config.provider == "openai"
-
-    updated = _source_call(
-        "patch",
-        {"connection": {"base_url": "https://custom2.example.test/v1"}},
-        pk=source_id,
-    )
+    updated = ModelQuickUpdateView.as_view()(request, pk=config_id)
     assert updated.status_code == 200
+    config = AIModelConfig.objects.get(pk=config_id)
+    assert config.provider == "公司网关"
+    assert config.updated_at > old
+    assert parse_datetime(updated.data["updated_at"]) == config.updated_at
+
+    list_request = _request(admin, "get", _PATH)
+    listing = ModelConfigViewSet.as_view({"get": "list"})(list_request)
+    assert listing.status_code == 200
+    row = next(item for item in listing.data["configs"] if item["id"] == config_id)
+    assert row["updated_at"] == updated.data["updated_at"]
+    assert row["billing_provider"] == "openai"
+
+
+def test_historical_tts_row_remains_listable_but_not_quick_updatable():
+    admin = _admin()
+    config = _config(source_name="DASHSCOPE", name="qwen3-tts-flash", model_kind="tts")
+    before_provider = config.provider
+    list_request = _request(admin, "get", _PATH)
+    listing = ModelConfigViewSet.as_view({"get": "list"})(list_request)
+    assert listing.status_code == 200
+    assert any(
+        item["id"] == config.id and item["model_kind"] == "tts" for item in listing.data["configs"]
+    )
+
+    request = APIRequestFactory().patch(
+        f"{_PATH}{config.id}/quick-update/",
+        {"provider": "我的语音"},
+        format="json",
+    )
+    request.user_id = str(admin.id)
+    force_authenticate(request, user=admin)
+    rejected = ModelQuickUpdateView.as_view()(request, pk=config.id)
+    assert rejected.status_code == 400
     config.refresh_from_db()
-    assert config.base_url == "https://custom2.example.test/v1"
+    assert config.model_kind == "tts"
+    assert config.provider == before_provider
 
-    blocked = _source_call("delete", pk=source_id)
-    assert blocked.status_code == 400
-    assert "模型配置" in str(blocked.data)
 
-    AIModelConfig.objects.filter(pk=config.pk).delete()
-    deleted = _source_call("delete", pk=source_id)
-    assert deleted.status_code == 200
+def test_0006_reverse_preflight_rejects_duplicate_old_unique_key():
+    migration = importlib.import_module(
+        "backend.apps.model_config.migrations.0006_model_config_source_fk"
+    )
+    first_source = AIModelSource.objects.create(
+        name="preflight-fork-a",
+        credential_type="openai_credential",
+        api_key_env="SHARED_KEY#same",
+        connection={"base_url": "https://a.example.test/v1"},
+        api_key_encrypted="v1:a",
+    )
+    second_source = AIModelSource.objects.create(
+        name="preflight-fork-b",
+        credential_type="openai_credential",
+        api_key_env="SHARED_KEY#same",
+        connection={"base_url": "https://b.example.test/v1"},
+        api_key_encrypted="v1:b",
+    )
+    AIModelConfig.objects.create(
+        provider="openai",
+        source=first_source,
+        model_name="same-model",
+    )
+    AIModelConfig.objects.create(
+        provider="openai",
+        source=second_source,
+        model_name="other-model",
+    )
+    migration._preflight_reverse(django_apps, None)
+
+    duplicate = AIModelConfig.objects.create(
+        provider="openai",
+        source=second_source,
+        model_name="same-model",
+    )
+    with pytest.raises(RuntimeError, match="旧唯一约束"):
+        migration._preflight_reverse(django_apps, None)
+    assert AIModelConfig.objects.filter(pk=duplicate.pk).exists()

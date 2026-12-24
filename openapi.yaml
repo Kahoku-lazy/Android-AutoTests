@@ -1831,31 +1831,6 @@ paths:
                   $ref: '#/components/schemas/ModelConfig'
           description: ''
       summary: model-configs列表
-    post:
-      operationId: model_configs_create
-      tags:
-      - model-configs
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ModelConfig'
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModelConfig'
-          description: ''
-      summary: 创建model-configs
   /api/model-configs/{id}/:
     get:
       operationId: model_configs_retrieve
@@ -1877,37 +1852,6 @@ paths:
                 $ref: '#/components/schemas/ModelConfig'
           description: ''
       summary: model-configs详情
-    patch:
-      operationId: model_configs_partial_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - model-configs
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedModelConfig'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedModelConfig'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedModelConfig'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModelConfig'
-          description: ''
-      summary: 更新model-configs
     delete:
       operationId: model_configs_destroy
       parameters:
@@ -1924,9 +1868,9 @@ paths:
         '204':
           description: No response body
       summary: 删除model-configs
-  /api/model-configs/{id}/probe-image/:
-    post:
-      operationId: model_configs_probe_image_create
+  /api/model-configs/{id}/quick-update/:
+    patch:
+      operationId: model_configs_quick_update_partial_update
       parameters:
       - in: path
         name: id
@@ -1935,6 +1879,17 @@ paths:
         required: true
       tags:
       - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModelQuickUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModelQuickUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModelQuickUpdate'
       security:
       - jwtAuth: []
       responses:
@@ -1945,10 +1900,24 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-      summary: 创建probe-image
+      summary: 更新quick-update
   /api/model-configs/catalog/:
     get:
       operationId: model_configs_catalog_retrieve
+      parameters:
+      - in: query
+        name: credential_type
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: model_class
+        schema:
+          type: string
+      - in: query
+        name: model_kind
+        schema:
+          type: string
       tags:
       - model-configs
       security:
@@ -2006,60 +1975,23 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 发现可用模型
-  /api/model-configs/sources/:
-    get:
-      operationId: model_configs_sources_list
-      tags:
-      - model-configs
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ModelSource'
-          description: ''
-      summary: sources列表
+  /api/model-configs/quick-create/:
     post:
-      operationId: model_configs_sources_create
+      operationId: model_configs_quick_create_create
       tags:
       - model-configs
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ModelSource'
+              $ref: '#/components/schemas/ModelQuickCreate'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ModelSource'
+              $ref: '#/components/schemas/ModelQuickCreate'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ModelSource'
+              $ref: '#/components/schemas/ModelQuickCreate'
         required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModelSource'
-          description: ''
-      summary: 创建sources
-  /api/model-configs/sources/{id}/:
-    get:
-      operationId: model_configs_sources_retrieve
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - model-configs
       security:
       - jwtAuth: []
       responses:
@@ -2067,56 +1999,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ModelSource'
+                type: object
+                additionalProperties: {}
           description: ''
-      summary: sources详情
-    patch:
-      operationId: model_configs_sources_partial_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - model-configs
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedModelSource'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedModelSource'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedModelSource'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ModelSource'
-          description: ''
-      summary: 更新sources
-    delete:
-      operationId: model_configs_sources_destroy
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - model-configs
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
-      summary: 删除sources
+      summary: 创建quick-create
   /api/ops/users/:
     get:
       operationId: ops_users_retrieve
@@ -3660,50 +3546,42 @@ components:
           readOnly: true
         source:
           type: string
-          maxLength: 32
+          readOnly: true
         credential_type:
           type: string
           readOnly: true
         connection:
           readOnly: true
+        billing_provider:
+          type: string
+          readOnly: true
         model_class:
           type: string
-          maxLength: 40
+          readOnly: true
         model_kind:
-          enum:
-          - chat
-          - tts
-          - asr
-          - realtime
-          - embedding
           type: string
-          description: |-
-            * `chat` - chat
-            * `tts` - tts
-            * `asr` - asr
-            * `realtime` - realtime
-            * `embedding` - embedding
-          x-spec-enum-id: d54e00d5acfee073
-          default: chat
-        parameters: {}
+          readOnly: true
+        parameters:
+          readOnly: true
         input_types:
           type: array
           items:
             type: string
-            maxLength: 40
+          readOnly: true
           nullable: true
         context_size:
           type: integer
-          minimum: 1
+          readOnly: true
           nullable: true
         enabled:
           type: boolean
+          readOnly: true
         voice:
           type: string
-          maxLength: 64
+          readOnly: true
         dimensions:
           type: integer
-          minimum: 1
+          readOnly: true
           nullable: true
         api_key_env:
           type: string
@@ -3713,14 +3591,30 @@ components:
           readOnly: true
         model_name:
           type: string
-          maxLength: 100
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - api_key_env
       - base_url
+      - billing_provider
       - connection
+      - context_size
       - credential_type
+      - dimensions
+      - enabled
       - id
+      - input_types
+      - model_class
+      - model_kind
+      - model_name
+      - parameters
       - provider
+      - source
+      - updated_at
+      - voice
     ModelDailySeries:
       type: object
       properties:
@@ -3742,40 +3636,72 @@ components:
     ModelDiscover:
       type: object
       properties:
-        source:
-          type: string
-          maxLength: 32
-      required:
-      - source
-    ModelSource:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        name:
-          type: string
-          maxLength: 32
         credential_type:
           type: string
           maxLength: 64
-        api_key_env:
+        base_url:
+          type: string
+          maxLength: 500
+        api_key:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+        model_kind:
+          enum:
+          - chat
+          - embedding
+          type: string
+          description: |-
+            * `chat` - chat
+            * `embedding` - embedding
+          x-spec-enum-id: 08846f947f57b61d
+      required:
+      - credential_type
+      - model_kind
+    ModelQuickCreate:
+      type: object
+      properties:
+        credential_type:
           type: string
           maxLength: 64
-        connection: {}
-        kinds:
+        base_url:
+          type: string
+          maxLength: 500
+        api_key:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+        provider:
+          type: string
+          maxLength: 32
+        parameters: {}
+        model_kind:
+          enum:
+          - chat
+          - embedding
+          type: string
+          description: |-
+            * `chat` - chat
+            * `embedding` - embedding
+          x-spec-enum-id: 08846f947f57b61d
+        input_types:
           type: array
           items:
             type: string
-          readOnly: true
-        sort_order:
+            maxLength: 40
+        model_names:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+        dimensions:
           type: integer
-          minimum: 0
+          minimum: 1
+          nullable: true
       required:
       - credential_type
-      - id
-      - kinds
-      - name
+      - model_kind
+      - model_names
     ModuleWrite:
       type: object
       properties:
@@ -3842,95 +3768,44 @@ components:
             * `resolved` - resolved
             * `ignored` - ignored
           x-spec-enum-id: 4f1e5cf622b4b8df
-    PatchedModelConfig:
+    PatchedModelQuickUpdate:
       type: object
       properties:
-        id:
-          type: integer
-          readOnly: true
-        provider:
-          type: string
-          readOnly: true
-        source:
-          type: string
-          maxLength: 32
         credential_type:
           type: string
-          readOnly: true
-        connection:
-          readOnly: true
-        model_class:
+          maxLength: 64
+        base_url:
           type: string
-          maxLength: 40
+          maxLength: 500
+        api_key:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+        provider:
+          type: string
+          maxLength: 32
         model_kind:
           enum:
           - chat
-          - tts
-          - asr
-          - realtime
           - embedding
           type: string
           description: |-
             * `chat` - chat
-            * `tts` - tts
-            * `asr` - asr
-            * `realtime` - realtime
             * `embedding` - embedding
-          x-spec-enum-id: d54e00d5acfee073
-          default: chat
+          x-spec-enum-id: 08846f947f57b61d
+        model_name:
+          type: string
+          maxLength: 100
         parameters: {}
         input_types:
           type: array
           items:
             type: string
             maxLength: 40
-          nullable: true
-        context_size:
-          type: integer
-          minimum: 1
-          nullable: true
-        enabled:
-          type: boolean
-        voice:
-          type: string
-          maxLength: 64
         dimensions:
           type: integer
           minimum: 1
           nullable: true
-        api_key_env:
-          type: string
-          readOnly: true
-        base_url:
-          type: string
-          readOnly: true
-        model_name:
-          type: string
-          maxLength: 100
-    PatchedModelSource:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        name:
-          type: string
-          maxLength: 32
-        credential_type:
-          type: string
-          maxLength: 64
-        api_key_env:
-          type: string
-          maxLength: 64
-        connection: {}
-        kinds:
-          type: array
-          items:
-            type: string
-          readOnly: true
-        sort_order:
-          type: integer
-          minimum: 0
     PatchedModulePatch:
       type: object
       properties:

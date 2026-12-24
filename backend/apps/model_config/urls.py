@@ -3,10 +3,10 @@ from django.urls import path
 from .views import (
     ModelCatalogView,
     ModelConfigDiscoverView,
-    ModelConfigProbeImageView,
     ModelConfigViewSet,
     ModelCredentialOptionsView,
-    ModelSourceViewSet,
+    ModelQuickCreateView,
+    ModelQuickUpdateView,
 )
 
 app_name = "model_config"
@@ -14,33 +14,22 @@ app_name = "model_config"
 urlpatterns = [
     path(
         "",
-        ModelConfigViewSet.as_view({"get": "list", "post": "create"}),
+        ModelConfigViewSet.as_view({"get": "list", "post": "removed_collection"}),
         name="list",
     ),
     path("discover/", ModelConfigDiscoverView.as_view(), name="discover"),
+    path("quick-create/", ModelQuickCreateView.as_view(), name="quick_create"),
     path(
-        "sources/",
-        ModelSourceViewSet.as_view({"get": "list", "post": "create"}),
-        name="sources",
-    ),
-    path(
-        "sources/<int:pk>/",
-        ModelSourceViewSet.as_view(
-            {"get": "retrieve", "patch": "partial_update", "delete": "destroy"}
-        ),
-        name="source_detail",
+        "<int:pk>/quick-update/",
+        ModelQuickUpdateView.as_view(),
+        name="quick_update",
     ),
     path("credentials/", ModelCredentialOptionsView.as_view(), name="credentials"),
     path("catalog/", ModelCatalogView.as_view(), name="catalog"),
     path(
-        "<int:pk>/probe-image/",
-        ModelConfigProbeImageView.as_view(),
-        name="probe_image",
-    ),
-    path(
         "<int:pk>/",
         ModelConfigViewSet.as_view(
-            {"get": "retrieve", "patch": "partial_update", "delete": "destroy"}
+            {"get": "retrieve", "patch": "removed_detail", "delete": "destroy"}
         ),
         name="detail",
     ),

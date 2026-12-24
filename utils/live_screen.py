@@ -89,38 +89,7 @@ class AdbFrameSource:
         return None
 
 
-class U2FrameSource:
-    name = "uiautomator2"
-
-    def __init__(self, serial: str) -> None:
-        import uiautomator2 as u2
-
-        self._device = u2.connect(serial)
-
-    def grab(self) -> np.ndarray | None:
-        try:
-            frame = self._device.screenshot(format="opencv")
-        except Exception:  # noqa: BLE001 - 设备掉线等异常统一当作丢帧
-            return None
-        if frame is None:
-            return None
-        frame = np.asarray(frame)
-        return frame if frame.ndim == 3 else None
-
-    def close(self) -> None:
-        return None
-
-
-def build_source(backend: str, adb: str, serial: str):
-    if backend in ("auto", "u2"):
-        try:
-            source = U2FrameSource(serial)
-            print("[后端] uiautomator2（约 4~5 FPS）")
-            return source
-        except Exception as exc:  # noqa: BLE001 - 连接失败即降级到 adb
-            print(f"[警告] uiautomator2 连接失败：{exc}")
-            if backend == "u2":
-                return None
+def build_source(adb: str, serial: str):
     source = AdbFrameSource(adb, serial)
     print("[后端] adb exec-out screencap（约 2 FPS）")
     return source
@@ -196,9 +165,7 @@ def run_viewer(args: argparse.Namespace) -> int:
         print(f"[错误] 设备 {serial} 状态为 {states[serial]}，不是 device（未授权或离线）")
         return 1
 
-    source = build_source(args.backend, adb, serial)
-    if source is None:
-        return 1
+    source = build_source(adb, serial)
 
     print(f"[设备] {serial}  等待首帧 ...")
     frame = None
@@ -293,12 +260,6 @@ def main() -> int:
         description="实时显示手机屏幕内容（只读，不操作设备）",
     )
     parser.add_argument("serial", nargs="?", help="手机 ID / adb 串号，例如 R5CT62RH88F")
-    parser.add_argument(
-        "--backend",
-        choices=["auto", "u2", "adb"],
-        default="auto",
-        help="取帧后端：auto 优先 uiautomator2，失败降级 adb（默认 auto）",
-    )
     parser.add_argument("--scale", type=float, help="窗口缩放比例，如 0.5；默认按桌面高度自适应")
     parser.add_argument("--title", help="窗口标题（默认 Live Screen | <串号>）")
     parser.add_argument("--no-hud", action="store_true", help="不叠加帧率/串号等信息")

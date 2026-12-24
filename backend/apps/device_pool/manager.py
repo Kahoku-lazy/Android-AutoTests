@@ -8,8 +8,7 @@ from typing import Final
 from django.contrib.auth.models import User
 from django.utils import timezone
 
-from engines.device.action import EngineConnectError
-from engines.device.connection import fetch_device_info, probe_u2
+from engines.device.action import System
 from utils.adb import AdbUnavailableError, adb_binary
 from utils.logs import backend_log
 
@@ -92,6 +91,15 @@ class DeviceDetector:
     def is_adb_listed(self, addr: str) -> bool:
         return addr in self.adb_device_serials()
 
+    def wait_online(self, addr: str, timeout: float = 10.0) -> bool:
+        deadline = time.monotonic() + timeout
+        while True:
+            if addr in self.adb_device_serials():
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(0.5)
+
     def wireless_ready_hint(self, ip: str) -> dict:
         listed = self.adb_device_serials()
         ip_addrs = [a for a in listed if a.startswith(f"{ip}:")]
@@ -143,13 +151,18 @@ class DeviceDetector:
         return addr, ""
 
     def get_info(self, addr: str) -> DeviceInfo:
-        raw = fetch_device_info(addr)
+        info = System.info(System.ANDROID)(addr)
+        try:
+            screen_w, screen_h = info.screen_size()
+        except Exception as e:
+            backend_log.warning("读取设备分辨率失败 %s: %s", addr, e)
+            screen_w, screen_h = 0, 0
         return DeviceInfo(
-            model=self._getprop(addr, "ro.product.model") or raw.get("productName", "") or "",
+            model=self._getprop(addr, "ro.product.model") or "",
             brand=self._getprop(addr, "ro.product.brand") or "",
-            screen_w=raw.get("displayWidth", 0) or 0,
-            screen_h=raw.get("displayHeight", 0) or 0,
-            android_version=str(raw.get("sdkInt", 0)) if raw.get("sdkInt", 0) else "",
+            screen_w=screen_w,
+            screen_h=screen_h,
+            android_version=self._getprop(addr, "ro.build.version.sdk") or "",
         )
 
     def connect(self, addr: str) -> None:
@@ -176,18 +189,12 @@ class DeviceDetector:
                         "连接失败，请确认无线调试已开启；首次连接需填写配对端口和配对码",
                         status_code=504,
                     )
-            probe_u2(addr)
+            if not self.wait_online(addr):
+                raise DeviceError("设备未在线，请检查设备 USB/WiFi 连接", status_code=504)
         except AdbUnavailableError as e:
             raise DeviceError(str(e), status_code=503) from e
         except subprocess.TimeoutExpired as exc:
             raise DeviceError("连接超时，请检查设备 USB/WiFi 连接", status_code=504) from exc
-        except EngineConnectError as e:
-            error_msg = str(e)
-            if "atx-agent" in error_msg.lower() or "offline" in error_msg.lower():
-                raise DeviceError(
-                    "设备 ATX Agent 未运行，请在设备端启动 uiautomator2 服务", status_code=502
-                ) from e
-            raise DeviceError("连接超时，请检查设备 USB/WiFi 连接", status_code=504) from e
 
     def pair(self, ip: str, pair_port: str, pair_code: str) -> None:
         port = (pair_port or "").strip()

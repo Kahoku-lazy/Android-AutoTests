@@ -4,7 +4,7 @@ import pytest
 
 from backend.apps.ai_assistant.models import AIAssistant, AIAssistantMessage, AIAssistantThread
 from backend.apps.ai_assistant.services import assistant_threads
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 
 pytestmark = pytest.mark.integration
 
@@ -71,10 +71,19 @@ def test_two_turns_reuse_one_event_loop(monkeypatch, conversation):
 
 
 def _card() -> AIAssistant:
+    source, _ = AIModelSource.objects.get_or_create(
+        name="DEEPSEEK",
+        defaults={
+            "credential_type": "deepseek_credential",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "connection": {"base_url": "https://api.deepseek.com"},
+            "kinds": ["chat"],
+        },
+    )
     config, _ = AIModelConfig.objects.get_or_create(
-        api_key_env="DEEPSEEK_API_KEY",
+        source=source,
         model_name="deepseek-flash",
-        defaults={"provider": "deepseek", "base_url": "https://api.deepseek.com"},
+        defaults={"provider": "deepseek"},
     )
     return AIAssistant.objects.create(
         assistant_id="A-LOOP",

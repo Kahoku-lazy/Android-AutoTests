@@ -67,7 +67,7 @@ class AssistantOutputSerializer(serializers.Serializer):
 
     def get_api_key_env(self, obj) -> str:
         config = self._config(obj)
-        return config.api_key_env if config else ""
+        return config.source.api_key_env if config else ""
 
     def get_model_name(self, obj) -> str:
         config = self._config(obj)
@@ -75,7 +75,10 @@ class AssistantOutputSerializer(serializers.Serializer):
 
     def get_base_url(self, obj) -> str:
         config = self._config(obj)
-        return config.base_url if config else ""
+        if not config:
+            return ""
+        connection = dict(config.source.connection or {})
+        return str(connection.get("base_url") or connection.get("host") or "")
 
 
 class SopWorkflowInputSerializer(serializers.Serializer):

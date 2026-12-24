@@ -324,7 +324,12 @@ def _run_turn(thread_id: str) -> None:
                 history=history,
             )
         )
-        _record_chat_usages(thread.thread_id, usages, model)
+        _record_chat_usages(
+            thread.thread_id,
+            usages,
+            model,
+            attribution=_snapshot_attribution(snapshot),
+        )
         finish_message(
             thread,
             reply,
@@ -427,12 +432,53 @@ async def _turn(
     )
 
 
-def _record_chat_usages(thread_id: str, usages: list, model: str) -> None:
+def _snapshot_attribution(snapshot: dict | None) -> dict:
+    data = snapshot if isinstance(snapshot, dict) else {}
+    credential_type = str(data.get("credential_type") or "")
+    billing_provider = str(data.get("billing_provider") or "")
+    if not billing_provider and credential_type:
+        from backend.apps.model_config import api as model_config_api
+
+        billing_provider = model_config_api.billing_provider_from_credential_type(credential_type)
+    raw_id = data.get("model_config_id")
+    try:
+        config_id = int(raw_id) if raw_id not in (None, "") else None
+    except (TypeError, ValueError):
+        config_id = None
+    return {
+        "model_config_id": config_id,
+        "billing_provider": billing_provider,
+    }
+
+
+def _record_chat_usages(
+    thread_id: str,
+    usages: list,
+    model: str,
+    *,
+    attribution: dict | None = None,
+) -> None:
     from backend.apps.usage_ledger.api import record_run_usages
     from utils.logs import backend_log
 
     try:
-        record_run_usages(usages, execution_id=thread_id, model=model, source="chat")
+        fallback = attribution or {}
+        rows = []
+        for item in usages or []:
+            if not isinstance(item, dict):
+                continue
+            row = dict(item)
+            if not str(row.get("billing_provider") or "").strip() and fallback.get(
+                "billing_provider"
+            ):
+                row["billing_provider"] = fallback["billing_provider"]
+            if (
+                row.get("model_config_id") in (None, "")
+                and fallback.get("model_config_id") is not None
+            ):
+                row["model_config_id"] = fallback["model_config_id"]
+            rows.append(row)
+        record_run_usages(rows, execution_id=thread_id, model=model, source="chat")
     except Exception:
         backend_log.exception("chat usage ledger write failed thread=%s", thread_id)
 
@@ -504,11 +550,13 @@ async def _reply(
     role = str(getattr(agent, "name", "assistant") or "assistant")
     model_name = str(binding.get("model_name") or "")
     root = ASSISTANT_LOG_ROOT / assistant_id / thread_id
+    attribution = _snapshot_attribution(binding)
     recorder = AgentEventRecorder(
         root,
         role,
         api_key_env=str(binding.get("api_key_env") or ""),
         role_models={role: model_name} if model_name else None,
+        attribution=attribution,
     )
     if history and hasattr(agent, "state"):
         from agentscope.message import AssistantMsg, UserMsg

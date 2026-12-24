@@ -11,14 +11,23 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from backend.apps.ai_assistant.api import grant_assistant_author
 from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
 from backend.apps.ai_assistant.views_drf import SopWorkflowDetailView, SopWorkflowView
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
 
 def _card(assistant_id: str, display_name: str) -> AIAssistant:
+    source, _ = AIModelSource.objects.get_or_create(
+        name="DEEPSEEK",
+        defaults={
+            "credential_type": "deepseek_credential",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "connection": {"base_url": "https://api.deepseek.com"},
+            "kinds": ["chat"],
+        },
+    )
     config, _ = AIModelConfig.objects.get_or_create(
-        api_key_env="DEEPSEEK_API_KEY",
+        source=source,
         model_name="deepseek-flash",
         defaults={"provider": "deepseek"},
     )

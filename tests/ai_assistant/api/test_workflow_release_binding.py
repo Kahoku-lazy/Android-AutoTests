@@ -18,7 +18,7 @@ from backend.apps.ai_assistant.services.sop_workflows import (
     WorkflowBindingError,
     WorkflowRoleMissingError,
 )
-from backend.apps.model_config.models import AIModelConfig
+from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.task_list import api as task_api
 from backend.apps.task_list import task_runner
 from backend.apps.task_list.models import Task
@@ -36,11 +36,19 @@ steps:
 
 
 def _config() -> AIModelConfig:
+    source, _ = AIModelSource.objects.get_or_create(
+        name="DEEPSEEK",
+        defaults={
+            "credential_type": "deepseek_credential",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "connection": {"base_url": "https://api.example.com/v1"},
+            "kinds": ["chat"],
+        },
+    )
     return AIModelConfig.objects.create(
         provider="deepseek",
-        api_key_env="DEEPSEEK_API_KEY",
+        source=source,
         model_name="deepseek-flash",
-        base_url="https://api.example.com/v1",
     )
 
 
@@ -261,7 +269,7 @@ def test_legacy_release_payload_is_backfilled_for_run():
             "model_config_id": config.id,
             "model_name": config.model_name,
             "provider": config.provider,
-            "api_key_env": config.api_key_env,
+            "api_key_env": config.source.api_key_env,
         },
         "verifier": {
             "role_id": "",
@@ -270,7 +278,7 @@ def test_legacy_release_payload_is_backfilled_for_run():
             "model_config_id": config.id,
             "model_name": config.model_name,
             "provider": config.provider,
-            "api_key_env": config.api_key_env,
+            "api_key_env": config.source.api_key_env,
         },
     }
     release = AssistantRelease.objects.create(
@@ -373,12 +381,15 @@ def test_workflow_resolution_reads_live_model_config():
     assert "base_url" not in stored.payload["executor"]
     assert "model_name" not in stored.payload["verifier"]
 
-    config.base_url = "https://changed.example.com/v2"
-    config.save(update_fields=["base_url"])
+    config.source.connection = {"base_url": "https://changed.example.com/v2"}
+    config.source.save(update_fields=["connection"])
 
     resolved = assistant_api.resolve_sop_workflow(workflow.id)
     assert resolved["executor"]["base_url"] == "https://changed.example.com/v2"
     assert resolved["verifier"]["base_url"] == "https://changed.example.com/v2"
+    binding = task_runner._binding(resolved["executor"])
+    assert binding.model_config_id == config.id
+    assert binding.billing_provider == "deepseek"
 
 
 def test_workflow_resolution_rejects_unusable_model_config():

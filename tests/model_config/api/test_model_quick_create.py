@@ -800,7 +800,7 @@ def test_discover_bridge_skips_malformed_items_and_degrades_bad_shapes(monkeypat
         monkeypatch.setattr(
             discover_bridge.urllib.request,
             "build_opener",
-            lambda handler: _FakeDiscoveryOpener(payload=payload),
+            lambda *handlers: _FakeDiscoveryOpener(payload=payload),
         )
 
     install({"data": [None, "m1", {"id": "m2"}]})
@@ -832,7 +832,7 @@ def test_discover_bridge_degrades_transport_and_header_errors(monkeypatch):
         monkeypatch.setattr(
             discover_bridge.urllib.request,
             "build_opener",
-            lambda handler, error=error: _FakeDiscoveryOpener(error=error),
+            lambda *handlers, error=error: _FakeDiscoveryOpener(error=error),
         )
         result = discover_bridge.discover_models(
             "", "https://models.example.test/v1", api_key="sk-test"

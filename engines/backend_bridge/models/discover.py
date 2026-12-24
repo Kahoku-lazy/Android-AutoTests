@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import http.client
 import json
+import ssl
 import urllib.request
 
 from urllib.parse import urlsplit
+
+import certifi
 
 from engines.ae_harness.agents.models import load_secret
 
@@ -42,7 +45,11 @@ def discover_models(api_key_env: str, base_url: str = "", *, api_key: str | None
     headers = {"Authorization": f"Bearer {secret}"} if secret else {}
     request = urllib.request.Request(url, headers=headers)
     try:
-        opener = urllib.request.build_opener(_NoRedirect)
+        context = ssl.create_default_context()
+        context.load_verify_locations(cafile=certifi.where())
+        opener = urllib.request.build_opener(
+            _NoRedirect, urllib.request.HTTPSHandler(context=context)
+        )
         with opener.open(request, timeout=_TIMEOUT_SECONDS) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except (OSError, ValueError, http.client.HTTPException):

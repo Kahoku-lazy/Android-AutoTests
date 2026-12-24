@@ -1,136 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { flushPromises, mount } from "@vue/test-utils"
-import type { DOMWrapper } from "@vue/test-utils"
 import {
-  defaultSourceForKind,
+  modelInputFormatsLabel,
   modelKindLabel,
-  normalizeSource,
+  modelKindTone,
   OPS_MODEL_COLUMNS,
-  OPS_SOURCE_COLUMNS,
-  sourcesForKind,
+  OPS_MODEL_KIND_TABS,
 } from "@/modules/ops-console/constants"
-import type { OpsModelSource } from "@/modules/ops-console/types"
 
 const api = vi.hoisted(() => ({
   listModelConfigs: vi.fn(),
-  listModelSources: vi.fn(),
   listCredentialOptions: vi.fn(),
-  getModelCatalog: vi.fn(),
-  createModelSource: vi.fn(),
-  updateModelSource: vi.fn(),
-  deleteModelSource: vi.fn(),
-  createModelConfig: vi.fn(),
-  updateModelConfig: vi.fn(),
+  getQuickModelCatalog: vi.fn(),
+  discoverQuickModels: vi.fn(),
+  createQuickModelConfig: vi.fn(),
+  updateQuickModelConfig: vi.fn(),
   deleteModelConfig: vi.fn(),
-  discoverModelNames: vi.fn(),
 }))
 
 vi.mock("@/modules/ops-console/api", () => api)
 
 import ModelConfigs from "@/modules/ops-console/model-configs.vue"
-import ModelEditorDialog from "@/modules/ops-console/components/ModelEditorDialog.vue"
-import ModelParamsPanel from "@/modules/ops-console/components/ModelParamsPanel.vue"
-
-const SOURCES: OpsModelSource[] = [
-  {
-    id: 1,
-    name: "DASHSCOPE",
-    credential_type: "dashscope_credential",
-    api_key_env: "DASHSCOPE_API_KEY",
-    connection: { base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1" },
-    kinds: ["chat", "tts", "asr", "realtime", "embedding"],
-    sort_order: 0,
-  },
-  {
-    id: 2,
-    name: "DEEPSEEK",
-    credential_type: "deepseek_credential",
-    api_key_env: "DEEPSEEK_API_KEY",
-    connection: { base_url: "https://api.deepseek.com" },
-    kinds: ["chat"],
-    sort_order: 1,
-  },
-  {
-    id: 3,
-    name: "TESTLLM",
-    credential_type: "openai_credential",
-    api_key_env: "OPENAI_API_KEY",
-    connection: { base_url: "https://test-llm.lanjingerp.com/v1" },
-    kinds: ["chat", "asr"],
-    sort_order: 2,
-  },
-]
-
-const CATALOG = {
-  credential_type: "openai_credential",
-  model_kind: "chat",
-  model_classes: [
-    {
-      model_class: "openai_chat",
-      default_parameter_schema: {
-        type: "object",
-        properties: {
-          temperature: { title: "温度", type: "number" },
-          top_p: { title: "top_p", type: "number" },
-          max_tokens: { title: "最大输出 token", type: "integer" },
-          thinking_enable: { title: "Thinking", type: "boolean" },
-          parallel_tool_calls: {
-            title: "Parallel Tool Calls",
-            type: "boolean",
-            default: true,
-          },
-        },
-      },
-      models: [
-        {
-          name: "qwen4-max",
-          label: "Qwen4 Max",
-          status: "active",
-          model_class: "openai_chat",
-          input_types: ["text/plain", "image/png"],
-          output_types: ["text/plain"],
-          context_size: 128000,
-          dimensions: null,
-          parameter_schema: {
-            type: "object",
-            properties: {
-              temperature: { title: "温度", type: "number" },
-              top_p: { title: "top_p", type: "number" },
-              max_tokens: { title: "最大输出 token", type: "integer" },
-              thinking_enable: { title: "Thinking", type: "boolean" },
-              parallel_tool_calls: {
-                title: "Parallel Tool Calls",
-                type: "boolean",
-                default: true,
-              },
-            },
-          },
-        },
-      ],
-    },
-  ],
-}
-
-const ElDrawerStub = {
-  props: ["modelValue", "title"],
-  template: `<div v-if="modelValue" class="stub-drawer"><slot /><slot name="footer" /></div>`,
-}
-
-const ElDialogStub = {
-  props: ["modelValue", "title", "width"],
-  template: `<div v-if="modelValue" class="stub-dialog"><slot name="header" /><slot /><slot name="footer" /></div>`,
-}
-
-const ElSelectStub = {
-  props: ["modelValue", "loading"],
-  emits: ["update:modelValue"],
-  template: `<select class="stub-select" :value="modelValue" @change="$emit('update:modelValue', $event.target.value)"><slot /></select>`,
-}
-
-const ElOptionStub = {
-  props: ["value", "label"],
-  template: `<option :value="value">{{ label }}</option>`,
-}
 
 const ElInputStub = {
   props: ["modelValue", "size"],
@@ -138,396 +28,355 @@ const ElInputStub = {
   template: `<input class="stub-input" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" />`,
 }
 
-const DoodleBtnStub = {
-  emits: ["click"],
-  template: `<button class="stub-btn" @click="$emit('click')"><slot /></button>`,
+const AppTooltipStub = {
+  template: `<span class="stub-tooltip"><slot /></span>`,
+}
+
+const ModelQuickCreateDialogStub = {
+  name: "ModelQuickCreateDialog",
+  props: ["modelValue", "config"],
+  emits: ["update:modelValue", "saved"],
+  template: `<div v-if="modelValue" class="stub-quick-dialog" />`,
+}
+
+const AppTableCellsStub = {
+  props: ["columns", "dataSource"],
+  template: `<div class="cell-table">
+    <div class="cell-table__headers"><span v-for="column in columns" :key="column.prop">{{ column.label }}</span></div>
+    <div v-for="record in dataSource" :key="record.id" class="cell-table__row">
+      <div data-col="model"><slot name="cell-model" :record="record" /></div>
+      <div data-col="provider"><slot name="cell-provider" :record="record" /></div>
+      <div data-col="model_kind"><slot name="cell-model_kind" :record="record" /></div>
+      <div data-col="input_types"><slot name="cell-input_types" :record="record" /></div>
+      <div data-col="updated_at"><slot name="cell-updated_at" :record="record" /></div>
+      <div data-col="actions"><slot name="cell-actions" :record="record" /></div>
+    </div>
+  </div>`,
 }
 
 const stubs = {
-  "el-drawer": ElDrawerStub,
-  "el-dialog": ElDialogStub,
-  "el-select": ElSelectStub,
-  "el-option": ElOptionStub,
   "el-input": ElInputStub,
-  "el-dropdown": { template: `<div class="stub-dropdown"><slot /><slot name="dropdown" /></div>` },
-  "el-dropdown-menu": { template: `<div class="stub-dropdown-menu"><slot /></div>` },
-  "el-dropdown-item": { template: `<div class="stub-dropdown-item"><slot /></div>` },
-  "DoodleBtn": DoodleBtnStub,
-  "WorkbenchHeader": { template: `<header class="stub-header" />` },
-  "AppTable": { template: `<div class="stub-table" />` },
-  "EmptyState": true,
-  "ErrorState": true,
-  "SkeletonCard": true,
+  AppTooltip: AppTooltipStub,
+  ModelQuickCreateDialog: ModelQuickCreateDialogStub,
+  WorkbenchHeader: { props: ["title"], template: `<header class="stub-header">{{ title }}</header>` },
+  AppTable: AppTableCellsStub,
+  EmptyState: true,
+  ErrorState: true,
+  SkeletonCard: true,
 }
 
-function fieldByLabel(wrapper: ReturnType<typeof mount>, label: string): DOMWrapper<Element> {
-  const field = wrapper
-    .findAll(".sketch-field")
-    .find((item) => item.find(".sketch-field__label").text().startsWith(label))
-  if (!field) throw new Error(`找不到字段：${label}`)
-  return field
+const CHAT_ROW = {
+  id: 11,
+  provider: "公司网关",
+  source: "TESTLLM",
+  model_class: "openai_chat",
+  model_kind: "chat",
+  parameters: {},
+  input_types: ["text/plain", "image/png", "image/jpeg"],
+  api_key_env: "SECRET_KEY_ENV",
+  base_url: "https://hidden-address.example.test/v1",
+  model_name: "deepseek-v4.1-flash",
+  updated_at: "2026-12-22T03:47:36.485735Z",
 }
 
-function optionValues(field: DOMWrapper<Element>) {
-  return field.findAll("option").map((item) => (item.element as HTMLOptionElement).value)
+const EMBEDDING_ROW = {
+  id: 12,
+  provider: "",
+  source: "",
+  model_name: "text-embedding-v4",
+  model_kind: "embedding",
+  parameters: {},
+  input_types: null,
+  dimensions: 1024,
+  api_key_env: "OTHER_HIDDEN_KEY",
+  base_url: "https://other-hidden.example.test/v1",
 }
 
-function optionLabels(field: DOMWrapper<Element>) {
-  return field.findAll("option").map((item) => item.text())
+const LEGACY_ROWS = [
+  {
+    id: 13,
+    provider: "dashscope",
+    model_name: "qwen3-tts-flash",
+    model_kind: "tts",
+    input_types: ["text/plain"],
+    parameters: {},
+    api_key_env: "TTS_HIDDEN_KEY",
+    base_url: "https://tts-hidden.example.test/v1",
+  },
+  {
+    id: 14,
+    provider: "dashscope",
+    model_name: "qwen3-asr-flash",
+    model_kind: "asr",
+    input_types: ["text/plain"],
+    parameters: {},
+    api_key_env: "ASR_HIDDEN_KEY",
+    base_url: "https://asr-hidden.example.test/v1",
+  },
+  {
+    id: 15,
+    provider: "dashscope",
+    model_name: "qwen-omni-realtime",
+    model_kind: "realtime",
+    input_types: ["text/plain"],
+    parameters: {},
+    api_key_env: "REALTIME_HIDDEN_KEY",
+    base_url: "https://realtime-hidden.example.test/v1",
+  },
+  {
+    id: 16,
+    provider: "unknown-gateway",
+    model_name: "unknown-legacy-model",
+    model_kind: undefined,
+    input_types: ["text/plain"],
+    parameters: {},
+    api_key_env: "UNKNOWN_HIDDEN_KEY",
+    base_url: "https://unknown-hidden.example.test/v1",
+  },
+]
+
+function setConfigs(rows: unknown[]) {
+  api.listModelConfigs.mockResolvedValue({ data: { status: true, data: { configs: rows } } })
 }
 
-function selectedValue(field: DOMWrapper<Element>) {
-  return (field.find("select").element as HTMLSelectElement).value
-}
-
-async function openCreateDrawer(sources = SOURCES) {
-  api.listModelSources.mockResolvedValue({
-    data: { status: true, data: { sources } },
-  })
+async function mountModelConfigs(rows: unknown[]) {
+  setConfigs(rows)
   const wrapper = mount(ModelConfigs, { global: { stubs } })
-  await flushPromises()
-  const createButton = wrapper.findAll("button").find((item) => item.text() === "新建模型")
-  if (!createButton) throw new Error("找不到新建模型按钮")
-  await createButton.trigger("click")
   await flushPromises()
   return wrapper
 }
 
+function quickDialog(wrapper: ReturnType<typeof mount>) {
+  return wrapper.findComponent({ name: "ModelQuickCreateDialog" })
+}
+
 beforeEach(() => {
   Object.values(api).forEach((fn) => fn.mockReset())
-  api.listModelConfigs.mockResolvedValue({
-    data: { status: true, data: { configs: [] } },
-  })
-  api.listModelSources.mockResolvedValue({
-    data: { status: true, data: { sources: SOURCES } },
-  })
-  api.getModelCatalog.mockResolvedValue({
-    data: { status: true, data: CATALOG },
-  })
-  api.listCredentialOptions.mockResolvedValue({
-    data: { status: true, data: { credentials: [] } },
-  })
-  api.discoverModelNames.mockResolvedValue({
-    data: { status: true, data: { models: ["deepseek-chat"], source: "remote", reason: "" } },
-  })
+  setConfigs([])
 })
 
-describe("[P0] 模型类型与来源映射", () => {
-  it("聊天支持三家，实时语音、语音合成与向量只支持 DASHSCOPE，语音识别支持 DASHSCOPE 与 TESTLLM", () => {
-    expect(sourcesForKind(SOURCES, "chat").map((item) => item.name)).toEqual([
-      "DASHSCOPE",
-      "DEEPSEEK",
-      "TESTLLM",
-    ])
-    expect(sourcesForKind(SOURCES, "realtime").map((item) => item.name)).toEqual(["DASHSCOPE"])
-    expect(sourcesForKind(SOURCES, "tts").map((item) => item.name)).toEqual(["DASHSCOPE"])
-    expect(sourcesForKind(SOURCES, "embedding").map((item) => item.name)).toEqual(["DASHSCOPE"])
-    expect(sourcesForKind(SOURCES, "asr").map((item) => item.name)).toEqual([
-      "DASHSCOPE",
-      "TESTLLM",
+describe("[P0] 模型类型与列表常量", () => {
+  it("类型筛选只保留全部、聊天与向量", () => {
+    expect(OPS_MODEL_KIND_TABS).toEqual([
+      { key: "all", label: "全部" },
+      { key: "chat", label: "聊天" },
+      { key: "embedding", label: "向量" },
     ])
   })
 
-  it("默认来源按类型给出且顺序取自接口数据", () => {
-    expect(defaultSourceForKind(SOURCES, "chat")).toBe("DASHSCOPE")
-    expect(defaultSourceForKind(SOURCES, "realtime")).toBe("DASHSCOPE")
-    expect(defaultSourceForKind(SOURCES, "asr")).toBe("DASHSCOPE")
-    expect(defaultSourceForKind(SOURCES, undefined)).toBe("DASHSCOPE")
-  })
-
-  it("归一来源：受支持保留，不受支持回退默认", () => {
-    expect(normalizeSource(SOURCES, "chat", "TESTLLM")).toBe("TESTLLM")
-    expect(normalizeSource(SOURCES, "realtime", "TESTLLM")).toBe("DASHSCOPE")
-    expect(normalizeSource(SOURCES, "embedding", "DEEPSEEK")).toBe("DASHSCOPE")
-  })
-
-  it("类型标签覆盖三类，缺失或未知按聊天显示", () => {
+  it("类型标签与色块只覆盖聊天与向量，未知旧值不回落聊天", () => {
     expect(modelKindLabel("chat")).toBe("聊天")
-    expect(modelKindLabel("tts")).toBe("语音合成")
-    expect(modelKindLabel("realtime")).toBe("实时语音")
-    expect(modelKindLabel(undefined)).toBe("聊天")
-    expect(modelKindLabel("unknown")).toBe("聊天")
+    expect(modelKindLabel("embedding")).toBe("向量")
+    for (const legacy of ["tts", "asr", "realtime", "", undefined, "unknown"]) {
+      expect(modelKindLabel(legacy)).toBe("—")
+      expect(modelKindLabel(legacy)).not.toBe("聊天")
+    }
+    expect(modelKindTone("chat")).toBe("neutral")
+    expect(modelKindTone("embedding")).toBe("info")
+    expect(modelKindTone("tts")).toBe("neutral")
+    expect(modelKindTone("unknown")).toBe("neutral")
   })
 
-  it("类型列紧随模型首列，首列副行也带类型", () => {
+  it("模型管理列按模型、厂商、类型、输入格式、最新修改时间与操作排列", () => {
     const props = OPS_MODEL_COLUMNS.map((column) => column.prop)
-    expect(props.indexOf("model")).toBe(0)
-    expect(props.indexOf("model_kind")).toBe(1)
-    expect(props).toContain("actions")
-  })
-
-  it("厂商管理列覆盖厂商、凭证、密钥、地址、类型与操作", () => {
-    expect(OPS_SOURCE_COLUMNS.map((column) => column.prop)).toEqual([
-      "name",
-      "credential_type",
-      "api_key_env",
-      "connection",
-      "kinds",
+    expect(props).toEqual([
+      "model",
+      "provider",
+      "model_kind",
+      "input_types",
+      "updated_at",
       "actions",
     ])
+    expect(OPS_MODEL_COLUMNS.map((column) => column.label)).toEqual([
+      "模型",
+      "厂商",
+      "类型",
+      "输入格式",
+      "最新修改时间",
+      "操作",
+    ])
+    expect(OPS_MODEL_COLUMNS[0]).toMatchObject({ align: "left", headerAlign: "left" })
+  })
+
+  it("输入格式将文本与图片映射为可读标签并保留未知 MIME", () => {
+    expect(modelInputFormatsLabel(["text/plain", "image/png", "image/jpeg"])).toBe("文本、图片")
+    expect(modelInputFormatsLabel(["image/png"])).toBe("图片")
+    expect(modelInputFormatsLabel(["text/plain"])).toBe("文本")
+    expect(modelInputFormatsLabel(["text/plain", "application/pdf"])).toBe("文本、application/pdf")
+    expect(modelInputFormatsLabel(null)).toBe("—")
+    expect(modelInputFormatsLabel([])).toBe("—")
   })
 })
 
-describe("[P0] 新建模型抽屉的厂商联动与布局", () => {
-  it("新建模型带出模型卡片默认上下文与参数默认值", async () => {
-    const wrapper = await openCreateDrawer()
-
-    expect(wrapper.findComponent(ModelParamsPanel).props("parameters")).toEqual({
-      parallel_tool_calls: true,
-    })
+describe("[P0] 模型管理列表", () => {
+  it("页面只有模型管理，不提供厂商管理入口", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW])
+    expect(wrapper.text()).toContain("模型配置")
+    expect(wrapper.text()).not.toContain("厂商管理")
+    expect(wrapper.text()).not.toContain("新增厂商")
+    expect(wrapper.text()).not.toContain("高级编辑")
+    expect(wrapper.findAll("button").some((item) => item.text() === "厂商管理")).toBe(false)
+    expect(wrapper.find(".stub-quick-dialog").exists()).toBe(false)
   })
 
-  it("模型类型与厂商并列一行，不再显示密钥环境变量与 API 地址", async () => {
-    const wrapper = await openCreateDrawer()
+  it("类型筛选只显示全部、聊天、向量，历史其他类型不进入列表", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW, ...LEGACY_ROWS])
 
-    const kindField = fieldByLabel(wrapper, "模型类型")
-    const sourceField = fieldByLabel(wrapper, "厂商")
-    expect(selectedValue(kindField)).toBe("chat")
-    expect(selectedValue(sourceField)).toBe("DASHSCOPE")
-    expect(optionLabels(sourceField)).toEqual(["DASHSCOPE", "DEEPSEEK", "TESTLLM"])
-    expect(kindField.element.parentElement).toBe(sourceField.element.parentElement)
-    expect(kindField.element.parentElement?.className).toContain("ops-field-grid")
-    expect(wrapper.text()).not.toContain("密钥环境变量")
-    expect(wrapper.text()).not.toContain("API 地址")
-  })
-
-  it("厂商下拉数据来自接口返回", async () => {
-    const reversed = [...SOURCES].reverse()
-    const wrapper = await openCreateDrawer(reversed)
-
-    expect(optionLabels(fieldByLabel(wrapper, "厂商"))).toEqual([
-      "TESTLLM",
-      "DEEPSEEK",
-      "DASHSCOPE",
+    expect(wrapper.findAll(".filter-tab").map((item) => item.text())).toEqual([
+      "全部",
+      "聊天",
+      "向量",
     ])
-    expect(selectedValue(fieldByLabel(wrapper, "厂商"))).toBe("TESTLLM")
-  })
-
-  it("切到实时语音后厂商只剩 DASHSCOPE，切回聊天恢复三家", async () => {
-    const wrapper = await openCreateDrawer()
-    const kindField = fieldByLabel(wrapper, "模型类型")
-
-    await kindField.find("select").setValue("realtime")
-    expect(optionValues(fieldByLabel(wrapper, "厂商"))).toEqual(["DASHSCOPE"])
-    expect(selectedValue(fieldByLabel(wrapper, "厂商"))).toBe("DASHSCOPE")
-
-    await kindField.find("select").setValue("chat")
-    expect(optionValues(fieldByLabel(wrapper, "厂商"))).toEqual([
-      "DASHSCOPE",
-      "DEEPSEEK",
-      "TESTLLM",
-    ])
-  })
-
-  it("切换模型类型保留仍受支持的厂商", async () => {
-    const wrapper = await openCreateDrawer()
-    const kindField = fieldByLabel(wrapper, "模型类型")
-
-    await fieldByLabel(wrapper, "厂商").find("select").setValue("TESTLLM")
-    await kindField.find("select").setValue("asr")
-    expect(selectedValue(fieldByLabel(wrapper, "厂商"))).toBe("TESTLLM")
-
-    await kindField.find("select").setValue("chat")
-    expect(selectedValue(fieldByLabel(wrapper, "厂商"))).toBe("TESTLLM")
-  })
-
-  it("参数控件并列一行，能力控件并列一行", async () => {
-    const wrapper = mount(ModelEditorDialog, {
-      props: {
-        modelValue: true,
-        config: {
-          id: 5,
-          provider: "openai",
-          source: "DASHSCOPE",
-          api_key_env: "DASHSCOPE_API_KEY",
-          base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1",
-          model_name: "qwen4-max",
-          model_kind: "chat",
-          parameters: {},
-          input_types: null,
-          voice: "",
-          dimensions: null,
-        },
-      },
-      global: { stubs },
-    })
-    await flushPromises()
-
-    const labels = wrapper.findAll(".sketch-field__label").map((item) => item.text().trim())
-    const paramLabels = ["温度", "top_p", "最大输出 token"]
-    for (const label of paramLabels) {
-      expect(labels.some((item) => item.startsWith(label))).toBe(true)
-    }
-    expect(wrapper.findAll("button.param-help").length).toBeGreaterThanOrEqual(3)
-    const paramParents = paramLabels.map(
-      (label) => fieldByLabel(wrapper, label).element.parentElement,
-    )
-    expect(new Set(paramParents).size).toBe(1)
-    expect(paramParents[0]?.className).toContain("ops-field-grid")
-    const switchFields = wrapper.findAll(".param-switch-field")
-    const thinkingField = switchFields.find((item) => item.text().startsWith("Thinking"))
-    const parallelField = switchFields.find((item) => item.text().startsWith("Parallel Tool Calls"))
-    expect(thinkingField?.element.parentElement).toBe(parallelField?.element.parentElement)
-    expect(thinkingField?.element.parentElement?.className).toContain("ops-field-grid--switches")
-    expect(wrapper.findAll("button.param-reset").length).toBeGreaterThanOrEqual(3)
-
-    const imageField = fieldByLabel(wrapper, "输入能力")
-    const probeField = fieldByLabel(wrapper, "探测端点")
-    expect(imageField.element.parentElement).toBe(probeField.element.parentElement)
-  })
-
-  it("模型名称多行删除键显示通用符号 ✕ 并可读名称为删除", async () => {
-    const wrapper = await openCreateDrawer()
-    await wrapper
-      .findAll("button")
-      .find((item) => item.text() === "+ 添加一行")
-      ?.trigger("click")
-
-    const rows = wrapper.findAll(".sketch-names__row")
+    const rows = wrapper.findAll(".cell-table__row")
     expect(rows).toHaveLength(2)
-    const deleteButtons = rows.map((row) => {
-      const buttons = row.findAll("button")
-      return buttons[buttons.length - 1]
-    })
-    deleteButtons.forEach((button) => {
-      expect(button?.text()).toBe("✕")
-      expect(button?.attributes("aria-label")).toBe("删除")
-    })
+    expect(wrapper.text()).toContain("deepseek-v4.1-flash")
+    expect(wrapper.text()).toContain("text-embedding-v4")
+    expect(wrapper.text()).not.toContain("qwen3-tts-flash")
+    expect(wrapper.text()).not.toContain("qwen3-asr-flash")
+    expect(wrapper.text()).not.toContain("qwen-omni-realtime")
+    expect(wrapper.text()).not.toContain("unknown-legacy-model")
+    expect(wrapper.text()).not.toContain("语音合成")
   })
 
-  it("加载模型调用来源 discover 并从远端模型列表回填", async () => {
-    api.discoverModelNames.mockResolvedValue({
-      data: {
-        status: true,
-        data: { models: ["custom-a", "custom-b"], source: "remote", reason: "" },
-      },
-    })
-    const wrapper = await openCreateDrawer()
-    await fieldByLabel(wrapper, "厂商").find("select").setValue("TESTLLM")
+  it("切到向量后只看向量且不重新请求接口", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW, ...LEGACY_ROWS])
+    expect(api.listModelConfigs).toHaveBeenCalledTimes(1)
+
+    await wrapper.find('.filter-tab[data-key="embedding"]').trigger("click")
     await flushPromises()
 
-    const loadButton = wrapper.findAll("button").find((item) => item.text() === "加载模型")
-    await loadButton?.trigger("click")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(1)
+    expect(wrapper.text()).toContain("text-embedding-v4")
+    expect(wrapper.text()).not.toContain("deepseek-v4.1-flash")
+    expect(wrapper.find(".control-pager__info").text()).toContain("共 1 条")
+    expect(api.listModelConfigs).toHaveBeenCalledTimes(1)
+  })
+
+  it("类型筛选与关键字叠加，清空关键字母筛选保持不变", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW, ...LEGACY_ROWS])
+
+    await wrapper.find('.filter-tab[data-key="chat"]').trigger("click")
     await flushPromises()
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(1)
+    expect(wrapper.text()).toContain("deepseek-v4.1-flash")
 
-    expect(api.discoverModelNames).toHaveBeenCalledWith({ source: "TESTLLM" })
-    const names = fieldByLabel(wrapper, "模型名称")
-      .findAll("input")
-      .map((item) => (item.element as HTMLInputElement).value)
-    expect(names).toEqual(["custom-a", "custom-b"])
-  })
-})
+    const search = wrapper.find("input.stub-input")
+    await search.setValue("公司网关")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(1)
+    expect(wrapper.find(".control-pager__info").text()).toContain("共 1 条")
 
-describe("[P0] 实时语音 / 语音合成的单模型与音色位置", () => {
-  it("两类语音只有一个名称输入，且没有添加 / 删除", async () => {
-    const wrapper = await openCreateDrawer()
-    const kindField = fieldByLabel(wrapper, "模型类型")
+    await search.setValue("向量")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(0)
 
-    for (const kind of ["realtime", "tts"]) {
-      await kindField.find("select").setValue(kind)
-      const nameField = fieldByLabel(wrapper, "模型名称")
-      expect(nameField.findAll("input")).toHaveLength(1)
-      expect(nameField.text()).not.toContain("+ 添加一行")
-      expect(nameField.text()).not.toContain("删除")
-    }
+    await search.setValue("")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(1)
+    expect(wrapper.find('.filter-tab[data-key="chat"]').classes()).toContain("active")
   })
 
-  it("聊天多行切到实时语音只留第一行，切回聊天可继续添加", async () => {
-    const wrapper = await openCreateDrawer()
-    const addButton = () => wrapper.findAll("button").find((item) => item.text() === "+ 添加一行")
+  it("切换类型筛选回到第 1 页", async () => {
+    const manyRows = Array.from({ length: 12 }, (_, index) => ({
+      ...CHAT_ROW,
+      id: 100 + index,
+      model_name: `chat-model-${index + 1}`,
+    }))
+    const wrapper = await mountModelConfigs([...manyRows, EMBEDDING_ROW])
+    expect(wrapper.find(".control-pager__info").text()).toContain("第 1 / 2 页")
 
-    await addButton()?.trigger("click")
-    await addButton()?.trigger("click")
-    const inputs = fieldByLabel(wrapper, "模型名称").findAll("input")
-    expect(inputs).toHaveLength(3)
-    await inputs[0].setValue("model-a")
-    await inputs[1].setValue("model-b")
-    await inputs[2].setValue("model-c")
-
-    await fieldByLabel(wrapper, "模型类型").find("select").setValue("realtime")
-    const single = fieldByLabel(wrapper, "模型名称").findAll("input")
-    expect(single).toHaveLength(1)
-    expect((single[0].element as HTMLInputElement).value).toBe("model-a")
-
-    await fieldByLabel(wrapper, "模型类型").find("select").setValue("chat")
-    expect(fieldByLabel(wrapper, "模型名称").findAll("input")).toHaveLength(1)
-    expect(addButton()).toBeTruthy()
-  })
-
-  it("模型表单字段按名称、类型、厂商、模型类、上下文与输入能力排列", async () => {
-    const wrapper = await openCreateDrawer()
-    await fieldByLabel(wrapper, "模型类型").find("select").setValue("tts")
-
-    const labels = wrapper
-      .findAll(".sketch-field__label")
-      .map((item) => item.text().replace(/\s+/g, ""))
-    const ordered = ["模型类型", "厂商", "模型名称", "模型类", "上下文窗口", "输入能力", "音色"]
-    const indexes = ordered.map((label) =>
-      labels.findIndex((item) => item === label || item.startsWith(`${label}?`)),
-    )
-    indexes.forEach((index, position) => {
-      expect(index).toBeGreaterThanOrEqual(0)
-      if (position > 0) expect(index).toBeGreaterThan(indexes[position - 1] ?? 0)
-    })
-  })
-
-  it("语音合成按来源提交，不提交手工连接字段", async () => {
-    api.createModelConfig.mockResolvedValue({ data: { status: true, data: {} } })
-    const wrapper = await openCreateDrawer()
-
-    await fieldByLabel(wrapper, "模型类型").find("select").setValue("tts")
-    await fieldByLabel(wrapper, "厂商").find("select").setValue("DASHSCOPE")
-    await fieldByLabel(wrapper, "模型名称").find("input").setValue("qwen3-tts-flash")
-    await fieldByLabel(wrapper, "音色").find("select").setValue("Cherry")
-
-    const saveButton = wrapper.findAll("button").find((item) => item.text() === "保存")
-    await saveButton?.trigger("click")
+    await wrapper.find('button[aria-label="下一页"]').trigger("click")
     await flushPromises()
+    expect(wrapper.find(".control-pager__info").text()).toContain("第 2 / 2 页")
 
-    expect(api.createModelConfig).toHaveBeenCalledTimes(1)
-    const payload = api.createModelConfig.mock.calls[0][0]
-    expect(payload.model_kind).toBe("tts")
-    expect(payload.source).toBe("DASHSCOPE")
-    expect(payload.model_name).toBe("qwen3-tts-flash")
-    expect(payload.voice).toBe("Cherry")
-    expect(payload).not.toHaveProperty("provider")
-    expect(payload).not.toHaveProperty("api_key_env")
-    expect(payload).not.toHaveProperty("base_url")
+    await wrapper.find('.filter-tab[data-key="embedding"]').trigger("click")
+    await flushPromises()
+    expect(wrapper.find(".control-pager__info").text()).toContain("第 1 / 1 页")
+    expect(wrapper.find(".control-pager__info").text()).toContain("共 1 条")
   })
 
-  it("聊天按来源提交，请求只带 source", async () => {
-    api.createModelConfig.mockResolvedValue({ data: { status: true, data: {} } })
-    const wrapper = await openCreateDrawer()
+  it("首列只显示模型名，厂商显示自定义名称，输入格式与修改时间按值展示", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW])
 
-    await fieldByLabel(wrapper, "厂商").find("select").setValue("DEEPSEEK")
-    await fieldByLabel(wrapper, "模型名称").find("input").setValue("deepseek-flash")
-    const saveButton = wrapper.findAll("button").find((item) => item.text() === "保存")
-    await saveButton?.trigger("click")
-    await flushPromises()
+    expect(wrapper.findAll(".cell-table__headers span").map((item) => item.text())).toEqual([
+      "模型",
+      "厂商",
+      "类型",
+      "输入格式",
+      "最新修改时间",
+      "操作",
+    ])
+    const rendered = wrapper.findAll(".cell-table__row")
+    expect(rendered).toHaveLength(2)
+    const first = rendered[0]
+    const modelCell = first.find('[data-col="model"]')
+    expect(modelCell.text()).toBe("deepseek-v4.1-flash")
+    expect(modelCell.find(".ops-avatar").exists()).toBe(false)
+    expect(modelCell.find("svg").exists()).toBe(false)
+    expect(first.find('[data-col="provider"]').text()).toBe("公司网关")
+    expect(first.find('[data-col="provider"]').text()).not.toContain("TESTLLM")
+    expect(first.find('[data-col="model_kind"]').text()).toBe("聊天")
+    expect(first.find('[data-col="input_types"]').text()).toBe("文本、图片")
+    const time = first.find('[data-col="updated_at"] time')
+    expect(time.attributes("datetime")).toBe("2026-12-22T03:47:36.485735Z")
+    expect(time.text()).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)
 
-    const payload = api.createModelConfig.mock.calls[0][0]
-    expect(payload.source).toBe("DEEPSEEK")
-    expect(payload).not.toHaveProperty("provider")
-    expect(payload).not.toHaveProperty("base_url")
+    const second = rendered[1]
+    expect(second.find('[data-col="provider"]').text()).toBe("—")
+    expect(second.find('[data-col="model_kind"]').text()).toBe("向量")
+    expect(second.find('[data-col="input_types"]').text()).toBe("—")
+    expect(second.find('[data-col="updated_at"]').text()).toBe("—")
   })
-})
 
-describe("[P0] 厂商来源管理", () => {
-  it("运营可打开来源管理并看到数据库中的来源", async () => {
-    const wrapper = mount(ModelConfigs, { global: { stubs } })
-    await flushPromises()
-    expect(wrapper.text()).toContain("模型管理")
-    const sourceTab = wrapper.findAll("button").find((item) => item.text() === "厂商管理")
-    expect(sourceTab).toBeTruthy()
-    await sourceTab?.trigger("click")
-    await flushPromises()
+  it("搜索按模型名、厂商名称、类型和输入格式过滤，不命中隐藏的密钥或地址", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW, ...LEGACY_ROWS])
+    const search = wrapper.find("input.stub-input")
 
-    expect(api.listModelSources).toHaveBeenCalled()
-    expect(wrapper.text()).toContain("新增厂商")
+    await search.setValue("公司网关")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(1)
+    expect(wrapper.text()).toContain("deepseek-v4.1-flash")
 
-    const createButton = wrapper.findAll("button").find((item) => item.text() === "新增厂商")
+    await search.setValue("向量")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(1)
+    expect(wrapper.text()).toContain("text-embedding-v4")
+
+    await search.setValue("图片")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(1)
+    expect(wrapper.text()).toContain("deepseek-v4.1-flash")
+
+    await search.setValue("SECRET_KEY_ENV")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(0)
+
+    await search.setValue("hidden-address")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(0)
+
+    await search.setValue("qwen3-tts-flash")
+    expect(wrapper.findAll(".cell-table__row")).toHaveLength(0)
+  })
+
+  it("新建模型打开唯一的快速弹窗", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW])
+    const createButton = wrapper.findAll("button").find((item) => item.text() === "新建模型")
     await createButton?.trigger("click")
     await flushPromises()
-    expect(api.listCredentialOptions).toHaveBeenCalled()
+
+    expect(quickDialog(wrapper).props("modelValue")).toBe(true)
+    expect(quickDialog(wrapper).props("config")).toBeNull()
+    expect(wrapper.findAll(".stub-quick-dialog")).toHaveLength(1)
+  })
+
+  it("聊天与向量行的编辑都打开同一个快速弹窗", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW, ...LEGACY_ROWS])
+
+    const editButtons = wrapper.findAll('button[aria-label="编辑"]')
+    expect(editButtons).toHaveLength(2)
+
+    await editButtons[0].trigger("click")
+    await flushPromises()
+    expect(quickDialog(wrapper).props("modelValue")).toBe(true)
+    expect(quickDialog(wrapper).props("config")).toEqual(CHAT_ROW)
+
+    await editButtons[1].trigger("click")
+    await flushPromises()
+    expect(quickDialog(wrapper).props("modelValue")).toBe(true)
+    expect(quickDialog(wrapper).props("config")).toEqual(EMBEDDING_ROW)
+    expect(wrapper.findAll(".stub-quick-dialog")).toHaveLength(1)
   })
 })

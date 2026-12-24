@@ -1,15 +1,16 @@
 import client, { type DjangoResponse } from "@/shared/api-client"
 import type {
   OpsModelConfig,
-  OpsModelConfigInput,
   OpsModelCatalog,
-  OpsModelDiscoverInput,
-  OpsModelKind,
   OpsCredentialOption,
-  OpsModelSource,
-  OpsModelSourceInput,
   OpsBatchDisableResult,
   OpsPurgeResult,
+  OpsQuickDiscoverInput,
+  OpsQuickDiscoverResult,
+  OpsQuickModelCreateInput,
+  OpsQuickModelCreateResult,
+  OpsQuickModelKind,
+  OpsQuickModelUpdateInput,
   OpsUser,
   OpsUserListParams,
   OpsUserPage,
@@ -41,75 +42,49 @@ export function listModelConfigs(): Promise<{
   return client.get("/model-configs/")
 }
 
-export function listModelSources(): Promise<{
-  data: DjangoResponse<{ sources: OpsModelSource[] }>
-}> {
-  return client.get("/model-configs/sources/")
-}
-
-export function createModelSource(
-  payload: OpsModelSourceInput,
-): Promise<{ data: DjangoResponse<OpsModelSource> }> {
-  return client.post("/model-configs/sources/", payload)
-}
-
-export function updateModelSource(
-  sourceId: number,
-  payload: Partial<OpsModelSourceInput>,
-): Promise<{ data: DjangoResponse<OpsModelSource> }> {
-  return client.patch(`/model-configs/sources/${sourceId}/`, payload)
-}
-
-export function deleteModelSource(
-  sourceId: number,
-): Promise<{ data: DjangoResponse<Record<string, never>> }> {
-  return client.delete(`/model-configs/sources/${sourceId}/`)
-}
-
 export function listCredentialOptions(): Promise<{
   data: DjangoResponse<{ credentials: OpsCredentialOption[] }>
 }> {
   return client.get("/model-configs/credentials/")
 }
 
-export function getModelCatalog(
-  source: string,
-  modelKind: OpsModelKind,
+export function getQuickModelCatalog(
+  credentialType: string,
+  modelKind: OpsQuickModelKind,
+  modelClass?: string,
 ): Promise<{ data: DjangoResponse<OpsModelCatalog> }> {
   return client.get("/model-configs/catalog/", {
-    params: { source, model_kind: modelKind },
+    params: {
+      credential_type: credentialType,
+      model_kind: modelKind,
+      ...(modelClass ? { model_class: modelClass } : {}),
+    },
   })
 }
 
-export function discoverModelNames(payload: OpsModelDiscoverInput): Promise<{
-  data: DjangoResponse<{ models: string[]; source: string; reason: string }>
+export function discoverQuickModels(payload: OpsQuickDiscoverInput): Promise<{
+  data: DjangoResponse<OpsQuickDiscoverResult>
 }> {
   return client.post("/model-configs/discover/", payload)
 }
 
-export function createModelConfig(
-  payload: OpsModelConfigInput,
-): Promise<{ data: DjangoResponse<OpsModelConfig> }> {
-  return client.post("/model-configs/", payload)
+export function createQuickModelConfig(payload: OpsQuickModelCreateInput): Promise<{
+  data: DjangoResponse<OpsQuickModelCreateResult>
+}> {
+  return client.post("/model-configs/quick-create/", payload)
 }
 
-export function updateModelConfig(
+export function updateQuickModelConfig(
   configId: number,
-  payload: Partial<OpsModelConfigInput>,
+  payload: OpsQuickModelUpdateInput,
 ): Promise<{ data: DjangoResponse<OpsModelConfig> }> {
-  return client.patch(`/model-configs/${configId}/`, payload)
+  return client.patch(`/model-configs/${configId}/quick-update/`, payload)
 }
 
 export function deleteModelConfig(
   configId: number,
 ): Promise<{ data: DjangoResponse<Record<string, never>> }> {
   return client.delete(`/model-configs/${configId}/`)
-}
-
-export function probeModelImage(
-  configId: number,
-): Promise<{ data: DjangoResponse<{ input_types: string[] }> }> {
-  return client.post(`/model-configs/${configId}/probe-image/`)
 }
 
 export function disableOpsUsers(

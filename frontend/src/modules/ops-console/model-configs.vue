@@ -14,15 +14,14 @@ import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import { usePagination } from "@/shared/composables/usePagination"
 import { formatApiError } from "@/shared/api-client"
-import ModelEditorDialog from "./components/ModelEditorDialog.vue"
-import ModelSourcePanel from "./components/ModelSourcePanel.vue"
-import OpsModelAddressCell from "./components/OpsModelAddressCell.vue"
-import OpsModelIdentityCell from "./components/OpsModelIdentityCell.vue"
+import ModelQuickCreateDialog from "./components/ModelQuickCreateDialog.vue"
 import { deleteModelConfig, listModelConfigs } from "./api"
+import { formatDateTime } from "./helpers/datetime"
 import {
+  isVisibleModelKind,
+  modelInputFormatsLabel,
   modelKindTone,
   modelKindLabel,
-  OPS_DEFAULT_MODEL_KIND,
   OPS_MODEL_COLUMNS,
   OPS_MODEL_KIND_TABS,
   OPS_MODEL_PAGE_SIZE,
@@ -37,31 +36,23 @@ const loaded = ref(false)
 const error = ref("")
 const keyword = ref("")
 const kindFilter = ref<OpsModelKind | "all">("all")
-const editorOpen = ref(false)
-const editing = ref<OpsModelConfig | null>(null)
-const activeSection = ref<"models" | "sources">("models")
-
-const sectionTabs = [
-  { key: "models", label: "模型管理" },
-  { key: "sources", label: "厂商管理" },
-]
+const quickOpen = ref(false)
+const quickEditing = ref<OpsModelConfig | null>(null)
 
 const hasFilter = computed(() => Boolean(keyword.value.trim()) || kindFilter.value !== "all")
 
 const visibleConfigs = computed(() => {
   const q = keyword.value.trim().toLowerCase()
   return configs.value.filter((row) => {
-    const kind = row.model_kind || OPS_DEFAULT_MODEL_KIND
+    const kind = row.model_kind
+    if (!isVisibleModelKind(kind)) return false
     if (kindFilter.value !== "all" && kind !== kindFilter.value) return false
     if (!q) return true
     return [
       row.model_name,
-      row.source,
       row.provider,
-      row.model_class,
       modelKindLabel(row.model_kind),
-      row.api_key_env,
-      row.base_url,
+      modelInputFormatsLabel(row.input_types),
     ].some((field) => (field || "").toLowerCase().includes(q))
   })
 })
@@ -75,10 +66,6 @@ watch([keyword, kindFilter], () => goPage(1))
 
 function setKindFilter(value: string): void {
   kindFilter.value = value as OpsModelKind | "all"
-}
-
-function setSection(value: string): void {
-  activeSection.value = value as "models" | "sources"
 }
 
 async function load(): Promise<void> {
@@ -97,13 +84,14 @@ async function load(): Promise<void> {
 }
 
 function openCreate(): void {
-  editing.value = null
-  editorOpen.value = true
+  quickEditing.value = null
+  quickOpen.value = true
 }
 
 function openEdit(row: OpsModelConfig): void {
-  editing.value = row
-  editorOpen.value = true
+  if (!isVisibleModelKind(row.model_kind)) return
+  quickEditing.value = row
+  quickOpen.value = true
 }
 
 async function remove(row: OpsModelConfig): Promise<void> {
@@ -142,14 +130,7 @@ function refreshIcons(): void {
       :icon-gradient="OPS_PAGE_ICON_GRADIENT"
     />
     <div class="doc-body">
-      <FilterTabs
-        variant="boxed"
-        :tabs="sectionTabs"
-        :model-value="activeSection"
-        semantics="tabs"
-        @update:model-value="setSection"
-      />
-      <section v-if="activeSection === 'models'" class="ops-section">
+      <section class="ops-section">
         <div class="ops-controls">
           <FilterTabs
             variant="solid"
@@ -157,7 +138,7 @@ function refreshIcons(): void {
             :model-value="kindFilter"
             @update:model-value="setKindFilter"
           />
-          <ControlSearch v-model="keyword" width="sm" placeholder="搜索厂商 / 模型名 / 地址" />
+          <ControlSearch v-model="keyword" width="sm" placeholder="搜索模型 / 厂商 / 类型 / 格式" />
           <button type="button" class="control-key" @click="openCreate">新建模型</button>
           <ControlPager
             class="control-pager--grow"
@@ -181,7 +162,11 @@ function refreshIcons(): void {
             accent="var(--c-ops)"
           >
             <template #cell-model="{ record }">
-              <OpsModelIdentityCell :config="record" />
+              <span>{{ record.model_name }}</span>
+            </template>
+
+            <template #cell-provider="{ record }">
+              <span>{{ record.provider || "—" }}</span>
             </template>
 
             <template #cell-model_kind="{ record }">
@@ -192,8 +177,15 @@ function refreshIcons(): void {
               />
             </template>
 
-            <template #cell-base_url="{ record }">
-              <OpsModelAddressCell :config="record" />
+            <template #cell-input_types="{ record }">
+              <span>{{ modelInputFormatsLabel(record.input_types) }}</span>
+            </template>
+
+            <template #cell-updated_at="{ record }">
+              <time v-if="record.updated_at" :datetime="record.updated_at">
+                {{ formatDateTime(record.updated_at) }}
+              </time>
+              <span v-else>—</span>
             </template>
 
             <template #cell-actions="{ record }">
@@ -259,12 +251,9 @@ function refreshIcons(): void {
           </AppTable>
         </div>
       </section>
-      <section v-else class="ops-section">
-        <ModelSourcePanel @changed="load" />
-      </section>
     </div>
 
-    <ModelEditorDialog v-model="editorOpen" :config="editing" @saved="load" />
+    <ModelQuickCreateDialog v-model="quickOpen" :config="quickEditing" @saved="load" />
   </div>
 </template>
 

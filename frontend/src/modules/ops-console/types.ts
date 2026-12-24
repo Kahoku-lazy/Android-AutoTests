@@ -1,6 +1,7 @@
 export type OpsIdentity = "superuser" | "operator" | "user"
 
-export type OpsModelKind = "chat" | "tts" | "asr" | "realtime" | "embedding"
+export type OpsModelKind = "chat" | "embedding"
+export type OpsQuickModelKind = OpsModelKind
 
 export interface OpsCredentialField {
   name: string
@@ -16,25 +17,8 @@ export interface OpsCredentialOption {
   label: string
   description: string
   api_key_required: boolean
+  kinds?: OpsModelKind[]
   fields: OpsCredentialField[]
-}
-
-export interface OpsModelSource {
-  id: number
-  name: string
-  credential_type: string
-  api_key_env: string
-  connection: Record<string, unknown>
-  kinds: OpsModelKind[]
-  sort_order: number
-}
-
-export interface OpsModelSourceInput {
-  name: string
-  credential_type: string
-  api_key_env: string
-  connection: Record<string, unknown>
-  sort_order?: number
 }
 
 export interface OpsModelCard {
@@ -112,23 +96,59 @@ export interface OpsModelConfig {
   api_key_env: string
   base_url: string
   model_name: string
+  updated_at?: string
 }
 
-export interface OpsModelConfigInput {
-  source: string
+export interface OpsQuickModelCandidate {
+  name: string
   model_class?: string
-  model_kind?: OpsModelKind
-  parameters?: Record<string, unknown>
-  input_types?: string[] | null
   context_size?: number | null
-  enabled?: boolean
-  voice?: string
+  input_types?: string[]
   dimensions?: number | null
-  model_name: string
+  label?: string
 }
 
-export interface OpsModelDiscoverInput {
-  source: string
+export interface OpsQuickDiscoverInput {
+  credential_type: string
+  base_url: string
+  api_key: string
+  model_kind: OpsQuickModelKind
+}
+
+export interface OpsQuickDiscoverResult {
+  models: string[]
+  items?: OpsQuickModelCandidate[]
+  source?: string
+  reason?: string
+}
+
+export interface OpsQuickModelCreateInput {
+  provider: string
+  credential_type: string
+  base_url: string
+  api_key: string
+  model_kind: OpsQuickModelKind
+  model_names: string[]
+  input_types: string[]
+  dimensions?: number | null
+  parameters?: Record<string, unknown>
+}
+
+export interface OpsQuickModelUpdateInput {
+  provider: string
+  credential_type: string
+  base_url: string
+  api_key?: string
+  model_kind: OpsQuickModelKind
+  model_name: string
+  input_types: string[]
+  parameters?: Record<string, unknown>
+  dimensions?: number | null
+}
+
+export interface OpsQuickModelCreateResult {
+  source?: Record<string, unknown>
+  configs: OpsModelConfig[]
 }
 
 export interface OpsUserListParams {

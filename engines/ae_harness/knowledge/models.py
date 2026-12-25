@@ -35,7 +35,6 @@ def create_embedding_model(
             "base_url": spec.base_url,
             "connection": spec.connection,
             "dimensions": spec.dimensions,
-            "parameters": spec.parameters,
         },
         environ=environ,
     )

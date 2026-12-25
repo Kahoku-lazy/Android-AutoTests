@@ -31,8 +31,8 @@ async def build_ui_executor(
     credential_type: str = "",
     connection: dict | None = None,
     model_class: str = "",
+    formatter: str = "",
     input_types: list[str] | None = None,
-    parameters: dict | None = None,
     model_config_id: int | None = None,
     observer: ObservationMiddleware | None = None,
     controls: list | None = None,
@@ -52,8 +52,8 @@ async def build_ui_executor(
         base_url=base_url,
         connection=dict(connection or {}),
         model_class=model_class,
+        formatter=formatter,
         input_types=input_types,
-        parameters=parameters,
         model_config_id=model_config_id,
     )
     bundle = create_agent(

@@ -62,9 +62,9 @@ def create_model(
     stream: bool = True,
     max_retries: int = 1,
     input_types: list[str] | None = None,
-    parameters: dict | None = None,
     model_config_id: int | None = None,
     model_class: str = "",
+    formatter: str = "",
     credential_type: str = "",
     connection: dict | None = None,
 ) -> CreatedModel:
@@ -86,10 +86,10 @@ def create_model(
             "base_url": entry.base_url,
             "connection": dict(connection or {}),
             "model_class": model_class,
+            "formatter": formatter,
             "stream": stream,
             "max_retries": max_retries,
             "input_types": input_types,
-            "parameters": parameters,
         }
     )
     return CreatedModel(

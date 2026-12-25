@@ -41,7 +41,7 @@ python run.py start      # 启动平台；status 查看状态；stop 停止
 4. **按模块暂存**：`git add <模块路径>`，**禁止 `git add -A` / `git add .`**（历史教训：曾把未申报的改动一起带进提交）；添加后重读该路径的 `git status`，确认没夹带未申报文件。
 5. **提交规范**：Conventional Commits，`{type}({scope}): {描述}`；type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`；一次提交只含一个模块的最终状态，模块内多少轮迭代都不拆；共享层、`engines/` 各单独提交并排在被消费模块之前。
 6. **提 PR**：`gh pr create --base Kahoku`（或网页端），按 PR 模板填写。
-7. **CI 全绿才可合并**：`ci-phase1.yml` 的 `python` 与 `frontend` 两个 job 是唯一质量闸门。
+7. **CI 全绿才可合并**：`ci-phase1.yml` 的 `python` job 是唯一质量闸门。
 8. **首次贡献者注意**：来自 fork 的 PR 需要维护者在 Actions 页批准一次才会运行 CI，请耐心等待。
 
 ## 硬性规则（摘要，全文见 AGENTS.md）

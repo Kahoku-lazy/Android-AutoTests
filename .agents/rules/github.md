@@ -18,7 +18,7 @@ git switch Kahoku && git pull && git branch -d feat/<主题>
 
 - PR 是合并申请：先在自己的分支上提交完，再请求并入 `Kahoku`。PR 打开后要继续改，直接往同一分支追加提交并 push，PR 会自动更新。
 - 一个主题只开一个 PR。同一模块的连续微调并进同一 PR；文档、笔记、纯文案随最近的代码 PR 一起提或攒批，不单独开。
-- 合并条件：`ci-phase1.yml` 的 `python` 与 `frontend` 两个 job 都绿。来自 fork 的首次贡献 PR，需维护者在 Actions 页批准运行 CI。
+- 合并条件：`ci-phase1.yml` 的 `python` job 全绿。来自 fork 的首次贡献 PR，需维护者在 Actions 页批准运行 CI。
 - 不直推 `Kahoku`，不改写已推送历史，不对 `Kahoku` 强推；要改就追加提交。
 
 ## 提交约定

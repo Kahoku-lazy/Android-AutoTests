@@ -12,7 +12,7 @@ IS_WIN = sys.platform == "win32"
 
 SERVICE_ORDER = ("backend", "frontend")
 RETIRED_SERVICES = {
-    "redis": "Redis is retired (OpenSpec: retire-redis); the platform no longer uses it.",
+    "redis": "Redis is retired; the platform no longer uses it.",
 }
 
 STOP_SETTLE_SECONDS = 1

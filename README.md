@@ -223,7 +223,7 @@ python run.py check      # 本地质量门禁（与 CI 同一批检查，不跑�
 
 **智能体纪律**：平台角色只在 `engines/backend_bridge` 装配，原语只来自 `engines/ae_harness`。不得 `import engines.ae_harness.assistant`，不得直接 `Agent(...)`。系统提示词由调用方传入正文，来源是运营配置库。`engines/` 不得 import `backend.apps.*` 或 `django.*`。
 
-**功能开发**走 OpenSpec 四步：explore → propose → apply → archive。规格在本地 `openspec/`（不入库）。
+**功能开发**先评估影响面并写清验收口径；大改动先写一页设计说明与需求方对齐，不设固定文档模板。
 
 **硬约束**：
 
@@ -239,7 +239,7 @@ python run.py check      # 本地质量门禁（与 CI 同一批检查，不跑�
 
 - 长期分支只有 `Kahoku`。Conventional Commits：`{type}({scope}): {描述}`，type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`。
 - 一次提交只含一个模块的最终状态。按模块路径 `git add`，不要 `git add -A`；共享层、`engines/` 各单独提交并排在被消费模块之前。禁止对 `Kahoku` 强推。
-- 提交前跑 `python run.py check`。推送后确认 `ci-phase1.yml` 的 `python` 与 `frontend` 两个 job 全绿。
+- 提交前跑 `python run.py check`。推送后确认 `ci-phase1.yml` 的 `python` job 全绿。
 
 ---
 
@@ -250,10 +250,10 @@ python run.py check      # 本地门禁，阻塞项失败则退出码 1
 python -m pytest -c tests/pytest.ini   # 全量用例；check 不会跑这个
 ```
 
-- 检查清单以 `utils/check_gates.py` 的 `build_gates()` 为真相源。当前 37 项：34 个阻塞项与 3 条告警（`cred-default-pwd`、`inline-style`、`engines-agents-style`）；前两条命中仍返回通过，最后一条只提示。按模块的范围见 `.agents/lint/lint.md`。
-- 覆盖：Django system check、ruff（平台范围、`tests/` 与 `engines/`，版本钉在 `requirements.txt`）、迁移与模型一致、pytest **收集**（不执行用例）、OpenAPI 契约与业务路径覆盖、前端 vitest / vite build / eslint / vue-tsc / prettier / 样式令牌、硬编码凭据（含 `engines/` 与 `.ts`）、模块边界（含底座包不得反向依赖）、Vue 文件体积、伪造数据、内联样式、静默吞异常、`engines/agents` 退役守门，以及 `Agent(...)` 只能出现在 `creator.py`。
-- 改接口必须同步 `openapi.yaml`，否则门禁失败。
-- CI 为 `.github/workflows/ci-phase1.yml` 的 2 个 job：`python` · `frontend`。判定调用 `utils/check_gates.py --only`，不在 workflow 里另写一套命令。只在推送 `Kahoku` 和指向 `Kahoku` 的 pull request 时跑。
+- 检查清单以 `utils/check_gates.py` 的 `build_gates()` 为真相源。当前 2 项（均为阻塞）：`module-responsibility`（模块单一职责）、`secrets-leak`（明文密钥与业务数据泄露）。口径见 `.agents/lint/lint.md`。
+- 覆盖：模块单一职责（跨 App 写库 / 内部 import / 引擎泄漏 + 模块允许依赖清单与 16 条禁止合同）、明文密钥与业务数据泄露（硬编码凭据、前端凭据、受管目录厂商标识与禁用资产路径）。其余检查（ruff、Django check、迁移、pytest 收集、OpenAPI、前端质量、静默异常等）已从门禁移除，可手工运行。
+- 改接口仍须同步 `openapi.yaml`（OpenAPI 校验已不在门禁内）。
+- CI 为 `.github/workflows/ci-phase1.yml` 的 `python` job。判定调用 `utils/check_gates.py --only`，只跑上述两项；不在 workflow 里另写一套命令。只在推送 `Kahoku` 和指向 `Kahoku` 的 pull request 时跑。
 
 ---
 
@@ -277,11 +277,9 @@ python -m pytest -c tests/pytest.ini   # 全量用例；check 不会跑这个
 
 | 文档 | 位置 | 说明 |
 |------|------|------|
-| 平台总思路 | 根目录 `AGENTS.md` | 三层分工、OpenSpec、提交与 CI |
+| 平台总思路 | 根目录 `AGENTS.md` | 三层分工、开发规范、提交与 CI |
 | 引擎红线 | `engines/AGENTS.md`（红线 + 索引） | 原语与平台装配的边界；子模块细则见 `.agents/docs/engines/` |
 | 后端 / 前端 | `backend/AGENTS.md`、`frontend/AGENTS.md` | 分层、契约、模块结构 |
-| 能力规格 | `openspec/specs/` | 每个能力的可验收需求与场景 |
-| 变更记录 | `openspec/changes/archive/` | 已归档变更 |
 | 门禁清单 | `utils/check_gates.py` | 检查项与判定口径 |
 | 环境变量样例 | `.env.example` | 数据库、JWT、三把模型密钥、重试与追踪 |
 

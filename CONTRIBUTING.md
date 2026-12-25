@@ -36,7 +36,7 @@ python run.py start      # 启动平台；status 查看状态；stop 停止
 仓库单主干 **`Kahoku`**，已启用分支保护：**禁止直推主干、禁止强推，管理员同样生效**。所有改动必须走 PR：
 
 1. **开分支**：从最新 `Kahoku` 拉特性分支，如 `feat/xxx`、`fix/xxx`（外部贡献者在自己的 fork 上操作）。
-2. **大功能先立项**：涉及新功能 / 结构性改动，先走 OpenSpec 规范驱动流程（`openspec/changes/` 下 explore → propose → apply → archive），小修复可直接改。
+2. **大改动先对齐**：涉及新功能 / 结构性改动，先明确影响面与验收口径；需要设计取舍的，先写一页设计说明与需求方确认。
 3. **本地门禁**：提交前必须跑 `python run.py check`（与 CI 同一批检查），阻塞项失败先修复。
 4. **按模块暂存**：`git add <模块路径>`，**禁止 `git add -A` / `git add .`**（历史教训：曾把未申报的改动一起带进提交）；添加后重读该路径的 `git status`，确认没夹带未申报文件。
 5. **提交规范**：Conventional Commits，`{type}({scope}): {描述}`；type 取 `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `style` / `security`；一次提交只含一个模块的最终状态，模块内多少轮迭代都不拆；共享层、`engines/` 各单独提交并排在被消费模块之前。
@@ -47,7 +47,7 @@ python run.py start      # 启动平台；status 查看状态；stop 停止
 ## 硬性规则（摘要，全文见 AGENTS.md）
 
 - **依赖方向**：`backend →（注入）→ engines`；`engines/` **禁止** `import apps.*` / `django.*`。
-- **注释规范**：模块 / 类 / 函数必须有符合模板的 docstring（含 Args / Returns / Raises）。
+- **Python 规范**：见 [`.agents/rules/python-code.md`](.agents/rules/python-code.md)。
 - **密钥卫生**：严禁提交真实密钥；密钥只从 `.env` 读取，CI 有凭据门禁。
 - **临时文件**：一律放 `temps/`，不要污染项目根目录。
 - **测试资产**：全部在 `tests/` 下，统一入口 `python -m pytest -c tests/pytest.ini`。

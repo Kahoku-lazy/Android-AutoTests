@@ -33,7 +33,7 @@ body:
       options:
         - 小改进（单模块内）
         - 中等功能（跨模块）
-        - 大功能（需要 OpenSpec 立项）
+        - 大功能（需先对齐方案与影响面）
         - 不确定
     validations:
       required: false

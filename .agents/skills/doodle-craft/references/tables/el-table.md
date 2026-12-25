@@ -97,7 +97,7 @@
 | 单元格 padding | 由页面给 | `13px 12px` |
 | hover 底 | 表头色 `#f3efe2` | accent 混 `12%` 白 |
 
-注意：flat 的字号档与基础皮肤**相反**（表头 20 / 值 16）。全站推广前必须先裁决以哪套为准，见 `openspec/changes/pilot-flat-table-skin/tasks.md` 4.3。
+注意：flat 的字号档与基础皮肤**相反**（表头 20 / 值 16）。全站推广前必须先裁决以哪套为准。
 
 ## 使用约束
 

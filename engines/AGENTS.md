@@ -1,6 +1,6 @@
 # engines AGENTS.md
 
-> 层级：根 [AGENTS.md](../AGENTS.md) → [engines-code-style.md](../.agents/rules/engines-code-style.md) → **本文件** → [module-rules](../.agents/rules/engines/module-rules/)
+> 层级：根 [AGENTS.md](../AGENTS.md) → **本文件** → [module-rules](../.agents/rules/engines/module-rules/)
 > 进入 engines 任务先读本文件。改某个包之前再读同名 `module-rules`。目录和接口以代码为准。
 > 平台分工是前端展示、后端通道与记账、engines 出能力。根 AGENTS 没有另写架构定位。
 
@@ -29,21 +29,14 @@
 - **提示词**：平台角色的系统提示词由调用方传入正文，来源是运营配置库，不读本地 md。`ae_harness` 不得再维护角色提示词文件，也不得把整段提示词硬编码进装配代码。
 - **禁止** `device/`、`vision/`、`uart_log/` 反向依赖 `backend_bridge` 或 `ae_harness`。
 - **禁止**在 engines 内随意新增自定义异常类（确有需要须先在对应子 AGENTS 立项）。
-- **禁止**无关业务塞进同一文件；避免强依赖扩散与循环导入（细则见规范原文 §3 / §4）。
+- **禁止**无关业务塞进同一文件；避免强依赖扩散与循环导入。
 
 ## AI 阅读与检查流程（必读）
 
-改 `engines/**` 之前，先读 [engines-code-style.md](../.agents/rules/engines-code-style.md) 里和本次改动相关的章节。只读分析、不改代码时可以不读这份风格正文；读代码前先用下面的 `read` 拿签名和结构。
+改 `engines/**` 之前，先读本文件里和本次改动相关的章节；只读分析、不改代码时可以不读 `module-rules`。
 
-过检不等于整份规范合规。两个技能各管一段：
-
-| 场景 | 技能 | 命令（在技能目录执行） |
-| --- | --- | --- |
-| 读代码前取签名；改完查工具函数 docstring | [engines-docstring-check](../.agents/skills/engines-docstring-check/SKILL.md) | `python -m scripts.docstrings read --changed`（或 `--path engines/...`）；改完用 `python -m scripts.docstrings check`（默认只查 git 改动行） |
-| 命名 / 禁 import / 门禁机械化项 | [engines-agents-style-check](../.agents/skills/engines-agents-style-check/SKILL.md) | `python -m scripts.check_engines_agents_style` |
-
-全仓不写注释，规则在 [python-docstring-style.md](../.agents/rules/python-docstring-style.md)。例外：`engines/ae_harness/tools/**` 的工具函数必须写首行摘要和 `Args:`，这是交给模型的说明，不得删。这条也写在 engines-code-style.md §6。
+Python 编码规范见 [python-code.md](../.agents/rules/python-code.md)。
 
 改 Agent 装配或目录职责时，另读 [ae-harness.md](../.agents/rules/engines/module-rules/ae-harness.md) 和 [backend-bridge.md](../.agents/rules/engines/module-rules/backend-bridge.md)。改 device / uart_log / vision 时读同目录下的同名文件。
 
-门禁：`python -m utils.check_gates --only engines-agents-style`。
+门禁：`python -m utils.check_gates`。

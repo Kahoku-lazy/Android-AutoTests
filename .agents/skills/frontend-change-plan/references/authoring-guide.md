@@ -102,7 +102,7 @@ Copy-Item .agents/skills/frontend-change-plan/assets/plan-prototype-template.htm
 [ ] 表体 / 画布 / Excel 区无 transform
 [ ] 新增倾角片段已加入 prefers-reduced-motion 媒体查询
 [ ] 颜色以令牌名描述（var(--c-*)），未把示意色值说成产品色值
-[ ] 落地顺序已给 P0/P1/P2 分批，可直接当 OpenSpec change 的范围输入
+[ ] 落地顺序已给 P0/P1/P2 分批
 [ ] 已确认 frontend/ 零改动（git status 里没有 frontend/ 的改动）
 [ ] 文件落在 temps/，命名在同族里
 ```

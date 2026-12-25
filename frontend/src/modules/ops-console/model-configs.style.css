@@ -1,3 +1,445 @@
+/* 北极极光主题只负责描边：极光只出现在线条上，填充保持中性冰蓝 / 白。 */
 .ops-section {
   gap: var(--app-space-md);
+}
+
+.model-config-table-wrap {
+  min-width: 0;
+}
+
+.model-config-heading :deep(.brand-title) {
+  font-size: var(--app-size-2xl);
+}
+
+/* 页头底线也交给极光渐变，避免残留一条普通深色实线。 */
+.model-config-page :deep(.model-config-heading) {
+  border-bottom-width: 0 !important;
+}
+
+.model-config-page :deep(.model-config-heading::after) {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--px-1);
+  background: var(--aurora-head-line);
+  content: "";
+  pointer-events: none;
+}
+
+/* ── 工具条：按键 / 筛选 / 搜索框 ───────────────────────── */
+
+.model-config-page .ops-controls :deep(.filter-tabs--solid .filter-tab) {
+  --control-ring: var(--aurora-control-line-soft);
+  position: relative;
+  border: var(--px-1) solid transparent !important;
+  border-radius: var(--px-7) !important;
+  color: var(--app-text-secondary);
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 42%, transparent) !important;
+  box-shadow: none !important;
+  transition:
+    color var(--app-duration-fast) var(--app-ease),
+    background-color var(--app-duration-fast) var(--app-ease);
+}
+
+.model-config-page .ops-controls :deep(.filter-tabs--solid .filter-tab:hover) {
+  --control-ring: var(--aurora-control-line);
+  color: var(--app-text-primary);
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 80%, transparent) !important;
+}
+
+.model-config-page .ops-controls :deep(.filter-tabs--solid .filter-tab.active) {
+  --control-ring: var(--aurora-control-line);
+  color: var(--app-text-primary);
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--color-blue-89-s93-fill-ui) 82%, transparent) !important;
+  box-shadow: none !important;
+}
+
+.model-config-page .ops-controls :deep(.filter-tab:focus-visible) {
+  outline: var(--px-2) solid var(--aurora-teal);
+  outline-offset: var(--px-2);
+}
+
+.model-config-page .ops-controls :deep(.control-search .el-input__wrapper) {
+  --control-ring: var(--aurora-control-line-soft);
+  position: relative;
+  border: var(--px-1) solid transparent !important;
+  border-radius: var(--px-7) !important;
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 52%, transparent) !important;
+  box-shadow: none !important;
+  transition:
+    background-color var(--app-duration-fast) var(--app-ease),
+    box-shadow var(--app-duration-fast) var(--app-ease);
+}
+
+.model-config-page .ops-controls :deep(.control-search .el-input__wrapper:hover) {
+  --control-ring: var(--aurora-control-line);
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 80%, transparent) !important;
+}
+
+.model-config-page .ops-controls :deep(.control-search .el-input__wrapper.is-focus) {
+  --control-ring: var(--aurora-control-line);
+  border-color: transparent !important;
+  outline: 0 !important;
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 82%, transparent) !important;
+  box-shadow:
+    0 0 0 var(--px-3) color-mix(in srgb, var(--aurora-mint) 18%, transparent),
+    0 var(--px-2) var(--px-8) color-mix(in srgb, var(--color-blue-42-s30-fill-ui) 10%, transparent) !important;
+}
+
+.model-config-page .ops-controls :deep(.control-key) {
+  --control-ring: var(--aurora-control-line-soft);
+  position: relative;
+  border: var(--px-1) solid transparent !important;
+  border-radius: var(--px-7) !important;
+  color: var(--app-text-primary);
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 46%, transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition:
+    color var(--app-duration-fast) var(--app-ease),
+    background-color var(--app-duration-fast) var(--app-ease);
+}
+
+.model-config-page .ops-controls :deep(.control-key:hover:not(:disabled)) {
+  --control-ring: var(--aurora-control-line);
+  color: var(--color-blue-42-s30-fill-ui);
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 80%, transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.model-config-page .ops-controls :deep(.control-key:active:not(:disabled)) {
+  background: color-mix(in srgb, var(--color-blue-89-s93-fill-ui) 72%, transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.model-config-page .ops-controls :deep(.control-key:disabled) {
+  opacity: 0.38;
+}
+
+.model-config-page .ops-controls :deep(.control-key:focus-visible) {
+  outline: var(--px-2) solid var(--aurora-teal) !important;
+  outline-offset: var(--px-2);
+}
+
+/* 「新建模型」是工具条里唯一的浅蓝填充键，底色仍是中性冰蓝。 */
+.model-config-page .ops-controls :deep(.control-key.model-create-key) {
+  --control-ring: var(--aurora-control-line);
+  color: var(--color-blue-42-s30-fill-ui);
+  font-weight: var(--app-font-weight-semibold);
+  background: linear-gradient(
+    180deg,
+    var(--color-blue-96-s100-fill-ui),
+    var(--color-blue-91-s100-fill-ui)
+  ) !important;
+}
+
+.model-config-page .ops-controls :deep(.control-key.model-create-key::before) {
+  color: var(--aurora-teal);
+  content: "+";
+  font-family: var(--app-font);
+  font-size: var(--app-size-md);
+  font-weight: var(--app-font-weight-regular);
+  line-height: var(--app-line-height-flat);
+}
+
+.model-config-page .ops-controls :deep(.control-key.model-create-key:hover:not(:disabled)) {
+  background: linear-gradient(
+    180deg,
+    var(--color-cyan-97-s100-fill-ui),
+    var(--color-blue-94-s100-fill-ui)
+  ) !important;
+}
+
+.model-config-page .ops-controls :deep(.control-key.model-create-key:active:not(:disabled)) {
+  background: var(--color-blue-89-s100-fill-ui) !important;
+}
+
+.model-search-icon {
+  width: var(--px-15);
+  height: var(--px-15);
+  color: var(--aurora-teal);
+}
+
+/* ── 行内操作：中性透明底，只有轮廓发光 ───────────────── */
+
+.model-config-page .model-row-actions :deep(.control-key) {
+  --control-ring: var(--aurora-control-line-soft);
+  position: relative;
+  border: var(--px-1) solid transparent !important;
+  border-radius: var(--px-7) !important;
+  color: var(--app-text-secondary);
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.model-config-page .model-row-actions :deep(.control-key:hover:not(:disabled)),
+.model-config-page .model-row-actions :deep(.control-key:focus-visible) {
+  --control-ring: var(--aurora-control-line);
+  color: var(--color-blue-42-s30-fill-ui);
+  background: color-mix(in srgb, var(--color-blue-95-s100-fill-ui) 68%, transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.model-config-page .model-row-actions :deep(.control-key--danger) {
+  border-color: transparent !important;
+  color: var(--app-text-secondary);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.model-config-page .model-row-actions :deep(.control-key--danger:hover:not(:disabled)),
+.model-config-page .model-row-actions :deep(.control-key--danger:focus-visible) {
+  color: var(--color-red-49-s43-fill-ui);
+  background: color-mix(in srgb, var(--color-blue-95-s100-fill-ui) 68%, transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.model-config-page :deep(.model-row-resizer) {
+  --control-ring: var(--aurora-control-line-soft);
+  position: relative;
+  width: var(--px-28);
+  height: var(--px-28);
+  border: var(--px-1) solid transparent;
+  border-radius: var(--px-7);
+  color: var(--app-text-secondary);
+  background: transparent;
+  box-shadow: none;
+  transition:
+    color var(--app-duration-fast) var(--app-ease),
+    background-color var(--app-duration-fast) var(--app-ease);
+}
+
+.model-config-page :deep(.model-row-resizer:hover),
+.model-config-page :deep(.model-row-resizer:focus-visible),
+.model-config-page :deep(.model-row-resizer.is-resizing) {
+  --control-ring: var(--aurora-control-line);
+  color: var(--color-blue-42-s30-fill-ui);
+  background: color-mix(in srgb, var(--color-blue-95-s100-fill-ui) 55%, transparent);
+}
+
+/* 共用一条极光细环：只画 1px 轮廓，环心不填充任何极光色。 */
+.model-config-page .ops-controls :deep(.filter-tab::after),
+.model-config-page .ops-controls :deep(.control-key::after),
+.model-config-page .ops-controls :deep(.control-search .el-input__wrapper::after),
+.model-config-page .model-row-actions :deep(.control-key::after),
+.model-config-page :deep(.model-row-resizer::after),
+.model-config-table-wrap :deep(.control-chip--type::after) {
+  position: absolute;
+  z-index: var(--z-raised);
+  inset: calc(-1 * var(--px-1));
+  padding: var(--px-1);
+  border-radius: var(--control-radius, var(--px-7));
+  background: var(--control-ring, var(--aurora-control-line-soft));
+  content: "";
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(var(--color-white-100-s00-fill-ui), var(--color-white-100-s00-fill-ui))
+      content-box,
+    linear-gradient(var(--color-white-100-s00-fill-ui), var(--color-white-100-s00-fill-ui));
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(var(--color-white-100-s00-fill-ui), var(--color-white-100-s00-fill-ui))
+      content-box,
+    linear-gradient(var(--color-white-100-s00-fill-ui), var(--color-white-100-s00-fill-ui));
+  mask-composite: exclude;
+}
+
+/* ── 表格：去掉白卡外框，雾面底上只留极光细线 ─────────── */
+
+.ops-workbench.model-config-page .model-config-table-wrap :deep(.ac-table-wrap) {
+  border: 0 !important;
+  border-radius: var(--px-16) !important;
+  background: var(--frost-table-veil) !important;
+  -webkit-backdrop-filter: blur(var(--px-4)) saturate(1.04);
+  backdrop-filter: blur(var(--px-4)) saturate(1.04);
+  box-shadow: var(--frost-table-shadow) !important;
+}
+
+.model-config-table-wrap :deep(.el-table) {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: transparent;
+  --el-table-row-hover-bg-color: transparent;
+  --el-table-border-color: transparent;
+  --el-table-border: var(--px-1) solid transparent;
+  border-radius: var(--px-16) !important;
+  background: transparent !important;
+}
+
+.ops-workbench.model-config-page .model-config-table-wrap :deep(.ac-table-wrap--flat .ac-table),
+.ops-workbench.model-config-page
+  .model-config-table-wrap
+  :deep(.ac-table-wrap--flat .el-table__inner-wrapper),
+.model-config-table-wrap :deep(.el-table__empty-block) {
+  background: transparent !important;
+}
+
+.model-config-table-wrap :deep(.el-table__header-wrapper),
+.model-config-table-wrap :deep(.el-table__body-wrapper) {
+  background: transparent !important;
+}
+
+/* Element Plus 自带的实线全部让位给下方 1px / 2px 渐变描线。 */
+.model-config-table-wrap :deep(.el-table::before),
+.model-config-table-wrap :deep(.el-table::after),
+.model-config-table-wrap :deep(.el-table--border::before),
+.model-config-table-wrap :deep(.el-table--border::after),
+.model-config-table-wrap :deep(.el-table__inner-wrapper::before),
+.model-config-table-wrap :deep(.el-table__inner-wrapper::after) {
+  display: none !important;
+}
+
+.model-config-table-wrap :deep(.el-table .el-table__cell) {
+  position: relative;
+  border-right: 0 !important;
+  border-left: 0 !important;
+}
+
+.ops-workbench.model-config-page
+  .model-config-table-wrap
+  :deep(.ac-table-wrap--flat .ac-table thead th.el-table__cell) {
+  border-bottom: 0 !important;
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 16%, transparent) !important;
+}
+
+.ops-workbench.model-config-page
+  .model-config-table-wrap
+  :deep(.ac-table-wrap--flat .ac-table tbody td.el-table__cell) {
+  border-bottom: 0 !important;
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 8%, transparent) !important;
+}
+
+.ops-workbench.model-config-page
+  .model-config-table-wrap
+  :deep(.ac-table-wrap--flat .ac-table tbody tr.el-table__row:nth-child(even) > td.el-table__cell) {
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 3%, transparent) !important;
+}
+
+.ops-workbench.model-config-page
+  .model-config-table-wrap
+  :deep(.ac-table-wrap--flat .ac-table .el-table__body tr.el-table__row:hover > td.el-table__cell) {
+  background: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 32%, transparent) !important;
+}
+
+.ops-workbench.model-config-page
+  .model-config-table-wrap
+  :deep(.el-table__body tr.el-table__row:hover > td.el-table__cell:first-child) {
+  box-shadow: inset var(--px-2) 0 0 var(--aurora-mint);
+}
+
+/* 竖向列线、横向行线、表头底线：唯一被允许使用极光色的地方。 */
+.model-config-table-wrap :deep(.el-table thead th.el-table__cell + th.el-table__cell::before),
+.model-config-table-wrap :deep(.el-table tbody td.el-table__cell + td.el-table__cell::before) {
+  position: absolute;
+  z-index: var(--z-1);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--px-1);
+  background: var(--aurora-v-line);
+  content: "";
+  pointer-events: none;
+}
+
+.model-config-table-wrap :deep(.el-table tbody td.el-table__cell::after) {
+  position: absolute;
+  z-index: var(--z-1);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--px-1);
+  background: var(--aurora-h-line);
+  content: "";
+  pointer-events: none;
+}
+
+.model-config-table-wrap :deep(.el-table thead th.el-table__cell::after) {
+  position: absolute;
+  z-index: var(--z-1);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--px-2);
+  background: var(--aurora-head-line);
+  content: "";
+  pointer-events: none;
+}
+
+.model-config-table-wrap :deep(.el-table tbody tr.el-table__row:last-child > td.el-table__cell::after) {
+  display: none;
+}
+
+/* 表格外框已经由雾面底承担，列宽超出容器时仍要允许横向滚动。 */
+.ops-workbench .model-config-table-wrap :deep(.el-table .el-scrollbar__wrap) {
+  overflow-x: auto !important;
+}
+
+.ops-workbench .model-config-table-wrap :deep(.el-table td.el-table__cell .cell) {
+  line-height: var(--app-line-height-normal);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* 类型标签：填充回到中性淡蓝 / 淡紫，只有轮廓使用极光。 */
+.model-config-table-wrap :deep(.control-chip--type) {
+  --control-ring: var(--aurora-tag-line);
+  --control-radius: var(--px-6);
+  position: relative;
+  border: var(--px-1) solid transparent !important;
+  border-radius: var(--px-6) !important;
+  color: var(--color-blue-42-s30-fill-ui);
+  background: color-mix(
+    in srgb,
+    var(--color-blue-95-s100-fill-ui) 55%,
+    var(--color-white-100-s00-fill-ui)
+  ) !important;
+}
+
+.model-config-table-wrap :deep(.control-chip--type.control-chip--info) {
+  color: var(--color-indigo-46-s41-fill-ui);
+  background: color-mix(
+    in srgb,
+    var(--color-indigo-89-s100-fill-ui) 34%,
+    var(--color-white-100-s00-fill-ui)
+  ) !important;
+}
+
+.model-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--app-space-xs);
+}
+
+.model-row-resizer {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.model-row-resizer__icon {
+  width: var(--px-14);
+  height: var(--px-14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-config-page .ops-controls :deep(.filter-tab),
+  .model-config-page .ops-controls :deep(.control-search .el-input__wrapper),
+  .model-config-page .ops-controls :deep(.control-key),
+  .model-config-page :deep(.model-row-resizer) {
+    transition: none;
+  }
 }

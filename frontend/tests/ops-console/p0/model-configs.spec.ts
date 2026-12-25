@@ -38,7 +38,15 @@ const ModelQuickCreateDialogStub = {
 }
 
 const AppTableCellsStub = {
-  props: ["columns", "dataSource"],
+  name: "AppTable",
+  props: {
+    columns: Array,
+    dataSource: Array,
+    border: Boolean,
+    tableLayout: String,
+    allowDragLastColumn: Boolean,
+    rowStyle: Function,
+  },
   template: `<div class="cell-table">
     <div class="cell-table__headers"><span v-for="column in columns" :key="column.prop">{{ column.label }}</span></div>
     <div v-for="record in dataSource" :key="record.id" class="cell-table__row">
@@ -193,6 +201,28 @@ describe("[P0] 模型类型与列表常量", () => {
     expect(OPS_MODEL_COLUMNS[0]).toMatchObject({ align: "left", headerAlign: "left" })
   })
 
+  it("只有类型列居中，其余列左对齐；文本列不截断，列宽全部走最小宽度", () => {
+    const columns = Object.fromEntries(OPS_MODEL_COLUMNS.map((column) => [column.prop, column]))
+    expect(columns.model_kind).toMatchObject({ align: "center", headerAlign: "center" })
+    for (const prop of ["model", "provider", "input_types", "updated_at", "actions"]) {
+      expect(columns[prop]).toMatchObject({ align: "left", headerAlign: "left" })
+    }
+    for (const prop of [
+      "model",
+      "provider",
+      "model_kind",
+      "input_types",
+      "updated_at",
+      "actions",
+    ]) {
+      expect(columns[prop].showOverflowTooltip).toBe(false)
+    }
+    for (const column of OPS_MODEL_COLUMNS) {
+      expect("width" in column).toBe(false)
+      expect(column.minWidth).toBeGreaterThan(0)
+    }
+  })
+
   it("输入格式将文本与图片映射为可读标签并保留未知 MIME", () => {
     expect(modelInputFormatsLabel(["text/plain", "image/png", "image/jpeg"])).toBe("文本、图片")
     expect(modelInputFormatsLabel(["image/png"])).toBe("图片")
@@ -204,6 +234,15 @@ describe("[P0] 模型类型与列表常量", () => {
 })
 
 describe("[P0] 模型管理列表", () => {
+  it("列表页带极光描线主题钩子，筛选、搜索与新建键保持可用", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW])
+
+    expect(wrapper.classes()).toContain("model-config-page")
+    expect(wrapper.find(".ops-controls .filter-tabs--solid").exists()).toBe(true)
+    expect(wrapper.find(".ops-controls .control-search").exists()).toBe(true)
+    expect(wrapper.find(".ops-controls .control-key.model-create-key").exists()).toBe(true)
+  })
+
   it("页面只有模型管理，不提供厂商管理入口", async () => {
     const wrapper = await mountModelConfigs([CHAT_ROW, EMBEDDING_ROW])
     expect(wrapper.text()).toContain("模型配置")
@@ -373,5 +412,17 @@ describe("[P0] 模型管理列表", () => {
     expect(quickDialog(wrapper).props("modelValue")).toBe(true)
     expect(quickDialog(wrapper).props("config")).toEqual(EMBEDDING_ROW)
     expect(wrapper.findAll(".stub-quick-dialog")).toHaveLength(1)
+  })
+
+  it("模型表格开启列边界与自适应布局，支持拖拽列宽并暴露行高调整入口", async () => {
+    const wrapper = await mountModelConfigs([CHAT_ROW])
+    const table = wrapper.findComponent({ name: "AppTable" })
+
+    expect(table.props("border")).toBe(true)
+    expect(table.props("tableLayout")).toBe("fixed")
+    expect(table.props("allowDragLastColumn")).toBe(true)
+    expect(typeof table.props("rowStyle")).toBe("function")
+    expect(table.props("rowStyle")({ row: CHAT_ROW, rowIndex: 0 })).toEqual({})
+    expect(wrapper.find('.model-row-resizer[aria-label^="拖动调整行高"]').exists()).toBe(true)
   })
 })

@@ -19,25 +19,19 @@ const {
   KIND_TABS,
   selectedKind,
   onKindChange,
-  KIND_LEAD,
   providerId,
   credentialType,
   onCredentialChange,
   currentCredentials,
-  formatter,
-  FORMATTER_OPTIONS,
   baseUrl,
   apiKey,
   discovering,
   discoverModels,
-  modelHint,
   editModelName,
   candidates,
   isMulti,
   selectedNames,
   radioName,
-  loaded,
-  discoverNotice,
   dimensions,
   supportsImageFor,
   setImageSupport,
@@ -66,15 +60,13 @@ const {
         @update:model-value="onKindChange"
       />
       <p v-else class="model-quick__lead">
-        模型类型：{{ selectedKind === "embedding" ? "向量" : "聊天" }}（编辑时不可切换）
+        模型类型：{{ selectedKind === "embedding" ? "向量" : "聊天" }}
       </p>
-      <p class="model-quick__lead">{{ KIND_LEAD[selectedKind] }}</p>
 
       <label class="sketch-field">
         <span class="sketch-field__label">厂商名称</span>
         <el-input
           v-model="providerId"
-          placeholder="按 API 协议自动填入，可自定义厂商名称"
           autocomplete="off"
           spellcheck="false"
         />
@@ -96,7 +88,6 @@ const {
           <span class="sketch-field__label">API 地址</span>
           <el-input
             v-model="baseUrl"
-            placeholder="https://gateway.example/v1"
             autocomplete="off"
             spellcheck="false"
           />
@@ -109,14 +100,9 @@ const {
           v-model="apiKey"
           type="password"
           show-password
-          :placeholder="isEdit ? '留空表示不修改，输入则覆盖保存' : '输入 API 密钥'"
           autocomplete="off"
         />
       </label>
-      <p class="model-quick__hint">
-        <template v-if="isEdit"> 只写不回显；留空表示不修改，填写后将重新加密保存。 </template>
-        <template v-else> 只写不回显；保存时加密入库，编辑时留空表示不修改。 </template>
-      </p>
 
       <div class="model-quick__divider" />
 
@@ -131,14 +117,12 @@ const {
           {{ discovering ? "获取中…" : "获取可用模型" }}
         </DoodleBtn>
       </div>
-      <p class="model-quick__hint">{{ modelHint }}</p>
 
       <div v-if="isEdit" class="sketch-field model-quick__edit-model">
         <span class="sketch-field__label">模型名称</span>
         <div class="model-quick__edit-row">
           <el-input
             v-model="editModelName"
-            placeholder="输入模型 ID"
             autocomplete="off"
             spellcheck="false"
           />
@@ -148,7 +132,7 @@ const {
             class="model-quick__image-toggle"
             @update:model-value="setImageSupport(editModelName, $event)"
           >
-            支持图片
+            图片
           </el-checkbox>
         </div>
       </div>
@@ -166,7 +150,7 @@ const {
               class="model-quick__image-toggle"
               @update:model-value="setImageSupport(item.name, $event)"
             >
-              支持图片
+              图片
             </el-checkbox>
           </div>
         </el-checkbox-group>
@@ -179,15 +163,11 @@ const {
               class="model-quick__image-toggle"
               @update:model-value="setImageSupport(item.name, $event)"
             >
-              支持图片
+              图片
             </el-checkbox>
           </div>
         </el-radio-group>
       </div>
-
-      <p v-if="loaded && !candidates.length" class="model-quick__empty">
-        {{ discoverNotice || "没有可显示的候选模型，可点「添加模型」手动填写模型 ID" }}
-      </p>
 
       <div v-if="selectedKind === 'embedding'" class="model-quick__dimension">
         <label class="sketch-field">
@@ -198,12 +178,8 @@ const {
           <el-input
             v-model="dimensions"
             inputmode="numeric"
-            placeholder="选择模型后带入模型卡片默认值"
           />
         </label>
-        <p class="model-quick__hint">
-          按所选模型卡片的 dimensions 默认值带入，可修改；必填且必须是正整数。
-        </p>
       </div>
 
       <template v-if="!isEdit">
@@ -211,7 +187,6 @@ const {
           <div v-for="(_, index) in manualNames" :key="index" class="model-quick__manual-row">
             <el-input
               v-model="manualNames[index]"
-              placeholder="输入模型 ID"
               autocomplete="off"
               spellcheck="false"
             />
@@ -221,35 +196,38 @@ const {
               class="model-quick__image-toggle"
               @update:model-value="setImageSupport(manualNames[index], $event)"
             >
-              支持图片
+              图片
             </el-checkbox>
-            <DoodleBtn tone="paper" @click="removeManual(index)">移除</DoodleBtn>
+            <DoodleBtn
+              class="model-quick__remove"
+              tone="paper"
+              aria-label="删除模型"
+              title="删除模型"
+              @click="removeManual(index)"
+            >
+              <svg
+                class="model-quick__remove-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6M14 11v6" />
+              </svg>
+            </DoodleBtn>
           </div>
         </div>
 
         <div class="model-quick__actions">
           <DoodleBtn tone="paper" @click="addManual">＋ 添加模型</DoodleBtn>
-          <span class="model-quick__hint">
-            {{ isMulti ? "聊天模型可多选" : "该类型一次创建一个模型" }}
-          </span>
         </div>
-        <p class="model-quick__hint">每个模型 ID 可单独勾选「支持图片」；文本默认支持。</p>
       </template>
-
-      <label v-if="selectedKind === 'chat'" class="sketch-field">
-        <span class="sketch-field__label">消息格式器</span>
-        <el-select v-model="formatter" placeholder="请选择消息格式器">
-          <el-option
-            v-for="item in FORMATTER_OPTIONS"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-        <p class="model-quick__hint">
-          决定消息转换为模型请求的格式；平台目前仅支持 DeepSeek、自定义 OpenAI 与 DashScope。
-        </p>
-      </label>
     </div>
   </FormDialog>
 </template>

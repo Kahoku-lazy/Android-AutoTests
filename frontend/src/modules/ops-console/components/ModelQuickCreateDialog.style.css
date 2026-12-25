@@ -17,14 +17,6 @@
   gap: var(--app-space-md);
 }
 
-.model-quick__hint {
-  margin: 0;
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-regular);
-  line-height: var(--app-line-height-loose);
-}
-
 .model-quick__divider {
   height: var(--px-1);
   margin: var(--app-space-xs) 0;
@@ -114,17 +106,6 @@
   white-space: nowrap;
 }
 
-.model-quick__empty {
-  margin: 0;
-  padding: var(--app-space-sm) var(--px-12);
-  border: var(--px-1) solid var(--comp-dialog-line);
-  border-radius: var(--app-radius-md);
-  background: var(--app-bg-subtle);
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-14);
-  line-height: var(--app-line-height-loose);
-}
-
 .model-quick__dimension {
   display: flex;
   flex-direction: column;
@@ -168,6 +149,18 @@
 .model-quick__edit-row :deep(.el-checkbox) {
   flex: none;
   margin-right: 0;
+}
+
+.model-quick__remove {
+  flex: none;
+  width: var(--comp-control-height);
+  height: var(--comp-control-height);
+  padding: 0;
+}
+
+.model-quick__remove-icon {
+  width: var(--comp-control-icon);
+  height: var(--comp-control-icon);
 }
 
 .model-quick__actions {

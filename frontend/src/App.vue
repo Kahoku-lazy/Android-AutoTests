@@ -2,7 +2,7 @@
 import { computed } from "vue"
 import { useRoute } from "vue-router"
 import AppSidebar from "@/shared/components/AppSidebar.vue"
-import PaperDoodles from "@/shared/components/PaperDoodles.vue"
+import FrostBackdrop from "@/shared/components/FrostBackdrop.vue"
 
 const route = useRoute()
 const isAuthPage = computed(() => route.path === "/login" || route.path === "/setup")
@@ -12,9 +12,9 @@ const showBackdrop = computed(() => !isAuthPage.value)
 
 <template>
   <div class="app-shell" :class="{ 'app-shell--backdrop': showBackdrop }">
+    <FrostBackdrop v-if="showBackdrop" />
     <AppSidebar v-if="showSidebar" />
     <main class="main-content">
-      <PaperDoodles v-if="showSidebar" />
       <div class="main-content__body">
         <router-view v-slot="{ Component }">
           <transition name="fade-slide" mode="out-in">
@@ -39,8 +39,8 @@ const showBackdrop = computed(() => !isAuthPage.value)
   overflow: hidden;
 }
 
-.app-shell--backdrop :deep(.paper-doodles) {
-  opacity: var(--dash-bg-doodle-opacity);
+.app-shell--backdrop {
+  background: var(--color-blue-88-s83-fill-ui);
 }
 
 .app-shell--backdrop :deep(.wb-header) {

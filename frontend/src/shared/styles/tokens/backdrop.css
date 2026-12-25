@@ -1,21 +1,120 @@
 .app-shell--backdrop {
   --dash-bg-surface: color-mix(in srgb, var(--color-white-100-s00-fill-ui) 22%, transparent);
   --dash-bg-header-border: color-mix(in srgb, var(--ink) 34%, transparent);
-  --dash-bg-doodle-opacity: 0.2;
-  --comp-paper-mark-brown: var(--color-blue-89-s93-fill-ui);
-  --comp-paper-mark-yellow: color-mix(
-    in srgb,
-    var(--color-cyan-74-s77-fill-ui) 55%,
-    var(--color-white-100-s00-fill-ui)
+  --frost-sky-base: linear-gradient(
+    137deg,
+    var(--color-blue-89-s100-fill-ui) 0%,
+    var(--color-blue-95-s100-fill-ui) 27%,
+    var(--color-blue-91-s100-fill-ui) 52%,
+    var(--color-blue-94-s100-fill-ui) 76%,
+    var(--color-blue-88-s83-fill-ui) 100%
   );
-  --comp-paper-mark-red: color-mix(
-    in srgb,
-    var(--color-green-61-s48-fill-ui) 40%,
-    var(--color-white-100-s00-fill-ui)
+  --frost-sky-wash:
+    radial-gradient(
+      64rem 34rem at 16% -9%,
+      var(--color-white-100-s00-fill-ui),
+      transparent 68%
+    ),
+    radial-gradient(
+      50rem 27rem at 84% 2%,
+      color-mix(in srgb, var(--color-blue-81-s100-fill-ui) 74%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70rem 40rem at 52% 112%,
+      color-mix(in srgb, var(--color-blue-71-s69-fill-ui) 56%, transparent),
+      transparent 70%
+    ),
+    var(--frost-sky-base);
+  --frost-sky-vignette:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-blue-27-s62-fill-ui) 13%, transparent),
+      transparent 5%,
+      transparent 95%,
+      color-mix(in srgb, var(--color-blue-27-s62-fill-ui) 13%, transparent)
+    ),
+    radial-gradient(
+      ellipse at 50% 46%,
+      transparent 52%,
+      color-mix(in srgb, var(--color-blue-42-s30-fill-ui) 14%, transparent)
+    );
+  --frost-lattice-line: var(--color-blue-71-s69-fill-ui);
+  --frost-sidebar-bg: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-white-100-s00-fill-ui) 58%, transparent) 0%,
+    color-mix(in srgb, var(--color-blue-95-s100-fill-ui) 34%, transparent) 54%,
+    color-mix(in srgb, var(--color-blue-89-s93-fill-ui) 26%, transparent) 100%
   );
-  --comp-paper-mark-teal: color-mix(
-    in srgb,
-    var(--color-teal-55-s56-fill-ui) 45%,
-    var(--color-white-100-s00-fill-ui)
+  --frost-sidebar-border: var(--px-1) solid
+    color-mix(in srgb, var(--color-blue-71-s69-fill-ui) 46%, transparent);
+  --frost-sidebar-shadow:
+    inset calc(-1 * var(--px-1)) 0 0
+      color-mix(in srgb, var(--color-white-100-s00-fill-ui) 62%, transparent),
+    var(--px-8) 0 var(--px-24) color-mix(in srgb, var(--color-blue-53-s53-fill-ui) 10%, transparent);
+  --frost-sidebar-blur: var(--px-16);
+  --aurora-teal: var(--color-teal-38-s78-fill-ui);
+  --aurora-cyan: var(--color-cyan-74-s77-fill-ui);
+  --aurora-mint: var(--color-teal-67-s72-fill-ui);
+  --aurora-sky: var(--color-cyan-74-s77-fill-ui);
+  --aurora-blue: var(--color-blue-68-s64-fill-ui);
+  --aurora-violet: var(--color-indigo-76-s92-fill-ui);
+  --aurora-lilac: var(--color-indigo-84-s83-fill-ui);
+  --aurora-control-line: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--aurora-teal) 80%, transparent) 0%,
+    color-mix(in srgb, var(--aurora-cyan) 84%, transparent) 19%,
+    color-mix(in srgb, var(--aurora-mint) 88%, transparent) 39%,
+    color-mix(in srgb, var(--aurora-sky) 82%, transparent) 58%,
+    color-mix(in srgb, var(--aurora-blue) 84%, transparent) 76%,
+    color-mix(in srgb, var(--aurora-violet) 82%, transparent) 100%
   );
+  --aurora-control-line-soft: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--aurora-teal) 56%, transparent) 0%,
+    color-mix(in srgb, var(--aurora-cyan) 60%, transparent) 19%,
+    color-mix(in srgb, var(--aurora-mint) 66%, transparent) 39%,
+    color-mix(in srgb, var(--aurora-sky) 58%, transparent) 58%,
+    color-mix(in srgb, var(--aurora-blue) 62%, transparent) 76%,
+    color-mix(in srgb, var(--aurora-violet) 60%, transparent) 100%
+  );
+  --aurora-tag-line: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--aurora-teal) 66%, transparent) 0%,
+    color-mix(in srgb, var(--aurora-mint) 72%, transparent) 38%,
+    color-mix(in srgb, var(--aurora-sky) 66%, transparent) 68%,
+    color-mix(in srgb, var(--aurora-violet) 68%, transparent) 100%
+  );
+  --aurora-v-line: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--aurora-teal) 56%, transparent) 0%,
+    color-mix(in srgb, var(--aurora-mint) 70%, transparent) 26%,
+    color-mix(in srgb, var(--aurora-sky) 58%, transparent) 54%,
+    color-mix(in srgb, var(--aurora-violet) 62%, transparent) 78%,
+    color-mix(in srgb, var(--aurora-teal) 56%, transparent) 100%
+  );
+  --aurora-h-line: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--aurora-teal) 38%, transparent) 0%,
+    color-mix(in srgb, var(--aurora-mint) 68%, transparent) 30%,
+    color-mix(in srgb, var(--aurora-sky) 56%, transparent) 56%,
+    color-mix(in srgb, var(--aurora-violet) 62%, transparent) 78%,
+    color-mix(in srgb, var(--aurora-lilac) 48%, transparent) 92%,
+    color-mix(in srgb, var(--aurora-teal) 38%, transparent) 100%
+  );
+  --aurora-head-line: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--aurora-teal) 68%, transparent) 0%,
+    color-mix(in srgb, var(--aurora-mint) 82%, transparent) 32%,
+    color-mix(in srgb, var(--aurora-sky) 72%, transparent) 62%,
+    color-mix(in srgb, var(--aurora-violet) 78%, transparent) 82%,
+    color-mix(in srgb, var(--aurora-teal) 68%, transparent) 100%
+  );
+  --frost-table-veil: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-white-100-s00-fill-ui) 20%, transparent),
+    color-mix(in srgb, var(--color-white-100-s00-fill-ui) 5%, transparent)
+  );
+  --frost-table-shadow: 0 var(--px-12) var(--px-32)
+    color-mix(in srgb, var(--color-blue-42-s30-fill-ui) 6%, transparent);
 }

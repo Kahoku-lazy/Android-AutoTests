@@ -10,11 +10,7 @@
 
 ## 规则
 
-1. 字体遵循 [`font-assets.md`](../.agents/rules/frontend/theme-assets/font-assets.md)。
-2. 改模块前读 [`module-rules/`](../.agents/rules/frontend/module-rules/) 下的同名文件。跨模块改动读两份。没有同名文件，就是没有额外的跨模块边界。页面结构、接口字段和样式看代码。
-3. 模块不得覆盖侧栏，见 [`sidebar.md`](../.agents/rules/frontend/module-rules/sidebar.md)。
-4. 先出方案、不改代码时，走 [`frontend-change-plan.md`](../.agents/docs/workflow/frontend-change-plan.md)。
-5. **令牌先行（软约束）**：页面与组件的视觉值优先用令牌，不新增视觉字面量。
+1. **令牌先行（软约束）**：页面与组件的视觉值优先用令牌，不新增视觉字面量。
    - 颜色、字号、字重、行高、间距、圆角、描边宽度、阴影、动效、尺寸，先找 `src/shared/styles/visual-materials.css`（原始数据）、`src/shared/styles/tokens.css`（语义/组件）与 `src/shared/styles/tokens/{module}.css`（模块差异）的现有令牌。
    - 原始数据只能加到 `visual-materials.css`：颜色按 `--color-<色相>-<L>-s<S>[-a<alpha>]-<功能>-ui` 登记，长度/角度/百分比/行高/时长/层级/字重按值命名（`--px-16` / `--rem-86` / `--deg-135` / `--pct-38` / `--lh-1-25` / `--ms-150` / `--z-60`）；不要在 `tokens.css`、模块令牌或 `modules/**` 里写裸值。模块令牌只声明与平台取值不同的参数，同值继承 `tokens.css`，不重复声明。
    - 允许保留的结构值：`0`、`auto`、`100%`、`1fr`、`flex` 因子、纯布局的 `min()/max()/calc()`；`color-mix()` 的百分比可保留，但基色必须来自令牌。

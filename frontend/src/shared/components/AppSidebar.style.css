@@ -4,14 +4,16 @@
   min-width: var(--side-w);
   max-width: var(--side-w);
   height: 100%;
-  background: var(--paper);
+  background: var(--frost-sidebar-bg, var(--paper));
   display: flex;
   flex-direction: column;
   overflow: hidden;
   position: relative;
   z-index: var(--z-raised);
   border-right: var(--sidebar-border);
-  box-shadow: none;
+  box-shadow: var(--frost-sidebar-shadow, none);
+  -webkit-backdrop-filter: blur(var(--frost-sidebar-blur));
+  backdrop-filter: blur(var(--frost-sidebar-blur));
   color: var(--sidebar-color-text);
   font-family: var(--sidebar-font-ui);
   transition:
@@ -187,14 +189,6 @@
   line-height: var(--sidebar-lh-tight);
 }
 
-.brand-mark {
-  flex: 0 0 auto;
-  width: var(--px-32);
-  height: var(--px-32);
-  object-fit: contain;
-  border-radius: var(--radius-lg);
-  mix-blend-mode: multiply;
-}
 .brand-title {
   display: block;
 
@@ -208,18 +202,24 @@
   color: var(--sidebar-color-text);
 }
 
+.brand-title--compact {
+  font-size: var(--sidebar-size-brand);
+  line-height: var(--sidebar-lh-tight);
+}
+
 .brand-accent {
   background-image: linear-gradient(
     100deg,
-    var(--color-blue-27-s62-fill-ui) 0%,
-    var(--color-teal-38-s78-fill-ui) 52%,
-    var(--color-green-49-s39-fill-ui) 100%
+    var(--color-blue-53-s53-fill-ui) 0%,
+    var(--color-blue-64-s66-fill-ui) 48%,
+    var(--color-blue-68-s64-fill-ui) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 
-  -webkit-text-stroke: 0.35px color-mix(in srgb, var(--ink) 40%, transparent);
+  -webkit-text-stroke: 0.35px
+    color-mix(in srgb, var(--color-blue-53-s53-fill-ui) 42%, transparent);
 }
 
 .sidebar__nav {

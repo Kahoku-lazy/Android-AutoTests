@@ -268,7 +268,7 @@ beforeEach(() => {
 })
 
 describe("[P0] 快速新建模型弹窗", () => {
-  it("新建弹窗使用厂商名称与可自定义占位文案，只有两类且逐模型设置图片", async () => {
+  it("新建弹窗只保留精简表单：无解释文案、无文本框占位，厂商名称由用户填写", async () => {
     const wrapper = await mountDialog()
     expect(wrapper.text()).toContain("新建模型")
     expect(submitButton(wrapper, "创建模型")).toBeTruthy()
@@ -292,9 +292,18 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect(providerIndex).toBeLessThan(addressIndex)
 
     const providerInput = field(wrapper, "厂商名称").find("input")
-    expect(providerInput.attributes("placeholder")).toContain("按 API 协议自动填入")
-    expect(providerInput.attributes("placeholder")).toContain("可自定义")
-    expect(inputValue(wrapper, "厂商名称")).toBe("openai")
+    expect(providerInput.attributes("placeholder")).toBeUndefined()
+    expect(wrapper.findAll("input.stub-input").every((input) => !input.attributes("placeholder"))).toBe(
+      true,
+    )
+    expect(wrapper.findAll(".model-quick__hint, .model-quick__lead, .model-quick__empty")).toHaveLength(
+      0,
+    )
+    expect(wrapper.text()).not.toContain("连接兼容所选协议")
+    expect(wrapper.text()).not.toContain("只写不回显")
+    expect(wrapper.text()).not.toContain("填写 API 地址与 API 密钥")
+    expect(wrapper.text()).not.toContain("消息格式器")
+    expect(inputValue(wrapper, "厂商名称")).toBe("")
     expect(inputValue(wrapper, "API 地址")).toBe("")
     expect(inputValue(wrapper, "API 密钥")).toBe("")
     expect(wrapper.find("details").exists()).toBe(false)
@@ -315,16 +324,20 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect(embeddingOptions).toEqual(["OpenAI 兼容", "DashScope"])
   })
 
-  it("切换 API 协议自动填入默认厂商名称，中文自定义值不被覆盖", async () => {
+  it("切换 API 协议不填入或覆盖厂商名称，用户可完全自定义", async () => {
     const wrapper = await mountDialog()
-    expect(inputValue(wrapper, "厂商名称")).toBe("openai")
+    expect(inputValue(wrapper, "厂商名称")).toBe("")
 
     await field(wrapper, "API 协议").find("select").setValue("dashscope_credential")
     await flushPromises()
-    expect(inputValue(wrapper, "厂商名称")).toBe("dashscope")
+    expect(inputValue(wrapper, "厂商名称")).toBe("")
 
     await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await field(wrapper, "API 协议").find("select").setValue("deepseek_credential")
+    await flushPromises()
+    expect(inputValue(wrapper, "厂商名称")).toBe("公司网关")
+
+    await field(wrapper, "API 协议").find("select").setValue("openai_credential")
     await flushPromises()
     expect(inputValue(wrapper, "厂商名称")).toBe("公司网关")
   })
@@ -368,61 +381,71 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect(wrapper.emitted("saved")).toBeTruthy()
   })
 
-  it("消息格式器默认跟随协议并可下拉选择后提交", async () => {
+  it("消息格式器不再展示，提交值随所选 API 协议自动映射", async () => {
     const wrapper = await mountDialog()
-    const formatterSelect = () => field(wrapper, "消息格式器").find("select")
-    expect((formatterSelect().element as HTMLSelectElement).value).toBe("OpenAIGatewayFormatter")
-    expect(
-      field(wrapper, "消息格式器")
-        .findAll("option")
-        .map((item) => item.text()),
-    ).toEqual(["DeepSeek", "自定义 OpenAI", "DashScope"])
+    expect(wrapper.text()).not.toContain("消息格式器")
+    expect(wrapper.find(".stub-select option[value='DeepSeekMultiAgentFormatter']").exists()).toBe(
+      false,
+    )
 
+    await field(wrapper, "厂商名称").find("input").setValue("公司网关")
+    await field(wrapper, "API 协议").find("select").setValue("dashscope_credential")
+    await flushPromises()
     await openChatWithCandidates(wrapper)
     checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", ["gpt-4.1-mini"])
     await nextTick()
-    await formatterSelect().setValue("DeepSeekMultiAgentFormatter")
     await submitButton(wrapper, "创建模型")?.trigger("click")
     await flushPromises()
 
     expect(api.createQuickModelConfig).toHaveBeenCalledWith(
-      expect.objectContaining({ formatter: "DeepSeekMultiAgentFormatter" }),
+      expect.objectContaining({
+        credential_type: "dashscope_credential",
+        formatter: "DashScopeMultiAgentFormatter",
+      }),
     )
   })
 
-  it("切换协议与模型类型会重置或隐藏消息格式器", async () => {
+  it("切换 API 协议时自动更新待提交的格式器，向量模型不提交消息格式器", async () => {
     const wrapper = await mountDialog()
-    await field(wrapper, "API 协议").find("select").setValue("dashscope_credential")
-    await flushPromises()
-    expect((field(wrapper, "消息格式器").find("select").element as HTMLSelectElement).value).toBe(
-      "DashScopeMultiAgentFormatter",
-    )
-
+    await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await field(wrapper, "API 协议").find("select").setValue("deepseek_credential")
     await flushPromises()
-    expect((field(wrapper, "消息格式器").find("select").element as HTMLSelectElement).value).toBe(
-      "DeepSeekMultiAgentFormatter",
+    await openChatWithCandidates(wrapper)
+    checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", ["gpt-4.1-mini"])
+    await nextTick()
+    await submitButton(wrapper, "创建模型")?.trigger("click")
+    await flushPromises()
+
+    expect(api.createQuickModelConfig).toHaveBeenCalledWith(
+      expect.objectContaining({
+        credential_type: "deepseek_credential",
+        formatter: "DeepSeekMultiAgentFormatter",
+      }),
     )
 
-    await wrapper.find('.filter-tab[data-key="embedding"]').trigger("click")
+    const embedding = await mountDialog()
+    await embedding.find('.filter-tab[data-key="embedding"]').trigger("click")
     await flushPromises()
-    expect(
-      wrapper.findAll(".sketch-field").some((item) => item.text().includes("消息格式器")),
-    ).toBe(false)
+    expect(embedding.text()).not.toContain("消息格式器")
   })
 
-  it("编辑聊天模型回填已保存的消息格式器", async () => {
+  it("编辑聊天模型时格式器按 API 协议重新映射，不再回显已保存的旧格式器", async () => {
     const wrapper = await mountDialog({
       ...EDIT_CONFIG,
       formatter: "DeepSeekMultiAgentFormatter",
     })
-    expect((field(wrapper, "消息格式器").find("select").element as HTMLSelectElement).value).toBe(
-      "DeepSeekMultiAgentFormatter",
+    expect(wrapper.text()).not.toContain("消息格式器")
+    await submitButton(wrapper, "保存修改")?.trigger("click")
+    await flushPromises()
+    expect(api.updateQuickModelConfig).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({ formatter: "OpenAIGatewayFormatter" }),
     )
   })
 
   it("新建模型按每个模型 ID 分别提交支持图片状态", async () => {
     const wrapper = await mountDialog()
+    await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await openChatWithCandidates(wrapper)
     checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", [
       "gpt-4.1-mini",
@@ -431,6 +454,8 @@ describe("[P0] 快速新建模型弹窗", () => {
     await nextTick()
     expect(candidateImageToggle(wrapper, "gpt-4.1-mini").exists()).toBe(true)
     expect(candidateImageToggle(wrapper, "qwen-plus").exists()).toBe(true)
+    expect(candidateImageToggle(wrapper, "gpt-4.1-mini").text()).toBe("图片")
+    expect(wrapper.text()).not.toContain("支持图片")
     await setImageSupport(candidateImageToggle(wrapper, "qwen-plus"), true)
 
     await submitButton(wrapper, "创建模型")?.trigger("click")
@@ -451,6 +476,7 @@ describe("[P0] 快速新建模型弹窗", () => {
 
   it("新建模型不勾支持图片时每个模型仅提交文本输入", async () => {
     const wrapper = await mountDialog()
+    await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await openChatWithCandidates(wrapper)
     checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", ["gpt-4.1-mini"])
     await nextTick()
@@ -467,6 +493,7 @@ describe("[P0] 快速新建模型弹窗", () => {
 
   it("手动添加多个模型时可分别为每个模型勾选支持图片", async () => {
     const wrapper = await mountDialog()
+    await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await fillAddressAndKey(wrapper)
     await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
     await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
@@ -482,6 +509,8 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect((manualImageToggle(wrapper, 0).find("input").element as HTMLInputElement).disabled).toBe(
       false,
     )
+    expect(manualImageToggle(wrapper, 0).text()).toBe("图片")
+    expect(inputs[0].attributes("placeholder")).toBeUndefined()
     await setImageSupport(manualImageToggle(wrapper, 1), true)
 
     await submitButton(wrapper, "创建模型")?.trigger("click")
@@ -497,6 +526,33 @@ describe("[P0] 快速新建模型弹窗", () => {
     )
   })
 
+  it("手动添加的模型行使用删除图标按钮，点击后移除对应行", async () => {
+    const wrapper = await mountDialog()
+    await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
+    await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
+    await nextTick()
+    const inputs = wrapper.findAll(".model-quick__manual-row input.stub-input")
+    await inputs[0].setValue("remove-first")
+    await inputs[1].setValue("keep-second")
+    await nextTick()
+
+    const removeButtons = wrapper.findAll("button.model-quick__remove")
+    expect(removeButtons).toHaveLength(2)
+    expect(removeButtons[0].text()).toBe("")
+    expect(removeButtons[0].attributes("aria-label")).toBe("删除模型")
+    expect(removeButtons[0].attributes("title")).toBe("删除模型")
+    expect(removeButtons[0].find("svg").exists()).toBe(true)
+    expect(wrapper.text()).not.toContain("移除")
+    expect(inputs[0].attributes("placeholder")).toBeUndefined()
+
+    await removeButtons[0].trigger("click")
+    await nextTick()
+    const remaining = wrapper.findAll(".model-quick__manual-row input.stub-input")
+    expect(remaining).toHaveLength(1)
+    expect((remaining[0].element as HTMLInputElement).value).toBe("keep-second")
+    expect(wrapper.findAll(".model-quick__manual-row button.model-quick__remove")).toHaveLength(1)
+  })
+
   it("embedding 选择模型带入维度，缺失或非正整数维度时阻止保存", async () => {
     api.discoverQuickModels.mockResolvedValue({
       data: {
@@ -510,11 +566,15 @@ describe("[P0] 快速新建模型弹窗", () => {
       },
     })
     const wrapper = await mountDialog()
+    await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await wrapper.find('.filter-tab[data-key="embedding"]').trigger("click")
     await flushPromises()
     await openChatWithCandidates(wrapper)
 
     expect(wrapper.text()).toContain("向量维度")
+    expect((field(wrapper, "向量维度").find("input").element as HTMLInputElement).placeholder).toBe(
+      "",
+    )
     const radioGroup = wrapper.findComponent({ name: "ElRadioGroup" })
     radioGroup.vm.$emit("update:modelValue", "text-embedding-v4")
     await nextTick()
@@ -541,10 +601,11 @@ describe("[P0] 快速新建模型弹窗", () => {
     await flushPromises()
     expect(api.createQuickModelConfig).toHaveBeenCalledWith(
       expect.objectContaining({
-        provider: "openai",
+        provider: "公司网关",
         model_kind: "embedding",
         model_names: ["text-embedding-v4"],
         model_input_types: { "text-embedding-v4": ["text/plain"] },
+        formatter: "",
         dimensions: 1024,
       }),
     )
@@ -584,7 +645,6 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
     expect(wrapper.text()).not.toContain("Provider ID")
     expect(wrapper.findAll(".filter-tab")).toHaveLength(0)
     expect(wrapper.text()).toContain("模型类型：聊天")
-    expect(wrapper.text()).toContain("不可切换")
     expect(inputValue(wrapper, "厂商名称")).toBe("my-gateway")
     expect((field(wrapper, "API 协议").find("select").element as HTMLSelectElement).value).toBe(
       "openai_credential",
@@ -597,6 +657,10 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
     expect(wrapper.text()).not.toContain("温度")
     expect(wrapper.find(".model-quick__edit-model").exists()).toBe(true)
     expect(isImageSupported(editImageToggle(wrapper))).toBe(false)
+    expect(editImageToggle(wrapper).text()).toBe("图片")
+    expect(
+      (field(wrapper, "模型名称").find("input").element as HTMLInputElement).placeholder,
+    ).toBe("")
 
     await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await field(wrapper, "模型名称").find("input").setValue("gpt-4o-mini")
@@ -638,7 +702,6 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
     expect(wrapper.text()).toContain("编辑模型")
     expect(wrapper.findAll(".filter-tab")).toHaveLength(0)
     expect(wrapper.text()).toContain("模型类型：向量")
-    expect(wrapper.text()).toContain("不可切换")
     expect((field(wrapper, "向量维度").find("input").element as HTMLInputElement).value).toBe(
       "1024",
     )
@@ -801,18 +864,22 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
     )
   })
 
-  it("重开编辑弹窗时不被上一次协议的默认厂商覆盖自定义名称", async () => {
+  it("重开编辑弹窗时沿用自己的厂商名称，不被上一次输入或 API 协议覆盖", async () => {
     const wrapper = await mountDialog()
+    await field(wrapper, "厂商名称").find("input").setValue("临时厂商")
     await field(wrapper, "API 协议").find("select").setValue("deepseek_credential")
     await flushPromises()
-    expect(inputValue(wrapper, "厂商名称")).toBe("deepseek")
+    expect(inputValue(wrapper, "厂商名称")).toBe("临时厂商")
 
     await wrapper.setProps({
       modelValue: true,
-      config: { ...EDIT_CONFIG, provider: "deepseek" },
+      config: { ...EDIT_CONFIG, provider: "我的自定义网关" },
     })
     await flushPromises()
-    expect(inputValue(wrapper, "厂商名称")).toBe("deepseek")
+    expect(inputValue(wrapper, "厂商名称")).toBe("我的自定义网关")
+    await field(wrapper, "API 协议").find("select").setValue("dashscope_credential")
+    await flushPromises()
+    expect(inputValue(wrapper, "厂商名称")).toBe("我的自定义网关")
   })
 
   it("重新获取可用模型时保留手动添加的模型 ID", async () => {

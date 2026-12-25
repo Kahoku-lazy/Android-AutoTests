@@ -160,7 +160,9 @@ onUnmounted(() => {
     <!-- 头部品牌（高度与主区 wb-header 底边对齐） -->
     <AppTooltip content="智能化测试平台" :disabled="!collapsed">
       <router-link to="/dashboard" class="sidebar__header">
-        <img class="brand-mark" src="/brand/ai-mark.png" alt="" aria-hidden="true" />
+        <span v-show="collapsed" class="brand-title brand-title--compact">
+          <span class="brand-accent">智</span>
+        </span>
         <div v-show="!collapsed" class="sidebar__brand">
           <span class="brand-title"><span class="brand-accent">智能化</span>测试平台</span>
         </div>

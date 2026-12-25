@@ -37,11 +37,6 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     ],
   }
 
-  const FORMATTER_OPTIONS = [
-    { value: "DeepSeekMultiAgentFormatter", label: "DeepSeek" },
-    { value: "OpenAIGatewayFormatter", label: "自定义 OpenAI" },
-    { value: "DashScopeMultiAgentFormatter", label: "DashScope" },
-  ]
   const DEFAULT_FORMATTER_BY_CREDENTIAL: Record<string, string> = {
     deepseek_credential: "DeepSeekMultiAgentFormatter",
     openai_credential: "OpenAIGatewayFormatter",
@@ -53,14 +48,8 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     dashscope_chat: "DashScopeMultiAgentFormatter",
   }
 
-  const KIND_LEAD: Record<OpsQuickModelKind, string> = {
-    chat: "连接兼容所选协议的聊天模型接口，填写 API 地址、API 密钥并选择模型。",
-    embedding: "连接向量模型接口，填写 API 地址、API 密钥并选择模型；选择后请确认必填的向量维度。",
-  }
-
   const selectedKind = ref<OpsQuickModelKind>("chat")
   const credentialType = ref("")
-  const formatter = ref("")
   const providerId = ref("")
   const baseUrl = ref("")
   const apiKey = ref("")
@@ -72,20 +61,19 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
   const dimensions = ref("")
   const imageSupport = ref<Record<string, boolean>>({})
   const extraInputTypes = ref<string[]>([])
-  const loaded = ref(false)
   const discoverNotice = ref("")
   const discovering = ref(false)
   const saving = ref(false)
   let discoverSeq = 0
-  let resettingForm = false
 
   const isEdit = computed(() => props.config?.id != null)
   const isMulti = computed(() => selectedKind.value === "chat" && !isEdit.value)
-
-  function providerFromCredential(type: string): string {
-    const suffix = "_credential"
-    return type.endsWith(suffix) ? type.slice(0, -suffix.length) : type
-  }
+  const formatter = computed(() => {
+    if (selectedKind.value !== "chat") return ""
+    const mapped = defaultFormatterForCredential(credentialType.value)
+    if (mapped) return mapped
+    return isEdit.value && props.config ? initialFormatter(props.config) : ""
+  })
 
   function defaultFormatterForCredential(type: string): string {
     return DEFAULT_FORMATTER_BY_CREDENTIAL[type] || ""
@@ -145,24 +133,12 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     return Array.from(new Set([...picked, ...manual]))
   })
 
-  const primaryName = computed(() => chosenNames.value[0] || "")
   const radioName = computed({
     get: () => (isEdit.value ? editModelName.value : singleName.value),
     set: (value: string) => {
       if (isEdit.value) editModelName.value = value
       else singleName.value = value
     },
-  })
-
-  const modelHint = computed(() => {
-    if (discoverNotice.value) return discoverNotice.value
-    if (isEdit.value && !loaded.value) {
-      return "可直接修改模型名称；如需重新拉取清单，请填写 API 密钥后点「获取可用模型」。"
-    }
-    if (!loaded.value) {
-      return "填写 API 地址与 API 密钥后，点「获取可用模型」拉取清单；也可以手动添加模型。"
-    }
-    return `已加载 ${candidates.value.length} 个候选模型，可选择或继续手动添加。`
   })
 
   function clearResults(): void {
@@ -172,26 +148,22 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     singleName.value = ""
     manualNames.value = []
     if (!isEdit.value) dimensions.value = ""
-    loaded.value = false
     discoverNotice.value = ""
     discovering.value = false
   }
 
   function resetForm(): void {
     const row = props.config ?? null
-    resettingForm = true
     selectedKind.value = row?.model_kind === "embedding" ? "embedding" : "chat"
     candidates.value = []
     selectedNames.value = []
     singleName.value = ""
     manualNames.value = []
-    loaded.value = false
     discoverNotice.value = ""
     credentialType.value = row
       ? row.credential_type || (row.provider ? `${row.provider}_credential` : "")
       : ""
-    formatter.value = row && row.model_kind !== "embedding" ? initialFormatter(row) : ""
-    providerId.value = row ? row.provider || providerFromCredential(credentialType.value) : ""
+    providerId.value = row?.provider || ""
     baseUrl.value = row ? row.base_url || readConnectionUrl(row) : ""
     apiKey.value = ""
     dimensions.value = row?.dimensions != null ? String(row.dimensions) : ""
@@ -213,15 +185,11 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     saving.value = false
     discovering.value = false
     discoverSeq += 1
-    resettingForm = false
   }
 
   function pickAvailableCredential(): void {
     if (currentCredentials.value.some((item) => item.type === credentialType.value)) return
     credentialType.value = currentCredentials.value[0]?.type || ""
-    if (selectedKind.value === "chat" && !formatter.value) {
-      formatter.value = defaultFormatterForCredential(credentialType.value)
-    }
   }
 
   function onKindChange(kind: string): void {
@@ -235,14 +203,10 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
       extraInputTypes.value = []
     }
     pickAvailableCredential()
-    formatter.value = next === "chat" ? defaultFormatterForCredential(credentialType.value) : ""
   }
 
   function onCredentialChange(): void {
     clearResults()
-    if (selectedKind.value === "chat") {
-      formatter.value = defaultFormatterForCredential(credentialType.value)
-    }
   }
 
   async function discoverModels(): Promise<void> {
@@ -278,7 +242,6 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
         ? data.data.items
         : (data.data.models || []).map((name) => ({ name }))
       candidates.value = items.filter((item) => Boolean(item.name))
-      loaded.value = true
       discoverNotice.value = data.data.reason || ""
       if (!candidates.value.length && discoverNotice.value) {
         ElMessage.warning(discoverNotice.value)
@@ -290,7 +253,6 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
       }
     } catch (e) {
       if (seq !== discoverSeq) return
-      loaded.value = true
       discoverNotice.value = formatApiError(e as never, "模型加载失败")
       ElMessage.error(discoverNotice.value)
     } finally {
@@ -362,18 +324,6 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     (name) => {
       if (!isEdit.value || !name) return
       applyCandidateDimension(name)
-    },
-    { flush: "sync" },
-  )
-
-  watch(
-    credentialType,
-    (next, prev) => {
-      if (resettingForm || !next) return
-      const previousDerived = providerFromCredential(prev || "")
-      if (!providerId.value || (previousDerived && providerId.value === previousDerived)) {
-        providerId.value = providerFromCredential(next)
-      }
     },
     { flush: "sync" },
   )
@@ -486,25 +436,20 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     KIND_TABS,
     selectedKind,
     onKindChange,
-    KIND_LEAD,
     providerId,
     credentialType,
     onCredentialChange,
     currentCredentials,
     formatter,
-    FORMATTER_OPTIONS,
     baseUrl,
     apiKey,
     discovering,
     discoverModels,
-    modelHint,
     editModelName,
     candidates,
     isMulti,
     selectedNames,
     radioName,
-    loaded,
-    discoverNotice,
     dimensions,
     supportsImageFor,
     setImageSupport,

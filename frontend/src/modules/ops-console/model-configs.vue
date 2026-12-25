@@ -17,6 +17,7 @@ import { formatApiError } from "@/shared/api-client"
 import ModelQuickCreateDialog from "./components/ModelQuickCreateDialog.vue"
 import { deleteModelConfig, listModelConfigs } from "./api"
 import { formatDateTime } from "./helpers/datetime"
+import { useModelRowHeightResize } from "./composables/useModelRowHeightResize"
 import {
   isVisibleModelKind,
   modelInputFormatsLabel,
@@ -38,6 +39,9 @@ const keyword = ref("")
 const kindFilter = ref<OpsModelKind | "all">("all")
 const quickOpen = ref(false)
 const quickEditing = ref<OpsModelConfig | null>(null)
+
+const { rowStyle, isResizingRow, startRowResize, resetRowHeight, nudgeRowHeight } =
+  useModelRowHeightResize()
 
 const hasFilter = computed(() => Boolean(keyword.value.trim()) || kindFilter.value !== "all")
 
@@ -123,8 +127,9 @@ function refreshIcons(): void {
 </script>
 
 <template>
-  <div class="doc-page doc-page--fixed wb-shell ops-workbench">
+  <div class="doc-page doc-page--fixed wb-shell ops-workbench model-config-page">
     <WorkbenchHeader
+      class="model-config-heading"
       title="模型配置"
       :icon="OPS_PAGE_ICON"
       :icon-gradient="OPS_PAGE_ICON_GRADIENT"
@@ -138,8 +143,25 @@ function refreshIcons(): void {
             :model-value="kindFilter"
             @update:model-value="setKindFilter"
           />
-          <ControlSearch v-model="keyword" width="sm" placeholder="搜索模型 / 厂商 / 类型 / 格式" />
-          <button type="button" class="control-key" @click="openCreate">新建模型</button>
+          <ControlSearch v-model="keyword" width="md" placeholder="搜索模型 / 厂商 / 类型 / 格式">
+            <template #prefix>
+              <svg
+                class="model-search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.2-3.2" />
+              </svg>
+            </template>
+          </ControlSearch>
+          <button type="button" class="control-key model-create-key" @click="openCreate">
+            新建模型
+          </button>
           <ControlPager
             class="control-pager--grow"
             :page="currentPage"
@@ -151,14 +173,17 @@ function refreshIcons(): void {
 
         <ErrorState v-if="error && !loaded" :message="error" @retry="load" />
         <SkeletonCard v-else-if="loading && !loaded" variant="list" :lines="5" />
-        <div v-else class="ops-table-wrap">
+        <div v-else class="ops-table-wrap model-config-table-wrap">
           <AppTable
             :columns="OPS_MODEL_COLUMNS"
             :data-source="pagedItems"
             row-key="id"
             :loading="loading"
             empty-text="还没有模型配置"
+            border
+            :allow-drag-last-column="true"
             table-layout="fixed"
+            :row-style="rowStyle"
             accent="var(--c-ops)"
           >
             <template #cell-model="{ record }">
@@ -189,55 +214,77 @@ function refreshIcons(): void {
             </template>
 
             <template #cell-actions="{ record }">
-              <div class="ops-row-actions">
-                <AppTooltip content="编辑">
-                  <button
-                    type="button"
-                    class="control-key control-key--icon"
-                    aria-label="编辑"
-                    @click.stop="openEdit(record)"
-                  >
-                    <svg
-                      class="control-key__icon"
-                      viewBox="0 0 24 24"
+              <div class="model-row-actions">
+                <div class="ops-row-actions">
+                  <AppTooltip content="编辑">
+                    <button
+                      type="button"
+                      class="control-key control-key--icon"
+                      aria-label="编辑"
+                      @click.stop="openEdit(record)"
+                    >
+                      <svg
+                        class="control-key__icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+                        />
+                        <path d="m15 5 4 4" />
+                      </svg>
+                    </button>
+                  </AppTooltip>
+                  <AppTooltip content="删除">
+                    <button
+                      type="button"
+                      class="control-key control-key--icon control-key--danger"
+                      aria-label="删除"
+                      @click.stop="remove(record)"
+                    >
+                      <svg
+                        class="control-key__icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                      </svg>
+                    </button>
+                  </AppTooltip>
+                </div>
+                <button
+                  type="button"
+                  class="model-row-resizer"
+                  :class="{ 'is-resizing': isResizingRow(record) }"
+                  aria-label="拖动调整行高，双击恢复自适应"
+                  title="拖动调整行高，双击或按 Home 恢复自适应"
+                  @pointerdown="startRowResize($event, record)"
+                  @dblclick.stop="resetRowHeight(record)"
+                  @keydown="nudgeRowHeight($event, record)"
+                >
+                  <svg class="model-row-resizer__icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3"
                       fill="none"
                       stroke="currentColor"
-                      stroke-width="2"
+                      stroke-width="1.5"
                       stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
-                      />
-                      <path d="m15 5 4 4" />
-                    </svg>
-                  </button>
-                </AppTooltip>
-                <AppTooltip content="删除">
-                  <button
-                    type="button"
-                    class="control-key control-key--icon control-key--danger"
-                    aria-label="删除"
-                    @click.stop="remove(record)"
-                  >
-                    <svg
-                      class="control-key__icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 6h18" />
-                      <path d="M8 6V4h8v2" />
-                      <path d="M19 6l-1 14H6L5 6" />
-                      <path d="M10 11v6M14 11v6" />
-                    </svg>
-                  </button>
-                </AppTooltip>
+                    />
+                  </svg>
+                </button>
               </div>
             </template>
 

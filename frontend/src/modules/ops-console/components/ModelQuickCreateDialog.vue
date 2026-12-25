@@ -4,7 +4,6 @@ import FilterTabs from "@/shared/components/FilterTabs.vue"
 import FormDialog from "@/shared/components/patterns/FormDialog.vue"
 import type { OpsModelConfig } from "../types"
 import { useModelQuickDialog } from "../composables/useModelQuickDialog"
-import ModelParamsPanel from "./ModelParamsPanel.vue"
 
 const props = defineProps<{ modelValue: boolean; config?: OpsModelConfig | null }>()
 const emit = defineEmits<{
@@ -23,13 +22,12 @@ const {
   KIND_LEAD,
   providerId,
   credentialType,
-  credentialsLoading,
   onCredentialChange,
   currentCredentials,
-  credentialLabel,
+  formatter,
+  FORMATTER_OPTIONS,
   baseUrl,
   apiKey,
-  apiKeyRequired,
   discovering,
   discoverModels,
   modelHint,
@@ -41,16 +39,11 @@ const {
   loaded,
   discoverNotice,
   dimensions,
-  inputTypes,
+  supportsImageFor,
+  setImageSupport,
   manualNames,
   removeManual,
   addManual,
-  ADVANCED_HINT,
-  catalogLoading,
-  catalogNotice,
-  parameterSchema,
-  parameters,
-  setParameters,
 } = useModelQuickDialog(props, emit)
 </script>
 
@@ -90,15 +83,11 @@ const {
       <div class="model-quick__field-grid">
         <label class="sketch-field">
           <span class="sketch-field__label">API 协议</span>
-          <el-select
-            v-model="credentialType"
-            :loading="credentialsLoading"
-            @change="onCredentialChange"
-          >
+          <el-select v-model="credentialType" @change="onCredentialChange">
             <el-option
               v-for="item in currentCredentials"
               :key="item.type"
-              :label="credentialLabel(item)"
+              :label="item.label"
               :value="item.type"
             />
           </el-select>
@@ -120,13 +109,7 @@ const {
           v-model="apiKey"
           type="password"
           show-password
-          :placeholder="
-            isEdit
-              ? '留空表示不修改，输入则覆盖保存'
-              : apiKeyRequired
-                ? '输入 API 密钥'
-                : '该协议无需 API 密钥（可留空）'
-          "
+          :placeholder="isEdit ? '留空表示不修改，输入则覆盖保存' : '输入 API 密钥'"
           autocomplete="off"
         />
       </label>
@@ -150,15 +133,25 @@ const {
       </div>
       <p class="model-quick__hint">{{ modelHint }}</p>
 
-      <label v-if="isEdit" class="sketch-field">
+      <div v-if="isEdit" class="sketch-field model-quick__edit-model">
         <span class="sketch-field__label">模型名称</span>
-        <el-input
-          v-model="editModelName"
-          placeholder="输入模型 ID"
-          autocomplete="off"
-          spellcheck="false"
-        />
-      </label>
+        <div class="model-quick__edit-row">
+          <el-input
+            v-model="editModelName"
+            placeholder="输入模型 ID"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <el-checkbox
+            :model-value="supportsImageFor(editModelName)"
+            :disabled="!editModelName.trim()"
+            class="model-quick__image-toggle"
+            @update:model-value="setImageSupport(editModelName, $event)"
+          >
+            支持图片
+          </el-checkbox>
+        </div>
+      </div>
 
       <div v-if="candidates.length" class="model-quick__results">
         <div class="model-quick__results-head">
@@ -168,11 +161,26 @@ const {
         <el-checkbox-group v-if="isMulti" v-model="selectedNames" class="model-quick__list">
           <div v-for="item in candidates" :key="item.name" class="model-quick__row">
             <el-checkbox :value="item.name">{{ item.name }}</el-checkbox>
+            <el-checkbox
+              :model-value="supportsImageFor(item.name)"
+              class="model-quick__image-toggle"
+              @update:model-value="setImageSupport(item.name, $event)"
+            >
+              支持图片
+            </el-checkbox>
           </div>
         </el-checkbox-group>
         <el-radio-group v-else v-model="radioName" class="model-quick__list">
           <div v-for="item in candidates" :key="item.name" class="model-quick__row">
             <el-radio :value="item.name">{{ item.name }}</el-radio>
+            <el-checkbox
+              v-if="!isEdit"
+              :model-value="supportsImageFor(item.name)"
+              class="model-quick__image-toggle"
+              @update:model-value="setImageSupport(item.name, $event)"
+            >
+              支持图片
+            </el-checkbox>
           </div>
         </el-radio-group>
       </div>
@@ -207,6 +215,14 @@ const {
               autocomplete="off"
               spellcheck="false"
             />
+            <el-checkbox
+              :model-value="supportsImageFor(manualNames[index])"
+              :disabled="!manualNames[index].trim()"
+              class="model-quick__image-toggle"
+              @update:model-value="setImageSupport(manualNames[index], $event)"
+            >
+              支持图片
+            </el-checkbox>
             <DoodleBtn tone="paper" @click="removeManual(index)">移除</DoodleBtn>
           </div>
         </div>
@@ -217,39 +233,23 @@ const {
             {{ isMulti ? "聊天模型可多选" : "该类型一次创建一个模型" }}
           </span>
         </div>
+        <p class="model-quick__hint">每个模型 ID 可单独勾选「支持图片」；文本默认支持。</p>
       </template>
 
-      <div class="sketch-field model-quick__capabilities">
-        <span class="sketch-field__label">
-          支持的输入
-          <span class="model-quick__required">*</span>
-        </span>
-        <el-checkbox-group v-model="inputTypes" class="model-quick__input-options">
-          <el-checkbox value="text/plain">文本</el-checkbox>
-          <el-checkbox value="image/*">图片</el-checkbox>
-        </el-checkbox-group>
-        <p class="model-quick__hint">
-          新建默认勾选文本；编辑回填已保存声明；如果该模型支持读图，请同时勾选图片。至少选择一项。
-        </p>
-      </div>
-
-      <details class="model-quick__advanced">
-        <summary>高级参数（可选，默认不展开）</summary>
-        <p class="model-quick__hint">{{ ADVANCED_HINT[selectedKind] }}</p>
-        <p v-if="!credentialType" class="model-quick__hint">
-          选择 API 协议后显示对应的 AgentScope 模型参数。
-        </p>
-        <p v-else-if="catalogLoading" class="model-quick__hint">模型参数加载中…</p>
-        <p v-else-if="catalogNotice" class="model-quick__hint">{{ catalogNotice }}</p>
-        <div v-else class="model-quick__params">
-          <ModelParamsPanel
-            :model-kind="selectedKind"
-            :schema="parameterSchema"
-            :parameters="parameters"
-            @update:parameters="setParameters"
+      <label v-if="selectedKind === 'chat'" class="sketch-field">
+        <span class="sketch-field__label">消息格式器</span>
+        <el-select v-model="formatter" placeholder="请选择消息格式器">
+          <el-option
+            v-for="item in FORMATTER_OPTIONS"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
           />
-        </div>
-      </details>
+        </el-select>
+        <p class="model-quick__hint">
+          决定消息转换为模型请求的格式；平台目前仅支持 DeepSeek、自定义 OpenAI 与 DashScope。
+        </p>
+      </label>
     </div>
   </FormDialog>
 </template>

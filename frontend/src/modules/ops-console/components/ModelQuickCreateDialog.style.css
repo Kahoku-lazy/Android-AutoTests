@@ -101,6 +101,19 @@
   white-space: nowrap;
 }
 
+.model-quick__row :deep(.model-quick__image-toggle) {
+  flex: none;
+  width: auto;
+  margin-left: auto;
+  font-family: inherit;
+}
+
+.model-quick__row :deep(.model-quick__image-toggle .el-checkbox__label) {
+  overflow: visible;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
 .model-quick__empty {
   margin: 0;
   padding: var(--app-space-sm) var(--px-12);
@@ -139,23 +152,22 @@
   gap: var(--app-space-sm);
 }
 
-.model-quick__capabilities {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-xs);
+.model-quick__manual-row :deep(.el-input),
+.model-quick__edit-row :deep(.el-input) {
+  flex: 1;
+  min-width: 0;
 }
 
-.model-quick__input-options {
+.model-quick__edit-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--app-space-sm) var(--app-space-md);
-  min-height: var(--px-36);
+  gap: var(--app-space-sm);
 }
 
-.model-quick__input-options :deep(.el-checkbox) {
+.model-quick__manual-row :deep(.el-checkbox),
+.model-quick__edit-row :deep(.el-checkbox) {
+  flex: none;
   margin-right: 0;
-  font-size: var(--app-size-14);
 }
 
 .model-quick__actions {
@@ -164,49 +176,6 @@
   flex-wrap: wrap;
   gap: var(--app-space-sm);
   margin-top: var(--app-space-xs);
-}
-
-.model-quick__advanced {
-  margin-top: var(--app-space-xs);
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-14);
-}
-
-.model-quick__advanced summary {
-  width: fit-content;
-  cursor: pointer;
-  user-select: none;
-}
-
-.model-quick__advanced summary:hover {
-  color: var(--app-text-primary);
-}
-
-.model-quick__advanced summary:focus-visible {
-  border-radius: var(--comp-control-radius);
-  outline: var(--px-2) solid var(--comp-control-line-strong);
-  outline-offset: var(--px-2);
-}
-
-.model-quick__advanced > p {
-  margin: var(--app-space-sm) 0 0;
-  padding: var(--app-space-sm) var(--px-12);
-  border: var(--px-1) solid var(--comp-dialog-line);
-  border-radius: var(--app-radius-md);
-  background: var(--app-bg-subtle);
-  line-height: var(--app-line-height-loose);
-}
-
-.model-quick__params {
-  margin-top: var(--app-space-sm);
-  padding: var(--app-space-sm) var(--px-12);
-  border: var(--px-1) solid var(--comp-dialog-line);
-  border-radius: var(--app-radius-md);
-  background: var(--app-bg-subtle);
-}
-
-.model-quick__params :deep(.ops-sec) {
-  margin-top: 0;
 }
 
 @media (max-width: 720px) {

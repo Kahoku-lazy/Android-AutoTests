@@ -10,8 +10,6 @@ import {
 
 const api = vi.hoisted(() => ({
   listModelConfigs: vi.fn(),
-  listCredentialOptions: vi.fn(),
-  getQuickModelCatalog: vi.fn(),
   discoverQuickModels: vi.fn(),
   createQuickModelConfig: vi.fn(),
   updateQuickModelConfig: vi.fn(),
@@ -56,13 +54,16 @@ const AppTableCellsStub = {
 
 const stubs = {
   "el-input": ElInputStub,
-  AppTooltip: AppTooltipStub,
-  ModelQuickCreateDialog: ModelQuickCreateDialogStub,
-  WorkbenchHeader: { props: ["title"], template: `<header class="stub-header">{{ title }}</header>` },
-  AppTable: AppTableCellsStub,
-  EmptyState: true,
-  ErrorState: true,
-  SkeletonCard: true,
+  "AppTooltip": AppTooltipStub,
+  "ModelQuickCreateDialog": ModelQuickCreateDialogStub,
+  "WorkbenchHeader": {
+    props: ["title"],
+    template: `<header class="stub-header">{{ title }}</header>`,
+  },
+  "AppTable": AppTableCellsStub,
+  "EmptyState": true,
+  "ErrorState": true,
+  "SkeletonCard": true,
 }
 
 const CHAT_ROW = {
@@ -71,7 +72,6 @@ const CHAT_ROW = {
   source: "TESTLLM",
   model_class: "openai_chat",
   model_kind: "chat",
-  parameters: {},
   input_types: ["text/plain", "image/png", "image/jpeg"],
   api_key_env: "SECRET_KEY_ENV",
   base_url: "https://hidden-address.example.test/v1",
@@ -85,7 +85,6 @@ const EMBEDDING_ROW = {
   source: "",
   model_name: "text-embedding-v4",
   model_kind: "embedding",
-  parameters: {},
   input_types: null,
   dimensions: 1024,
   api_key_env: "OTHER_HIDDEN_KEY",
@@ -99,7 +98,6 @@ const LEGACY_ROWS = [
     model_name: "qwen3-tts-flash",
     model_kind: "tts",
     input_types: ["text/plain"],
-    parameters: {},
     api_key_env: "TTS_HIDDEN_KEY",
     base_url: "https://tts-hidden.example.test/v1",
   },
@@ -109,7 +107,6 @@ const LEGACY_ROWS = [
     model_name: "qwen3-asr-flash",
     model_kind: "asr",
     input_types: ["text/plain"],
-    parameters: {},
     api_key_env: "ASR_HIDDEN_KEY",
     base_url: "https://asr-hidden.example.test/v1",
   },
@@ -119,7 +116,6 @@ const LEGACY_ROWS = [
     model_name: "qwen-omni-realtime",
     model_kind: "realtime",
     input_types: ["text/plain"],
-    parameters: {},
     api_key_env: "REALTIME_HIDDEN_KEY",
     base_url: "https://realtime-hidden.example.test/v1",
   },
@@ -129,7 +125,6 @@ const LEGACY_ROWS = [
     model_name: "unknown-legacy-model",
     model_kind: undefined,
     input_types: ["text/plain"],
-    parameters: {},
     api_key_env: "UNKNOWN_HIDDEN_KEY",
     base_url: "https://unknown-hidden.example.test/v1",
   },

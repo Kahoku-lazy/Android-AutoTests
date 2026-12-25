@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { flushPromises, mount } from "@vue/test-utils"
+import { flushPromises, mount, type DOMWrapper } from "@vue/test-utils"
 import { nextTick } from "vue"
 
 const api = vi.hoisted(() => ({
   listModelConfigs: vi.fn(),
-  listCredentialOptions: vi.fn(),
-  getQuickModelCatalog: vi.fn(),
   discoverQuickModels: vi.fn(),
   createQuickModelConfig: vi.fn(),
   updateQuickModelConfig: vi.fn(),
@@ -15,149 +13,8 @@ const api = vi.hoisted(() => ({
 vi.mock("@/modules/ops-console/api", () => api)
 
 import ModelConfigs from "@/modules/ops-console/model-configs.vue"
-import ModelParamsPanel from "@/modules/ops-console/components/ModelParamsPanel.vue"
 import ModelQuickCreateDialog from "@/modules/ops-console/components/ModelQuickCreateDialog.vue"
-import type { OpsCredentialOption, OpsModelConfig } from "@/modules/ops-console/types"
-
-const CREDENTIALS: OpsCredentialOption[] = [
-  {
-    type: "openai_credential",
-    label: "OpenAI API",
-    description: "",
-    api_key_required: true,
-    kinds: ["chat", "embedding"],
-    fields: [
-      {
-        name: "base_url",
-        label: "Base URL",
-        type: "string",
-        default: "",
-        description: "",
-        required: true,
-      },
-    ],
-  },
-  {
-    type: "dashscope_credential",
-    label: "DashScope API",
-    description: "",
-    api_key_required: true,
-    kinds: ["chat", "embedding"],
-    fields: [
-      {
-        name: "base_url",
-        label: "Base URL",
-        type: "string",
-        default: "",
-        description: "",
-        required: true,
-      },
-    ],
-  },
-  {
-    type: "deepseek_credential",
-    label: "DeepSeek API",
-    description: "",
-    api_key_required: true,
-    kinds: ["chat"],
-    fields: [
-      {
-        name: "base_url",
-        label: "Base URL",
-        type: "string",
-        default: "",
-        description: "",
-        required: true,
-      },
-    ],
-  },
-  {
-    type: "ollama_credential",
-    label: "Ollama API",
-    description: "",
-    api_key_required: false,
-    kinds: ["chat", "embedding"],
-    fields: [
-      {
-        name: "host",
-        label: "Host",
-        type: "string",
-        default: "",
-        description: "",
-        required: false,
-      },
-    ],
-  },
-]
-
-const CHAT_SCHEMA = {
-  type: "object",
-  properties: {
-    temperature: { type: "number", title: "温度" },
-    top_p: { type: "number", title: "top_p" },
-    max_tokens: { type: "integer", title: "最大输出 token" },
-    thinking_enable: { type: "boolean", title: "Thinking" },
-  },
-}
-
-const CHAT_CATALOG = {
-  credential_type: "openai_credential",
-  model_kind: "chat",
-  model_classes: [
-    {
-      model_class: "openai_chat",
-      default_parameter_schema: CHAT_SCHEMA,
-      models: [
-        {
-          name: "gpt-4.1-mini",
-          label: "GPT-4.1 mini",
-          status: "active",
-          model_class: "openai_chat",
-          input_types: ["text/plain"],
-          output_types: ["text/plain"],
-          context_size: 128000,
-          dimensions: null,
-          parameter_schema: CHAT_SCHEMA,
-        },
-        {
-          name: "qwen-plus",
-          label: "Qwen Plus",
-          status: "active",
-          model_class: "openai_chat",
-          input_types: ["text/plain"],
-          output_types: ["text/plain"],
-          context_size: 128000,
-          dimensions: null,
-          parameter_schema: CHAT_SCHEMA,
-        },
-      ],
-    },
-  ],
-}
-
-const EMBEDDING_CATALOG = {
-  credential_type: "dashscope_credential",
-  model_kind: "embedding",
-  model_classes: [
-    {
-      model_class: "dashscope_embedding",
-      default_parameter_schema: { type: "object", properties: {} },
-      models: [
-        {
-          name: "text-embedding-v4",
-          label: "Text Embedding v4",
-          status: "active",
-          model_class: "dashscope_embedding",
-          input_types: ["text/plain"],
-          output_types: ["application/x-embedding"],
-          context_size: 8192,
-          dimensions: 1024,
-          parameter_schema: { type: "object", properties: {} },
-        },
-      ],
-    },
-  ],
-}
+import type { OpsModelConfig } from "@/modules/ops-console/types"
 
 const EDIT_CONFIG: OpsModelConfig = {
   id: 7,
@@ -167,7 +24,6 @@ const EDIT_CONFIG: OpsModelConfig = {
   connection: { base_url: "https://edit.example.test/v1" },
   model_class: "openai_chat",
   model_kind: "chat",
-  parameters: { temperature: 0.4, max_tokens: 512 },
   input_types: ["text/plain"],
   context_size: 128000,
   enabled: true,
@@ -186,7 +42,6 @@ const EMBEDDING_EDIT_CONFIG: OpsModelConfig = {
   connection: { base_url: "https://embedding.example.test/v1" },
   model_class: "dashscope_embedding",
   model_kind: "embedding",
-  parameters: {},
   input_types: ["text/plain"],
   context_size: 8192,
   enabled: true,
@@ -205,7 +60,6 @@ const LEGACY_TTS_CONFIG = {
   credential_type: "dashscope_credential",
   model_class: "",
   model_kind: "tts",
-  parameters: {},
   input_types: null,
   voice: "Cherry",
   model_name: "qwen3-tts-flash",
@@ -252,8 +106,10 @@ const ElCheckboxGroupStub = {
   template: `<div class="stub-checkbox-group"><slot /></div>`,
 }
 const ElCheckboxStub = {
-  props: ["value"],
-  template: `<span class="stub-checkbox"><slot>{{ value }}</slot></span>`,
+  name: "ElCheckbox",
+  props: ["value", "modelValue", "disabled"],
+  emits: ["update:modelValue"],
+  template: `<label class="stub-checkbox"><input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit('update:modelValue', $event.target.checked)" /><slot>{{ value }}</slot></label>`,
 }
 const ElRadioGroupStub = {
   name: "ElRadioGroup",
@@ -309,6 +165,36 @@ function checkboxGroup(wrapper: ReturnType<typeof mount>, className: string) {
   return found
 }
 
+function candidateImageToggle(
+  wrapper: ReturnType<typeof mount>,
+  modelName: string,
+): DOMWrapper<Element> {
+  const row = wrapper.findAll(".model-quick__row").find((item) => item.text().includes(modelName))
+  if (!row) throw new Error(`找不到候选模型：${modelName}`)
+  return row.find(".model-quick__image-toggle")
+}
+
+function manualImageToggle(wrapper: ReturnType<typeof mount>, index = 0): DOMWrapper<Element> {
+  const row = wrapper.findAll(".model-quick__manual-row")[index]
+  if (!row) throw new Error(`找不到第 ${index + 1} 个手动模型行`)
+  return row.find(".model-quick__image-toggle")
+}
+
+function editImageToggle(wrapper: ReturnType<typeof mount>): DOMWrapper<Element> {
+  const row = wrapper.find(".model-quick__edit-model")
+  if (!row.exists()) throw new Error("找不到编辑模型输入行")
+  return row.find(".model-quick__image-toggle")
+}
+
+async function setImageSupport(toggle: DOMWrapper<Element>, enabled: boolean) {
+  await toggle.find("input").setValue(enabled)
+  await nextTick()
+}
+
+function isImageSupported(toggle: DOMWrapper<Element>): boolean {
+  return (toggle.find("input").element as HTMLInputElement).checked
+}
+
 function inputValue(wrapper: ReturnType<typeof mount>, label: string): string {
   return (field(wrapper, label).find("input").element as HTMLInputElement).value
 }
@@ -352,17 +238,6 @@ async function openChatWithCandidates(wrapper: ReturnType<typeof mount>) {
 beforeEach(() => {
   Object.values(api).forEach((fn) => fn.mockReset())
   api.listModelConfigs.mockResolvedValue({ data: { status: true, data: { configs: [] } } })
-  api.getQuickModelCatalog.mockImplementation((_credential: string, kind: string) =>
-    Promise.resolve({
-      data: {
-        status: true,
-        data: kind === "embedding" ? EMBEDDING_CATALOG : CHAT_CATALOG,
-      },
-    }),
-  )
-  api.listCredentialOptions.mockResolvedValue({
-    data: { status: true, data: { credentials: CREDENTIALS } },
-  })
   api.discoverQuickModels.mockResolvedValue({
     data: {
       status: true,
@@ -393,7 +268,7 @@ beforeEach(() => {
 })
 
 describe("[P0] 快速新建模型弹窗", () => {
-  it("新建弹窗使用厂商名称与可自定义占位文案，只有两类与两类输入", async () => {
+  it("新建弹窗使用厂商名称与可自定义占位文案，只有两类且逐模型设置图片", async () => {
     const wrapper = await mountDialog()
     expect(wrapper.text()).toContain("新建模型")
     expect(submitButton(wrapper, "创建模型")).toBeTruthy()
@@ -404,11 +279,9 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect(wrapper.text()).not.toContain("输入能力")
     expect(wrapper.text()).not.toContain("语音合成")
     expect(wrapper.text()).not.toContain("实时语音")
-    expect(wrapper.text()).toContain("支持的输入")
-    expect(wrapper.findAll(".stub-checkbox").map((item) => item.text())).toEqual(["文本", "图片"])
-    expect(checkboxGroup(wrapper, "model-quick__input-options").props("modelValue")).toEqual([
-      "text/plain",
-    ])
+    expect(wrapper.text()).not.toContain("支持的输入")
+    expect(wrapper.findAll(".model-quick__image-toggle")).toHaveLength(0)
+    expect(wrapper.find(".model-quick__capabilities").exists()).toBe(false)
 
     const labels = wrapper.findAll(".sketch-field__label").map((item) => item.text().trim())
     const providerIndex = labels.findIndex((item) => item.startsWith("厂商名称"))
@@ -424,7 +297,9 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect(inputValue(wrapper, "厂商名称")).toBe("openai")
     expect(inputValue(wrapper, "API 地址")).toBe("")
     expect(inputValue(wrapper, "API 密钥")).toBe("")
-    expect((wrapper.find("details").element as HTMLDetailsElement).open).toBe(false)
+    expect(wrapper.find("details").exists()).toBe(false)
+    expect(wrapper.text()).not.toContain("高级参数")
+    expect(wrapper.text()).not.toContain("温度")
 
     expect(wrapper.findAll(".filter-tab").map((item) => item.text())).toEqual(["聊天", "向量"])
     const options = field(wrapper, "API 协议")
@@ -454,7 +329,7 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect(inputValue(wrapper, "厂商名称")).toBe("公司网关")
   })
 
-  it("聊天获取可用模型、多选并提交中文厂商名称与参数", async () => {
+  it("聊天获取可用模型、多选并提交中文厂商名称", async () => {
     const wrapper = await mountDialog()
     await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await openChatWithCandidates(wrapper)
@@ -483,84 +358,143 @@ describe("[P0] 快速新建模型弹窗", () => {
       api_key: "sk-test-quick-1234",
       model_kind: "chat",
       model_names: ["gpt-4.1-mini", "qwen-plus"],
-      input_types: ["text/plain"],
+      model_input_types: {
+        "gpt-4.1-mini": ["text/plain"],
+        "qwen-plus": ["text/plain"],
+      },
+      formatter: "OpenAIGatewayFormatter",
       dimensions: null,
-      parameters: {},
     })
     expect(wrapper.emitted("saved")).toBeTruthy()
   })
 
-  it("新建模型可追加勾选图片并按声明提交 input_types", async () => {
+  it("消息格式器默认跟随协议并可下拉选择后提交", async () => {
     const wrapper = await mountDialog()
+    const formatterSelect = () => field(wrapper, "消息格式器").find("select")
+    expect((formatterSelect().element as HTMLSelectElement).value).toBe("OpenAIGatewayFormatter")
+    expect(
+      field(wrapper, "消息格式器")
+        .findAll("option")
+        .map((item) => item.text()),
+    ).toEqual(["DeepSeek", "自定义 OpenAI", "DashScope"])
+
     await openChatWithCandidates(wrapper)
     checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", ["gpt-4.1-mini"])
     await nextTick()
-    checkboxGroup(wrapper, "model-quick__input-options").vm.$emit("update:modelValue", [
-      "text/plain",
-      "image/*",
-    ])
-    await nextTick()
-
+    await formatterSelect().setValue("DeepSeekMultiAgentFormatter")
     await submitButton(wrapper, "创建模型")?.trigger("click")
     await flushPromises()
 
     expect(api.createQuickModelConfig).toHaveBeenCalledWith(
-      expect.objectContaining({
-        model_names: ["gpt-4.1-mini"],
-        input_types: ["text/plain", "image/*"],
-      }),
+      expect.objectContaining({ formatter: "DeepSeekMultiAgentFormatter" }),
     )
   })
 
-  it("新建模型取消全部输入勾选时阻止保存", async () => {
+  it("切换协议与模型类型会重置或隐藏消息格式器", async () => {
     const wrapper = await mountDialog()
-    await openChatWithCandidates(wrapper)
-    checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", ["gpt-4.1-mini"])
-    checkboxGroup(wrapper, "model-quick__input-options").vm.$emit("update:modelValue", [])
-    await nextTick()
-
-    await submitButton(wrapper, "创建模型")?.trigger("click")
+    await field(wrapper, "API 协议").find("select").setValue("dashscope_credential")
     await flushPromises()
-
-    expect(api.createQuickModelConfig).not.toHaveBeenCalled()
-  })
-
-  it("高级参数默认收起，按 AgentScope schema 渲染并随创建提交", async () => {
-    const wrapper = await mountDialog()
-    const details = wrapper.find("details")
-    expect(details.exists()).toBe(true)
-    expect((details.element as HTMLDetailsElement).open).toBe(false)
-    expect(wrapper.findComponent(ModelParamsPanel).props("schema")).toEqual(CHAT_SCHEMA)
-    expect(wrapper.text()).toContain("温度")
-
-    await field(wrapper, "温度").find("input.stub-number").setValue("0.3")
-    await openChatWithCandidates(wrapper)
-    checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", ["gpt-4.1-mini"])
-    await nextTick()
-    await submitButton(wrapper, "创建模型")?.trigger("click")
-    await flushPromises()
-
-    expect(api.createQuickModelConfig).toHaveBeenCalledWith(
-      expect.objectContaining({
-        provider: "openai",
-        parameters: { temperature: 0.3 },
-      }),
+    expect((field(wrapper, "消息格式器").find("select").element as HTMLSelectElement).value).toBe(
+      "DashScopeMultiAgentFormatter",
     )
-  })
 
-  it("向量类型的高级参数不显示聊天参数", async () => {
-    const wrapper = await mountDialog()
-    expect(wrapper.text()).toContain("温度")
+    await field(wrapper, "API 协议").find("select").setValue("deepseek_credential")
+    await flushPromises()
+    expect((field(wrapper, "消息格式器").find("select").element as HTMLSelectElement).value).toBe(
+      "DeepSeekMultiAgentFormatter",
+    )
+
     await wrapper.find('.filter-tab[data-key="embedding"]').trigger("click")
     await flushPromises()
+    expect(
+      wrapper.findAll(".sketch-field").some((item) => item.text().includes("消息格式器")),
+    ).toBe(false)
+  })
 
-    expect(wrapper.findComponent(ModelParamsPanel).props("schema")).toEqual({
-      type: "object",
-      properties: {},
+  it("编辑聊天模型回填已保存的消息格式器", async () => {
+    const wrapper = await mountDialog({
+      ...EDIT_CONFIG,
+      formatter: "DeepSeekMultiAgentFormatter",
     })
-    expect(wrapper.findComponent(ModelParamsPanel).text()).toContain("当前模型没有额外参数")
-    expect(wrapper.text()).not.toContain("温度")
-    expect(wrapper.text()).not.toContain("最大输出 token")
+    expect((field(wrapper, "消息格式器").find("select").element as HTMLSelectElement).value).toBe(
+      "DeepSeekMultiAgentFormatter",
+    )
+  })
+
+  it("新建模型按每个模型 ID 分别提交支持图片状态", async () => {
+    const wrapper = await mountDialog()
+    await openChatWithCandidates(wrapper)
+    checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", [
+      "gpt-4.1-mini",
+      "qwen-plus",
+    ])
+    await nextTick()
+    expect(candidateImageToggle(wrapper, "gpt-4.1-mini").exists()).toBe(true)
+    expect(candidateImageToggle(wrapper, "qwen-plus").exists()).toBe(true)
+    await setImageSupport(candidateImageToggle(wrapper, "qwen-plus"), true)
+
+    await submitButton(wrapper, "创建模型")?.trigger("click")
+    await flushPromises()
+
+    expect(api.createQuickModelConfig).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model_names: ["gpt-4.1-mini", "qwen-plus"],
+        model_input_types: {
+          "gpt-4.1-mini": ["text/plain"],
+          "qwen-plus": ["text/plain", "image/*"],
+        },
+      }),
+    )
+    const payload = api.createQuickModelConfig.mock.calls[0][0]
+    expect(payload.input_types).toBeUndefined()
+  })
+
+  it("新建模型不勾支持图片时每个模型仅提交文本输入", async () => {
+    const wrapper = await mountDialog()
+    await openChatWithCandidates(wrapper)
+    checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", ["gpt-4.1-mini"])
+    await nextTick()
+
+    await submitButton(wrapper, "创建模型")?.trigger("click")
+    await flushPromises()
+
+    expect(api.createQuickModelConfig).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model_input_types: { "gpt-4.1-mini": ["text/plain"] },
+      }),
+    )
+  })
+
+  it("手动添加多个模型时可分别为每个模型勾选支持图片", async () => {
+    const wrapper = await mountDialog()
+    await fillAddressAndKey(wrapper)
+    await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
+    await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
+    await nextTick()
+    const inputs = wrapper.findAll(".model-quick__manual-row input.stub-input")
+    expect(inputs).toHaveLength(2)
+    expect((manualImageToggle(wrapper, 0).find("input").element as HTMLInputElement).disabled).toBe(
+      true,
+    )
+    await inputs[0].setValue("text-only-model")
+    await inputs[1].setValue("vision-model")
+    await nextTick()
+    expect((manualImageToggle(wrapper, 0).find("input").element as HTMLInputElement).disabled).toBe(
+      false,
+    )
+    await setImageSupport(manualImageToggle(wrapper, 1), true)
+
+    await submitButton(wrapper, "创建模型")?.trigger("click")
+    await flushPromises()
+    expect(api.createQuickModelConfig).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model_names: ["text-only-model", "vision-model"],
+        model_input_types: {
+          "text-only-model": ["text/plain"],
+          "vision-model": ["text/plain", "image/*"],
+        },
+      }),
+    )
   })
 
   it("embedding 选择模型带入维度，缺失或非正整数维度时阻止保存", async () => {
@@ -610,105 +544,38 @@ describe("[P0] 快速新建模型弹窗", () => {
         provider: "openai",
         model_kind: "embedding",
         model_names: ["text-embedding-v4"],
-        input_types: ["text/plain"],
+        model_input_types: { "text-embedding-v4": ["text/plain"] },
         dimensions: 1024,
-        parameters: {},
       }),
     )
   })
 
-  it("类型切换清空已加载模型与选择，输入能力重置为仅文本", async () => {
+  it("类型切换清空已加载模型与选择，并关闭支持图片", async () => {
     const wrapper = await mountDialog()
     await openChatWithCandidates(wrapper)
     expect(wrapper.text()).toContain("gpt-4.1-mini")
-    checkboxGroup(wrapper, "model-quick__input-options").vm.$emit("update:modelValue", [
-      "text/plain",
-      "image/*",
-    ])
-    await nextTick()
+    await setImageSupport(candidateImageToggle(wrapper, "gpt-4.1-mini"), true)
 
     await wrapper.find('.filter-tab[data-key="embedding"]').trigger("click")
     await nextTick()
     expect(wrapper.text()).not.toContain("gpt-4.1-mini")
-    expect(checkboxGroup(wrapper, "model-quick__input-options").props("modelValue")).toEqual([
-      "text/plain",
-    ])
+    expect(wrapper.findAll(".model-quick__image-toggle")).toHaveLength(0)
+    await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
+    await nextTick()
+    const manualInput = wrapper.find(".model-quick__manual-list input")
+    await manualInput.setValue("gpt-4.1-mini")
+    await nextTick()
+    expect((manualImageToggle(wrapper).find("input").element as HTMLInputElement).checked).toBe(
+      false,
+    )
     await submitButton(wrapper, "创建模型")?.trigger("click")
     await flushPromises()
     expect(api.createQuickModelConfig).not.toHaveBeenCalled()
   })
-
-  it("固定取目录默认实现，不因模型只存在于其它实现而切换参数 schema", async () => {
-    const defaultSchema = {
-      type: "object",
-      properties: { temperature: { type: "number", title: "温度" } },
-    }
-    const otherSchema = {
-      type: "object",
-      properties: { reasoning_effort: { type: "string", title: "推理强度" } },
-    }
-    const multiClassCatalog = {
-      credential_type: "openai_credential",
-      model_kind: "chat",
-      model_classes: [
-        {
-          model_class: "openai_chat",
-          default_parameter_schema: defaultSchema,
-          models: [
-            {
-              name: "gpt-4.1-mini",
-              model_class: "openai_chat",
-              parameter_schema: defaultSchema,
-              input_types: ["text/plain"],
-              dimensions: null,
-            },
-          ],
-        },
-        {
-          model_class: "openai_response",
-          default_parameter_schema: otherSchema,
-          models: [
-            {
-              name: "response-only-model",
-              model_class: "openai_response",
-              parameter_schema: otherSchema,
-              input_types: ["text/plain"],
-              dimensions: null,
-            },
-          ],
-        },
-      ],
-    }
-    api.getQuickModelCatalog.mockResolvedValue({
-      data: { status: true, data: multiClassCatalog },
-    })
-    api.discoverQuickModels.mockResolvedValue({
-      data: {
-        status: true,
-        data: {
-          models: ["response-only-model"],
-          items: [{ name: "response-only-model", dimensions: null }],
-          source: "remote",
-          reason: "",
-        },
-      },
-    })
-    const wrapper = await mountDialog()
-    await openChatWithCandidates(wrapper)
-    checkboxGroup(wrapper, "model-quick__list").vm.$emit("update:modelValue", [
-      "response-only-model",
-    ])
-    await nextTick()
-
-    const schema = wrapper.findComponent(ModelParamsPanel).props("schema")
-    expect(schema).toEqual(defaultSchema)
-    expect(schema).not.toEqual(otherSchema)
-    expect(wrapper.text()).not.toContain("推理强度")
-  })
 })
 
 describe("[P0] 模型编辑复用快速弹窗", () => {
-  it("编辑聊天模型回填厂商名称、协议、地址、模型名、输入能力与参数并调用快捷更新", async () => {
+  it("编辑聊天模型回填厂商名称、协议、地址、模型名与输入能力并调用快捷更新", async () => {
     const wrapper = await mountDialog(EDIT_CONFIG)
     expect(wrapper.text()).toContain("编辑模型")
     expect(wrapper.text()).not.toContain("创建模型")
@@ -725,23 +592,15 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
     expect(inputValue(wrapper, "API 地址")).toBe("https://edit.example.test/v1")
     expect(inputValue(wrapper, "API 密钥")).toBe("")
     expect(inputValue(wrapper, "模型名称")).toBe("gpt-4.1-mini")
-    expect(wrapper.findComponent(ModelParamsPanel).props("parameters")).toEqual({
-      temperature: 0.4,
-      max_tokens: 512,
-    })
-    expect((wrapper.find("details").element as HTMLDetailsElement).open).toBe(false)
-    expect(wrapper.find(".model-quick__capabilities").exists()).toBe(true)
-    expect(checkboxGroup(wrapper, "model-quick__input-options").props("modelValue")).toEqual([
-      "text/plain",
-    ])
+    expect(wrapper.find("details").exists()).toBe(false)
+    expect(wrapper.text()).not.toContain("高级参数")
+    expect(wrapper.text()).not.toContain("温度")
+    expect(wrapper.find(".model-quick__edit-model").exists()).toBe(true)
+    expect(isImageSupported(editImageToggle(wrapper))).toBe(false)
 
     await field(wrapper, "厂商名称").find("input").setValue("公司网关")
     await field(wrapper, "模型名称").find("input").setValue("gpt-4o-mini")
-    checkboxGroup(wrapper, "model-quick__input-options").vm.$emit("update:modelValue", [
-      "text/plain",
-      "image/*",
-    ])
-    await nextTick()
+    await setImageSupport(editImageToggle(wrapper), true)
     await submitButton(wrapper, "保存修改")?.trigger("click")
     await flushPromises()
 
@@ -755,7 +614,6 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
         model_kind: "chat",
         model_name: "gpt-4o-mini",
         input_types: ["text/plain", "image/*"],
-        parameters: { temperature: 0.4, max_tokens: 512 },
         dimensions: null,
       }),
     )
@@ -763,25 +621,15 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
     expect(wrapper.emitted("saved")).toBeTruthy()
   })
 
-  it("编辑态可修改输入能力，空能力阻止保存", async () => {
+  it("编辑态可打开支持图片并连同固定文本一起保存", async () => {
     const wrapper = await mountDialog(EDIT_CONFIG)
-    expect(checkboxGroup(wrapper, "model-quick__input-options").props("modelValue")).toEqual([
-      "text/plain",
-    ])
-
-    checkboxGroup(wrapper, "model-quick__input-options").vm.$emit("update:modelValue", [])
-    await nextTick()
-    await submitButton(wrapper, "保存修改")?.trigger("click")
-    await flushPromises()
-    expect(api.updateQuickModelConfig).not.toHaveBeenCalled()
-
-    checkboxGroup(wrapper, "model-quick__input-options").vm.$emit("update:modelValue", ["image/*"])
-    await nextTick()
+    expect(isImageSupported(editImageToggle(wrapper))).toBe(false)
+    await setImageSupport(editImageToggle(wrapper), true)
     await submitButton(wrapper, "保存修改")?.trigger("click")
     await flushPromises()
     expect(api.updateQuickModelConfig).toHaveBeenCalledWith(
       7,
-      expect.objectContaining({ input_types: ["image/*"] }),
+      expect.objectContaining({ input_types: ["text/plain", "image/*"] }),
     )
   })
 
@@ -794,9 +642,7 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
     expect((field(wrapper, "向量维度").find("input").element as HTMLInputElement).value).toBe(
       "1024",
     )
-    expect(checkboxGroup(wrapper, "model-quick__input-options").props("modelValue")).toEqual([
-      "text/plain",
-    ])
+    expect(isImageSupported(editImageToggle(wrapper))).toBe(false)
   })
 
   it("模型列表的新建与编辑都打开同一个快速弹窗，历史类型行没有编辑入口", async () => {
@@ -819,94 +665,6 @@ describe("[P0] 模型编辑复用快速弹窗", () => {
 })
 
 describe("[P0] 模型配置 OCR 回归修复", () => {
-  it("编辑非默认实现时按配置的 model_class 请求参数目录与 schema", async () => {
-    const responseSchema = {
-      type: "object",
-      properties: {
-        reasoning_effort: { type: "string", title: "推理强度" },
-      },
-    }
-    const responseCatalog = {
-      credential_type: "openai_credential",
-      model_kind: "chat",
-      model_classes: [
-        {
-          model_class: "openai_response",
-          default_parameter_schema: responseSchema,
-          models: [
-            {
-              name: "gpt-4.1-mini",
-              model_class: "openai_response",
-              parameter_schema: responseSchema,
-              input_types: ["text/plain"],
-              dimensions: null,
-            },
-          ],
-        },
-      ],
-    }
-    api.getQuickModelCatalog.mockImplementation(
-      (_credential: string, _kind: string, modelClass?: string) =>
-        Promise.resolve({
-          data: {
-            status: true,
-            data: modelClass === "openai_response" ? responseCatalog : CHAT_CATALOG,
-          },
-        }),
-    )
-    const wrapper = await mountDialog({
-      ...EDIT_CONFIG,
-      model_class: "openai_response",
-      parameters: { reasoning_effort: "high" },
-    })
-
-    expect(api.getQuickModelCatalog).toHaveBeenCalledWith(
-      "openai_credential",
-      "chat",
-      "openai_response",
-    )
-    expect(wrapper.findComponent(ModelParamsPanel).props("schema")).toEqual(responseSchema)
-
-    const created = await mountDialog()
-    expect(created.text()).toContain("新建模型")
-    expect(
-      api.getQuickModelCatalog.mock.calls.some(
-        (call) => call[0] === "openai_credential" && call[1] === "chat" && call[2] === undefined,
-      ),
-    ).toBe(true)
-  })
-
-  it("历史非法 model_class 的目录请求失败时回退默认目录", async () => {
-    api.getQuickModelCatalog.mockImplementation(
-      (_credential: string, kind: string, modelClass?: string) =>
-        modelClass
-          ? Promise.reject(new Error("unknown model class"))
-          : Promise.resolve({
-              data: {
-                status: true,
-                data: kind === "embedding" ? EMBEDDING_CATALOG : CHAT_CATALOG,
-              },
-            }),
-    )
-    const wrapper = await mountDialog({
-      ...EDIT_CONFIG,
-      model_class: "legacy_removed_class",
-    })
-    await flushPromises()
-
-    expect(api.getQuickModelCatalog).toHaveBeenCalledWith(
-      "openai_credential",
-      "chat",
-      "legacy_removed_class",
-    )
-    expect(
-      api.getQuickModelCatalog.mock.calls.some(
-        (call) => call[0] === "openai_credential" && call[1] === "chat" && call[2] === undefined,
-      ),
-    ).toBe(true)
-    expect(wrapper.findComponent(ModelParamsPanel).props("schema")).toEqual(CHAT_SCHEMA)
-  })
-
   it("发现请求返回前切换类型时丢弃旧响应", async () => {
     let resolveDiscover: (value: unknown) => void = () => undefined
     api.discoverQuickModels.mockImplementation(
@@ -1003,16 +761,28 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
       ...EDIT_CONFIG,
       input_types: ["text/plain", "image/png"],
     })
-    expect(checkboxGroup(wrapper, "model-quick__input-options").props("modelValue")).toEqual([
-      "text/plain",
-      "image/*",
-    ])
+    expect(isImageSupported(editImageToggle(wrapper))).toBe(true)
 
     await submitButton(wrapper, "保存修改")?.trigger("click")
     await flushPromises()
     expect(api.updateQuickModelConfig).toHaveBeenCalledWith(
       7,
       expect.objectContaining({ input_types: ["text/plain", "image/*"] }),
+    )
+  })
+
+  it("编辑历史非标准 MIME 时保留其余输入类型", async () => {
+    const wrapper = await mountDialog({
+      ...EDIT_CONFIG,
+      input_types: ["text/plain", "image/png", "audio/wav"],
+    })
+    expect(isImageSupported(editImageToggle(wrapper))).toBe(true)
+
+    await submitButton(wrapper, "保存修改")?.trigger("click")
+    await flushPromises()
+    expect(api.updateQuickModelConfig).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({ input_types: ["text/plain", "image/*", "audio/wav"] }),
     )
   })
 
@@ -1043,24 +813,6 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
     })
     await flushPromises()
     expect(inputValue(wrapper, "厂商名称")).toBe("deepseek")
-  })
-
-  it("重新打开编辑弹窗时保留已保存的高级参数", async () => {
-    const wrapper = await mountDialog()
-    await flushPromises()
-    await wrapper.setProps({ modelValue: true, config: EDIT_CONFIG })
-    await flushPromises()
-
-    expect(wrapper.findComponent(ModelParamsPanel).props("parameters")).toEqual({
-      temperature: 0.4,
-      max_tokens: 512,
-    })
-    await submitButton(wrapper, "保存修改")?.trigger("click")
-    await flushPromises()
-    expect(api.updateQuickModelConfig).toHaveBeenCalledWith(
-      7,
-      expect.objectContaining({ parameters: { temperature: 0.4, max_tokens: 512 } }),
-    )
   })
 
   it("重新获取可用模型时保留手动添加的模型 ID", async () => {

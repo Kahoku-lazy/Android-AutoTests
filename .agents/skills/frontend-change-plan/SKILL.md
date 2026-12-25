@@ -2,7 +2,7 @@
 name: frontend-change-plan
 description: |
   前端变更方案规划与输出 — 在写代码之前，按真实代码事实规划「改哪些页面 / 复用哪个共享件 / 走哪套版式」，产出一份自包含的 HTML 方案 + 可点原型供人审阅。
-  产出物是文档与原型，不写平台代码；审阅通过后再交棒 OpenSpec 落单。
+  产出物是文档与原型，不写平台代码；审阅通过后再进入实现。
   Keywords: 前端方案, 变更方案, 改版方案, 方案规划, 原型, prototype, HTML 方案, 方案文档, 版式变体, 子页面导航, 界面改版, 审阅, 先出方案
   Trigger: 用户说「写个前端变更方案」「先出个方案我审阅」「出个原型给我看」「这个模块界面怎么改」「按这个模版做方案」「先规划再动手」时。
 ---
@@ -16,9 +16,9 @@ description: |
 两条边界：
 
 - 方案阶段 **零平台代码改动** —— 不碰 `frontend/`。产出的 HTML 是给人审阅的提案，不是产品代码。
-- 「方案通过」不等于「可以开工」。开工必须走 OpenSpec（`openspec-propose`）。本技能只管到人点头为止。
+- 「方案通过」不等于「可以开工」。开工前仍要按项目规范评估影响面与验收口径。本技能只管到人点头为止。
 
-为什么要分开：本仓库是规范驱动开发（行为规范要求禁止直接写代码）。而一个能被审阅的方案，必须先有可视化的版式与可点原型，否则审阅者只能对着文字想象后果。
+为什么要分开：先审阅方案可以避免返工。而一个能被审阅的方案，必须先有可视化的版式与可点原型，否则审阅者只能对着文字想象后果。
 
 ## 先读的三份东西
 
@@ -42,9 +42,9 @@ description: |
 | 现有视觉语言是否已覆盖 | `frontend/src/shared/styles/`：`tokens.css`、`workbench-theme.css`、`motion.css` |
 | 配色事实 | `frontend/src/shared/styles/tokens.css`（唯一真相源） |
 
-**红线：先查「是不是已经做过了」。** 动手前必须扫 `openspec/changes/archive/` 与 `openspec/specs/*/spec.md` —— 你要改的东西很可能已实现并归档。把「已实现」写进方案，不要重复开单。
+**红线：先查「是不是已经做过了」。** 动手前必须查代码、测试与 git 历史，确认要改的东西是否已实现。把「已实现」写进方案，不要重复做。
 
-> 真实教训：`temps/doodle-appcard-panel-prototype.html` 曾被当成待办拿回来，但它对应的 `2026-09-14-add-doodle-appcard-panel` 早已归档、任务 6/6 完成、主 spec 在册，代码还走得更远（全仓只剩 1 处 `<el-card>`，就在 `AppCard.vue` 内部）。**先查归档，能省掉一整轮无用功。**
+> 真实教训：`temps/doodle-appcard-panel-prototype.html` 曾被当成待办拿回来，但它对应的改造早已落地，代码还走得更远（全仓只剩 1 处 `<el-card>`，就在 `AppCard.vue` 内部）。**先查代码与 git 历史，能省掉一整轮无用功。**
 
 ### 步骤 2 · 范围与深度盘点
 
@@ -94,11 +94,11 @@ CSS 片段速查、JS 交互的五种写法，以及若干**已知坑**（`.wb` 
 
 跑完 `references/authoring-guide.md` §7 的 10 项清单（含一条硬检查：`git status` 里不得出现 `frontend/` 的改动）。然后用 `present` 把 HTML 交给用户，并逐条口述：改了哪些页面、复用哪些共享件、分几批、哪些明确不做。
 
-**审阅通过之后**：交棒 `openspec-propose`。把方案里的范围与 P0/P1/P2 批次直接当作 change 的输入；HTML 方案作为设计依据写进 proposal 的 Why，或作为 design.md 的引用来源。
+**审阅通过之后**：按方案里的范围与 P0/P1/P2 批次实施；先评估影响面并补测试，再走正常提交与门禁流程。HTML 方案作为设计依据保留。
 
 ## 边界（不要越界做的事）
 
-- **不写平台代码**，也不「顺手」修 `frontend/` 里发现的问题 —— 那些属于后续 change 的范围，写进方案的「发现但不在本次范围」。
+- **不写平台代码**，也不「顺手」修 `frontend/` 里发现的问题 —— 那些属于后续改动的范围，写进方案的「发现但不在本次范围」。
 - **不发明新视觉**：原型里每个元素都应能在产品现状或 `doodle-craft` 规格里找到出处。
 - **不改业务、路由深度与 API**：方案针对版式与导航，业务链路不动。
 - **不把原型色值当规范**：原型的色值是示意，规范在 `tokens.css` 与 spec。
@@ -116,4 +116,4 @@ CSS 片段速查、JS 交互的五种写法，以及若干**已知坑**（`.wb` 
 | `assets/plan-prototype-template.html` | 1491 行自包含模版：侧栏章节导航 + 23 个 CSS 片段 + 五种 JS 交互（复制起点） |
 | `references/authoring-guide.md` | 章节契约、配色诚实标注、CSS 片段速查表、已知坑 6 条、JS 交互模式、交付自检 10 项 |
 
-视觉与令牌真相源在 `doodle-craft` skill；前端验收跑 `cd frontend && npm run lint:styles && npm run typecheck`；落单流程在 `openspec-propose` skill。
+视觉与令牌真相源在 `doodle-craft` skill；前端验收跑 `cd frontend && npm run lint:styles && npm run typecheck`。

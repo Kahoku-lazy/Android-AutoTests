@@ -1,8 +1,6 @@
 import client, { type DjangoResponse } from "@/shared/api-client"
 import type {
   OpsModelConfig,
-  OpsModelCatalog,
-  OpsCredentialOption,
   OpsBatchDisableResult,
   OpsPurgeResult,
   OpsQuickDiscoverInput,
@@ -40,26 +38,6 @@ export function listModelConfigs(): Promise<{
   data: DjangoResponse<{ configs: OpsModelConfig[] }>
 }> {
   return client.get("/model-configs/")
-}
-
-export function listCredentialOptions(): Promise<{
-  data: DjangoResponse<{ credentials: OpsCredentialOption[] }>
-}> {
-  return client.get("/model-configs/credentials/")
-}
-
-export function getQuickModelCatalog(
-  credentialType: string,
-  modelKind: OpsQuickModelKind,
-  modelClass?: string,
-): Promise<{ data: DjangoResponse<OpsModelCatalog> }> {
-  return client.get("/model-configs/catalog/", {
-    params: {
-      credential_type: credentialType,
-      model_kind: modelKind,
-      ...(modelClass ? { model_class: modelClass } : {}),
-    },
-  })
 }
 
 export function discoverQuickModels(payload: OpsQuickDiscoverInput): Promise<{

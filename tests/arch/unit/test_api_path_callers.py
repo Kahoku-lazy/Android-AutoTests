@@ -212,7 +212,7 @@ def test_auth_chain_is_covered_by_the_scan():
 def test_every_caller_path_ends_with_slash():
     bad = [c.where for c in CALLERS if not c.path.endswith("/") and not _is_excepted(c)]
     assert bad == [], (
-        "以下调用方缺尾斜杠（约定见 openspec/specs/api-path-convention）："
+        "以下调用方缺尾斜杠（/api/ 路径一律以 / 结尾）："
         + NL
         + NL.join(f"  - {item}" for item in bad)
     )

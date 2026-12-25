@@ -3,48 +3,6 @@ export type OpsIdentity = "superuser" | "operator" | "user"
 export type OpsModelKind = "chat" | "embedding"
 export type OpsQuickModelKind = OpsModelKind
 
-export interface OpsCredentialField {
-  name: string
-  label: string
-  type: string
-  default: unknown
-  description: string
-  required: boolean
-}
-
-export interface OpsCredentialOption {
-  type: string
-  label: string
-  description: string
-  api_key_required: boolean
-  kinds?: OpsModelKind[]
-  fields: OpsCredentialField[]
-}
-
-export interface OpsModelCard {
-  name: string
-  label: string
-  status: string
-  model_class: string
-  input_types: string[]
-  output_types: string[]
-  context_size: number | null
-  dimensions: number | null
-  parameter_schema: Record<string, unknown>
-}
-
-export interface OpsModelClass {
-  model_class: string
-  default_parameter_schema: Record<string, unknown>
-  models: OpsModelCard[]
-}
-
-export interface OpsModelCatalog {
-  credential_type: string
-  model_kind: string
-  model_classes: OpsModelClass[]
-}
-
 export interface OpsUser {
   id: number
   username: string
@@ -86,8 +44,8 @@ export interface OpsModelConfig {
   credential_type?: string
   connection?: Record<string, unknown>
   model_class?: string
+  formatter?: string
   model_kind?: OpsModelKind
-  parameters?: Record<string, unknown>
   input_types?: string[] | null
   context_size?: number | null
   enabled?: boolean
@@ -129,9 +87,9 @@ export interface OpsQuickModelCreateInput {
   api_key: string
   model_kind: OpsQuickModelKind
   model_names: string[]
-  input_types: string[]
+  model_input_types: Record<string, string[]>
+  formatter?: string
   dimensions?: number | null
-  parameters?: Record<string, unknown>
 }
 
 export interface OpsQuickModelUpdateInput {
@@ -142,7 +100,7 @@ export interface OpsQuickModelUpdateInput {
   model_kind: OpsQuickModelKind
   model_name: string
   input_types: string[]
-  parameters?: Record<string, unknown>
+  formatter?: string
   dimensions?: number | null
 }
 

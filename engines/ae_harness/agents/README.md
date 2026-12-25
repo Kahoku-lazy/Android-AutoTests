@@ -32,7 +32,6 @@ model = build_agent_model(
     api_key_env="OPENAI_API_KEY",
     model_name="deepseek-flash",
     base_url="https://test-llm.lanjingerp.com/v1",
-    parameters={"temperature": 0.3},  # 可选，按官方 Parameters 校验
     model_config_id=12,  # 可选，观测表按它归因
 )
 
@@ -69,7 +68,6 @@ print(bundle.api_key_env)  # OPENAI_API_KEY，供用量记账归组
 | `model_name` | 是 | 厂商正式模型名 |
 | `base_url` | 是 | 基础地址；**空串会被拒绝**，地址由配置给出 |
 | `stream` | 否 | 默认 `True` |
-| `parameters` | 否 | 官方 `Parameters` 的字段，创建时校验 |
 | `model_config_id` | 否 | 配置行 id，写进实例的 `platform_ref` 供观测归因 |
 
 `create_agent`：

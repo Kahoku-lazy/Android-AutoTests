@@ -26,8 +26,8 @@ async def build_card_agent(
     credential_type: str = "",
     connection: dict | None = None,
     model_class: str = "",
+    formatter: str = "",
     input_types: list[str] | None = None,
-    parameters: dict | None = None,
     model_config_id: int | None = None,
     system_prompt: str = "",
     tools: list[dict] | None = None,
@@ -45,8 +45,8 @@ async def build_card_agent(
         base_url=base_url,
         connection=dict(connection or {}),
         model_class=model_class,
+        formatter=formatter,
         input_types=input_types,
-        parameters=parameters,
         model_config_id=model_config_id,
     )
     bundle = create_agent(

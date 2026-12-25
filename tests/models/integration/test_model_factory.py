@@ -127,3 +127,40 @@ def test_factory_rejects_missing_key_and_unknown_implementation():
             },
             environ=_ENV,
         )
+
+
+def test_chat_formatter_honours_explicit_choice_and_falls_back_to_model_class():
+    base_spec = {
+        "provider": "openai",
+        "credential_type": "openai_credential",
+        "api_key_env": "OPENAI_API_KEY",
+        "model_name": "chat-model",
+        "base_url": "https://test-llm.lanjingerp.com/v1",
+    }
+    cases = (
+        ("DeepSeekMultiAgentFormatter", "DeepSeekMultiAgentFormatter"),
+        ("OpenAIGatewayFormatter", "OpenAIGatewayFormatter"),
+        ("DashScopeMultiAgentFormatter", "DashScopeMultiAgentFormatter"),
+    )
+    for formatter, expected in cases:
+        model = _build("chat", **base_spec, formatter=formatter)
+        assert type(model.formatter).__name__ == expected
+
+    defaulted = _build("chat", **base_spec)
+    assert type(defaulted.formatter).__name__ == "OpenAIGatewayFormatter"
+
+    with pytest.raises(ValueError, match="不支持的格式器"):
+        _build("chat", **base_spec, formatter="UnknownFormatter")
+
+
+def test_embedding_ignores_formatter_when_building():
+    model = _build(
+        "embedding",
+        provider="dashscope",
+        api_key_env="DASHSCOPE_API_KEY",
+        model_name="text-embedding-v4",
+        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        dimensions=1024,
+        formatter="DeepSeekMultiAgentFormatter",
+    )
+    assert type(model).__name__ == "DashScopeEmbeddingModel"

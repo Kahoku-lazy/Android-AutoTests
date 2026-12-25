@@ -13,7 +13,7 @@
 1. 页面在哪：`frontend/src/router.ts` 和对应模块的根元素。
 2. 要改的控件实际用的是哪个组件。
 3. `frontend/src/shared/components/` 里有没有能复用的。
-4. `openspec/changes/archive/` 和 `openspec/specs/` 里是不是已经做过。做过就写进方案，不重复开单。
+4. 代码、测试与 git 历史里是不是已经做过。做过就写进方案，不重复做。
 
 ## 3. 写方案
 
@@ -31,4 +31,4 @@
 
 回复先给结论：推荐哪个、为什么。附上截图，并列出需要对方决定的点。
 
-对方点头之后才走 OpenSpec：`openspec-propose` → `openspec-apply-change` → `openspec-archive-change`。方案里的范围和优先级直接作为 change 的输入。
+对方点头之后才开工：按方案里的范围和优先级先评估影响面，再实施、测试并走正常的提交与门禁流程。

@@ -24,7 +24,7 @@
 - 中间件只校验 `/api/` 前缀，其它路径直接放行。
 - 错误带 HTTP 状态码（400/401/403/404/409/500）。停用账号另带 `code=account_disabled`。
 
-**WS**：Consumer 必须在 `backend/gateway/routing.py` 注册。当前 `websocket_urlpatterns` 为空，任务进度和列表走 HTTP 轮询。知识助手的实时语音和文字问答已下线，不要自行加回。空清单留着，是为了 `backend/config/asgi.py` 的装配保持稳定。新增 WS 先走 OpenSpec。
+**WS**：Consumer 必须在 `backend/gateway/routing.py` 注册。当前 `websocket_urlpatterns` 为空，任务进度和列表走 HTTP 轮询。知识助手的实时语音和文字问答已下线，不要自行加回。空清单留着，是为了 `backend/config/asgi.py` 的装配保持稳定。新增 WS 先提方案并经需求方确认。
 
 **AI**：Tool 只调各模块 `api.py`（同进程直调，无 SSE）。平台无外部 KV：Redis 已退役，吊销记录落库，channel layer 用内存实现。
 

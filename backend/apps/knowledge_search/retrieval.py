@@ -92,7 +92,6 @@ def _platform_config():
                 "dimensions": model.dimensions,
                 "base_url": model.base_url,
                 "connection": dict(model.connection or {}),
-                "parameters": model.parameters,
                 "model_config_id": model.id,
                 "billing_provider": model.billing_provider,
             },

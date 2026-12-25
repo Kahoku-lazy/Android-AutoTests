@@ -28,8 +28,8 @@ class RoleBinding:
     credential_type: str = ""
     connection: dict | None = None
     model_class: str = ""
+    formatter: str = ""
     input_types: tuple[str, ...] = ()
-    parameters: dict | None = None
     model_config_id: int | None = None
     billing_provider: str = ""
     tools: tuple[dict, ...] = ()
@@ -92,8 +92,8 @@ async def build_bound_agent(
             base_url=binding.base_url,
             connection=dict(binding.connection or {}),
             model_class=binding.model_class,
+            formatter=binding.formatter,
             input_types=list(binding.input_types),
-            parameters=dict(binding.parameters or {}),
             model_config_id=binding.model_config_id,
         )
         if cache is not None:

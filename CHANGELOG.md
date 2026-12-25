@@ -9,7 +9,7 @@
 ### Changed
 
 - AgentScope 下限由 2.0.9 提到 2.0.12。本地向量库 `delete` 接受可选 `metadata_filter`，与该版 `VectorStoreBase` 对齐
-- 依赖升级策略调整：移除 Dependabot 定期版本升级（`.github/dependabot.yml`），保留安全更新与漏洞告警，依赖巡检改为人工按需发起（见 `openspec/changes/retire-dependabot-version-updates/`）
+- 依赖升级策略调整：移除 Dependabot 定期版本升级（`.github/dependabot.yml`），保留安全更新与漏洞告警，依赖巡检改为人工按需发起
 
 ### Added
 
@@ -18,7 +18,7 @@
 
 ### Removed
 
-- 平台助手评测与知识库自动评测整体退役：下线 10 个接口（`/api/ai/eval-*` 8 条、`/api/knowledge-search/evaluations/` 2 条）、7 张表、2 个引擎包（`engines/eval`、`engines/backend_bridge/eval`）与 `deepeval` 依赖（见 `openspec/changes/retire-evaluation/`）
+- 平台助手评测与知识库自动评测整体退役：下线 10 个接口（`/api/ai/eval-*` 8 条、`/api/knowledge-search/evaluations/` 2 条）、7 张表、2 个引擎包（`engines/eval`、`engines/backend_bridge/eval`）与 `deepeval` 依赖
 
 ## [0.1.0] - 2026-11-19
 
@@ -39,7 +39,7 @@
 - **知识库**：模块登记、只读检索、自动评测
 - **运营后台**：用户管理、Agent 与模型配置
 - **用量账本**：每次模型调用一条明细（`ai_usage_records`）
-- **质量闸门**：`ci-phase1.yml`（python / frontend 双 job）+ 本地门禁 `python run.py check`；OpenSpec 规范驱动流程
+- **质量闸门**：`ci-phase1.yml`（python / frontend 双 job）+ 本地门禁 `python run.py check`
 
 ### Security
 

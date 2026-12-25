@@ -1,6 +1,22 @@
 from __future__ import annotations
 
-__all__ = ["billing_provider_from_credential_type", "provider_from_credential_type"]
+__all__ = [
+    "DEFAULT_FORMATTER_BY_MODEL_CLASS",
+    "FORMATTER_CHOICES",
+    "billing_provider_from_credential_type",
+    "provider_from_credential_type",
+]
+
+FORMATTER_CHOICES = (
+    "DeepSeekMultiAgentFormatter",
+    "OpenAIGatewayFormatter",
+    "DashScopeMultiAgentFormatter",
+)
+DEFAULT_FORMATTER_BY_MODEL_CLASS = {
+    "deepseek_chat": "DeepSeekMultiAgentFormatter",
+    "openai_chat": "OpenAIGatewayFormatter",
+    "dashscope_chat": "DashScopeMultiAgentFormatter",
+}
 
 
 def provider_from_credential_type(credential_type: str) -> str:

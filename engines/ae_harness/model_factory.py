@@ -74,6 +74,13 @@ class OpenAIGatewayFormatter(OpenAIChatFormatter):
         return formatted
 
 
+_FORMATTER_BY_NAME = {
+    "DeepSeekMultiAgentFormatter": DeepSeekMultiAgentFormatter,
+    "OpenAIGatewayFormatter": OpenAIGatewayFormatter,
+    "DashScopeMultiAgentFormatter": DashScopeMultiAgentFormatter,
+}
+
+
 def is_thinking_tool_choice_rejection(exc: Exception) -> bool:
     return _THINKING_TOOL_CHOICE in str(exc)
 
@@ -172,16 +179,14 @@ def _formatter_types(model_cls: type, model_name: str, declared: list[str] | Non
     return list(declared or []) or _input_types(model_cls, model_name) or ["text/plain"]
 
 
-def _parameters(model_cls: type, values: dict | None, voice: str = ""):
+def _parameters(model_cls: type, voice: str = ""):
     params_cls = getattr(model_cls, "Parameters", None)
-    merged = dict(values or {})
-    if voice and params_cls is not None:
-        fields = getattr(params_cls, "model_fields", {}) or {}
-        if "voice" in fields and "voice" not in merged:
-            merged["voice"] = voice
-    if not merged or params_cls is None:
+    if not voice or params_cls is None:
         return None
-    return params_cls(**merged)
+    fields = getattr(params_cls, "model_fields", {}) or {}
+    if "voice" not in fields:
+        return None
+    return params_cls(voice=voice)
 
 
 def _credential_type(spec: dict) -> str:
@@ -259,20 +264,27 @@ def _chat_formatter(model_cls, model_name: str, input_types: list[str] | None):
     return formatter_cls(input_types=_formatter_types(model_cls, model_name, input_types))
 
 
+def _named_formatter(formatter: str, model_cls, model_name: str, input_types: list[str] | None):
+    formatter_cls = _FORMATTER_BY_NAME.get(formatter)
+    if formatter_cls is None:
+        raise ValueError(f"不支持的格式器 {formatter!r}")
+    return formatter_cls(input_types=_formatter_types(model_cls, model_name, input_types))
+
+
 def _instantiate(
     model_cls,
     credential,
     model_name: str,
     model_kind: str,
     *,
-    parameters: dict | None,
     dimensions: int | None,
     voice: str,
     input_types: list[str] | None,
     stream: bool,
     max_retries: int,
+    formatter: str = "",
 ):
-    params = _parameters(model_cls, parameters, voice)
+    params = _parameters(model_cls, voice)
     if model_kind == "chat":
         kwargs = {
             "credential": credential,
@@ -281,9 +293,13 @@ def _instantiate(
             "stream": stream,
             "max_retries": max_retries,
         }
-        formatter = _chat_formatter(model_cls, model_name, input_types)
-        if formatter is not None:
-            kwargs["formatter"] = formatter
+        chosen_formatter = (
+            _named_formatter(formatter, model_cls, model_name, input_types)
+            if formatter
+            else _chat_formatter(model_cls, model_name, input_types)
+        )
+        if chosen_formatter is not None:
+            kwargs["formatter"] = chosen_formatter
         return model_cls(**kwargs)
     if model_kind == "embedding":
         if dimensions is None:
@@ -312,11 +328,11 @@ def build_model_instance(spec: dict, *, environ=None) -> CreatedModelInstance:
         credential,
         str(spec.get("model_name") or ""),
         kind,
-        parameters=spec.get("parameters"),
         dimensions=spec.get("dimensions"),
         voice=str(spec.get("voice") or ""),
         input_types=spec.get("input_types"),
         stream=bool(spec.get("stream", True)),
         max_retries=int(spec.get("max_retries", 1)),
+        formatter=str(spec.get("formatter") or ""),
     )
     return CreatedModelInstance(model=model, api_key_env=api_key_env)

@@ -39,7 +39,6 @@ class EmbeddingModelSpec(BaseModel):
     dimensions: int = Field(default=1024, ge=1)
     base_url: str = ""
     connection: dict[str, Any] | None = None
-    parameters: dict[str, Any] | None = None
     model_config_id: int | None = None
     billing_provider: str = ""
 

@@ -3558,10 +3558,11 @@ components:
         model_class:
           type: string
           readOnly: true
-        model_kind:
+        formatter:
           type: string
           readOnly: true
-        parameters:
+        model_kind:
+          type: string
           readOnly: true
         input_types:
           type: array
@@ -3605,12 +3606,12 @@ components:
       - credential_type
       - dimensions
       - enabled
+      - formatter
       - id
       - input_types
       - model_class
       - model_kind
       - model_name
-      - parameters
       - provider
       - source
       - updated_at
@@ -3674,7 +3675,6 @@ components:
         provider:
           type: string
           maxLength: 32
-        parameters: {}
         model_kind:
           enum:
           - chat
@@ -3689,11 +3689,32 @@ components:
           items:
             type: string
             maxLength: 40
+        model_input_types:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+              maxLength: 40
         model_names:
           type: array
           items:
             type: string
             maxLength: 100
+        formatter:
+          enum:
+          - DeepSeekMultiAgentFormatter
+          - OpenAIGatewayFormatter
+          - DashScopeMultiAgentFormatter
+          - ''
+          - null
+          type: string
+          description: |-
+            * `DeepSeekMultiAgentFormatter` - DeepSeekMultiAgentFormatter
+            * `OpenAIGatewayFormatter` - OpenAIGatewayFormatter
+            * `DashScopeMultiAgentFormatter` - DashScopeMultiAgentFormatter
+          x-spec-enum-id: 1ccb93c928510cce
+          nullable: true
         dimensions:
           type: integer
           minimum: 1
@@ -3796,12 +3817,25 @@ components:
         model_name:
           type: string
           maxLength: 100
-        parameters: {}
         input_types:
           type: array
           items:
             type: string
             maxLength: 40
+        formatter:
+          enum:
+          - DeepSeekMultiAgentFormatter
+          - OpenAIGatewayFormatter
+          - DashScopeMultiAgentFormatter
+          - ''
+          - null
+          type: string
+          description: |-
+            * `DeepSeekMultiAgentFormatter` - DeepSeekMultiAgentFormatter
+            * `OpenAIGatewayFormatter` - OpenAIGatewayFormatter
+            * `DashScopeMultiAgentFormatter` - DashScopeMultiAgentFormatter
+          x-spec-enum-id: 1ccb93c928510cce
+          nullable: true
         dimensions:
           type: integer
           minimum: 1

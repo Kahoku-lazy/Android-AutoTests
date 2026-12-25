@@ -144,6 +144,53 @@ def test_quick_create_input_types_default_to_text_and_reject_empty_list():
     assert AIModelConfig.objects.count() == 1
 
 
+def test_quick_create_chat_persists_per_model_image_support():
+    admin = _operator()
+    response = _create(
+        admin,
+        model_names=["gpt-4.1-mini", "qwen-plus"],
+        model_input_types={
+            "gpt-4.1-mini": ["text/plain"],
+            "qwen-plus": ["text/plain", "image/*"],
+        },
+    )
+    configs = {item.model_name: item for item in AIModelConfig.objects.all()}
+    assert configs["gpt-4.1-mini"].input_types == ["text/plain"]
+    assert configs["qwen-plus"].input_types == ["text/plain", "image/*"]
+    rows = {row["model_name"]: row for row in response.data["configs"]}
+    assert rows["gpt-4.1-mini"]["input_types"] == ["text/plain"]
+    assert rows["qwen-plus"]["input_types"] == ["text/plain", "image/*"]
+
+    missing = _post(
+        ModelQuickCreateView.as_view(),
+        {
+            "credential_type": "openai_credential",
+            "base_url": "https://gateway.example.test/v1",
+            "api_key": "sk-quick-test-1234",
+            "model_kind": "chat",
+            "model_names": ["gpt-4o-mini"],
+            "model_input_types": {},
+        },
+        admin,
+    )
+    assert missing.status_code == 400
+    unknown = _post(
+        ModelQuickCreateView.as_view(),
+        {
+            "credential_type": "openai_credential",
+            "base_url": "https://gateway.example.test/v1",
+            "api_key": "sk-quick-test-1234",
+            "model_kind": "chat",
+            "model_names": ["gpt-4o-mini"],
+            "model_input_types": {"not-selected": ["text/plain"]},
+        },
+        admin,
+    )
+    assert unknown.status_code == 400
+    assert AIModelConfig.objects.count() == 2
+    assert AIModelSource.objects.filter(name__startswith="quick-").count() == 1
+
+
 def test_quick_create_validates_kind_key_protocol_and_embedding_dimensions():
     admin = _operator()
     view = ModelQuickCreateView.as_view()
@@ -321,19 +368,18 @@ def test_quick_create_and_discover_preview_reject_non_operator():
     assert AIModelSource.objects.filter(name__startswith="quick-").count() == 0
 
 
-def test_quick_create_saves_custom_provider_and_validated_parameters():
+def test_quick_create_saves_custom_provider():
     admin = _operator()
     response = _create(
         admin,
         api_key="sk-provider-test-1234",
         provider="公司网关",
-        parameters={"temperature": 0.3, "max_tokens": 512},
     )
 
     config = AIModelConfig.objects.get(model_name="gpt-4.1-mini")
     assert config.provider == "公司网关"
     assert config.model_class == "openai_chat"
-    assert config.parameters == {"temperature": 0.3, "max_tokens": 512}
+    assert "parameters" not in response.data["configs"][0]
     assert response.data["configs"][0]["provider"] == "公司网关"
     assert config.source.api_key_env.startswith("OPENAI_API_KEY#")
     assert response.data["configs"][0]["billing_provider"] == "openai"
@@ -353,23 +399,6 @@ def test_quick_create_saves_custom_provider_and_validated_parameters():
         )
         assert rejected.status_code == expected
         assert AIModelSource.objects.filter(name__startswith="quick-").count() == 1
-
-    rejected_params = _post(
-        ModelQuickCreateView.as_view(),
-        {
-            "credential_type": "openai_credential",
-            "base_url": "https://gateway.example.test/v1",
-            "api_key": "sk-provider-test-1234",
-            "model_kind": "chat",
-            "model_names": ["gpt-4.1-mini"],
-            "parameters": {"not_an_agent_scope_param": 1},
-        },
-        admin,
-    )
-    assert rejected_params.status_code == 400
-    assert "not_an_agent_scope_param" in str(rejected_params.data)
-    assert AIModelSource.objects.filter(name__startswith="quick-").count() == 1
-    assert AIModelConfig.objects.count() == 1
 
 
 def test_catalog_only_returns_default_implementation_and_rejects_bad_requests():
@@ -409,13 +438,12 @@ def test_catalog_only_returns_default_implementation_and_rejects_bad_requests():
     )
 
 
-def test_quick_update_changes_provider_parameters_key_and_input_types():
+def test_quick_update_changes_provider_key_and_input_types():
     admin = _operator()
     created = _create(
         admin,
         api_key="sk-old-secret-1234",
         provider="openai",
-        parameters={"temperature": 0.5},
     )
     config_id = created.data["configs"][0]["id"]
     config = AIModelConfig.objects.get(pk=config_id)
@@ -431,7 +459,6 @@ def test_quick_update_changes_provider_parameters_key_and_input_types():
             "provider": "公司网关",
             "model_kind": "chat",
             "model_name": "gpt-4o-mini",
-            "parameters": {"temperature": 0.2, "max_tokens": 256},
             "input_types": ["text/plain", "image/*"],
         },
         admin,
@@ -443,7 +470,6 @@ def test_quick_update_changes_provider_parameters_key_and_input_types():
     assert config.provider == "公司网关"
     assert config.model_name == "gpt-4o-mini"
     assert config.model_class == "openai_chat"
-    assert config.parameters == {"temperature": 0.2, "max_tokens": 256}
     assert config.input_types == ["text/plain", "image/*"]
     assert config.source_id == original_source_id
     assert config.source.connection["base_url"] == "https://gateway.example.test/v2"
@@ -460,7 +486,6 @@ def test_quick_update_changes_provider_parameters_key_and_input_types():
             "provider": "公司网关",
             "model_kind": "chat",
             "model_name": "gpt-4o-mini",
-            "parameters": {"temperature": 0.2, "max_tokens": 256},
             "input_types": ["text/plain"],
         },
         admin,
@@ -469,12 +494,6 @@ def test_quick_update_changes_provider_parameters_key_and_input_types():
     config.refresh_from_db()
     assert load_secret(config.source.api_key_env) == new_key
     assert config.input_types == ["text/plain"]
-
-    rejected = _update(config_id, {"parameters": {"unknown_param": 1}}, admin)
-    assert rejected.status_code == 400
-    assert "unknown_param" in str(rejected.data)
-    config.refresh_from_db()
-    assert config.parameters == {"temperature": 0.2, "max_tokens": 256}
 
     empty_inputs = _update(config_id, {"input_types": []}, admin)
     assert empty_inputs.status_code == 400
@@ -543,14 +562,12 @@ def test_quick_update_locks_kind_preserves_non_default_class_and_validates():
             "provider": "公司网关",
             "model_kind": "chat",
             "model_name": "gpt-4.1-mini",
-            "parameters": {"temperature": 0.2},
         },
         admin,
     )
     assert same_protocol.status_code == 200
     config.refresh_from_db()
     assert config.model_class == "openai_response"
-    assert config.parameters == {"temperature": 0.2}
     assert config.provider == "公司网关"
 
     changed_protocol = _update(
@@ -561,7 +578,6 @@ def test_quick_update_locks_kind_preserves_non_default_class_and_validates():
             "api_key": "sk-switch-protocol-1234",
             "model_kind": "chat",
             "model_name": "qwen-plus",
-            "parameters": {},
         },
         admin,
     )
@@ -840,3 +856,96 @@ def test_discover_bridge_degrades_transport_and_header_errors(monkeypatch):
         assert result["models"] == []
         assert result["source"] == "manual"
         assert result["reason"]
+
+
+def test_quick_create_and_update_persist_selected_formatter():
+    admin = _operator("formatter-operator")
+    created = _create(
+        admin,
+        credential_type="deepseek_credential",
+        base_url="https://api.deepseek.com",
+        api_key="sk-deepseek-formatter-1234",
+        model_names=["deepseek-chat"],
+        formatter="DeepSeekMultiAgentFormatter",
+    )
+    data = created.data["configs"][0]
+    config = AIModelConfig.objects.get(pk=data["id"])
+    assert config.formatter == "DeepSeekMultiAgentFormatter"
+    assert data["formatter"] == "DeepSeekMultiAgentFormatter"
+    runtime = model_config_api.get_model_config(config.id).runtime_spec()
+    assert runtime["formatter"] == "DeepSeekMultiAgentFormatter"
+
+    defaulted = _create(
+        admin,
+        credential_type="dashscope_credential",
+        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        api_key="sk-dashscope-formatter-1234",
+        model_names=["qwen-plus"],
+    )
+    default_config = AIModelConfig.objects.get(pk=defaulted.data["configs"][0]["id"])
+    assert default_config.formatter == "DashScopeMultiAgentFormatter"
+
+    updated = _update(config.id, {"formatter": "OpenAIGatewayFormatter"}, admin)
+    assert updated.status_code == 200, updated.data
+    config.refresh_from_db()
+    assert config.formatter == "OpenAIGatewayFormatter"
+    assert updated.data["formatter"] == "OpenAIGatewayFormatter"
+
+    preserved = _update(config.id, {"provider": "renamed-formatter-provider"}, admin)
+    assert preserved.status_code == 200, preserved.data
+    config.refresh_from_db()
+    assert config.formatter == "OpenAIGatewayFormatter"
+
+    changed = _update(
+        config.id,
+        {"credential_type": "dashscope_credential", "api_key": "sk-dashscope-switch-1234"},
+        admin,
+    )
+    assert changed.status_code == 200, changed.data
+    config.refresh_from_db()
+    assert config.model_class == "dashscope_chat"
+    assert config.formatter == "DashScopeMultiAgentFormatter"
+
+
+def test_quick_formatter_rejects_unknown_and_embedding_values():
+    admin = _operator("formatter-reject-operator")
+    unknown = _post(
+        ModelQuickCreateView.as_view(),
+        {
+            "credential_type": "openai_credential",
+            "base_url": "https://gateway.example.test/v1",
+            "api_key": "sk-formatter-unknown-1234",
+            "model_kind": "chat",
+            "model_names": ["gpt-4.1-mini"],
+            "formatter": "UnknownFormatter",
+        },
+        admin,
+    )
+    assert unknown.status_code == 400
+    assert AIModelConfig.objects.count() == 0
+
+    embedding = _post(
+        ModelQuickCreateView.as_view(),
+        {
+            "credential_type": "dashscope_credential",
+            "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "api_key": "sk-formatter-embedding-1234",
+            "model_kind": "embedding",
+            "model_names": ["text-embedding-v4"],
+            "dimensions": 1024,
+            "formatter": "DeepSeekMultiAgentFormatter",
+        },
+        admin,
+    )
+    assert embedding.status_code == 400
+    assert AIModelConfig.objects.count() == 0
+
+    created = _create(
+        admin,
+        api_key="sk-formatter-update-1234",
+        model_names=["gpt-4.1-mini"],
+    )
+    config_id = created.data["configs"][0]["id"]
+    rejected = _update(config_id, {"formatter": "UnknownFormatter"}, admin)
+    assert rejected.status_code == 400
+    assert AIModelConfig.objects.get(pk=config_id).formatter == "OpenAIGatewayFormatter"

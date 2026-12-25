@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from utils.model_provider import FORMATTER_CHOICES
+
 from .services import credentials
 
 MODEL_KIND_CHOICES = list(credentials.SUPPORTED_MODEL_KINDS)
@@ -66,14 +68,20 @@ class ModelQuickCreateSerializer(serializers.Serializer):
         trim_whitespace=False,
     )
     provider = serializers.CharField(max_length=32, required=False, allow_blank=True)
-    parameters = serializers.JSONField(required=False)
     model_kind = serializers.ChoiceField(choices=MODEL_KIND_CHOICES)
     input_types = serializers.ListField(
         child=serializers.CharField(max_length=40), required=False, allow_empty=True
     )
+    model_input_types = serializers.DictField(
+        child=serializers.ListField(child=serializers.CharField(max_length=40)),
+        required=False,
+    )
     model_names = serializers.ListField(
         child=serializers.CharField(max_length=100, trim_whitespace=False),
         allow_empty=False,
+    )
+    formatter = serializers.ChoiceField(
+        choices=FORMATTER_CHOICES, required=False, allow_blank=True, allow_null=True
     )
     dimensions = serializers.IntegerField(required=False, allow_null=True, min_value=1)
 
@@ -94,9 +102,11 @@ class ModelQuickUpdateSerializer(serializers.Serializer):
     provider = serializers.CharField(max_length=32, required=False, allow_blank=True)
     model_kind = serializers.ChoiceField(choices=MODEL_KIND_CHOICES, required=False)
     model_name = serializers.CharField(max_length=100, required=False)
-    parameters = serializers.JSONField(required=False)
     input_types = serializers.ListField(
         child=serializers.CharField(max_length=40), required=False, allow_empty=True
+    )
+    formatter = serializers.ChoiceField(
+        choices=FORMATTER_CHOICES, required=False, allow_blank=True, allow_null=True
     )
     dimensions = serializers.IntegerField(required=False, allow_null=True, min_value=1)
 
@@ -112,8 +122,8 @@ class ModelConfigSerializer(serializers.Serializer):
     connection = serializers.JSONField(read_only=True)
     billing_provider = serializers.CharField(read_only=True)
     model_class = serializers.CharField(read_only=True)
+    formatter = serializers.CharField(read_only=True)
     model_kind = serializers.CharField(read_only=True)
-    parameters = serializers.JSONField(read_only=True)
     input_types = serializers.ListField(
         child=serializers.CharField(), read_only=True, allow_null=True
     )

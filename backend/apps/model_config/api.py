@@ -11,12 +11,12 @@ from django.db.models.deletion import ProtectedError
 from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.model_config.services import catalog, credentials
 from backend.apps.model_config.services.discover import discover_models_for_kind
-from backend.apps.model_config.services.params import validate_parameters
 from backend.apps.model_config.services.secrets import (
     api_key_hint,
     encrypt_api_key,
     resolve_configured_api_key,
 )
+from utils.model_provider import DEFAULT_FORMATTER_BY_MODEL_CLASS, FORMATTER_CHOICES
 
 __all__ = [
     "ModelConfigDTO",
@@ -46,8 +46,8 @@ class ModelConfigDTO:
     billing_provider: str
     api_key_env: str
     model_class: str
+    formatter: str
     model_kind: str
-    parameters: dict
     input_types: list | None
     context_size: int | None
     enabled: bool
@@ -67,8 +67,8 @@ class ModelConfigDTO:
             "connection": dict(self.connection or {}),
             "base_url": self.base_url,
             "model_class": self.model_class,
+            "formatter": self.formatter,
             "model_name": self.model_name,
-            "parameters": dict(self.parameters or {}),
             "input_types": list(self.input_types or []),
             "context_size": self.context_size,
             "voice": self.voice,
@@ -117,8 +117,8 @@ def _to_dto(config: AIModelConfig) -> ModelConfigDTO:
         billing_provider=credentials.billing_provider_from_credential_type(source.credential_type),
         api_key_env=source.api_key_env,
         model_class=config.model_class,
+        formatter=config.formatter,
         model_kind=config.model_kind,
-        parameters=dict(config.parameters or {}),
         input_types=config.input_types,
         context_size=config.context_size,
         enabled=config.enabled,
@@ -193,10 +193,39 @@ def _normalize_input_types(raw_input_types, *, default=None):
     return cleaned
 
 
+def _resolve_model_input_types(raw_mapping, raw_input_types, model_names: list[str]) -> dict:
+    if raw_mapping is None:
+        input_types = _normalize_input_types(raw_input_types, default=["text/plain"])
+        return {name: list(input_types) for name in model_names}
+    if not isinstance(raw_mapping, dict):
+        raise ValueError("model_input_types 必须是按模型 ID 映射的对象")
+    supplied = {str(key or "").strip(): value for key, value in raw_mapping.items()}
+    unknown = sorted(set(supplied) - set(model_names))
+    if unknown:
+        raise ValueError(f"model_input_types 包含未选择的模型：{'、'.join(unknown)}")
+    missing = [name for name in model_names if name not in supplied]
+    if missing:
+        raise ValueError(f"model_input_types 缺少模型：{'、'.join(missing)}")
+    return {name: _normalize_input_types(supplied[name]) for name in model_names}
+
+
 def _address_from_connection(connection: dict, field: str) -> str:
     if not field:
         return ""
     return str((connection or {}).get(field) or "")
+
+
+def _resolve_formatter(raw_formatter, model_class: str, model_kind: str) -> str:
+    text = str(raw_formatter or "").strip()
+    if model_kind != "chat":
+        if text:
+            raise ValueError("向量模型不支持消息格式器")
+        return ""
+    if not text:
+        return DEFAULT_FORMATTER_BY_MODEL_CLASS.get(model_class, "")
+    if text not in FORMATTER_CHOICES:
+        raise ValueError(f"不支持的格式器 {text!r}")
+    return text
 
 
 def quick_create_model_configs(data: dict) -> tuple[ModelSourceDTO, list[ModelConfigDTO]]:
@@ -226,7 +255,9 @@ def quick_create_model_configs(data: dict) -> tuple[ModelSourceDTO, list[ModelCo
         raise ValueError("请选择或添加至少一个模型")
     if model_kind != "chat" and len(model_names) != 1:
         raise ValueError("该模型类型一次只能创建一个模型")
-    input_types = _normalize_input_types(data.get("input_types"), default=["text/plain"])
+    model_input_types = _resolve_model_input_types(
+        data.get("model_input_types"), data.get("input_types"), model_names
+    )
 
     dimensions = data.get("dimensions") if model_kind == "embedding" else None
     if model_kind == "embedding":
@@ -235,22 +266,16 @@ def quick_create_model_configs(data: dict) -> tuple[ModelSourceDTO, list[ModelCo
 
     protocol_provider = credentials.provider_from_credential_type(credential_type)
     provider = credentials.normalize_provider_id(data.get("provider") or "") or protocol_provider
-    raw_parameters = data.get("parameters") or {}
     source_name = _quick_source_name()
     secret_ref = f"{protocol_provider.upper()}_API_KEY#{uuid.uuid4().hex[:16]}"
     cleaned_connection = credentials.validate_source(credential_type, secret_ref, connection)
     cards = credentials.model_cards_by_name(credential_type, model_kind)
     model_class = credentials.default_model_class(credential_type, model_kind)
-    prepared: list[tuple[str, dict, str, dict]] = []
+    formatter = _resolve_formatter(data.get("formatter"), model_class, model_kind)
+    prepared: list[tuple[str, dict, str]] = []
     for model_name in model_names:
         card = cards.get(model_name) or {}
-        try:
-            validated_parameters = validate_parameters(
-                credential_type, model_class, model_kind, raw_parameters
-            )
-        except ValueError as exc:
-            raise ValueError(f"模型 {model_name} 的创建参数不合法：{exc}") from exc
-        prepared.append((model_name, card, model_class, validated_parameters))
+        prepared.append((model_name, card, model_class))
 
     from django.db import transaction
 
@@ -265,14 +290,14 @@ def quick_create_model_configs(data: dict) -> tuple[ModelSourceDTO, list[ModelCo
             kinds=kinds,
         )
         configs: list[ModelConfigDTO] = []
-        for model_name, card, prepared_class, validated_parameters in prepared:
+        for model_name, card, prepared_class in prepared:
             config = AIModelConfig.objects.create(
                 provider=provider,
                 source=source,
                 model_class=prepared_class,
+                formatter=formatter,
                 model_kind=model_kind,
-                parameters=validated_parameters,
-                input_types=input_types,
+                input_types=model_input_types[model_name],
                 context_size=card.get("context_size"),
                 enabled=True,
                 voice="",
@@ -362,17 +387,15 @@ def quick_update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
         model_class = config.model_class
     else:
         model_class = default_class
-    raw_parameters = (
-        data.get("parameters")
-        if "parameters" in data and data.get("parameters") is not None
-        else dict(config.parameters or {})
-    )
-    try:
-        validated_parameters = validate_parameters(
-            credential_type, model_class, kind, raw_parameters
-        )
-    except ValueError as exc:
-        raise ValueError(f"模型 {model_name} 的创建参数不合法：{exc}") from exc
+    raw_formatter = data.get("formatter")
+    if kind != "chat":
+        formatter = _resolve_formatter(raw_formatter, model_class, kind)
+    elif "formatter" in data and str(raw_formatter or "").strip():
+        formatter = _resolve_formatter(raw_formatter, model_class, kind)
+    elif model_class == config.model_class and config.formatter:
+        formatter = config.formatter
+    else:
+        formatter = _resolve_formatter("", model_class, kind)
 
     if kind == "embedding":
         dimensions = data.get("dimensions") if "dimensions" in data else config.dimensions
@@ -427,8 +450,8 @@ def quick_update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
         config.provider = provider
         config.source = final_source
         config.model_class = model_class
+        config.formatter = formatter
         config.model_kind = kind
-        config.parameters = validated_parameters
         config.input_types = input_types
         config.context_size = context_size
         config.voice = config.voice if kind == "chat" else ""

@@ -1,8 +1,8 @@
 # 模块边界
 
-两条都阻塞，也都在 CI 的 python job 里。
+两部分合并在门禁 `module-responsibility` 里，阻塞，由 CI 的 python job 执行。
 
-| 门禁 | 查什么 | 实现 |
+| 部分 | 查什么 | 实现 |
 |---|---|---|
 | boundary | 写库、五个内部模块名、`.u2` | `utils/gen_arch_stats.py --check-boundaries` |
 | linting | 允许依赖 + 16 条禁止合同 | `python -m utils.linting`，读仓库根 `.linting` |
@@ -26,7 +26,7 @@
 每个模块只能 import 它 depends_on 里列出的模块。
 ```
 
-当前 **21** 条 `[[modules]]`：13 个平台 App、7 个引擎包、1 个公共包 `utils`。`utils` 标了 `utility = true`，谁 import 它都不用登记。
+当前 **20** 条 `[[modules]]`：13 个平台 App、6 个引擎包、1 个公共包 `utils`。`utils` 标了 `utility = true`，谁 import 它都不用登记。
 
 | 模块 | 允许依赖 |
 |---|---|
@@ -88,14 +88,14 @@
 ```bash
 python -m utils.linting
 python -m utils.linting --json
-python -m utils.check_gates --only boundary,linting
+python -m utils.check_gates --only module-responsibility
 ```
 
 退出码：`0` 通过，`1` 有违规或多写的依赖，`2` 配置错误。
 
 改完 `.linting` 后：
 
-1. `python -m utils.check_gates --only linting` 应通过。
+1. `python -m utils.linting` 应通过。
 2. `--json` 里应有 16 条合同，且全部 `kept: true`。
 3. 在 `temps/probe/` 造一条违规，确认退出码 1。内部包、外部包、白名单放行三种都要看过。
 4. 把一条 `ignore_imports` 改成不存在的边，确认退出码 2。只对告警级别为 `error` 的合同成立。

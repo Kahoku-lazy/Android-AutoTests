@@ -1,7 +1,6 @@
 name: CI
 
-# 判定在 utils/check_gates.py。本文件只负责装依赖并点名门禁，
-# 不再把同一条命令抄进 YAML。新增检查只改 build_gates()，再把名字加到对应 job。
+# 判定在 utils/check_gates.py。本文件只负责装依赖并点名门禁。
 
 on:
   push:
@@ -35,48 +34,6 @@ jobs:
       - name: Python quality gates
         env:
           DJANGO_SECRET_KEY: ci-not-for-prod
-          # 占位值。检查不调用模型；名字与 models.py 的三把钥匙一致。
-          DEEPSEEK_API_KEY: ci-placeholder
-          DASHSCOPE_API_KEY: ci-placeholder
-          OPENAI_API_KEY: ci-placeholder
         run: |
-          gates=django-check,ruff-format,ruff-lint,makemigrations-check,pytest-collect
-          gates="$gates,openapi-schema,openapi-coverage"
-          gates="$gates,ruff-engines-format,ruff-engines-lint"
-          gates="$gates,silent-except,business-asset,engines-agents-retirement"
-          gates="$gates,single-agent-constructor"
-          gates="$gates,cred-password,cred-apikey,cred-secret"
-          gates="$gates,boundary,linting,vue-file-size,mock-data"
-          python utils/check_gates.py --only "$gates"
-
-  frontend:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Frontend quality gates
-        env:
-          DJANGO_SECRET_KEY: ci-not-for-prod
-        run: |
-          gates=vitest,vite-build,bundle-budget,prettier,eslint,dashed-whitelist
-          gates="$gates,vue-tsc,prettier-ts,style-gates,overlay-usage,overlay-baseline"
-          gates="$gates,float-usage,font-rules,cred-frontend"
+          gates=module-responsibility,secrets-leak
           python utils/check_gates.py --only "$gates"

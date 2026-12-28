@@ -38,6 +38,12 @@ export function createRow(
   return client.post<DjangoResponse<CaseRow>>(`/cases/projects/${projectId}/rows/`, body)
 }
 
+export function copyRow(projectId: number, caseId: string): Envelope<CaseRow> {
+  return client.post<DjangoResponse<CaseRow>>(
+    `/cases/projects/${projectId}/rows/${caseId}/copy/`,
+  )
+}
+
 export function updateRow(
   projectId: number,
   caseId: string,

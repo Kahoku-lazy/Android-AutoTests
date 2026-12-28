@@ -1241,6 +1241,34 @@ paths:
         '204':
           description: No response body
       summary: 删除用例行
+  /api/cases/projects/{id}/rows/{case_id}/copy/:
+    post:
+      operationId: cases_projects_rows_copy_create
+      parameters:
+      - in: path
+        name: case_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: 标识此 用例项目 的 唯一整数值。
+        required: true
+      tags:
+      - cases
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 复制用例行
   /api/cases/projects/{id}/view/:
     put:
       operationId: cases_projects_view_update

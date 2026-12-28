@@ -88,6 +88,7 @@ OVERRIDES = {
     ("post", "api/ai/assistants/threads/{thread_id}/"): "发送消息",
     ("patch", "api/ai/assistants/threads/{thread_id}/"): "重命名对话栏",
     ("post", "api/cases/projects/{id}/rows/"): "新增用例行",
+    ("post", "api/cases/projects/{id}/rows/{case_id}/copy/"): "复制用例行",
     ("patch", "api/cases/projects/{id}/rows/{case_id}/"): "更新用例行",
     ("delete", "api/cases/projects/{id}/rows/{case_id}/"): "删除用例行",
     ("get", "api/tasks/{task_id}/"): "任务详情",

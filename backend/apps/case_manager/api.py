@@ -11,6 +11,7 @@ from .api_projects import (
 from .api_rows import (
     automation_case_identity,
     compile_automation_cases,
+    copy_row,
     create_row,
     delete_row,
     get_sheet,
@@ -29,6 +30,7 @@ __all__ = [
     "ConflictError",
     "automation_case_identity",
     "compile_automation_cases",
+    "copy_row",
     "create_project",
     "create_row",
     "delete_project",

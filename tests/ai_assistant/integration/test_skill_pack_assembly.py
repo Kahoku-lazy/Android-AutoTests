@@ -237,7 +237,7 @@ async def test_card_agent_mounts_declared_tools(monkeypatch):
         api_key_env="FAKE_KEY",
         model_name="deepseek-flash",
         skills=["device-management"],
-        device_port=FakePort(),
+        ports={"device_pool": FakePort()},
     )
 
     assert set(bundle.agent.toolkit.tools) == {
@@ -261,7 +261,7 @@ async def test_card_agent_without_skills_mounts_no_skill_tools(monkeypatch):
         api_key_env="FAKE_KEY",
         model_name="deepseek-flash",
         skills=[],
-        device_port=FakePort(),
+        ports={"device_pool": FakePort()},
     )
 
     assert bundle.agent.toolkit.tools == {}
@@ -303,7 +303,7 @@ async def test_admin_skill_only_for_admin_sessions(monkeypatch):
         model_name="deepseek-flash",
         skills=["device-management", "ops-console"],
         is_admin=False,
-        device_port=FakePort(),
+        ports={"device_pool": FakePort()},
     )
     await card_agent_module.build_card_agent(
         name="assistant",
@@ -312,7 +312,7 @@ async def test_admin_skill_only_for_admin_sessions(monkeypatch):
         model_name="deepseek-flash",
         skills=["device-management", "ops-console"],
         is_admin=True,
-        device_port=FakePort(),
+        ports={"device_pool": FakePort()},
     )
 
     assert captured[0] == ["/tmp/platform"]
@@ -354,7 +354,7 @@ async def test_card_agent_dedupes_shared_tools(monkeypatch):
         api_key_env="FAKE_KEY",
         model_name="deepseek-flash",
         skills=["alpha", "beta"],
-        device_port=FakePort(),
+        ports={"device_pool": FakePort()},
     )
 
     assert len(bundle.agent.toolkit.tools) == 4

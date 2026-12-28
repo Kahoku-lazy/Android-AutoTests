@@ -407,6 +407,7 @@ async def _turn(
 ) -> tuple[str, str, list, str]:
     from asgiref.sync import sync_to_async
 
+    from backend.apps.ai_assistant.services.case_port import CasePort
     from backend.shared.users import is_assistant_author
     from engines.backend_bridge.agents.thread_run import thread_agent, thread_observer
 
@@ -416,7 +417,10 @@ async def _turn(
         thread_id,
         snapshot,
         assistant_id=assistant_id,
-        device_port=_DevicePort(user_id),
+        ports={
+            "device_pool": _DevicePort(user_id),
+            "case_library": CasePort(user_id),
+        },
         is_admin=is_admin,
     )
     return await _reply(

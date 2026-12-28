@@ -148,6 +148,13 @@ def test_chat_formatter_honours_explicit_choice_and_falls_back_to_model_class():
 
     defaulted = _build("chat", **base_spec)
     assert type(defaulted.formatter).__name__ == "OpenAIGatewayFormatter"
+    multimodal_name = _build("chat", **dict(base_spec, model_name="gpt-4o"))
+    assert multimodal_name.formatter.input_types == ["text/plain"]
+    declared = _build(
+        "chat",
+        **dict(base_spec, model_name="gpt-4o", input_types=["text/plain", "image/png"]),
+    )
+    assert declared.formatter.input_types == ["text/plain", "image/png"]
 
     with pytest.raises(ValueError, match="不支持的格式器"):
         _build("chat", **base_spec, formatter="UnknownFormatter")

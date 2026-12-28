@@ -238,18 +238,12 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
       })
       if (seq !== discoverSeq) return
       if (!data.status || !data.data) throw data
-      const items = data.data.items?.length
-        ? data.data.items
-        : (data.data.models || []).map((name) => ({ name }))
-      candidates.value = items.filter((item) => Boolean(item.name))
+      candidates.value = (data.data.models || [])
+        .map((name) => ({ name }))
+        .filter((item) => Boolean(item.name))
       discoverNotice.value = data.data.reason || ""
       if (!candidates.value.length && discoverNotice.value) {
         ElMessage.warning(discoverNotice.value)
-      }
-      if (!isEdit.value && selectedKind.value === "embedding") {
-        const manualName = manualNames.value.find((item) => item.trim())?.trim() || ""
-        const matched = candidates.value.find((item) => item.name === manualName)
-        if (matched?.dimensions != null) dimensions.value = String(matched.dimensions)
       }
     } catch (e) {
       if (seq !== discoverSeq) return
@@ -267,7 +261,6 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     }
     if (singleName.value) {
       singleName.value = ""
-      if (selectedKind.value === "embedding") dimensions.value = ""
     }
     if (!manualNames.value.length) manualNames.value = [""]
   }
@@ -276,54 +269,10 @@ export function useModelQuickDialog(props: ModelQuickDialogProps, emit: ModelQui
     manualNames.value.splice(index, 1)
   }
 
-  function applyCandidateDimension(name: string): void {
-    if (selectedKind.value !== "embedding" || !name) return
-    const item = candidates.value.find((candidate) => candidate.name === name)
-    if (item?.dimensions != null) {
-      dimensions.value = String(item.dimensions)
-      return
-    }
-    if (isEdit.value && name === props.config?.model_name && props.config?.dimensions != null) {
-      dimensions.value = String(props.config.dimensions)
-      return
-    }
-    if (item) dimensions.value = ""
-  }
-
   watch(
     singleName,
     (name) => {
-      if (!name) {
-        if (!isEdit.value && !manualNames.value.some((item) => item.trim())) {
-          applyCandidateDimension("")
-        }
-        return
-      }
-      manualNames.value = []
-      applyCandidateDimension(name)
-    },
-    { flush: "sync" },
-  )
-
-  watch(
-    manualNames,
-    (names) => {
-      if (isMulti.value || selectedKind.value !== "embedding") return
-      const name = names.find((item) => item.trim())?.trim() || ""
-      if (!name) {
-        if (!isEdit.value && !singleName.value) applyCandidateDimension("")
-        return
-      }
-      applyCandidateDimension(name)
-    },
-    { deep: true, flush: "sync" },
-  )
-
-  watch(
-    editModelName,
-    (name) => {
-      if (!isEdit.value || !name) return
-      applyCandidateDimension(name)
+      if (name && !isEdit.value) manualNames.value = []
     },
     { flush: "sync" },
   )

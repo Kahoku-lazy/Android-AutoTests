@@ -32,7 +32,6 @@ class AIModelConfig(models.Model):
     formatter = models.CharField(max_length=64, default="", blank=True)
     model_kind = models.CharField(max_length=32, default="chat", blank=True)
     input_types = models.JSONField(null=True, blank=True)
-    context_size = models.PositiveIntegerField(null=True, blank=True)
     enabled = models.BooleanField(default=True)
     voice = models.CharField(max_length=64, default="", blank=True)
     dimensions = models.PositiveIntegerField(null=True, blank=True)

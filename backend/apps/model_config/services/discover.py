@@ -25,18 +25,6 @@ def _guess_model_kind(name: str) -> str:
     return "chat"
 
 
-def _card_item(name: str, card: dict | None) -> dict:
-    source = card or {}
-    return {
-        "name": name,
-        "model_class": str(source.get("model_class") or ""),
-        "context_size": source.get("context_size"),
-        "input_types": list(source.get("input_types") or []),
-        "dimensions": source.get("dimensions"),
-        "label": str(source.get("label") or ""),
-    }
-
-
 def discover_models_for_kind(
     credential_type: str, base_url: str, api_key: str, model_kind: str
 ) -> dict:
@@ -64,27 +52,23 @@ def discover_models_for_kind(
 
     found = discover_models("", text_url, api_key=str(api_key or ""))
     if found.get("reason"):
-        return {"models": [], "items": [], "source": "manual", "reason": found["reason"]}
+        return {"models": [], "source": "manual", "reason": found["reason"]}
 
-    cards = credentials.model_cards_by_name(credential, kind)
     names: list[str] = []
     for raw in found.get("models") or []:
         name = str(raw or "").strip()
         if not name or name in names:
             continue
-        if name in cards or _guess_model_kind(name) == kind:
+        if _guess_model_kind(name) == kind:
             names.append(name)
-    items = [_card_item(name, cards.get(name)) for name in names]
     if not names:
         return {
             "models": [],
-            "items": [],
             "source": "manual",
             "reason": "端点未返回当前类型的模型，可手动添加模型 ID",
         }
     return {
         "models": names,
-        "items": items,
         "source": str(found.get("source") or "remote"),
         "reason": "",
     }

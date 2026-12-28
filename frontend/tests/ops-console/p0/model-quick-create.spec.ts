@@ -25,7 +25,6 @@ const EDIT_CONFIG: OpsModelConfig = {
   model_class: "openai_chat",
   model_kind: "chat",
   input_types: ["text/plain"],
-  context_size: 128000,
   enabled: true,
   voice: "",
   dimensions: null,
@@ -43,7 +42,6 @@ const EMBEDDING_EDIT_CONFIG: OpsModelConfig = {
   model_class: "dashscope_embedding",
   model_kind: "embedding",
   input_types: ["text/plain"],
-  context_size: 8192,
   enabled: true,
   voice: "",
   dimensions: 1024,
@@ -243,10 +241,6 @@ beforeEach(() => {
       status: true,
       data: {
         models: ["gpt-4.1-mini", "qwen-plus"],
-        items: [
-          { name: "gpt-4.1-mini", dimensions: null },
-          { name: "qwen-plus", dimensions: null },
-        ],
         source: "remote",
         reason: "",
       },
@@ -553,13 +547,12 @@ describe("[P0] 快速新建模型弹窗", () => {
     expect(wrapper.findAll(".model-quick__manual-row button.model-quick__remove")).toHaveLength(1)
   })
 
-  it("embedding 选择模型带入维度，缺失或非正整数维度时阻止保存", async () => {
+  it("embedding 不读取模型卡片维度，手动填写正整数维度后才允许保存", async () => {
     api.discoverQuickModels.mockResolvedValue({
       data: {
         status: true,
         data: {
           models: ["text-embedding-v4"],
-          items: [{ name: "text-embedding-v4", dimensions: 1024 }],
           source: "remote",
           reason: "",
         },
@@ -579,7 +572,7 @@ describe("[P0] 快速新建模型弹窗", () => {
     radioGroup.vm.$emit("update:modelValue", "text-embedding-v4")
     await nextTick()
     const dimensionInput = field(wrapper, "向量维度").find("input")
-    expect((dimensionInput.element as HTMLInputElement).value).toBe("1024")
+    expect((dimensionInput.element as HTMLInputElement).value).toBe("")
 
     await dimensionInput.setValue("")
     await submitButton(wrapper, "创建模型")?.trigger("click")
@@ -747,7 +740,6 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
         status: true,
         data: {
           models: ["gpt-4.1-mini"],
-          items: [{ name: "gpt-4.1-mini", dimensions: 1024 }],
           source: "remote",
           reason: "",
         },
@@ -759,16 +751,12 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
     expect(wrapper.findAll("button").some((item) => item.text() === "获取可用模型")).toBe(true)
   })
 
-  it("编辑 embedding 获取可用模型保留维度，改选无维度候选时清空维度", async () => {
+  it("编辑 embedding 获取可用模型并改选候选时保留已有维度", async () => {
     api.discoverQuickModels.mockResolvedValue({
       data: {
         status: true,
         data: {
           models: ["text-embedding-v4", "no-dimension-model"],
-          items: [
-            { name: "text-embedding-v4", dimensions: 1024 },
-            { name: "no-dimension-model", dimensions: null },
-          ],
           source: "remote",
           reason: "",
         },
@@ -784,16 +772,15 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
     const radioGroup = wrapper.findComponent({ name: "ElRadioGroup" })
     radioGroup.vm.$emit("update:modelValue", "no-dimension-model")
     await nextTick()
-    expect((dimensionInput.element as HTMLInputElement).value).toBe("")
+    expect((dimensionInput.element as HTMLInputElement).value).toBe("1024")
   })
 
-  it("向量创建改用手动模型 ID 时清空上一个候选带入的维度", async () => {
+  it("向量创建切换候选与手动模型 ID 时保留已输入维度", async () => {
     api.discoverQuickModels.mockResolvedValue({
       data: {
         status: true,
         data: {
           models: ["text-embedding-v4"],
-          items: [{ name: "text-embedding-v4", dimensions: 1024 }],
           source: "remote",
           reason: "",
         },
@@ -808,15 +795,15 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
       .vm.$emit("update:modelValue", "text-embedding-v4")
     await nextTick()
     const dimensionInput = field(wrapper, "向量维度").find("input")
-    expect((dimensionInput.element as HTMLInputElement).value).toBe("1024")
+    await dimensionInput.setValue("1024")
 
     await submitButton(wrapper, "＋ 添加模型")?.trigger("click")
     await nextTick()
-    expect((dimensionInput.element as HTMLInputElement).value).toBe("")
+    expect((dimensionInput.element as HTMLInputElement).value).toBe("1024")
     const manualInput = wrapper.find(".model-quick__manual-list input")
     await manualInput.setValue("my-manual-embedding")
     await nextTick()
-    expect((dimensionInput.element as HTMLInputElement).value).toBe("")
+    expect((dimensionInput.element as HTMLInputElement).value).toBe("1024")
   })
 
   it("编辑历史 input_types 时把 image/png 归一为 image/* 并保留图片能力", async () => {
@@ -939,14 +926,13 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
     expect((dimensionInput.element as HTMLInputElement).value).toBe("2048")
   })
 
-  it("重新发现保留手动 embedding 模型与已输入维度，并可按返回卡片补齐", async () => {
+  it("重新发现保留手动 embedding 模型与已输入维度，不再用卡片补维度", async () => {
     api.discoverQuickModels
       .mockResolvedValueOnce({
         data: {
           status: true,
           data: {
             models: ["other-embed"],
-            items: [{ name: "other-embed", dimensions: 512 }],
             source: "remote",
             reason: "",
           },
@@ -957,7 +943,6 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
           status: true,
           data: {
             models: ["manual-embed"],
-            items: [{ name: "manual-embed", dimensions: 4096 }],
             source: "remote",
             reason: "",
           },
@@ -987,6 +972,6 @@ describe("[P0] 模型配置 OCR 回归修复", () => {
     expect(
       (wrapper.find(".model-quick__manual-list input").element as HTMLInputElement).value,
     ).toBe("manual-embed")
-    expect((dimensionInput.element as HTMLInputElement).value).toBe("4096")
+    expect((dimensionInput.element as HTMLInputElement).value).toBe("2048")
   })
 })

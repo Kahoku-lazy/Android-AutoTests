@@ -9,13 +9,13 @@ import pytest
 
 from django.contrib.auth import get_user_model
 from django.test import override_settings
+from django.urls import Resolver404, resolve
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from backend.apps.model_config import api as model_config_api
 from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.model_config.services.secrets import decrypt_api_key, encrypt_api_key
 from backend.apps.model_config.views import (
-    ModelCatalogView,
     ModelConfigDiscoverView,
     ModelQuickCreateView,
     ModelQuickUpdateView,
@@ -52,13 +52,6 @@ def _update(pk, payload, user):
     request.user_id = str(user.id)
     force_authenticate(request, user=user)
     return ModelQuickUpdateView.as_view()(request, pk=pk)
-
-
-def _catalog(params, user):
-    request = APIRequestFactory().get(f"{_PATH}catalog/", params)
-    request.user_id = str(user.id)
-    force_authenticate(request, user=user)
-    return ModelCatalogView.as_view()(request)
 
 
 def _create(admin, **overrides):
@@ -283,7 +276,7 @@ def test_quick_create_validates_kind_key_protocol_and_embedding_dimensions():
     assert config.source_id is not None
 
 
-def test_discover_preview_uses_user_credentials_filters_kind_and_returns_dimensions(monkeypatch):
+def test_discover_preview_uses_user_credentials_and_filters_kind_without_model_cards(monkeypatch):
     admin = _operator()
     fake_key = "sk-discover-test-1234"
     calls = []
@@ -313,8 +306,7 @@ def test_discover_preview_uses_user_credentials_filters_kind_and_returns_dimensi
     assert calls == [("", "https://dashscope.aliyuncs.com/compatible-mode/v1", fake_key)]
     assert response.data["models"] == ["text-embedding-v4", "custom-embedding-model"]
     assert fake_key not in str(response.data)
-    item = next(entry for entry in response.data["items"] if entry["name"] == "text-embedding-v4")
-    assert item["dimensions"] == 1024
+    assert "items" not in response.data
 
     assert _discover({"source": "TESTLLM"}, admin).status_code == 400
     assert (
@@ -399,43 +391,6 @@ def test_quick_create_saves_custom_provider():
         )
         assert rejected.status_code == expected
         assert AIModelSource.objects.filter(name__startswith="quick-").count() == 1
-
-
-def test_catalog_only_returns_default_implementation_and_rejects_bad_requests():
-    admin = _operator()
-    response = _catalog({"credential_type": "openai_credential", "model_kind": "chat"}, admin)
-    assert response.status_code == 200
-    classes = response.data["model_classes"]
-    assert [item["model_class"] for item in classes] == ["openai_chat"]
-    chat = classes[0]
-    assert "temperature" in chat["default_parameter_schema"]["properties"]
-    card = next(item for item in chat["models"] if item["name"] == "gpt-4.1-mini")
-    assert "parameter_schema" in card
-
-    embedding = _catalog(
-        {"credential_type": "dashscope_credential", "model_kind": "embedding"}, admin
-    )
-    assert embedding.status_code == 200
-    assert len(embedding.data["model_classes"]) == 1
-    assert embedding.data["model_classes"][0]["model_class"] == ""
-
-    plain = get_user_model().objects.create_user(username="quick-catalog-plain", password="pass")
-    assert (
-        _catalog({"credential_type": "openai_credential", "model_kind": "chat"}, plain).status_code
-        == 403
-    )
-    assert _catalog({"model_kind": "chat"}, admin).status_code == 400
-    assert _catalog({"source": "TESTLLM", "model_kind": "chat"}, admin).status_code == 400
-    assert (
-        _catalog(
-            {"credential_type": "deepseek_credential", "model_kind": "embedding"}, admin
-        ).status_code
-        == 400
-    )
-    assert (
-        _catalog({"credential_type": "not_a_credential", "model_kind": "chat"}, admin).status_code
-        == 400
-    )
 
 
 def test_quick_update_changes_provider_key_and_input_types():
@@ -636,32 +591,6 @@ def test_quick_created_secret_resolves_inside_running_event_loop():
     assert asyncio.run(_read_secret_async(source.api_key_env)) == fake_key
 
 
-def test_catalog_supports_preserved_non_default_model_class():
-    admin = _operator("quick-catalog-model-class-admin")
-    response = _catalog(
-        {
-            "credential_type": "openai_credential",
-            "model_kind": "chat",
-            "model_class": "openai_response",
-        },
-        admin,
-    )
-    assert response.status_code == 200
-    classes = response.data["model_classes"]
-    assert [item["model_class"] for item in classes] == ["openai_response"]
-    assert "default_parameter_schema" in classes[0]
-
-    missing = _catalog(
-        {
-            "credential_type": "openai_credential",
-            "model_kind": "chat",
-            "model_class": "not-a-real-model-class",
-        },
-        admin,
-    )
-    assert missing.status_code == 400
-
-
 def test_quick_update_legacy_empty_address_allows_unrelated_partial_update():
     admin = _operator("quick-empty-address-admin")
     created = _create(admin)
@@ -690,33 +619,27 @@ def test_quick_update_legacy_empty_address_allows_unrelated_partial_update():
     assert config.provider == "自定义网关"
 
 
-def test_quick_update_resets_context_size_when_model_identity_changes():
-    admin = _operator("quick-context-size-admin")
-    created = _create(admin)
-    config = AIModelConfig.objects.get(pk=created.data["configs"][0]["id"])
-    initial = config.context_size
-    assert initial and initial > 0
+def test_model_config_has_no_model_card_surface():
+    admin = _operator("quick-no-model-card-admin")
+    created = _create(admin, model_names=["gpt-4.1-mini", "manual-unknown-model"])
 
-    same_model = _update(
-        config.id,
-        {"provider": "第二网关", "base_url": "https://gateway.example.test/v1"},
-        admin,
-    )
-    assert same_model.status_code == 200
-    assert same_model.data["context_size"] == initial
+    assert all("context_size" not in row for row in created.data["configs"])
+    config = AIModelConfig.objects.get(pk=created.data["configs"][0]["id"])
+    field_names = {field.name for field in AIModelConfig._meta.get_fields()}
+    assert "context_size" not in field_names
+    assert "context_size" not in model_config_api.get_model_config(config.id).runtime_spec()
+    with pytest.raises(Resolver404):
+        resolve(f"{_PATH}catalog/")
 
     changed = _update(
         config.id,
-        {
-            "model_name": "manual-unknown-model",
-            "base_url": "https://gateway.example.test/v1",
-        },
+        {"model_name": "manual-unknown-model-2"},
         admin,
     )
     assert changed.status_code == 200, changed.data
-    assert changed.data["context_size"] is None
+    assert "context_size" not in changed.data
     config.refresh_from_db()
-    assert config.context_size is None
+    assert config.model_name == "manual-unknown-model-2"
 
 
 def test_delete_last_quick_config_removes_generated_source():

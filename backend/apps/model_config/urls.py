@@ -1,7 +1,6 @@
 from django.urls import path
 
 from .views import (
-    ModelCatalogView,
     ModelConfigDiscoverView,
     ModelConfigViewSet,
     ModelCredentialOptionsView,
@@ -25,7 +24,6 @@ urlpatterns = [
         name="quick_update",
     ),
     path("credentials/", ModelCredentialOptionsView.as_view(), name="credentials"),
-    path("catalog/", ModelCatalogView.as_view(), name="catalog"),
     path(
         "<int:pk>/",
         ModelConfigViewSet.as_view(

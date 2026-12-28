@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from django.db import IntegrityError, transaction
-from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -140,31 +140,3 @@ class ModelCredentialOptionsView(APIView):
         if not is_operator(_user_id(request)):
             raise PermissionDenied("Forbidden")
         return Response({"credentials": credentials.credential_options()})
-
-
-class ModelCatalogView(APIView):
-    @extend_schema(
-        parameters=[
-            OpenApiParameter("credential_type", OpenApiTypes.STR, required=True),
-            OpenApiParameter("model_kind", OpenApiTypes.STR, required=False),
-            OpenApiParameter("model_class", OpenApiTypes.STR, required=False),
-        ],
-        responses=OpenApiTypes.OBJECT,
-    )
-    def get(self, request):
-        if not is_operator(_user_id(request)):
-            raise PermissionDenied("Forbidden")
-        model_kind = str(request.query_params.get("model_kind") or "chat").strip()
-        credential_type = str(request.query_params.get("credential_type") or "").strip()
-        model_class = str(request.query_params.get("model_class") or "").strip()
-        if not credential_type:
-            raise ValidationError("缺少 API 协议")
-        try:
-            if model_kind not in credentials.SUPPORTED_MODEL_KINDS:
-                raise ValueError(f"不支持的模型类型 {model_kind!r}")
-            if model_kind not in credentials.credential_kinds(credential_type):
-                raise ValueError(f"该凭证不支持 {model_kind} 模型")
-            data = credentials.model_catalog(credential_type, model_kind, model_class)
-        except ValueError as exc:
-            raise ValidationError(str(exc)) from exc
-        return Response(data)

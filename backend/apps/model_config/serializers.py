@@ -30,12 +30,6 @@ class ModelCredentialSchemaViewSerializer(serializers.Serializer):
     credentials = serializers.ListField(read_only=True)
 
 
-class ModelCatalogViewSerializer(serializers.Serializer):
-    credential_type = serializers.CharField(read_only=True)
-    model_kind = serializers.CharField(read_only=True)
-    model_classes = serializers.ListField(read_only=True)
-
-
 class ModelDiscoverSerializer(serializers.Serializer):
     credential_type = serializers.CharField(max_length=64)
     base_url = serializers.CharField(max_length=500, required=False, allow_blank=True)
@@ -127,7 +121,6 @@ class ModelConfigSerializer(serializers.Serializer):
     input_types = serializers.ListField(
         child=serializers.CharField(), read_only=True, allow_null=True
     )
-    context_size = serializers.IntegerField(read_only=True, allow_null=True)
     enabled = serializers.BooleanField(read_only=True)
     voice = serializers.CharField(read_only=True)
     dimensions = serializers.IntegerField(read_only=True, allow_null=True)

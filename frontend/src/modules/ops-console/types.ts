@@ -47,7 +47,6 @@ export interface OpsModelConfig {
   formatter?: string
   model_kind?: OpsModelKind
   input_types?: string[] | null
-  context_size?: number | null
   enabled?: boolean
   voice?: string
   dimensions?: number | null
@@ -59,11 +58,6 @@ export interface OpsModelConfig {
 
 export interface OpsQuickModelCandidate {
   name: string
-  model_class?: string
-  context_size?: number | null
-  input_types?: string[]
-  dimensions?: number | null
-  label?: string
 }
 
 export interface OpsQuickDiscoverInput {
@@ -75,7 +69,6 @@ export interface OpsQuickDiscoverInput {
 
 export interface OpsQuickDiscoverResult {
   models: string[]
-  items?: OpsQuickModelCandidate[]
   source?: string
   reason?: string
 }

@@ -1929,36 +1929,6 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 更新quick-update
-  /api/model-configs/catalog/:
-    get:
-      operationId: model_configs_catalog_retrieve
-      parameters:
-      - in: query
-        name: credential_type
-        schema:
-          type: string
-        required: true
-      - in: query
-        name: model_class
-        schema:
-          type: string
-      - in: query
-        name: model_kind
-        schema:
-          type: string
-      tags:
-      - model-configs
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: catalog列表
   /api/model-configs/credentials/:
     get:
       operationId: model_configs_credentials_retrieve
@@ -3598,10 +3568,6 @@ components:
             type: string
           readOnly: true
           nullable: true
-        context_size:
-          type: integer
-          readOnly: true
-          nullable: true
         enabled:
           type: boolean
           readOnly: true
@@ -3630,7 +3596,6 @@ components:
       - base_url
       - billing_provider
       - connection
-      - context_size
       - credential_type
       - dimensions
       - enabled

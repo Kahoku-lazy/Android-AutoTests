@@ -49,7 +49,6 @@ class ModelConfigDTO:
     formatter: str
     model_kind: str
     input_types: list | None
-    context_size: int | None
     enabled: bool
     voice: str
     dimensions: int | None
@@ -70,7 +69,6 @@ class ModelConfigDTO:
             "formatter": self.formatter,
             "model_name": self.model_name,
             "input_types": list(self.input_types or []),
-            "context_size": self.context_size,
             "voice": self.voice,
             "dimensions": self.dimensions,
             "model_config_id": self.id,
@@ -120,7 +118,6 @@ def _to_dto(config: AIModelConfig) -> ModelConfigDTO:
         formatter=config.formatter,
         model_kind=config.model_kind,
         input_types=config.input_types,
-        context_size=config.context_size,
         enabled=config.enabled,
         voice=config.voice,
         dimensions=config.dimensions,
@@ -269,13 +266,8 @@ def quick_create_model_configs(data: dict) -> tuple[ModelSourceDTO, list[ModelCo
     source_name = _quick_source_name()
     secret_ref = f"{protocol_provider.upper()}_API_KEY#{uuid.uuid4().hex[:16]}"
     cleaned_connection = credentials.validate_source(credential_type, secret_ref, connection)
-    cards = credentials.model_cards_by_name(credential_type, model_kind)
     model_class = credentials.default_model_class(credential_type, model_kind)
     formatter = _resolve_formatter(data.get("formatter"), model_class, model_kind)
-    prepared: list[tuple[str, dict, str]] = []
-    for model_name in model_names:
-        card = cards.get(model_name) or {}
-        prepared.append((model_name, card, model_class))
 
     from django.db import transaction
 
@@ -290,15 +282,14 @@ def quick_create_model_configs(data: dict) -> tuple[ModelSourceDTO, list[ModelCo
             kinds=kinds,
         )
         configs: list[ModelConfigDTO] = []
-        for model_name, card, prepared_class in prepared:
+        for model_name in model_names:
             config = AIModelConfig.objects.create(
                 provider=provider,
                 source=source,
-                model_class=prepared_class,
+                model_class=model_class,
                 formatter=formatter,
                 model_kind=model_kind,
                 input_types=model_input_types[model_name],
-                context_size=card.get("context_size"),
                 enabled=True,
                 voice="",
                 dimensions=dimensions if model_kind == "embedding" else None,
@@ -372,8 +363,6 @@ def quick_update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
     model_name = str(data.get("model_name") or config.model_name or "").strip()
     if not model_name:
         raise ValueError("模型名称不能为空")
-    cards = credentials.model_cards_by_name(credential_type, kind)
-    card = cards.get(model_name) or {}
     default_class = credentials.default_model_class(credential_type, kind)
     valid_classes = {
         str(getattr(item, "type", "") or "")
@@ -417,8 +406,6 @@ def quick_update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
         input_types = _normalize_input_types(data.get("input_types"))
     else:
         input_types = config.input_types
-    meta_changed = model_name != config.model_name or credential_type != original_credential_type
-    context_size = card.get("context_size") if meta_changed else config.context_size
 
     from django.db import transaction
 
@@ -453,7 +440,6 @@ def quick_update_model_config(config_id: int, data: dict) -> ModelConfigDTO:
         config.formatter = formatter
         config.model_kind = kind
         config.input_types = input_types
-        config.context_size = context_size
         config.voice = config.voice if kind == "chat" else ""
         config.dimensions = dimensions
         config.model_name = model_name

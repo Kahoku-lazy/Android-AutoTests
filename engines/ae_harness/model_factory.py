@@ -168,14 +168,20 @@ def _formatter_types(declared: list[str] | None) -> list[str]:
     return list(declared or []) or ["text/plain"]
 
 
-def _parameters(model_cls: type, voice: str = ""):
+def _parameters(
+    model_cls: type,
+    voice: str = "",
+    overrides: dict | None = None,
+):
     params_cls = getattr(model_cls, "Parameters", None)
-    if not voice or params_cls is None:
+    values: dict = dict(overrides or {})
+    if voice and params_cls is not None:
+        fields = getattr(params_cls, "model_fields", {}) or {}
+        if "voice" in fields:
+            values["voice"] = voice
+    if not values or params_cls is None:
         return None
-    fields = getattr(params_cls, "model_fields", {}) or {}
-    if "voice" not in fields:
-        return None
-    return params_cls(voice=voice)
+    return params_cls(**values)
 
 
 def _credential_type(spec: dict) -> str:
@@ -270,8 +276,9 @@ def _instantiate(
     stream: bool,
     max_retries: int,
     formatter: str = "",
+    parameters: dict | None = None,
 ):
-    params = _parameters(model_cls, voice)
+    params = _parameters(model_cls, voice, parameters)
     if model_kind == "chat":
         kwargs = {
             "credential": credential,
@@ -309,7 +316,10 @@ def build_model_instance(spec: dict, *, environ=None) -> CreatedModelInstance:
     api_key_env = str(spec.get("api_key_env") or "")
     credential = _credential(credential_type, api_key_env, spec, environ)
     classes = _model_classes(credential, provider, kind)
-    model_cls = _select_class(classes, str(spec.get("model_class") or ""))
+    model_cls = _select_class(
+        classes,
+        "" if kind == "embedding" else str(spec.get("model_class") or ""),
+    )
     model = _instantiate(
         model_cls,
         credential,
@@ -321,5 +331,6 @@ def build_model_instance(spec: dict, *, environ=None) -> CreatedModelInstance:
         stream=bool(spec.get("stream", True)),
         max_retries=int(spec.get("max_retries", 1)),
         formatter=str(spec.get("formatter") or ""),
+        parameters=dict(spec.get("parameters") or {}),
     )
     return CreatedModelInstance(model=model, api_key_env=api_key_env)

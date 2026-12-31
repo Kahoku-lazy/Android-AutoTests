@@ -37,6 +37,7 @@ async def build_card_agent(
     is_admin: bool = False,
     ports: Mapping[str, object] | None = None,
     observers: list | None = None,
+    parameters: dict | None = None,
 ) -> AgentBundle:
     chosen = _selected_skills(skills, is_admin=is_admin)
     model = build_agent_model(
@@ -50,6 +51,7 @@ async def build_card_agent(
         formatter=formatter,
         input_types=input_types,
         model_config_id=model_config_id,
+        parameters=parameters,
     )
     bundle = create_agent(
         name,

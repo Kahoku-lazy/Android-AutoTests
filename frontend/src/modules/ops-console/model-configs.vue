@@ -3,82 +3,93 @@ import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { confirmDecision } from "@/shared/components/patterns/confirm"
 import AppTooltip from "@/shared/components/AppTooltip.vue"
-import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import ControlPager from "@/shared/components/controls/ControlPager.vue"
 import ControlSearch from "@/shared/components/controls/ControlSearch.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import AppTable from "@/shared/components/AppTable.vue"
-import FilterTabs from "@/shared/components/FilterTabs.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
 import ErrorState from "@/shared/components/patterns/ErrorState.vue"
 import SkeletonCard from "@/shared/components/patterns/SkeletonCard.vue"
 import { usePagination } from "@/shared/composables/usePagination"
 import { formatApiError } from "@/shared/api-client"
-import ModelQuickCreateDialog from "./components/ModelQuickCreateDialog.vue"
-import { deleteModelConfig, listModelConfigs } from "./api"
-import { formatDateTime } from "./helpers/datetime"
-import { useModelRowHeightResize } from "./composables/useModelRowHeightResize"
+import ModelCredentialDialog from "./components/ModelCredentialDialog.vue"
 import {
-  isVisibleModelKind,
-  modelInputFormatsLabel,
-  modelKindTone,
-  modelKindLabel,
-  OPS_MODEL_COLUMNS,
-  OPS_MODEL_KIND_TABS,
+  deleteCredentialModel,
+  listCredentialModels,
+  updateCredentialModelClassification,
+} from "./api"
+import { formatDateTime } from "./helpers/datetime"
+import {
+  apiProtocolLabel,
+  isKnownModelClassForOtherKind,
+  MODEL_KIND_OPTIONS,
+  modelClassOptions,
+  OPS_CREDENTIAL_MODEL_COLUMNS,
   OPS_MODEL_PAGE_SIZE,
   OPS_PAGE_ICON,
   OPS_PAGE_ICON_GRADIENT,
 } from "./constants"
-import type { OpsModelConfig, OpsModelKind } from "./types"
+import type { OpsCredentialModelRow } from "./types"
 
-const configs = ref<OpsModelConfig[]>([])
+const rows = ref<OpsCredentialModelRow[]>([])
 const loading = ref(false)
 const loaded = ref(false)
 const error = ref("")
 const keyword = ref("")
-const kindFilter = ref<OpsModelKind | "all">("all")
-const quickOpen = ref(false)
-const quickEditing = ref<OpsModelConfig | null>(null)
+const credentialOpen = ref(false)
+const savingKeys = ref<Record<string, boolean>>({})
+const savedClassifications = new Map<
+  string,
+  {
+    model_kind: string
+    model_class: string
+    dimensions: number | null
+  }
+>()
 
-const { rowStyle, isResizingRow, startRowResize, resetRowHeight, nudgeRowHeight } =
-  useModelRowHeightResize()
+const hasFilter = computed(() => Boolean(keyword.value.trim()))
 
-const hasFilter = computed(() => Boolean(keyword.value.trim()) || kindFilter.value !== "all")
-
-const visibleConfigs = computed(() => {
+const visibleRows = computed(() => {
   const q = keyword.value.trim().toLowerCase()
-  return configs.value.filter((row) => {
-    const kind = row.model_kind
-    if (!isVisibleModelKind(kind)) return false
-    if (kindFilter.value !== "all" && kind !== kindFilter.value) return false
+  return rows.value.filter((row) => {
     if (!q) return true
     return [
-      row.model_name,
-      row.provider,
-      modelKindLabel(row.model_kind),
-      modelInputFormatsLabel(row.input_types),
-    ].some((field) => (field || "").toLowerCase().includes(q))
+      row.model_id,
+      row.display_name,
+      row.credential_name,
+      row.model_kind,
+      row.model_class,
+      apiProtocolLabel(row.api_protocol),
+      row.base_url,
+      row.owned_by,
+      row.api_key_hint,
+    ].some((field) => String(field || "").toLowerCase().includes(q))
   })
 })
 
-const { currentPage, totalPages, pagedItems, goPage } = usePagination(visibleConfigs, {
+const { currentPage, totalPages, pagedItems, goPage } = usePagination(visibleRows, {
   pageSize: OPS_MODEL_PAGE_SIZE,
   options: [OPS_MODEL_PAGE_SIZE],
 })
 
-watch([keyword, kindFilter], () => goPage(1))
-
-function setKindFilter(value: string): void {
-  kindFilter.value = value as OpsModelKind | "all"
-}
+watch(keyword, () => goPage(1))
 
 async function load(): Promise<void> {
   loading.value = true
   error.value = ""
   try {
-    const { data } = await listModelConfigs()
+    const { data } = await listCredentialModels()
     if (!data.status || !data.data) throw data
-    configs.value = data.data.configs || []
+    rows.value = data.data.rows || []
+    savedClassifications.clear()
+    for (const row of rows.value) {
+      if (row.id == null) continue
+      savedClassifications.set(row.row_key, {
+        model_kind: row.model_kind || "",
+        model_class: row.model_class || "",
+        dimensions: row.dimensions ?? null,
+      })
+    }
     loaded.value = true
   } catch (e) {
     error.value = formatApiError(e as never, "模型配置加载失败")
@@ -87,29 +98,78 @@ async function load(): Promise<void> {
   }
 }
 
-function openCreate(): void {
-  quickEditing.value = null
-  quickOpen.value = true
+function isSavingClassification(row: OpsCredentialModelRow): boolean {
+  return Boolean(savingKeys.value[row.row_key])
 }
 
-function openEdit(row: OpsModelConfig): void {
-  if (!isVisibleModelKind(row.model_kind)) return
-  quickEditing.value = row
-  quickOpen.value = true
+async function saveClassification(row: OpsCredentialModelRow): Promise<void> {
+  if (row.id == null || isSavingClassification(row)) return
+  const next = {
+    model_kind: String(row.model_kind || "").trim(),
+    model_class: String(row.model_class || "").trim(),
+    dimensions: row.model_kind === "embedding" ? row.dimensions ?? null : null,
+  }
+  const previous = savedClassifications.get(row.row_key) || {
+    model_kind: "",
+    model_class: "",
+    dimensions: null,
+  }
+  if (
+    previous.model_kind === next.model_kind &&
+    previous.model_class === next.model_class &&
+    previous.dimensions === next.dimensions
+  ) {
+    return
+  }
+  savingKeys.value = { ...savingKeys.value, [row.row_key]: true }
+  try {
+    const { data } = await updateCredentialModelClassification(row.id, next)
+    if (!data.status || !data.data) throw data
+    row.model_kind = data.data.model_kind
+    row.model_class = data.data.model_class
+    row.dimensions = data.data.dimensions ?? next.dimensions
+    savedClassifications.set(row.row_key, {
+      model_kind: row.model_kind,
+      model_class: row.model_class,
+      dimensions: row.dimensions,
+    })
+    ElMessage.success("模型分类已更新")
+  } catch (e) {
+    row.model_kind = previous.model_kind
+    row.model_class = previous.model_class
+    row.dimensions = previous.dimensions
+    ElMessage.error(formatApiError(e as never, "模型分类保存失败"))
+  } finally {
+    const remaining = { ...savingKeys.value }
+    delete remaining[row.row_key]
+    savingKeys.value = remaining
+  }
 }
 
-async function remove(row: OpsModelConfig): Promise<void> {
+function onModelKindChange(row: OpsCredentialModelRow): void {
+  if (isKnownModelClassForOtherKind(row.model_kind, row.model_class)) {
+    row.model_class = ""
+  }
+  void saveClassification(row)
+}
+
+async function removeModel(row: OpsCredentialModelRow): Promise<void> {
+  if (row.id == null) return
   const confirmed = await confirmDecision({
     title: "请确认",
-    message: `删除模型「${row.model_name}」？`,
+    message: `删除模型「${row.model_id}」？`,
     severity: "danger",
     confirmText: "删除",
   })
   if (!confirmed) return
   try {
-    const { data } = await deleteModelConfig(row.id)
-    if (!data.status) throw data
-    ElMessage.success("已删除")
+    const { data } = await deleteCredentialModel(row.id)
+    if (!data.status || !data.data) throw data
+    ElMessage.success(
+      data.data.credential_deleted
+        ? "模型已删除，该凭证下已无模型，凭证也已自动删除"
+        : "模型已删除",
+    )
     await load()
   } catch (e) {
     ElMessage.error(formatApiError(e as never, "删除失败"))
@@ -137,13 +197,11 @@ function refreshIcons(): void {
     <div class="doc-body">
       <section class="ops-section">
         <div class="ops-controls">
-          <FilterTabs
-            variant="solid"
-            :tabs="OPS_MODEL_KIND_TABS"
-            :model-value="kindFilter"
-            @update:model-value="setKindFilter"
-          />
-          <ControlSearch v-model="keyword" width="md" placeholder="搜索模型 / 厂商 / 类型 / 格式">
+          <ControlSearch
+            v-model="keyword"
+            width="md"
+            placeholder="搜索模型 / 凭证 / API 地址 / 归属方"
+          >
             <template #prefix>
               <svg
                 class="model-search-icon"
@@ -159,14 +217,18 @@ function refreshIcons(): void {
               </svg>
             </template>
           </ControlSearch>
-          <button type="button" class="control-key model-create-key" @click="openCreate">
-            新建模型
+          <button
+            type="button"
+            class="control-key model-credential-key"
+            @click="credentialOpen = true"
+          >
+            配置模型
           </button>
           <ControlPager
             class="control-pager--grow"
             :page="currentPage"
             :total-pages="totalPages"
-            :count="visibleConfigs.length"
+            :count="visibleRows.length"
             @change="goPage"
           />
         </div>
@@ -175,124 +237,140 @@ function refreshIcons(): void {
         <SkeletonCard v-else-if="loading && !loaded" variant="list" :lines="5" />
         <div v-else class="ops-table-wrap model-config-table-wrap">
           <AppTable
-            :columns="OPS_MODEL_COLUMNS"
+            :columns="OPS_CREDENTIAL_MODEL_COLUMNS"
             :data-source="pagedItems"
-            row-key="id"
+            row-key="row_key"
             :loading="loading"
-            empty-text="还没有模型配置"
+            empty-text="还没有配置模型"
             border
-            :allow-drag-last-column="true"
             table-layout="fixed"
-            :row-style="rowStyle"
             accent="var(--c-ops)"
           >
-            <template #cell-model="{ record }">
-              <span>{{ record.model_name }}</span>
+            <template #cell-model_id="{ record }">
+              <span class="model-merged__mono">{{ record.model_id || "—" }}</span>
             </template>
 
-            <template #cell-provider="{ record }">
-              <span>{{ record.provider || "—" }}</span>
+            <template #cell-display_name="{ record }">
+              <span>{{ record.display_name || "—" }}</span>
             </template>
 
             <template #cell-model_kind="{ record }">
-              <ControlChip
-                variant="type"
-                :label="modelKindLabel(record.model_kind)"
-                :tone="modelKindTone(record.model_kind)"
+              <el-select
+                v-if="record.id !== null"
+                v-model="record.model_kind"
+                class="model-merged__select"
+                placeholder="选择模型族"
+                clearable
+                :disabled="isSavingClassification(record)"
+                @change="onModelKindChange(record)"
+              >
+                <el-option
+                  v-for="option in MODEL_KIND_OPTIONS"
+                  :key="option.value"
+                  :label="option.label"
+                  :value="option.value"
+                />
+              </el-select>
+              <span v-else>—</span>
+            </template>
+
+            <template #cell-model_class="{ record }">
+              <el-select
+                v-if="record.id !== null"
+                v-model="record.model_class"
+                class="model-merged__select model-merged__mono"
+                placeholder="选择或输入实现标识"
+                clearable
+                filterable
+                allow-create
+                default-first-option
+                :disabled="isSavingClassification(record)"
+                @change="saveClassification(record)"
+              >
+                <el-option
+                  v-for="option in modelClassOptions(record.model_kind, record.model_class)"
+                  :key="option.value"
+                  :label="option.label"
+                  :value="option.value"
+                />
+              </el-select>
+            </template>
+
+            <template #cell-credential_name="{ record }">
+              <span>{{ record.credential_name }}</span>
+            </template>
+
+            <template #cell-dimensions="{ record }">
+              <el-input
+                v-if="record.id !== null && record.model_kind === 'embedding'"
+                :model-value="record.dimensions ?? ''"
+                type="number"
+                min="1"
+                placeholder="维度"
+                :disabled="isSavingClassification(record)"
+                @update:model-value="
+                  record.dimensions =
+                    $event === '' || $event == null ? null : Number($event)
+                "
+                @blur="saveClassification(record)"
               />
+              <span v-else>—</span>
             </template>
 
-            <template #cell-input_types="{ record }">
-              <span>{{ modelInputFormatsLabel(record.input_types) }}</span>
+            <template #cell-api_protocol="{ record }">
+              <span>{{ apiProtocolLabel(record.api_protocol) }}</span>
             </template>
 
-            <template #cell-updated_at="{ record }">
-              <time v-if="record.updated_at" :datetime="record.updated_at">
-                {{ formatDateTime(record.updated_at) }}
+            <template #cell-base_url="{ record }">
+              <span class="model-merged__url">{{ record.base_url || "—" }}</span>
+            </template>
+
+            <template #cell-owned_by="{ record }">
+              <span>{{ record.owned_by || "—" }}</span>
+            </template>
+
+            <template #cell-fetched_at="{ record }">
+              <time v-if="record.fetched_at" :datetime="record.fetched_at">
+                {{ formatDateTime(record.fetched_at) }}
               </time>
               <span v-else>—</span>
             </template>
 
             <template #cell-actions="{ record }">
-              <div class="model-row-actions">
-                <div class="ops-row-actions">
-                  <AppTooltip content="编辑">
-                    <button
-                      type="button"
-                      class="control-key control-key--icon"
-                      aria-label="编辑"
-                      @click.stop="openEdit(record)"
-                    >
-                      <svg
-                        class="control-key__icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
-                        />
-                        <path d="m15 5 4 4" />
-                      </svg>
-                    </button>
-                  </AppTooltip>
-                  <AppTooltip content="删除">
-                    <button
-                      type="button"
-                      class="control-key control-key--icon control-key--danger"
-                      aria-label="删除"
-                      @click.stop="remove(record)"
-                    >
-                      <svg
-                        class="control-key__icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 6h18" />
-                        <path d="M8 6V4h8v2" />
-                        <path d="M19 6l-1 14H6L5 6" />
-                        <path d="M10 11v6M14 11v6" />
-                      </svg>
-                    </button>
-                  </AppTooltip>
-                </div>
-                <button
-                  type="button"
-                  class="model-row-resizer"
-                  :class="{ 'is-resizing': isResizingRow(record) }"
-                  aria-label="拖动调整行高，双击恢复自适应"
-                  title="拖动调整行高，双击或按 Home 恢复自适应"
-                  @pointerdown="startRowResize($event, record)"
-                  @dblclick.stop="resetRowHeight(record)"
-                  @keydown="nudgeRowHeight($event, record)"
-                >
-                  <svg class="model-row-resizer__icon" viewBox="0 0 16 16" aria-hidden="true">
-                    <path
-                      d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3"
+              <div class="model-merged__actions">
+                <AppTooltip v-if="record.id !== null" content="删除">
+                  <button
+                    type="button"
+                    class="control-key control-key--icon control-key--danger"
+                    aria-label="删除"
+                    @click.stop="removeModel(record)"
+                  >
+                    <svg
+                      class="control-key__icon"
+                      viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
-                      stroke-width="1.5"
+                      stroke-width="2"
                       stroke-linecap="round"
-                    />
-                  </svg>
-                </button>
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                      <path d="M10 11v6M14 11v6" />
+                    </svg>
+                  </button>
+                </AppTooltip>
+                <span v-else>—</span>
               </div>
             </template>
 
             <template #empty>
               <EmptyState
                 icon="◇"
-                :text="hasFilter ? '没有匹配的模型' : '还没有模型配置'"
-                :hint="hasFilter ? '换个关键字或类型再试' : '先建一条，智能体页才能选择'"
+                :text="hasFilter ? '没有匹配的模型' : '还没有配置模型'"
+                :hint="hasFilter ? '换个关键字再试' : '点击「配置模型」填写凭证信息并加载模型'"
               />
             </template>
           </AppTable>
@@ -300,7 +378,7 @@ function refreshIcons(): void {
       </section>
     </div>
 
-    <ModelQuickCreateDialog v-model="quickOpen" :config="quickEditing" @saved="load" />
+    <ModelCredentialDialog v-model="credentialOpen" @saved="load" />
   </div>
 </template>
 

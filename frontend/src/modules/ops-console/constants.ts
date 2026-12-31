@@ -1,4 +1,4 @@
-import type { OpsIdentity, OpsModelKind, OpsStatusFilter } from "./types"
+import type { OpsIdentity, OpsStatusFilter } from "./types"
 
 export const OPS_PAGE_TITLE = "用户管理"
 export const OPS_PAGE_SUBTITLE = "运营后台：停用 / 启用账号，重置一次性密码；可对本页勾选批量停用"
@@ -88,42 +88,82 @@ export const OPS_BATCH_OUTCOME_LABELS = {
 } as const
 export const OPS_RESET_HINT = "新密码由服务端生成，只在本次显示一次，请立即转告对方。"
 export const OPS_MODEL_PAGE_SIZE = 10
-export const OPS_MODEL_COLUMNS = [
+export const OPS_CREDENTIAL_MODEL_COLUMNS = [
   {
     label: "模型",
-    prop: "model",
-    minWidth: 240,
+    prop: "model_id",
+    minWidth: 220,
     align: "left",
     headerAlign: "left",
     showOverflowTooltip: false,
   },
   {
-    label: "厂商",
-    prop: "provider",
-    minWidth: 150,
+    label: "显示名称",
+    prop: "display_name",
+    minWidth: 180,
     align: "left",
     headerAlign: "left",
     showOverflowTooltip: false,
   },
   {
-    label: "类型",
+    label: "模型族",
     prop: "model_kind",
-    minWidth: 100,
-    align: "center",
-    headerAlign: "center",
+    minWidth: 120,
+    align: "left",
+    headerAlign: "left",
     showOverflowTooltip: false,
   },
   {
-    label: "输入格式",
-    prop: "input_types",
+    label: "模型实现标识",
+    prop: "model_class",
+    minWidth: 170,
+    align: "left",
+    headerAlign: "left",
+    showOverflowTooltip: false,
+  },
+  {
+    label: "向量维度",
+    prop: "dimensions",
+    minWidth: 110,
+    align: "left",
+    headerAlign: "left",
+    showOverflowTooltip: false,
+  },
+  {
+    label: "凭证名称",
+    prop: "credential_name",
     minWidth: 160,
     align: "left",
     headerAlign: "left",
     showOverflowTooltip: false,
   },
   {
-    label: "最新修改时间",
-    prop: "updated_at",
+    label: "API 协议",
+    prop: "api_protocol",
+    minWidth: 130,
+    align: "left",
+    headerAlign: "left",
+    showOverflowTooltip: false,
+  },
+  {
+    label: "API 地址",
+    prop: "base_url",
+    minWidth: 260,
+    align: "left",
+    headerAlign: "left",
+    showOverflowTooltip: false,
+  },
+  {
+    label: "归属方",
+    prop: "owned_by",
+    minWidth: 120,
+    align: "left",
+    headerAlign: "left",
+    showOverflowTooltip: false,
+  },
+  {
+    label: "拉取时间",
+    prop: "fetched_at",
     minWidth: 175,
     align: "left",
     headerAlign: "left",
@@ -132,42 +172,84 @@ export const OPS_MODEL_COLUMNS = [
   {
     label: "操作",
     prop: "actions",
-    minWidth: 132,
-    align: "left",
-    headerAlign: "left",
+    minWidth: 96,
+    align: "center",
+    headerAlign: "center",
     showOverflowTooltip: false,
   },
 ]
 
-export function modelInputFormatsLabel(inputTypes?: string[] | null): string {
-  const values = (inputTypes || []).map((value) => String(value || "").trim()).filter(Boolean)
-  if (!values.length) return "—"
-  const normalized = values.map((value) => value.toLowerCase())
-  const labels: string[] = []
-  if (normalized.includes("text/plain")) labels.push("文本")
-  if (normalized.some((value) => value.startsWith("image/"))) labels.push("图片")
-  const extras = values.filter((_, index) => {
-    const value = normalized[index] || ""
-    return value !== "text/plain" && !value.startsWith("image/")
-  })
-  labels.push(...Array.from(new Set(extras)))
-  return labels.length ? labels.join("、") : "—"
+const API_PROTOCOL_LABELS: Record<string, string> = {
+  openai_compatible: "OpenAI 兼容",
+  dashscope: "DashScope",
+  deepseek: "DeepSeek",
+  anthropic: "Anthropic",
+  gemini: "Gemini",
+  ollama: "Ollama",
 }
 
-export const OPS_MODEL_KIND_TABS: { key: OpsModelKind | "all"; label: string }[] = [
-  { key: "all", label: "全部" },
-  { key: "chat", label: "聊天" },
-  { key: "embedding", label: "向量" },
+export function apiProtocolLabel(protocol?: string | null): string {
+  const value = String(protocol || "")
+  return API_PROTOCOL_LABELS[value] || value || "—"
+}
+
+export const MODEL_KIND_OPTIONS = [
+  { value: "chat", label: "聊天（chat）" },
+  { value: "embedding", label: "向量（embedding）" },
 ]
 
-export function isVisibleModelKind(kind?: string | null): kind is OpsModelKind {
-  return kind === "chat" || kind === "embedding"
+const MODEL_CLASS_OPTIONS_BY_KIND: Record<string, { value: string; label: string }[]> = {
+  chat: [
+    "openai_chat",
+    "openai_response",
+    "dashscope_chat",
+    "deepseek_chat",
+    "anthropic_chat",
+    "gemini_chat",
+    "minimax_chat",
+    "moonshot_chat",
+    "ollama_chat",
+    "volcengine_chat",
+    "xai_chat",
+  ].map((value) => ({ value, label: value })),
+  embedding: [
+    "openai_embedding",
+    "dashscope_embedding",
+    "gemini_embedding",
+    "ollama_embedding",
+  ].map((value) => ({ value, label: value })),
 }
 
-export function modelKindLabel(kind?: string | null): string {
-  if (kind === "chat") return "聊天"
-  if (kind === "embedding") return "向量"
-  return "—"
+export function modelClassOptions(
+  kind?: string | null,
+  current?: string | null,
+): { value: string; label: string }[] {
+  const key = String(kind || "")
+  const base = MODEL_CLASS_OPTIONS_BY_KIND[key]
+    ? [...MODEL_CLASS_OPTIONS_BY_KIND[key]]
+    : Object.values(MODEL_CLASS_OPTIONS_BY_KIND)
+        .flat()
+        .filter(
+          (item, index, list) => list.findIndex((other) => other.value === item.value) === index,
+        )
+  const value = String(current || "")
+  if (value && !base.some((item) => item.value === value)) {
+    base.push({ value, label: value })
+  }
+  return base
+}
+
+export function isKnownModelClassForOtherKind(
+  kind?: string | null,
+  modelClass?: string | null,
+): boolean {
+  const value = String(modelClass || "")
+  if (!value) return false
+  const key = String(kind || "")
+  return Object.entries(MODEL_CLASS_OPTIONS_BY_KIND).some(
+    ([candidateKind, options]) =>
+      candidateKind !== key && options.some((item) => item.value === value),
+  )
 }
 
 export const OPS_GRANT_HINT = "对方将能进入运营后台，查看账号并停用、重置普通用户。"
@@ -178,10 +260,5 @@ export type TypeChipTone = "neutral" | "warning" | "info"
 export function identityTone(identity: OpsIdentity): TypeChipTone {
   if (identity === "superuser") return "info"
   if (identity === "operator") return "warning"
-  return "neutral"
-}
-
-export function modelKindTone(kind?: string | null): TypeChipTone {
-  if (kind === "embedding") return "info"
   return "neutral"
 }

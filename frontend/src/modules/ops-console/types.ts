@@ -1,8 +1,5 @@
 export type OpsIdentity = "superuser" | "operator" | "user"
 
-export type OpsModelKind = "chat" | "embedding"
-export type OpsQuickModelKind = OpsModelKind
-
 export interface OpsUser {
   id: number
   username: string
@@ -37,69 +34,84 @@ export interface OpsPurgeResult {
   deleted: number[]
 }
 
-export interface OpsModelConfig {
-  id: number
-  provider: string
-  source?: string
-  credential_type?: string
-  connection?: Record<string, unknown>
-  model_class?: string
-  formatter?: string
-  model_kind?: OpsModelKind
-  input_types?: string[] | null
-  enabled?: boolean
-  voice?: string
-  dimensions?: number | null
-  api_key_env: string
+export type OpsApiProtocol =
+  | "openai_compatible"
+  | "dashscope"
+  | "deepseek"
+  | "anthropic"
+  | "gemini"
+  | "ollama"
+
+export interface OpsApiCredentialInput {
+  api_protocol: OpsApiProtocol
   base_url: string
-  model_name: string
+  api_key: string
+}
+
+export interface OpsApiModelInfo {
+  id?: number
+  model_id: string
+  display_name: string
+  owned_by: string
+  model_kind?: string
+  model_class?: string
+  dimensions?: number | null
+  metadata: Record<string, unknown>
+  fetched_at?: string
+}
+
+export interface OpsApiModelListResult {
+  count: number
+  models: OpsApiModelInfo[]
+}
+
+export interface OpsApiCredentialCreateInput extends OpsApiCredentialInput {
+  name: string
+  models: OpsApiModelInfo[]
+}
+
+export interface OpsSavedApiCredential {
+  id: number
+  name: string
+  api_protocol: OpsApiProtocol
+  base_url: string
+  api_key_hint: string
+  has_api_key: boolean
+  last_fetched_at: string | null
+}
+
+export interface OpsApiCredentialCreateResult extends OpsApiModelListResult {
+  credential: OpsSavedApiCredential
+}
+
+export interface OpsCredentialModelRow {
+  row_key: string
+  id: number | null
+  credential_id: number
+  credential_name: string
+  api_protocol: OpsApiProtocol
+  base_url: string
+  api_key_hint: string
+  model_id: string
+  display_name: string
+  owned_by: string
+  model_kind: string
+  model_class: string
+  dimensions: number | null
+  fetched_at: string | null
   updated_at?: string
 }
 
-export interface OpsQuickModelCandidate {
-  name: string
-}
-
-export interface OpsQuickDiscoverInput {
-  credential_type: string
-  base_url: string
-  api_key: string
-  model_kind: OpsQuickModelKind
-}
-
-export interface OpsQuickDiscoverResult {
-  models: string[]
-  source?: string
-  reason?: string
-}
-
-export interface OpsQuickModelCreateInput {
-  provider: string
-  credential_type: string
-  base_url: string
-  api_key: string
-  model_kind: OpsQuickModelKind
-  model_names: string[]
-  model_input_types: Record<string, string[]>
-  formatter?: string
+export interface OpsCredentialModelClassificationUpdate {
+  model_kind?: string
+  model_class?: string
   dimensions?: number | null
 }
 
-export interface OpsQuickModelUpdateInput {
-  provider: string
-  credential_type: string
-  base_url: string
-  api_key?: string
-  model_kind: OpsQuickModelKind
-  model_name: string
-  input_types: string[]
-  formatter?: string
-  dimensions?: number | null
-}
-
-export interface OpsQuickModelCreateResult {
-  source?: Record<string, unknown>
-  configs: OpsModelConfig[]
+export interface OpsCredentialModelDeleteResult {
+  deleted_model_id: number
+  credential_id: number
+  credential_deleted: boolean
 }
 
 export interface OpsUserListParams {

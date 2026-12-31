@@ -166,72 +166,28 @@
   color: var(--aurora-teal);
 }
 
-/* ── 行内操作：中性透明底，只有轮廓发光 ───────────────── */
-
-.model-config-page .model-row-actions :deep(.control-key) {
-  --control-ring: var(--aurora-control-line-soft);
-  position: relative;
-  border: var(--px-1) solid transparent !important;
-  border-radius: var(--px-7) !important;
-  color: var(--app-text-secondary);
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
+.model-merged__mono {
+  font-family: var(--app-font-mono);
 }
 
-.model-config-page .model-row-actions :deep(.control-key:hover:not(:disabled)),
-.model-config-page .model-row-actions :deep(.control-key:focus-visible) {
-  --control-ring: var(--aurora-control-line);
-  color: var(--color-blue-42-s30-fill-ui);
-  background: color-mix(in srgb, var(--color-blue-95-s100-fill-ui) 68%, transparent) !important;
-  box-shadow: none !important;
-  transform: none !important;
+.model-merged__url {
+  overflow-wrap: anywhere;
 }
 
-.model-config-page .model-row-actions :deep(.control-key--danger) {
-  border-color: transparent !important;
-  color: var(--app-text-secondary);
-  background: transparent !important;
-  box-shadow: none !important;
+.model-merged__select {
+  width: 100%;
 }
 
-.model-config-page .model-row-actions :deep(.control-key--danger:hover:not(:disabled)),
-.model-config-page .model-row-actions :deep(.control-key--danger:focus-visible) {
-  color: var(--color-red-49-s43-fill-ui);
-  background: color-mix(in srgb, var(--color-blue-95-s100-fill-ui) 68%, transparent) !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-.model-config-page :deep(.model-row-resizer) {
-  --control-ring: var(--aurora-control-line-soft);
-  position: relative;
-  width: var(--px-28);
-  height: var(--px-28);
-  border: var(--px-1) solid transparent;
-  border-radius: var(--px-7);
-  color: var(--app-text-secondary);
-  background: transparent;
-  box-shadow: none;
-  transition:
-    color var(--app-duration-fast) var(--app-ease),
-    background-color var(--app-duration-fast) var(--app-ease);
-}
-
-.model-config-page :deep(.model-row-resizer:hover),
-.model-config-page :deep(.model-row-resizer:focus-visible),
-.model-config-page :deep(.model-row-resizer.is-resizing) {
-  --control-ring: var(--aurora-control-line);
-  color: var(--color-blue-42-s30-fill-ui);
-  background: color-mix(in srgb, var(--color-blue-95-s100-fill-ui) 55%, transparent);
+.model-merged__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* 共用一条极光细环：只画 1px 轮廓，环心不填充任何极光色。 */
 .model-config-page .ops-controls :deep(.filter-tab::after),
 .model-config-page .ops-controls :deep(.control-key::after),
 .model-config-page .ops-controls :deep(.control-search .el-input__wrapper::after),
-.model-config-page .model-row-actions :deep(.control-key::after),
-.model-config-page :deep(.model-row-resizer::after),
 .model-config-table-wrap :deep(.control-chip--type::after) {
   position: absolute;
   z-index: var(--z-raised);
@@ -413,33 +369,10 @@
   ) !important;
 }
 
-.model-row-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--app-space-xs);
-}
-
-.model-row-resizer {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  cursor: row-resize;
-  touch-action: none;
-}
-
-.model-row-resizer__icon {
-  width: var(--px-14);
-  height: var(--px-14);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .model-config-page .ops-controls :deep(.filter-tab),
   .model-config-page .ops-controls :deep(.control-search .el-input__wrapper),
-  .model-config-page .ops-controls :deep(.control-key),
-  .model-config-page :deep(.model-row-resizer) {
+  .model-config-page .ops-controls :deep(.control-key) {
     transition: none;
   }
 }

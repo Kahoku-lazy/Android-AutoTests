@@ -188,9 +188,9 @@ def _binding(side: dict, *, include_admin_skills: bool = False):
 
 
 def _include_admin_skills(task: Task) -> bool:
-    from backend.shared.users import is_assistant_author
+    from backend.shared.users import is_operator
 
-    return bool(is_assistant_author(task.created_by))
+    return bool(is_operator(task.created_by))
 
 
 def _resolve_assistant_sop(task: Task) -> tuple[dict, str]:

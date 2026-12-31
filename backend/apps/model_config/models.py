@@ -1,54 +1,56 @@
 from django.db import models
+from django.utils import timezone
 
 
-class AIModelSource(models.Model):
-    name = models.CharField(max_length=32, unique=True)
-    credential_type = models.CharField(max_length=64, default="")
-    api_key_env = models.CharField(max_length=64, default="", blank=True)
+class AIModelCredential(models.Model):
+    name = models.CharField(max_length=64, unique=True)
+    api_protocol = models.CharField(max_length=32, default="openai_compatible")
+    base_url = models.CharField(max_length=500)
     api_key_encrypted = models.TextField(default="", blank=True)
     api_key_hint = models.CharField(max_length=8, default="", blank=True)
-    connection = models.JSONField(default=dict, blank=True)
-    kinds = models.JSONField(default=list, blank=True)
-    sort_order = models.PositiveSmallIntegerField(default=0)
-
-    class Meta:
-        db_table = "ai_model_sources"
-        ordering = ("sort_order", "id")
-        verbose_name = "模型来源"
-        verbose_name_plural = "模型来源"
-
-    def __str__(self):
-        return self.name
-
-
-class AIModelConfig(models.Model):
-    provider = models.CharField(max_length=32)
-    source = models.ForeignKey(
-        AIModelSource,
-        on_delete=models.PROTECT,
-        related_name="configs",
-    )
-    model_class = models.CharField(max_length=40, default="", blank=True)
-    formatter = models.CharField(max_length=64, default="", blank=True)
-    model_kind = models.CharField(max_length=32, default="chat", blank=True)
-    input_types = models.JSONField(null=True, blank=True)
-    enabled = models.BooleanField(default=True)
-    voice = models.CharField(max_length=64, default="", blank=True)
-    dimensions = models.PositiveIntegerField(null=True, blank=True)
-    model_name = models.CharField(max_length=100)
+    last_fetched_at = models.DateTimeField(null=True, blank=True)
+    last_fetch_error = models.CharField(max_length=255, default="", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = "ai_model_configs"
-        verbose_name = "模型配置"
-        verbose_name_plural = "模型配置"
+        db_table = "ai_model_credentials"
+        ordering = ("-created_at", "-id")
+        verbose_name = "API 模型凭证"
+        verbose_name_plural = "API 模型凭证"
+
+    def __str__(self):
+        return f"{self.name} ({self.base_url})"
+
+
+class AICredentialModel(models.Model):
+    credential = models.ForeignKey(
+        AIModelCredential,
+        on_delete=models.CASCADE,
+        related_name="models",
+    )
+    model_id = models.CharField(max_length=191, db_collation="utf8mb4_bin")
+    display_name = models.CharField(max_length=191, default="", blank=True)
+    owned_by = models.CharField(max_length=128, default="", blank=True)
+    model_kind = models.CharField(max_length=32, default="", blank=True)
+    model_class = models.CharField(max_length=64, default="", blank=True)
+    dimensions = models.PositiveIntegerField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    fetched_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "ai_credential_models"
+        ordering = ("model_id", "id")
+        verbose_name = "凭证下的可用模型"
+        verbose_name_plural = "凭证下的可用模型"
         constraints = [
             models.UniqueConstraint(
-                fields=["source", "model_name"],
-                name="uniq_ai_model_config_source_model",
+                fields=["credential", "model_id"],
+                name="uniq_ai_credential_model_id",
             )
         ]
 
     def __str__(self):
-        return f"{self.source.name} / {self.model_name}"
+        return self.model_id

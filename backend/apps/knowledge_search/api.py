@@ -156,11 +156,13 @@ def _require_embedding_model(model_id: int) -> None:
     from backend.apps.model_config import api as model_config_api
 
     try:
-        config = model_config_api.get_model_config(int(model_id))
+        row = model_config_api.get_credential_model(int(model_id))
     except LookupError as exc:
         raise ValueError("检索配置只能引用向量模型") from exc
-    if config.model_kind != "embedding":
+    if row.model_kind != "embedding":
         raise ValueError("检索配置只能引用向量模型")
+    if not isinstance(row.dimensions, int) or row.dimensions <= 0:
+        raise ValueError("向量模型尚未配置有效的向量维度")
 
 
 def _positive_int(value: object, name: str) -> int:

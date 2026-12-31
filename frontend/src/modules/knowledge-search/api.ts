@@ -1,4 +1,4 @@
-import djangoClient from "@/shared/api-client"
+import djangoClient, { type DjangoResponse } from "@/shared/api-client"
 import type {
   ModelConfigOption,
   IndexOutcome,
@@ -81,7 +81,37 @@ export async function fetchModelConfigs(modelKind = ""): Promise<{
   data?: { configs?: ModelConfigOption[] }
   message?: string
 }> {
-  const params: Record<string, string> = modelKind ? { model_kind: modelKind } : { selectable: "1" }
-  const { data } = await djangoClient.get("/model-configs/", { params })
-  return data
+  const { data } = await djangoClient.get<
+    DjangoResponse<{
+      rows?: Array<{
+        id: number | null
+        credential_name: string
+        model_id: string
+        model_kind: string
+        base_url: string
+        dimensions?: number | null
+      }>
+    }>
+  >("/model-configs/api-credentials/merged/", {
+    params: modelKind ? { model_kind: modelKind } : undefined,
+  })
+  const rows = data.data?.rows || []
+  return {
+    ...data,
+    data: data.data
+      ? {
+          configs: rows
+            .filter((row) => row.id !== null)
+            .map((row) => ({
+              id: row.id as number,
+              provider: row.credential_name,
+              source: row.credential_name,
+              model_name: row.model_id,
+              model_kind: row.model_kind,
+              base_url: row.base_url,
+              dimensions: row.dimensions ?? null,
+            })),
+        }
+      : undefined,
+  }
 }

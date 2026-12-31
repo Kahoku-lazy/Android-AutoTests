@@ -76,24 +76,26 @@ def _platform_config():
     from backend.apps.model_config import api as model_config_api
 
     try:
-        model = model_config_api.get_model_config(settings_row.embedding_model_id)
+        model = model_config_api.resolve_runtime_spec(settings_row.embedding_model_id)
     except LookupError:
         return "检索不可用：向量模型配置缺失"
-    if model.model_kind != "embedding":
+    except ValueError as exc:
+        return f"检索不可用：{exc}"
+    if model.get("model_kind") != "embedding":
         return "检索不可用：向量模型配置缺失"
     try:
         config = build_config(
             {
-                "provider": model.provider,
-                "credential_type": model.credential_type,
-                "api_key": model.api_key_env,
-                "model_name": model.model_name,
-                "model_class": model.model_class,
-                "dimensions": model.dimensions,
-                "base_url": model.base_url,
-                "connection": dict(model.connection or {}),
-                "model_config_id": model.id,
-                "billing_provider": model.billing_provider,
+                "provider": model["provider"],
+                "credential_type": model["credential_type"],
+                "api_key": model["api_key_env"],
+                "model_name": model["model_name"],
+                "model_class": model["model_class"],
+                "dimensions": model["dimensions"],
+                "base_url": model["base_url"],
+                "connection": dict(model.get("connection") or {}),
+                "model_config_id": model["model_config_id"],
+                "billing_provider": model["billing_provider"],
             },
             [
                 {

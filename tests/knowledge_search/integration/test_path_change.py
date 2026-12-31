@@ -4,31 +4,16 @@ import pytest
 
 from backend.apps.knowledge_search import api, retrieval
 from backend.apps.knowledge_search.models import RetrievalSettings
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
+from tests.model_config.helpers import make_embedding_model
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 
 
 @pytest.fixture(autouse=True)
 def _settings_row():
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DASHSCOPE",
-        defaults={
-            "credential_type": "dashscope_credential",
-            "api_key_env": "DASHSCOPE_API_KEY",
-            "connection": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1"},
-            "kinds": ["embedding"],
-        },
-    )
-    model = AIModelConfig.objects.create(
-        provider="dashscope",
-        source=source,
-        model_kind="embedding",
-        model_name="text-embedding-v4",
-        dimensions=1024,
-    )
+    model = make_embedding_model("text-embedding-v4", dimensions=1024)
     RetrievalSettings.objects.create(
-        embedding_model_id=model.id,
+        embedding_model=model,
         top_k=4,
         score_threshold=0.45,
         chunk_size=400,

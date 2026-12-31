@@ -1,14 +1,14 @@
 import client, { type DjangoResponse } from "@/shared/api-client"
 import type {
-  OpsModelConfig,
+  OpsApiCredentialCreateInput,
+  OpsApiCredentialCreateResult,
+  OpsApiCredentialInput,
+  OpsApiModelListResult,
+  OpsCredentialModelRow,
+  OpsCredentialModelClassificationUpdate,
+  OpsCredentialModelDeleteResult,
   OpsBatchDisableResult,
   OpsPurgeResult,
-  OpsQuickDiscoverInput,
-  OpsQuickDiscoverResult,
-  OpsQuickModelCreateInput,
-  OpsQuickModelCreateResult,
-  OpsQuickModelKind,
-  OpsQuickModelUpdateInput,
   OpsUser,
   OpsUserListParams,
   OpsUserPage,
@@ -34,35 +34,47 @@ export function setOpsUserOperator(
   return client.post(`/ops/users/${userId}/${enabled ? "grant-operator" : "revoke-operator"}/`)
 }
 
-export function listModelConfigs(): Promise<{
-  data: DjangoResponse<{ configs: OpsModelConfig[] }>
+export function discoverApiModels(payload: OpsApiCredentialInput): Promise<{
+  data: DjangoResponse<OpsApiModelListResult>
 }> {
-  return client.get("/model-configs/")
+  return client.post("/model-configs/api-credentials/discover/", payload)
 }
 
-export function discoverQuickModels(payload: OpsQuickDiscoverInput): Promise<{
-  data: DjangoResponse<OpsQuickDiscoverResult>
+export function createApiCredential(payload: OpsApiCredentialCreateInput): Promise<{
+  data: DjangoResponse<OpsApiCredentialCreateResult>
 }> {
-  return client.post("/model-configs/discover/", payload)
+  return client.post("/model-configs/api-credentials/", payload)
 }
 
-export function createQuickModelConfig(payload: OpsQuickModelCreateInput): Promise<{
-  data: DjangoResponse<OpsQuickModelCreateResult>
+export function listCredentialModels(modelKind = ""): Promise<{
+  data: DjangoResponse<{ count: number; rows: OpsCredentialModelRow[] }>
 }> {
-  return client.post("/model-configs/quick-create/", payload)
+  return client.get("/model-configs/api-credentials/merged/", {
+    params: modelKind ? { model_kind: modelKind } : undefined,
+  })
 }
 
-export function updateQuickModelConfig(
-  configId: number,
-  payload: OpsQuickModelUpdateInput,
-): Promise<{ data: DjangoResponse<OpsModelConfig> }> {
-  return client.patch(`/model-configs/${configId}/quick-update/`, payload)
+export function updateCredentialModelClassification(
+  modelId: number,
+  payload: OpsCredentialModelClassificationUpdate,
+): Promise<{
+  data: DjangoResponse<{
+    id: number
+    credential_id: number
+    model_id: string
+    model_kind: string
+    model_class: string
+    dimensions?: number | null
+    updated_at: string
+  }>
+}> {
+  return client.patch(`/model-configs/api-credentials/models/${modelId}/`, payload)
 }
 
-export function deleteModelConfig(
-  configId: number,
-): Promise<{ data: DjangoResponse<Record<string, never>> }> {
-  return client.delete(`/model-configs/${configId}/`)
+export function deleteCredentialModel(modelId: number): Promise<{
+  data: DjangoResponse<OpsCredentialModelDeleteResult>
+}> {
+  return client.delete(`/model-configs/api-credentials/models/${modelId}/`)
 }
 
 export function disableOpsUsers(

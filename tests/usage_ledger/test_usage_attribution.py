@@ -12,7 +12,6 @@ from django.db import OperationalError
 from backend.apps.ai_assistant.services import assistant_threads
 from backend.apps.knowledge_search import retrieval
 from backend.apps.knowledge_search.models import RetrievalSettings
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.task_list import task_runner
 from backend.apps.usage_ledger import api as usage_ledger_api
 from backend.apps.usage_ledger.api import (
@@ -23,33 +22,22 @@ from backend.apps.usage_ledger.models import ModelUsage
 from engines.ae_harness.event.record import AgentEventRecorder
 from engines.ae_harness.event.usage import TokenUsage
 from engines.ae_harness.knowledge.usage import UsageEvent, UsageRecordingEmbedding
+from tests.model_config.helpers import make_chat_model, make_embedding_model
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 
 def _config(kind: str = "chat", model_name: str = "deepseek-flash", suffix: str = "a"):
     if kind == "embedding":
-        credential_type = "dashscope_credential"
-        api_key_env = "DASHSCOPE_API_KEY"
-        connection = {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1"}
-    else:
-        credential_type = "deepseek_credential"
-        api_key_env = "DEEPSEEK_API_KEY"
-        connection = {"base_url": "https://api.deepseek.com"}
-    source = AIModelSource.objects.create(
-        name=f"USAGE-{suffix}",
-        credential_type=credential_type,
-        api_key_env=api_key_env,
-        connection=connection,
-        kinds=[kind],
-    )
-    return AIModelConfig.objects.create(
-        provider="公司网关",
-        source=source,
-        model_kind=kind,
-        model_name=model_name,
-        model_class="deepseek_chat" if kind == "chat" else "",
-        dimensions=1024 if kind == "embedding" else None,
+        return make_embedding_model(
+            model_name,
+            credential_name=f"USAGE-{suffix}",
+            dimensions=1024,
+        )
+    return make_chat_model(
+        model_name,
+        credential_name=f"USAGE-{suffix}",
+        model_class="deepseek_chat",
     )
 
 
@@ -348,7 +336,7 @@ def test_record_usage_degrades_when_config_existence_check_db_fails(monkeypatch)
 def test_embedding_config_and_wrapper_pass_attribution_into_drained_events():
     config = _config(kind="embedding", model_name="text-embedding-v4")
     RetrievalSettings.objects.create(
-        embedding_model_id=config.id,
+        embedding_model=config,
         top_k=4,
         score_threshold=0.45,
         chunk_size=400,

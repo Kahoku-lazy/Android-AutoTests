@@ -13,7 +13,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.models import AIAssistant, AIAssistantAttachment, AIAssistantThread
+from backend.apps.ai_assistant.models import (
+    AIAssistant,
+    AIAssistantAttachment,
+    AIAssistantThread,
+    AssistantModelConfig,
+)
 from backend.apps.ai_assistant.services.assistant_attachments import (
     attachment_dir,
     build_turn_input,
@@ -24,7 +29,7 @@ from backend.apps.ai_assistant.views_drf import (
     AssistantThreadDeleteView,
     AssistantThreadDetailView,
 )
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
+from tests.model_config.helpers import make_chat_model
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -37,30 +42,19 @@ def _user(name: str = "attach-user"):
 
 
 def _card() -> AIAssistant:
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DEEPSEEK",
-        defaults={
-            "credential_type": "deepseek_credential",
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "connection": {"base_url": "https://api.deepseek.com"},
-            "kinds": ["chat"],
-        },
-    )
-    config, _ = AIModelConfig.objects.get_or_create(
-        source=source,
-        model_name="deepseek-flash",
-        defaults={"provider": "deepseek"},
-    )
-    return AIAssistant.objects.create(
+    card = AIAssistant.objects.create(
         assistant_id="20261201_ATT",
         display_name="小助",
         marker="teal",
-        model_config=config,
         system_prompt="提示词",
         agent_kind="executor",
         tools=[],
         release_state="published",
     )
+    AssistantModelConfig.objects.create(
+        assistant=card, credential_model=make_chat_model("deepseek-flash")
+    )
+    return card
 
 
 def _thread(thread_id: str = "attach-lane", user=None) -> AIAssistantThread:

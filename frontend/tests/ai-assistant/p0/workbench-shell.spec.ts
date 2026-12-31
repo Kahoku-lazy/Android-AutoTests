@@ -21,7 +21,7 @@ vi.mock("vue-router", () => ({
   useRouter: () => ({ push, replace }),
 }))
 vi.mock("@/shared/composables/useAuthUser", () => ({
-  useAuthUser: () => ({ isAssistantAuthor: { value: true } }),
+  useAuthUser: () => ({ isOperator: { value: true }, isSuperuser: { value: true } }),
 }))
 vi.mock("@/modules/ai-assistant/components/SessionWorkbench.vue", () => ({
   default: { template: '<div class="session-workbench-stub" />' },
@@ -33,7 +33,6 @@ function card() {
     display_name: "小助手",
     has_avatar: false,
     marker: "teal",
-    model_config_id: 1,
     provider: "deepseek",
     api_key_env: "DEEPSEEK_API_KEY",
     model_name: "deepseek-flash",

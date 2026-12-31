@@ -55,6 +55,6 @@ export interface ModelConfigOption {
   source?: string
   model_name: string
   model_kind?: string
-  api_key_env: string
   base_url: string
+  dimensions?: number | null
 }

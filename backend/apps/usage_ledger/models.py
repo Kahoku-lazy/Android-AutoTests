@@ -10,7 +10,7 @@ class ModelUsage(models.Model):
     source = models.CharField(max_length=32, default="")
     provider = models.CharField(max_length=16, db_index=True)
     model_config = models.ForeignKey(
-        "model_config.AIModelConfig",
+        "model_config.AICredentialModel",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,

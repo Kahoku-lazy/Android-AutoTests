@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 
+from collections.abc import Mapping
+
 from engines.ae_harness.middleware.control import CancelMiddleware, CancelToken
 from engines.ae_harness.middleware.observer import ObservationMiddleware
 from engines.backend_bridge.agents.card_agent import build_card_agent
@@ -32,7 +34,7 @@ async def thread_agent(
     snapshot: dict,
     *,
     assistant_id: str = "",
-    device_port: object | None = None,
+    ports: Mapping[str, object] | None = None,
     is_admin: bool = False,
 ) -> object:
     key = thread_id.strip()
@@ -56,11 +58,12 @@ async def thread_agent(
         formatter=str(snapshot.get("formatter") or ""),
         input_types=[str(item) for item in snapshot.get("input_types") or []],
         model_config_id=int(snapshot.get("model_config_id") or 0) or None,
+        parameters=dict(snapshot.get("parameters") or {}),
         system_prompt=str(snapshot.get("system_prompt") or ""),
         tools=list(snapshot.get("tools") or []),
         skills=list(snapshot.get("skills") or []),
         is_admin=is_admin,
-        device_port=device_port,
+        ports=ports,
         observers=[CancelMiddleware(thread_cancel_token(key)), observer],
     )
     _AGENTS[cache_key] = bundle.agent

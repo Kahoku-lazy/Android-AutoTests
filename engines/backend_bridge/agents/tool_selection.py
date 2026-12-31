@@ -1,10 +1,6 @@
 from __future__ import annotations
 
 from engines.ae_harness.tools import build_adb_readonly_tools, build_adb_tools, list_tool_catalog
-from engines.ae_harness.tools.case_library.tools import (
-    build_case_library_readonly_tools,
-    build_case_library_tools,
-)
 from engines.ae_harness.tools.document.tools import (
     build_document_readonly_tools,
     build_document_tools,
@@ -15,14 +11,11 @@ __all__ = ["ToolSelectionError", "select_tools"]
 _BUILDERS = {
     ("adb", "all"): build_adb_tools,
     ("adb", "readonly"): build_adb_readonly_tools,
-    ("case_library", "all"): build_case_library_tools,
-    ("case_library", "readonly"): build_case_library_readonly_tools,
     ("document", "all"): build_document_tools,
     ("document", "readonly"): build_document_readonly_tools,
 }
 _ALL_TOOLS = {
     "adb": build_adb_tools,
-    "case_library": build_case_library_tools,
     "document": build_document_tools,
 }
 
@@ -33,7 +26,6 @@ class ToolSelectionError(ValueError):
 
 KIND_DOMAINS = {
     "ui_automation": {"adb"},
-    "case_authoring": {"case_library"},
     "requirement_breakdown": {"document"},
 }
 

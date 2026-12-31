@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from engines.ae_harness.agents.creator import AgentBundle, build_agent_model, create_agent
 from engines.backend_bridge.agents.skill_tools import build_skill_tools
 from engines.backend_bridge.agents.tool_selection import select_tools
@@ -33,8 +35,9 @@ async def build_card_agent(
     tools: list[dict] | None = None,
     skills: list[str] | None = None,
     is_admin: bool = False,
-    device_port: object | None = None,
+    ports: Mapping[str, object] | None = None,
     observers: list | None = None,
+    parameters: dict | None = None,
 ) -> AgentBundle:
     chosen = _selected_skills(skills, is_admin=is_admin)
     model = build_agent_model(
@@ -48,6 +51,7 @@ async def build_card_agent(
         formatter=formatter,
         input_types=input_types,
         model_config_id=model_config_id,
+        parameters=parameters,
     )
     bundle = create_agent(
         name,
@@ -61,7 +65,7 @@ async def build_card_agent(
     for tool in select_tools(tools):
         await bundle.agent.toolkit.add_tool(tool)
         mounted.add(tool.name)
-    for tool in build_skill_tools(chosen, device_port):
+    for tool in build_skill_tools(chosen, ports):
         if tool.name in mounted:
             continue
         await bundle.agent.toolkit.add_tool(tool)

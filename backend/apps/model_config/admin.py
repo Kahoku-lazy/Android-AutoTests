@@ -1,45 +1,33 @@
 from django.contrib import admin
 
-from .models import AIModelConfig, AIModelSource
+from .models import AICredentialModel, AIModelCredential
 
 
-@admin.register(AIModelConfig)
-class AIModelConfigAdmin(admin.ModelAdmin):
+@admin.register(AIModelCredential)
+class AIModelCredentialAdmin(admin.ModelAdmin):
     list_display = (
-        "source_api_key_env",
-        "model_name",
-        "source",
-        "provider",
-        "model_kind",
-        "created_at",
-    )
-    list_select_related = ("source",)
-    search_fields = ("source__api_key_env", "source__name", "model_name")
-
-    @admin.display(description="API 密钥引用", ordering="source__api_key_env")
-    def source_api_key_env(self, obj):
-        return obj.source.api_key_env
-
-
-@admin.register(AIModelSource)
-class AIModelSourceAdmin(admin.ModelAdmin):
-    list_display = ("name", "credential_type", "api_key_env", "kinds", "sort_order")
-    exclude = ("api_key_encrypted",)
-    readonly_fields = (
         "name",
-        "credential_type",
-        "api_key_env",
-        "connection",
-        "kinds",
-        "sort_order",
+        "api_protocol",
+        "base_url",
+        "api_key_hint",
+        "last_fetched_at",
     )
-    search_fields = ("name",)
+    exclude = ("api_key_encrypted",)
+    readonly_fields = ("api_key_hint", "last_fetched_at", "last_fetch_error")
+    search_fields = ("name", "base_url")
 
-    def has_add_permission(self, request):
-        return False
 
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
+@admin.register(AICredentialModel)
+class AICredentialModelAdmin(admin.ModelAdmin):
+    list_display = (
+        "credential",
+        "model_id",
+        "display_name",
+        "model_kind",
+        "model_class",
+        "dimensions",
+        "owned_by",
+        "fetched_at",
+    )
+    list_select_related = ("credential",)
+    search_fields = ("credential__name", "model_id", "display_name")

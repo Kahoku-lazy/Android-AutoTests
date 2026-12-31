@@ -24,6 +24,7 @@ from .models import (
 __all__ = [
     "CASE_ROW_LIMIT",
     "compile_automation_cases",
+    "copy_row",
     "create_row",
     "delete_row",
     "get_sheet",
@@ -49,6 +50,8 @@ _VIEW_COLUMNS = {
     "updated_at",
 }
 _GROUP_FIELDS = {"", "module", "priority", "system", "business_type"}
+_COPY_SUFFIX = " 副本"
+_TITLE_LIMIT = 500
 
 
 def _step_model(project: CaseProject):
@@ -98,6 +101,10 @@ def _owned_row(*, project: CaseProject, case_id: str):
     if obj is None:
         raise LookupError("用例不存在")
     return obj
+
+
+def _copy_title(title: str) -> str:
+    return f"{title[: _TITLE_LIMIT - len(_COPY_SUFFIX)]}{_COPY_SUFFIX}"
 
 
 def _parse_hints(anchor: object, log: object, *, where: str) -> tuple[dict, dict]:
@@ -278,6 +285,39 @@ def create_row(
                 updated_by=user_id,
             )
             _replace_steps(obj, project, normalized)
+            return obj
+
+    return serialize_row(allocate_case_id_on_create(_create), project)
+
+
+def copy_row(
+    *, project_id: int, case_id: str, user_id: str, include_all: bool = False
+) -> dict[str, Any]:
+    project = get_project(project_id=project_id, user_id=user_id, include_all=include_all)
+    if project is None:
+        raise LookupError("项目不存在")
+    source = _owned_row(project=project, case_id=case_id)
+    model = project_case_model(project)
+
+    def _create(new_case_id: str):
+        with transaction.atomic():
+            current = _lock_count(project)
+            if current >= CASE_ROW_LIMIT:
+                raise ConflictError(f"一个项目最多 {CASE_ROW_LIMIT} 条")
+            obj = model.objects.create(
+                id=new_case_id,
+                project=project,
+                title=_copy_title(source.title),
+                priority=source.priority,
+                system=source.system,
+                business_type=source.business_type,
+                module=source.module,
+                precondition=source.precondition,
+                sort_order=current,
+                created_by=user_id,
+                updated_by=user_id,
+            )
+            _replace_steps(obj, project, _serialize_steps(source, project))
             return obj
 
     return serialize_row(allocate_case_id_on_create(_create), project)

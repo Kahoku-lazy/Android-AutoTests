@@ -9,14 +9,13 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from backend.shared.users import is_assistant_author, is_operator
+from backend.shared.users import is_operator
 
 from . import api
 from .models import AIAssistant
 from .serializers import (
     AssistantInputSerializer,
     AssistantOutputSerializer,
-    ModelOptionSerializer,
     SopWorkflowInputSerializer,
     SopWorkflowOutputSerializer,
 )
@@ -36,7 +35,7 @@ def _visible_card(assistant_id: str, user_id: str):
     card = api.get_assistant(assistant_id)
     if card is None:
         raise NotFound("助手不存在")
-    if is_assistant_author(user_id) or card.release_state == "published":
+    if is_operator(user_id) or card.release_state == "published":
         return card
     raise NotFound("助手不存在")
 
@@ -51,19 +50,18 @@ def _visible_thread(thread_id: str, user_id: str):
     if owner:
         if owner != str(user_id):
             return None
-    elif not is_assistant_author(user_id):
+    elif not is_operator(user_id):
         return None
     return thread
 
 
-class ModelOptionsView(APIView):
+class AgentModelOptionsView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request):
         user_id = _user_id(request)
-        if not (is_operator(user_id) or is_assistant_author(user_id)):
+        if not is_operator(user_id):
             raise PermissionDenied("Forbidden")
-        configs = api.list_selectable_model_configs(user_id)
-        return Response({"models": ModelOptionSerializer(configs, many=True).data})
+        return Response({"credentials": api.model_config_api.list_agent_chat_options()})
 
 
 class AssistantViewSet(viewsets.ModelViewSet):
@@ -78,7 +76,7 @@ class AssistantViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         rows = api.list_assistants()
-        if is_assistant_author(_user_id(self.request)):
+        if is_operator(_user_id(self.request)):
             return rows
         return rows.filter(release_state="published")
 
@@ -89,28 +87,31 @@ class AssistantViewSet(viewsets.ModelViewSet):
         return Response(self.get_serializer(self.get_object()).data)
 
     def create(self, request, *args, **kwargs):
-        self._require_author(request)
+        self._require_operator(request)
         payload = _assistant_payload(request)
         serializer = AssistantInputSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         if (
             not data.get("display_name")
-            or not data.get("model_config_id")
+            or not data.get("credential_model_id")
             or not data.get("agent_kind")
         ):
             raise ValidationError("名称、类型与模型配置不能为空")
-        if not api.can_select_model(_user_id(request), data["model_config_id"]):
-            raise PermissionDenied("不能使用该模型")
         try:
             card = api.create_assistant(
                 data["display_name"],
-                data["model_config_id"],
+                data["credential_model_id"],
                 data.get("system_prompt", ""),
                 data["agent_kind"],
                 avatar=_avatar_bytes(request),
                 tools=data.get("tools") or [],
                 skills=data.get("skills") or [],
+                model_parameters=data.get("model_parameters") or {},
+                supports_text=(
+                    True if data.get("supports_text") is None else bool(data.get("supports_text"))
+                ),
+                supports_image=bool(data.get("supports_image")),
             )
         except api.AssistantRoleMissingError as exc:
             raise ValidationError(str(exc)) from exc
@@ -126,14 +127,10 @@ class AssistantViewSet(viewsets.ModelViewSet):
         )
 
     def partial_update(self, request, *args, **kwargs):
-        self._require_author(request)
+        self._require_operator(request)
         serializer = AssistantInputSerializer(data=_assistant_payload(request), partial=True)
         serializer.is_valid(raise_exception=True)
         payload = dict(serializer.validated_data)
-        if "model_config_id" in payload and not api.can_select_model(
-            _user_id(request), payload["model_config_id"]
-        ):
-            raise PermissionDenied("不能使用该模型")
         if "avatar" in request.FILES or request.data.get("clear_avatar"):
             payload["avatar"] = _avatar_bytes(request)
         try:
@@ -149,7 +146,7 @@ class AssistantViewSet(viewsets.ModelViewSet):
         return Response(AssistantOutputSerializer(card).data)
 
     def destroy(self, request, *args, **kwargs):
-        self._require_author(request)
+        self._require_operator(request)
         card = self.get_object()
         assistant_id = card.assistant_id
         try:
@@ -158,8 +155,8 @@ class AssistantViewSet(viewsets.ModelViewSet):
             raise ValidationError(str(exc)) from exc
         return Response({"assistant_id": assistant_id})
 
-    def _require_author(self, request) -> None:
-        if not is_assistant_author(_user_id(request)):
+    def _require_operator(self, request) -> None:
+        if not is_operator(_user_id(request)):
             raise PermissionDenied("Forbidden")
 
 
@@ -463,7 +460,7 @@ class AssistantPublishView(APIView):
 
     @extend_schema(request=None, responses=OpenApiTypes.OBJECT)
     def post(self, request, assistant_id: str):
-        _require_author(request)
+        _require_operator(request)
         card = api.get_assistant(assistant_id)
         if card is None:
             return Response({"message": "助手不存在"}, status=status.HTTP_404_NOT_FOUND)
@@ -479,7 +476,7 @@ class WorkflowPublishView(APIView):
 
     @extend_schema(request=None, responses=OpenApiTypes.OBJECT)
     def post(self, request, workflow_id: int):
-        _require_author(request)
+        _require_operator(request)
         try:
             workflow = api.get_sop_workflow(workflow_id)
             release = api.publish_workflow(workflow)
@@ -494,13 +491,13 @@ class SopWorkflowView(APIView):
     @extend_schema(responses=SopWorkflowOutputSerializer(many=True))
     def get(self, request):
         rows = api.list_sop_workflows()
-        if not is_assistant_author(_user_id(request)):
+        if not is_operator(_user_id(request)):
             rows = [row for row in rows if row.release_state == "published"]
         return Response(SopWorkflowOutputSerializer(rows, many=True).data)
 
     @extend_schema(request=SopWorkflowInputSerializer, responses=SopWorkflowOutputSerializer)
     def post(self, request):
-        _require_author(request)
+        _require_operator(request)
         serializer = SopWorkflowInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -527,7 +524,7 @@ class SopWorkflowView(APIView):
 class SopWorkflowDetailView(APIView):
     @extend_schema(request=SopWorkflowInputSerializer, responses=SopWorkflowOutputSerializer)
     def patch(self, request, workflow_id: int):
-        _require_author(request)
+        _require_operator(request)
         workflow = _sop_workflow_or_404(workflow_id)
         serializer = SopWorkflowInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -555,7 +552,7 @@ class SopWorkflowDetailView(APIView):
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def delete(self, request, workflow_id: int):
-        _require_author(request)
+        _require_operator(request)
         workflow = _sop_workflow_or_404(workflow_id)
         api.delete_sop_workflow(workflow)
         return Response({"id": workflow_id, "deleted": True})
@@ -594,8 +591,8 @@ class AssistantAvatarView(APIView):
         return Response({"assistant_id": card.assistant_id, "avatar": card.avatar})
 
 
-def _require_author(request) -> None:
-    if not is_assistant_author(_user_id(request)):
+def _require_operator(request) -> None:
+    if not is_operator(_user_id(request)):
         raise PermissionDenied("Forbidden")
 
 
@@ -607,6 +604,11 @@ def _assistant_payload(request) -> dict:
     raw_skills = data.get("skills")
     if isinstance(raw_skills, str) and raw_skills:
         data["skills"] = __import__("json").loads(raw_skills)
+    raw_parameters = data.get("model_parameters")
+    if isinstance(raw_parameters, str):
+        data["model_parameters"] = (
+            __import__("json").loads(raw_parameters) if raw_parameters else {}
+        )
     return data
 
 

@@ -117,13 +117,12 @@ def test_factory_rejects_missing_key_and_unknown_implementation():
     with pytest.raises(ValueError, match="没有实现"):
         build_model_instance(
             {
-                "model_kind": "embedding",
-                "provider": "dashscope",
-                "api_key_env": "DASHSCOPE_API_KEY",
-                "model_name": "text-embedding-v4",
-                "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+                "model_kind": "chat",
+                "provider": "openai",
+                "api_key_env": "OPENAI_API_KEY",
+                "model_name": "chat-model",
+                "base_url": "https://test-llm.lanjingerp.com/v1",
                 "model_class": "not_a_class",
-                "dimensions": 1024,
             },
             environ=_ENV,
         )
@@ -148,6 +147,13 @@ def test_chat_formatter_honours_explicit_choice_and_falls_back_to_model_class():
 
     defaulted = _build("chat", **base_spec)
     assert type(defaulted.formatter).__name__ == "OpenAIGatewayFormatter"
+    multimodal_name = _build("chat", **dict(base_spec, model_name="gpt-4o"))
+    assert multimodal_name.formatter.input_types == ["text/plain"]
+    declared = _build(
+        "chat",
+        **dict(base_spec, model_name="gpt-4o", input_types=["text/plain", "image/png"]),
+    )
+    assert declared.formatter.input_types == ["text/plain", "image/png"]
 
     with pytest.raises(ValueError, match="不支持的格式器"):
         _build("chat", **base_spec, formatter="UnknownFormatter")

@@ -15,7 +15,7 @@ import SectionBar from "./SectionBar.vue"
 import SopWorkflowEditor from "./SopWorkflowEditor.vue"
 import type { AssistantCard, SopWorkflow, SopWorkflowCard } from "../types"
 
-const { isAssistantAuthor } = useAuthUser()
+const { isOperator } = useAuthUser()
 
 const props = defineProps<{ cards: AssistantCard[] }>()
 const emit = defineEmits<{ loaded: [workflows: SopWorkflow[]] }>()
@@ -97,7 +97,7 @@ onMounted(load)
   <section class="sop-section" aria-label="工作流">
     <SectionBar title="工作流" :count="`共 ${workflows.length} 条`">
       <template #action>
-        <DoodleBtn v-if="isAssistantAuthor" tone="paper" @click="openCreate">新建工作流</DoodleBtn>
+        <DoodleBtn v-if="isOperator" tone="paper" @click="openCreate">新建工作流</DoodleBtn>
       </template>
     </SectionBar>
 
@@ -115,8 +115,8 @@ onMounted(load)
           v-for="(tile, index) in tiles"
           :key="tile.id"
           :item="{ kind: 'workflow', card: tile }"
-          :can-edit="isAssistantAuthor"
-          :can-publish="isAssistantAuthor"
+          :can-edit="isOperator"
+          :can-publish="isOperator"
           :error="publishError[String(tile.id)] || ''"
           :index="index"
           @edit="openEdit(tile)"

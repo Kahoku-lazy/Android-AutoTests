@@ -154,9 +154,9 @@ def _fetch_agent_candidates(user_id: str) -> tuple[list[dict], dict[str, str]]:
     query = AIAssistantMessage.objects.filter(role=AIAssistantMessage.ROLE_ASSISTANT).exclude(
         report_id=""
     )
-    from backend.shared.users import is_assistant_author
+    from backend.shared.users import is_operator
 
-    if not is_assistant_author(str(user_id)):
+    if not is_operator(str(user_id)):
         query = query.filter(thread__user_id=str(user_id))
     messages = query.select_related("thread").order_by("-created_at", "-id")[:_SCAN_LIMIT]
     rows = [

@@ -9,6 +9,25 @@ const api = vi.hoisted(() => ({
   listModelOptions: vi.fn(async () => [
     { id: 1, provider: "deepseek", model_name: "deepseek-flash", model_kind: "chat" },
   ]),
+  listAgentModelOptions: vi.fn(async () => [
+    {
+      id: 10,
+      name: "网关",
+      api_protocol: "openai_compatible",
+      base_url: "https://gateway.example.test/v1",
+      models: [
+        {
+          id: 101,
+          model_id: "deepseek-flash",
+          display_name: "DeepSeek Flash",
+          model_kind: "chat",
+          model_class: "openai_chat",
+          supports_text: true,
+          supports_image: false,
+        },
+      ],
+    },
+  ]),
   listToolCatalog: vi.fn(async () => [
     {
       domain: "adb",
@@ -95,11 +114,17 @@ const card: AssistantCard = {
   display_name: "小助",
   has_avatar: false,
   marker: "teal",
-  model_config_id: 1,
-  provider: "deepseek",
-  api_key_env: "DEEPSEEK_API_KEY",
+  credential_model_id: 101,
+  credential_id: 10,
+  provider: "网关",
+  api_key_env: "",
   model_name: "deepseek-flash",
-  base_url: "https://api.deepseek.com",
+  model_kind: "chat",
+  model_class: "openai_chat",
+  model_parameters: { temperature: 0.3 },
+  supports_text: true,
+  supports_image: false,
+  base_url: "https://gateway.example.test/v1",
   system_prompt: "你是执行者",
   agent_kind: "executor",
   tools: [],
@@ -109,7 +134,7 @@ const card: AssistantCard = {
 async function fillAgentFields(wrapper: ReturnType<typeof mount>): Promise<void> {
   await wrapper.find("input.assistant-input").setValue("小助")
   const selects = wrapper.findAll("select.control-select-stub")
-  await selects[0].setValue("1")
+  await selects[0].setValue("101")
   const executor = wrapper.findAll(".control-seg__item").find((node) => node.text() === "执行者")
   await executor?.trigger("click")
 }
@@ -126,15 +151,15 @@ describe("助手配置表单", () => {
     api.updateAssistant.mockResolvedValue({ assistant_id: "20261116_K3M" })
   })
 
-  it("三个分区依次呈现且头像在身份段第一个出现", async () => {
+  it("四个分区依次呈现且头像在助手信息段第一个出现", async () => {
     const wrapper = mountForm()
     await flushPromises()
     const titles = wrapper
       .findAll(".assistant-form__section .doc-section__title")
       .map((node) => node.text())
-    expect(titles).toEqual(["身份", "系统提示词", "工具与技能"])
+    expect(titles).toEqual(["助手信息", "模型与参数", "系统提示词", "工具与技能"])
 
-    const identity = wrapper.find("#assistant-sec-identity")
+    const identity = wrapper.find("#assistant-sec-info")
     expect(identity.find(".assistant-avatar").exists()).toBe(true)
     expect(identity.html().indexOf("assistant-avatar")).toBeLessThan(
       identity.html().indexOf("assistant-form__grid"),
@@ -142,8 +167,14 @@ describe("助手配置表单", () => {
     expect(identity.findAll(".assistant-field__label").map((node) => node.text())).toEqual([
       "名称",
       "Agent 类型",
-      "模型配置",
     ])
+    const modelSection = wrapper.find("#assistant-sec-model")
+    expect(modelSection.findAll(".assistant-field__label").map((node) => node.text())).toEqual([
+      "模型名称",
+      "助手输入能力",
+      "运行参数（JSON，可选）",
+    ])
+    expect(modelSection.text()).not.toContain("所属凭证：")
   })
 
   it("Agent 类型以单选分段呈现", async () => {
@@ -191,7 +222,10 @@ describe("助手配置表单", () => {
       expect.objectContaining({
         tools: [],
         display_name: "小助",
-        model_config_id: 1,
+        credential_model_id: 101,
+        model_parameters: {},
+        supports_text: true,
+        supports_image: false,
         agent_kind: "executor",
       }),
     )
@@ -214,7 +248,51 @@ describe("助手配置表单", () => {
     )
   })
 
-  it("编辑时预填名称、提示词、类型、模型与技能", async () => {
+  it("选择模型自动带出绑定凭证信息，并把运行参数随助手提交", async () => {
+    const wrapper = mountForm()
+    await flushPromises()
+    await fillAgentFields(wrapper)
+    const modelSection = wrapper.find("#assistant-sec-model")
+    expect(modelSection.text()).toContain("所属凭证：网关")
+    expect(modelSection.text()).toContain("API 协议：openai_compatible")
+    expect(modelSection.text()).toContain("API 地址：https://gateway.example.test/v1")
+    expect(modelSection.text()).toContain("模型实现：openai_chat")
+    const checkboxes = modelSection.findAll('input[type="checkbox"]')
+    expect(checkboxes).toHaveLength(2)
+    expect((checkboxes[0].element as HTMLInputElement).checked).toBe(true)
+    expect((checkboxes[1].element as HTMLInputElement).checked).toBe(false)
+    await checkboxes[1].setValue(true)
+    await wrapper
+      .find("textarea.assistant-model-params")
+      .setValue('{"temperature":0.3,"max_tokens":1024}')
+    await handle(wrapper).save()
+    await flushPromises()
+
+    expect(api.createAssistant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        credential_model_id: 101,
+        model_parameters: { temperature: 0.3, max_tokens: 1024 },
+        supports_text: true,
+        supports_image: true,
+        display_name: "小助",
+        agent_kind: "executor",
+      }),
+    )
+    expect(api.createAssistant.mock.calls[0][0]).not.toHaveProperty("model_config_id")
+  })
+
+  it("运行参数不是 JSON 对象时拒绝保存", async () => {
+    const wrapper = mountForm()
+    await flushPromises()
+    await fillAgentFields(wrapper)
+    await wrapper.find("textarea.assistant-model-params").setValue("[1, 2]")
+    await handle(wrapper).save()
+    await flushPromises()
+    expect(api.createAssistant).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain("运行参数必须是 JSON 对象")
+  })
+
+  it("编辑时与新建页使用同一表单并预填名称、提示词、类型、模型、参数与技能", async () => {
     const wrapper = mountForm({ card })
     await flushPromises()
     expect((wrapper.find("input.assistant-input").element as HTMLInputElement).value).toBe("小助")
@@ -223,10 +301,33 @@ describe("助手配置表单", () => {
     )
     expect(pickSeg(wrapper, "执行者")?.classes()).toContain("is-active")
     const selects = wrapper.findAll("select.control-select-stub")
-    expect((selects[0].element as HTMLSelectElement).value).toBe("1")
+    expect(selects).toHaveLength(2)
+    expect((selects[0].element as HTMLSelectElement).value).toBe("101")
+    expect(
+      (wrapper.find("textarea.assistant-model-params").element as HTMLTextAreaElement).value,
+    ).toBe('{"temperature":0.3}')
+    expect(wrapper.find("#assistant-sec-model").text()).toContain("所属凭证：网关")
     expect((wrapper.find('.assistant-skill input[type="checkbox"]').element as HTMLInputElement).checked).toBe(
       true,
     )
+  })
+
+  it("已迁移模型助手继续使用统一的新模型表单", async () => {
+    const legacy: AssistantCard = {
+      ...card,
+      credential_model_id: null,
+      credential_id: null,
+      model_name: "grok-4.7",
+    }
+    const wrapper = mountForm({ card: legacy })
+    await flushPromises()
+    expect(wrapper.findAll(".assistant-form__section .doc-section__title").map((n) => n.text())).toEqual([
+      "助手信息",
+      "模型与参数",
+      "系统提示词",
+      "工具与技能",
+    ])
+    expect(wrapper.find("#assistant-sec-model").text()).not.toContain("旧模型配置")
   })
 
   it("提示词显示行数与字数并可页内放大", async () => {

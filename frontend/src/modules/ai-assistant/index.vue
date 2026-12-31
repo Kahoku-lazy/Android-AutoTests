@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { computed, onActivated, onMounted, ref } from "vue"
 import { ElMessage } from "element-plus"
 import { useRoute, useRouter } from "vue-router"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
@@ -20,7 +20,7 @@ import type { AssistantCard } from "./types"
 
 const route = useRoute()
 const router = useRouter()
-const { isAssistantAuthor } = useAuthUser()
+const { isOperator } = useAuthUser()
 const cards = ref<AssistantCard[]>([])
 const loading = ref(false)
 const loaded = ref(false)
@@ -28,7 +28,7 @@ const error = ref("")
 const publishError = ref<Record<string, string>>({})
 
 const mode = computed<"chat" | "config">(() => (route.query.mode === "config" ? "config" : "chat"))
-const canAuthor = computed(() => isAssistantAuthor.value)
+const canManage = computed(() => isOperator.value)
 const modeTabs = [
   { key: "chat", label: "聊天模式", panelId: "ai-panel-chat" },
   { key: "config", label: "配置模式", panelId: "ai-panel-config" },
@@ -82,7 +82,19 @@ async function publish(card: AssistantCard): Promise<void> {
   }
 }
 
-onMounted(load)
+let activatedOnce = false
+
+onMounted(() => {
+  void load()
+})
+
+onActivated(() => {
+  if (!activatedOnce) {
+    activatedOnce = true
+    return
+  }
+  void load()
+})
 </script>
 
 <template>
@@ -117,7 +129,7 @@ onMounted(load)
         <template v-else>
           <SectionBar title="AI 助手" :count="`共 ${cards.length} 位助手`">
             <template #action>
-              <DoodleBtn v-if="mode === 'config' && canAuthor" tone="paper" @click="openCreate"
+              <DoodleBtn v-if="mode === 'config' && canManage" tone="paper" @click="openCreate"
                 >新建助手</DoodleBtn
               >
             </template>
@@ -138,8 +150,8 @@ onMounted(load)
                 :key="card.assistant_id"
                 :item="{ kind: 'assistant', card }"
                 :index="index"
-                :can-edit="canAuthor"
-                :can-publish="canAuthor"
+                :can-edit="canManage"
+                :can-publish="canManage"
                 :error="publishError[card.assistant_id] || ''"
                 @edit="openEdit(card)"
                 @publish="publish(card)"

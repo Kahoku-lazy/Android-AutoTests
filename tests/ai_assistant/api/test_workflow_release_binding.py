@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import importlib
-
 import pytest
 
-from django.apps import apps as django_apps
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIRequestFactory, force_authenticate
 
@@ -12,17 +9,18 @@ from backend.apps.ai_assistant import api as assistant_api
 from backend.apps.ai_assistant.models import (
     AIAssistant,
     AISopWorkflow,
+    AssistantModelConfig,
     AssistantRelease,
 )
 from backend.apps.ai_assistant.services.sop_workflows import (
     WorkflowBindingError,
     WorkflowRoleMissingError,
 )
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.apps.task_list import api as task_api
 from backend.apps.task_list import task_runner
 from backend.apps.task_list.models import Task
 from backend.apps.task_list.views import TaskSubmitAPIView
+from tests.model_config.helpers import make_chat_model
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -35,42 +33,30 @@ steps:
 """.strip()
 
 
-def _config() -> AIModelConfig:
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DEEPSEEK",
-        defaults={
-            "credential_type": "deepseek_credential",
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "connection": {"base_url": "https://api.example.com/v1"},
-            "kinds": ["chat"],
-        },
-    )
-    return AIModelConfig.objects.create(
-        provider="deepseek",
-        source=source,
-        model_name="deepseek-flash",
-    )
+def _config():
+    return make_chat_model("deepseek-flash", base_url="https://api.example.com/v1")
 
 
 def _card(
-    config: AIModelConfig,
+    config,
     assistant_id: str,
     display_name: str,
     prompt: str = "",
     kind: str = "executor",
     skills: list | None = None,
 ) -> AIAssistant:
-    return AIAssistant.objects.create(
+    card = AIAssistant.objects.create(
         assistant_id=assistant_id,
         display_name=display_name,
         marker="teal",
-        model_config=config,
         system_prompt=prompt,
         agent_kind=kind,
         tools=[{"domain": "adb", "preset": "all", "add": [], "remove": []}],
         skills=list(skills or []),
         release_state="published",
     )
+    AssistantModelConfig.objects.create(assistant=card, credential_model=config)
+    return card
 
 
 def _workflow(executor: AIAssistant, verifier: AIAssistant) -> AISopWorkflow:
@@ -84,7 +70,7 @@ def _workflow(executor: AIAssistant, verifier: AIAssistant) -> AISopWorkflow:
 
 
 def _team_workflow(
-    config: AIModelConfig,
+    config,
 ) -> tuple[AISopWorkflow, AIAssistant, AIAssistant, AIAssistant]:
     leader = _card(config, "team-lead", "队长", "队长提示词")
     member_a = _card(config, "team-mem-a", "成员甲", "甲提示词")
@@ -251,62 +237,6 @@ def test_task_without_version_follows_latest_release():
     assert live["executor"]["system_prompt"] == "改过但未发布的提示词"
 
 
-def test_legacy_release_payload_is_backfilled_for_run():
-    config = _config()
-    executor = _card(config, "exec-card", "旧执行名片", "旧执行提示词")
-    verifier = _card(config, "verif-card", "旧验收名片", "旧验收提示词", "verifier")
-    workflow = _workflow(executor, verifier)
-    legacy = {
-        "name": workflow.name,
-        "orchestration": "sop",
-        "kind": "ui_automation",
-        "executor_assistant_id": executor.assistant_id,
-        "verifier_assistant_id": verifier.assistant_id,
-        "executor": {
-            "role_id": "",
-            "system_prompt": "发布当时的执行提示词",
-            "tools": [{"domain": "adb", "preset": "all"}],
-            "model_config_id": config.id,
-            "model_name": config.model_name,
-            "provider": config.provider,
-            "api_key_env": config.source.api_key_env,
-        },
-        "verifier": {
-            "role_id": "",
-            "system_prompt": "发布当时的验收提示词",
-            "tools": [{"domain": "adb", "preset": "readonly"}],
-            "model_config_id": config.id,
-            "model_name": config.model_name,
-            "provider": config.provider,
-            "api_key_env": config.source.api_key_env,
-        },
-    }
-    release = AssistantRelease.objects.create(
-        target_kind="workflow", target_id=str(workflow.id), version=1, payload=legacy
-    )
-
-    migration = importlib.import_module(
-        "backend.apps.ai_assistant.migrations.0089_backfill_workflow_release_binding"
-    )
-    migration.backfill_workflow_release_binding(django_apps, None)
-    release.refresh_from_db()
-    assert release.payload["executor"]["assistant_id"] == executor.assistant_id
-    assert release.payload["executor"]["run_name"] == "旧执行名片"
-    assert release.payload["verifier"]["run_name"] == "旧验收名片"
-    assert release.payload["executor"]["system_prompt"] == "发布当时的执行提示词"
-    assert release.payload["executor"]["tools"] == [{"domain": "adb", "preset": "all"}]
-
-    first_pass = dict(release.payload)
-    migration.backfill_workflow_release_binding(django_apps, None)
-    release.refresh_from_db()
-    assert release.payload == first_pass
-
-    resolved = assistant_api.resolve_sop_release(workflow.id, 1)
-    assert task_runner._binding(resolved["executor"]).run_name == "旧执行名片"
-    assert task_runner._binding(resolved["verifier"]).run_name == "旧验收名片"
-    assert task_runner._binding(resolved["executor"]).skills == ()
-
-
 def test_team_release_freezes_leader_and_members():
     config = _config()
     workflow, leader, member_a, member_b = _team_workflow(config)
@@ -381,8 +311,8 @@ def test_workflow_resolution_reads_live_model_config():
     assert "base_url" not in stored.payload["executor"]
     assert "model_name" not in stored.payload["verifier"]
 
-    config.source.connection = {"base_url": "https://changed.example.com/v2"}
-    config.source.save(update_fields=["connection"])
+    config.credential.base_url = "https://changed.example.com/v2"
+    config.credential.save(update_fields=["base_url"])
 
     resolved = assistant_api.resolve_sop_workflow(workflow.id)
     assert resolved["executor"]["base_url"] == "https://changed.example.com/v2"
@@ -399,13 +329,11 @@ def test_workflow_resolution_rejects_unusable_model_config():
     workflow = _workflow(executor, verifier)
     assistant_api.publish_workflow(workflow)
 
-    executor.model_config = None
-    executor.save(update_fields=["model_config"])
+    AssistantModelConfig.objects.filter(assistant=executor).delete()
     with pytest.raises(WorkflowRoleMissingError):
         assistant_api.resolve_sop_workflow(workflow.id)
 
-    executor.model_config = config
-    executor.save(update_fields=["model_config"])
+    AssistantModelConfig.objects.create(assistant=executor, credential_model=config)
     config.model_kind = "embedding"
     config.save(update_fields=["model_kind"])
     with pytest.raises(WorkflowBindingError):

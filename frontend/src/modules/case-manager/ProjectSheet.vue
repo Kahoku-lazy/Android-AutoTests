@@ -16,6 +16,7 @@ import { applySheetView, editablePayload, isGroupHeader } from "./helpers/sheet"
 import type { SheetDisplayRow } from "./helpers/sheet"
 import { useUnsavedGuard } from "./composables/useUnsavedGuard"
 import {
+  copyRow,
   createRow,
   deleteRow,
   getProjectSheet,
@@ -42,6 +43,7 @@ const sheet = ref<ProjectSheet | null>(null)
 const draftTitle = ref("")
 const drawerOpen = ref(false)
 const editingRow = ref<CaseRow | null>(null)
+const copyingId = ref<string | null>(null)
 
 const dirtyIds = reactive(new Set<string>())
 const drawerDirty = ref(false)
@@ -78,7 +80,7 @@ const columns = computed(() => [
       minWidth: column.key === "title" ? 220 : column.key === "id" ? 150 : 96,
     }),
   ),
-  { key: "actions", label: "", width: 92, align: "right" },
+  { key: "actions", label: "", width: 156, align: "right" },
 ])
 
 async function load() {
@@ -149,6 +151,25 @@ async function onImport(file: File) {
     await load()
   } catch (e: unknown) {
     ElMessage.error(formatApiError(e, "导入失败"))
+  }
+}
+
+async function onCopy(row: CaseRow) {
+  if (copyingId.value) return
+  if (hasUnsaved.value) {
+    ElMessage.warning("请先保存未保存的改动，再复制用例")
+    return
+  }
+  copyingId.value = row.id
+  try {
+    const { data } = await copyRow(projectId.value, row.id)
+    if (!data.status || !data.data) throw data
+    await load()
+    ElMessage.success(`已复制为「${data.data.title}」`)
+  } catch (e: unknown) {
+    ElMessage.error(formatApiError(e, "复制失败"))
+  } finally {
+    copyingId.value = null
   }
 }
 
@@ -264,7 +285,9 @@ onMounted(load)
             :rows="displayRows"
             :columns="columns"
             :dirty-ids="dirtyIds"
+            :copying-id="copyingId"
             @open="openRow"
+            @copy="onCopy"
           />
           <p v-if="groupCount" class="case-sheet-note">
             按「{{ groupLabel }}」分成 {{ groupCount }} 组；组头行不参与编辑。

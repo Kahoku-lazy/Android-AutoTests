@@ -22,8 +22,6 @@
 
 2. 项目规则文档路径: `.agents\rules`
 
-
-
 ### 项目工具
 
 1. **Python 命令一律用项目虚拟环境**：`.\.venv\Scripts\python.exe -m <模块>`（macOS/Linux：`.venv/bin/python -m <模块>`）。裸 `python` 可能指向系统解释器（本机是 3.15，缺 `django` / `MySQLdb` / `yaml` / `ruff`），会把数据库误报成 `OFFLINE`、把门禁误报成 9 项 FAIL。先自检：`.\.venv\Scripts\python.exe -c "import django, MySQLdb, yaml"` 无报错

@@ -11,7 +11,7 @@ import {
   avatarUrl,
   createAssistant,
   deleteAssistant,
-  listModelOptions,
+  listAgentModelOptions,
   listSkillCatalog,
   listToolCatalog,
   updateAssistant,
@@ -26,9 +26,9 @@ import {
 import { assistantInUseMessage, workflowsUsingAssistant } from "../helpers/assistant-usage"
 import { markerVars } from "../helpers/marker"
 import type {
+  AgentModelCredentialOption,
   AgentKind,
   AssistantCard,
-  ModelOption,
   SkillCatalogItem,
   SopWorkflow,
   ToolCatalogDomain,
@@ -50,7 +50,7 @@ const props = defineProps<{ card?: AssistantCard | null; workflows?: SopWorkflow
 const emit = defineEmits<{ saved: []; deleted: [] }>()
 
 const form = ref<EditorForm>(props.card ? formFromCard(props.card) : blankForm())
-const models = ref<ModelOption[]>([])
+const agentCredentials = ref<AgentModelCredentialOption[]>([])
 const catalog = ref<ToolCatalogDomain[]>([])
 const skillCatalog = ref<SkillCatalogItem[]>([])
 const catalogLoaded = ref(false)
@@ -75,18 +75,21 @@ const avatarHint = computed(() =>
   editing.value ? "不上传就显示该助手的笔色渐变圆" : "不上传就显示创建时分配的笔色渐变圆",
 )
 
-const modelOptions = computed(() => {
-  const options = models.value.map((item) => ({
-    value: item.id,
-    label: `${item.source || item.provider} / ${item.model_name}`,
-  }))
-  if (!catalogLoaded.value && props.card?.model_config_id != null) {
-    options.unshift({
-      value: props.card.model_config_id,
-      label: `${props.card.provider} / ${props.card.model_name}`,
-    })
+const agentModelOptions = computed(() =>
+  agentCredentials.value.flatMap((credential) =>
+    credential.models.map((model) => ({
+      value: model.id,
+      label: `${credential.name} / ${model.model_id}（${model.model_class}）`,
+    })),
+  ),
+)
+
+const selectedAgentBinding = computed(() => {
+  for (const credential of agentCredentials.value) {
+    const model = credential.models.find((item) => item.id === form.value.credentialModelId)
+    if (model) return { credential, model }
   }
-  return options
+  return null
 })
 
 const domainOptions = computed(() => [
@@ -94,13 +97,11 @@ const domainOptions = computed(() => [
   ...catalog.value.map((item) => ({ value: item.domain, label: item.label })),
 ])
 
-const selectedModel = computed(
-  () => models.value.find((item) => item.id === form.value.modelConfigId) || null,
-)
-
-const previewModelLabel = computed(
-  () => selectedModel.value?.model_name || props.card?.model_name || "未选择模型",
-)
+const previewModelLabel = computed(() => {
+  const binding = selectedAgentBinding.value
+  if (binding) return `${binding.credential.name} / ${binding.model.model_id}`
+  return props.card?.model_name || "未选择模型"
+})
 
 const promptLines = computed(() =>
   form.value.systemPrompt ? form.value.systemPrompt.split("\n").length : 0,
@@ -142,8 +143,9 @@ function onPresetChange(value: string | number): void {
   form.value.preset = String(value) === "all" ? "all" : "readonly"
 }
 
-function onModelChange(value: string | number | null): void {
-  form.value.modelConfigId = value == null || value === "" ? null : Number(value)
+function onAgentModelChange(value: string | number | null): void {
+  const next = value == null || value === "" ? null : Number(value)
+  form.value.credentialModelId = next
 }
 
 function onDomainChange(value: string | number | null): void {
@@ -152,12 +154,12 @@ function onDomainChange(value: string | number | null): void {
 
 onMounted(async () => {
   try {
-    const [modelList, toolCatalog, skills] = await Promise.all([
-      listModelOptions(),
+    const [agentOptions, toolCatalog, skills] = await Promise.all([
+      listAgentModelOptions(),
       listToolCatalog(),
       listSkillCatalog(),
     ])
-    models.value = modelList
+    agentCredentials.value = agentOptions
     catalog.value = toolCatalog
     skillCatalog.value = skills
     catalogLoaded.value = true
@@ -246,35 +248,59 @@ async function save(): Promise<void> {
     error.value = "给助手起个名字"
     return
   }
-  if (form.value.modelConfigId == null) {
-    error.value = "请选择模型配置"
-    return
-  }
   if (!form.value.agentKind) {
     error.value = "请选择 Agent 类型"
+    return
+  }
+  if (form.value.credentialModelId == null) {
+    error.value = "请选择模型"
+    return
+  }
+  if (!form.value.supportsText && !form.value.supportsImage) {
+    error.value = "请至少选择文本或图片之一"
+    return
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(form.value.modelParameters.trim() || "{}")
+  } catch {
+    error.value = "运行参数必须是合法的 JSON 对象"
+    return
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    error.value = "运行参数必须是 JSON 对象"
     return
   }
   saving.value = true
   const base = {
     display_name: displayName,
-    model_config_id: form.value.modelConfigId,
+    credential_model_id: form.value.credentialModelId,
+    model_parameters: parsed as Record<string, unknown>,
+    supports_text: form.value.supportsText,
+    supports_image: form.value.supportsImage,
     system_prompt: form.value.systemPrompt,
     agent_kind: form.value.agentKind,
     tools: toToolSelection(form.value),
     skills: toSkillSelection(form.value),
   }
   try {
+    let saved
     if (props.card) {
-      await updateAssistant(props.card.assistant_id, {
+      saved = await updateAssistant(props.card.assistant_id, {
         ...base,
         revision: props.card.revision,
         avatar: avatar.value,
         clearAvatar: clearAvatar.value,
       })
     } else {
-      await createAssistant({ ...base, avatar: avatar.value })
+      saved = await createAssistant({ ...base, avatar: avatar.value })
     }
     markClean()
+    ElMessage.success(
+      saved?.release_state === "published"
+        ? "助手已保存"
+        : "助手已保存，请发布后生效",
+    )
     emit("saved")
   } catch (e) {
     const raw = e as { message?: string }
@@ -288,9 +314,9 @@ async function save(): Promise<void> {
 
 <template>
   <div class="assistant-form">
-    <section id="assistant-sec-identity" class="doc-section assistant-form__section">
+    <section id="assistant-sec-info" class="doc-section assistant-form__section">
       <header class="assistant-form__head">
-        <h3 class="doc-section__title">身份</h3>
+        <h3 class="doc-section__title">助手信息</h3>
         <span class="assistant-form__hint">名片上展示的信息</span>
       </header>
 
@@ -334,17 +360,72 @@ async function save(): Promise<void> {
           />
         </div>
       </div>
+    </section>
 
-      <div class="assistant-field">
-        <span class="assistant-field__label">模型配置</span>
-        <ControlSelect
-          :model-value="form.modelConfigId"
-          :options="modelOptions"
-          placeholder="请选择"
-          width="full"
-          @update:model-value="onModelChange"
-        />
-      </div>
+    <section id="assistant-sec-model" class="doc-section assistant-form__section">
+      <header class="assistant-form__head">
+        <h3 class="doc-section__title">模型与参数</h3>
+        <span class="assistant-form__hint">模型已绑定所属凭证，选择模型即可关联凭证信息</span>
+      </header>
+
+        <div class="assistant-field">
+          <span class="assistant-field__label">模型名称</span>
+          <ControlSelect
+            :model-value="form.credentialModelId"
+            :options="agentModelOptions"
+            placeholder="请选择模型"
+            width="full"
+            @update:model-value="onAgentModelChange"
+          />
+        </div>
+        <div v-if="selectedAgentBinding" class="assistant-model-binding">
+          <span>所属凭证：{{ selectedAgentBinding.credential.name }}</span>
+          <span>API 协议：{{ selectedAgentBinding.credential.api_protocol }}</span>
+          <span>API 地址：{{ selectedAgentBinding.credential.base_url }}</span>
+          <span>模型实现：{{ selectedAgentBinding.model.model_class }}</span>
+        </div>
+        <div class="assistant-field">
+          <span class="assistant-field__label">助手输入能力</span>
+          <div class="assistant-modalities">
+            <label class="assistant-modality">
+              <input
+                v-model="form.supportsText"
+                type="checkbox"
+                :disabled="form.credentialModelId == null"
+              />
+              <span>支持文本</span>
+            </label>
+            <label class="assistant-modality">
+              <input
+                v-model="form.supportsImage"
+                type="checkbox"
+                :disabled="form.credentialModelId == null"
+              />
+              <span>支持图片</span>
+            </label>
+          </div>
+          <span class="assistant-avatar__hint">
+            由该助手自行决定 AgentScope 中是否可读取文本或图片，至少选择一项
+          </span>
+        </div>
+        <label class="assistant-field">
+          <span class="assistant-field__label">运行参数（JSON，可选）</span>
+          <textarea
+            v-model="form.modelParameters"
+            class="assistant-input assistant-model-params"
+            rows="2"
+            spellcheck="false"
+          />
+          <span class="assistant-avatar__hint">
+            仅覆盖所选模型的 AgentScope Parameters；留空使用默认值
+          </span>
+        </label>
+        <p
+          v-if="catalogLoaded && !agentCredentials.length"
+          class="assistant-form__note"
+        >
+          暂无可用新模型，请先在模型配置页配置凭证、加载模型并填写 chat 分类标签。
+        </p>
     </section>
 
     <section id="assistant-sec-prompt" class="doc-section assistant-form__section">
@@ -403,10 +484,6 @@ async function save(): Promise<void> {
           />
         </div>
       </div>
-
-      <p class="assistant-form__note">
-        勾选技能会连同它声明的工具一起挂载；与基础工具域重复的工具只挂一次。
-      </p>
 
       <AssistantSkillsPicker v-model="form.skills" :catalog="skillCatalog" />
     </section>

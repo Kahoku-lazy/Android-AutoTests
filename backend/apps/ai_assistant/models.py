@@ -1,30 +1,6 @@
 from django.db import models
 
 
-class ModelUseGrant(models.Model):
-    user_id = models.PositiveIntegerField()
-    model_config = models.ForeignKey(
-        "model_config.AIModelConfig",
-        on_delete=models.CASCADE,
-        related_name="use_grants",
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = "ai_model_use_grants"
-        verbose_name = "模型使用名单"
-        verbose_name_plural = "模型使用名单"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["user_id", "model_config"],
-                name="uniq_ai_model_use_grant",
-            )
-        ]
-
-    def __str__(self):
-        return f"{self.user_id}:{self.model_config_id}"
-
-
 class AssistantRelease(models.Model):
     KIND_ASSISTANT = "assistant"
     KIND_WORKFLOW = "workflow"
@@ -50,19 +26,6 @@ class AssistantRelease(models.Model):
         return f"{self.target_kind}:{self.target_id}@{self.version}"
 
 
-class AssistantAuthorGrant(models.Model):
-    user_id = models.PositiveIntegerField(unique=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = "ai_assistant_author_grants"
-        verbose_name = "助手作者授权"
-        verbose_name_plural = "助手作者授权"
-
-    def __str__(self):
-        return str(self.user_id)
-
-
 class AIAssistant(models.Model):
     KIND_EXECUTOR = "executor"
     KIND_VERIFIER = "verifier"
@@ -79,13 +42,6 @@ class AIAssistant(models.Model):
     marker = models.CharField(max_length=16)
     system_prompt = models.TextField(default="", blank=True)
     agent_kind = models.CharField(max_length=16, choices=KIND_CHOICES, default="", blank=True)
-    model_config = models.ForeignKey(
-        "model_config.AIModelConfig",
-        on_delete=models.PROTECT,
-        related_name="assistants",
-        null=True,
-        blank=True,
-    )
     tools = models.JSONField(default=list, blank=True)
     skills = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -100,6 +56,32 @@ class AIAssistant(models.Model):
 
     def __str__(self):
         return f"{self.assistant_id} {self.display_name}"
+
+
+class AssistantModelConfig(models.Model):
+    assistant = models.OneToOneField(
+        AIAssistant,
+        on_delete=models.CASCADE,
+        related_name="agent_model_config",
+    )
+    credential_model = models.ForeignKey(
+        "model_config.AICredentialModel",
+        on_delete=models.PROTECT,
+        related_name="assistant_configs",
+    )
+    parameters = models.JSONField(default=dict, blank=True)
+    supports_text = models.BooleanField(default=True)
+    supports_image = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "ai_assistant_model_configs"
+        verbose_name = "助手模型配置"
+        verbose_name_plural = "助手模型配置"
+
+    def __str__(self):
+        return f"{self.assistant_id}:{self.credential_model_id}"
 
 
 class AISopWorkflow(models.Model):

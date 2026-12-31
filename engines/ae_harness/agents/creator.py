@@ -30,6 +30,7 @@ def build_agent_model(
     formatter: str = "",
     credential_type: str = "",
     connection: dict | None = None,
+    parameters: dict | None = None,
 ):
     if not model_name or not (provider or credential_type):
         raise ValueError("新建 Agent 必须传入 provider/credential_type 与 model_name")
@@ -47,6 +48,7 @@ def build_agent_model(
             "stream": stream,
             "input_types": input_types,
             "model_config_id": model_config_id,
+            "parameters": dict(parameters or {}),
         }
     )
 

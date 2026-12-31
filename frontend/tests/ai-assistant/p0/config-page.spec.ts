@@ -22,7 +22,7 @@ vi.mock("vue-router", () => ({
 
 const authState = vi.hoisted(() => ({ author: true }))
 vi.mock("@/shared/composables/useAuthUser", () => ({
-  useAuthUser: () => ({ isAssistantAuthor: { value: authState.author } }),
+  useAuthUser: () => ({ isOperator: { value: authState.author } }),
 }))
 
 const api = vi.hoisted(() => ({
@@ -87,7 +87,6 @@ const card: AssistantCard = {
   display_name: "小助手",
   has_avatar: false,
   marker: "teal",
-  model_config_id: 1,
   provider: "deepseek",
   api_key_env: "DEEPSEEK_API_KEY",
   model_name: "deepseek-flash",
@@ -130,18 +129,32 @@ describe("助手配置页", () => {
     vi.mocked(confirmDecision).mockResolvedValue(true)
   })
 
-  it("编辑页加载表单、预览与返回配置", async () => {
+  it("编辑页加载表单、分区目录与返回配置，不再显示名片预览", async () => {
     const wrapper = mountPage()
     await flushPromises()
     expect(wrapper.find(".assistant-form-stub").exists()).toBe(true)
-    expect(wrapper.find(".assistant-config__card").text()).toContain("小助手")
-    expect(wrapper.find(".assistant-config__card").text()).toContain("deepseek-flash · 执行者")
+    expect(wrapper.find(".assistant-config__card").exists()).toBe(false)
+    expect(wrapper.findAll(".assistant-config__anchor").map((item) => item.text())).toEqual([
+      "助手信息",
+      "模型与参数",
+      "系统提示词",
+      "工具与技能",
+    ])
 
     const crumbs = wrapper.findComponent(WorkbenchCrumbs)
     expect(crumbs.props("backTo")).toBe("/ai-assistant?mode=config")
     expect(crumbs.props("items")).toHaveLength(3)
     expect(crumbs.props("items")[2]).toEqual({ label: "小助手" })
     expect(api.listAssistants).toHaveBeenCalledTimes(1)
+  })
+
+  it("底部操作栏位于滚动内容区之外，固定在页面底栏", async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    const actions = wrapper.find(".assistant-config__actions")
+    expect(actions.exists()).toBe(true)
+    expect(actions.element.parentElement?.classList.contains("doc-page")).toBe(true)
+    expect(wrapper.find(".doc-body .assistant-config__actions").exists()).toBe(false)
   })
 
   it("找不到助手时显示空态并可回配置模式", async () => {

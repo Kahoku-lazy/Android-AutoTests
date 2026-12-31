@@ -35,7 +35,12 @@ async function load() {
     ])
     if (!current.status || !current.data) throw current
     settings.value = current.data
-    models.value = (configs.data?.configs || []).filter((item) => item.model_kind === "embedding")
+    models.value = (configs.data?.configs || []).filter(
+      (item) =>
+        item.model_kind === "embedding" &&
+        typeof item.dimensions === "number" &&
+        item.dimensions > 0,
+    )
   } catch (error) {
     loadError.value = formatApiError(error as never, KS_RETRIEVAL_LOAD_FAILED)
   } finally {
@@ -88,7 +93,7 @@ watch(visible, (open) => {
           <el-option
             v-for="model in models"
             :key="model.id"
-            :label="`${model.model_name} · ${model.source || model.provider}`"
+              :label="`${model.model_name} · ${model.source || model.provider} · ${model.dimensions}维`"
             :value="model.id"
           />
         </el-select>

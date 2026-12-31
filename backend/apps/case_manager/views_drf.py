@@ -119,6 +119,23 @@ class CaseProjectViewSet(viewsets.ViewSet):
 
     @extend_schema(
         parameters=[OpenApiParameter("case_id", OpenApiTypes.STR, OpenApiParameter.PATH)],
+        responses={201: OpenApiTypes.OBJECT},
+    )
+    @action(detail=True, methods=["post"], url_path=r"rows/(?P<case_id>[^/.]+)/copy")
+    def copy_row(self, request, pk=None, case_id=None):
+        try:
+            data = case_api.copy_row(
+                project_id=int(pk),
+                case_id=case_id,
+                user_id=_user_id(request),
+                include_all=_include_all(request),
+            )
+        except Exception as exc:
+            return _raise_or_conflict(exc)
+        return Response(data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        parameters=[OpenApiParameter("case_id", OpenApiTypes.STR, OpenApiParameter.PATH)],
         request=OpenApiTypes.OBJECT,
         responses=OpenApiTypes.OBJECT,
     )

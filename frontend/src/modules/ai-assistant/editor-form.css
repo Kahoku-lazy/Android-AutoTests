@@ -186,6 +186,38 @@
   min-height: var(--px-560);
 }
 
+.assistant-form .assistant-model-params {
+  min-height: var(--px-64);
+  padding: var(--app-space-sm);
+  font-family: var(--app-font-mono);
+  font-size: var(--app-size-14);
+  resize: vertical;
+}
+
+.assistant-model-binding {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-xs) var(--app-space-lg);
+  color: var(--app-text-secondary);
+  font-size: var(--app-size-14);
+  line-height: var(--app-line-height-snug);
+}
+
+.assistant-modalities {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-lg);
+  flex-wrap: wrap;
+}
+
+.assistant-modality {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-xs);
+  color: var(--app-text-primary);
+  font-size: var(--app-size-14);
+}
+
 .assistant-prompt__foot {
   display: flex;
   justify-content: space-between;

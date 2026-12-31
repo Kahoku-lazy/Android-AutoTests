@@ -5,47 +5,37 @@ from uuid import uuid4
 import pytest
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.urls import resolve
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.api import grant_assistant_author
-from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
+from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow, AssistantModelConfig
 from backend.apps.ai_assistant.views_drf import SopWorkflowDetailView, SopWorkflowView
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
+from backend.shared.users import OPERATOR_GROUP
+from tests.model_config.helpers import make_chat_model
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
 
 def _card(assistant_id: str, display_name: str) -> AIAssistant:
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DEEPSEEK",
-        defaults={
-            "credential_type": "deepseek_credential",
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "connection": {"base_url": "https://api.deepseek.com"},
-            "kinds": ["chat"],
-        },
-    )
-    config, _ = AIModelConfig.objects.get_or_create(
-        source=source,
-        model_name="deepseek-flash",
-        defaults={"provider": "deepseek"},
-    )
-    return AIAssistant.objects.create(
+    card = AIAssistant.objects.create(
         assistant_id=assistant_id,
         display_name=display_name,
         marker="teal",
-        model_config=config,
         system_prompt="",
         agent_kind="executor",
         tools=[],
     )
+    AssistantModelConfig.objects.create(
+        assistant=card, credential_model=make_chat_model("deepseek-flash")
+    )
+    return card
 
 
 def _call(method: str, workflow_id: int | None = None, data: dict | None = None, *, author=True):
     user = get_user_model().objects.create_user(username=f"wf-{uuid4().hex[:8]}", password="pass")
     if author:
-        grant_assistant_author(user.id)
+        user.groups.add(Group.objects.get_or_create(name=OPERATOR_GROUP)[0])
     factory = APIRequestFactory()
     path = (
         "/api/ai/sop-workflows/" if workflow_id is None else f"/api/ai/sop-workflows/{workflow_id}/"
@@ -227,7 +217,7 @@ def test_team_publish_requires_published_members():
         ],
     )
     user = get_user_model().objects.create_user(username="wf-team-publish", password="pass")
-    grant_assistant_author(user.id)
+    user.groups.add(Group.objects.get_or_create(name=OPERATOR_GROUP)[0])
 
     def _publish():
         factory = APIRequestFactory()

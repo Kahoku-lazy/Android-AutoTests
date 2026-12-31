@@ -9,16 +9,22 @@ import type { SheetDisplayRow } from "../helpers/sheet"
 import { formatDateTime, formatRelativeTime } from "@/shared/helpers/datetime"
 import type { CaseRow } from "../types"
 
-const props = defineProps<{
-  rows: SheetDisplayRow[]
+const props = withDefaults(
+  defineProps<{
+    rows: SheetDisplayRow[]
 
-  columns: Record<string, unknown>[]
+    columns: Record<string, unknown>[]
 
-  dirtyIds: Set<string>
-}>()
+    dirtyIds: Set<string>
+
+    copyingId?: string | null
+  }>(),
+  { copyingId: null },
+)
 
 const emit = defineEmits<{
   open: [row: CaseRow]
+  copy: [row: CaseRow]
 }>()
 
 function spanMethod({ row, columnIndex }: { row: SheetDisplayRow; columnIndex: number }) {
@@ -90,7 +96,17 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
       </AppTooltip>
     </template>
     <template #cell-actions="{ row }">
-      <DoodleBtn tone="paper" @click.stop="emit('open', row)">编辑</DoodleBtn>
+      <div v-if="!isGroupHeader(row)" class="case-actions">
+        <DoodleBtn
+          tone="paper"
+          :disabled="Boolean(copyingId)"
+          :loading="copyingId === row.id"
+          @click.stop="emit('copy', row)"
+        >
+          复制
+        </DoodleBtn>
+        <DoodleBtn tone="paper" @click.stop="emit('open', row)">编辑</DoodleBtn>
+      </div>
     </template>
   </AppTable>
 </template>
@@ -120,5 +136,11 @@ function rowClassName({ row }: { row: SheetDisplayRow }) {
   font-size: var(--app-size-14);
   color: var(--app-text-secondary);
   white-space: nowrap;
+}
+
+.case-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-xs);
 }
 </style>

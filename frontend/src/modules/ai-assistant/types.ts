@@ -5,7 +5,13 @@ export interface AssistantCard {
   display_name: string
   has_avatar: boolean
   marker: string
-  model_config_id: number | null
+  credential_model_id?: number | null
+  credential_id?: number | null
+  model_kind?: string
+  model_class?: string
+  model_parameters?: Record<string, unknown>
+  supports_text?: boolean
+  supports_image?: boolean
   provider: string
   api_key_env: string
   model_name: string
@@ -74,13 +80,20 @@ export interface SopWorkflowCard {
 export type MarkerTile =
   { kind: "assistant"; card: AssistantCard } | { kind: "workflow"; card: SopWorkflowCard }
 
-export interface ModelOption {
+export interface AgentModelOption {
   id: number
-  provider: string
-  source?: string
-  model_class?: string
-  model_name: string
+  model_id: string
+  display_name: string
   model_kind: string
+  model_class: string
+}
+
+export interface AgentModelCredentialOption {
+  id: number
+  name: string
+  api_protocol: string
+  base_url: string
+  models: AgentModelOption[]
 }
 
 export interface AssistantThread {

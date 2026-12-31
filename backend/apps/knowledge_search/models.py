@@ -21,10 +21,10 @@ class KnowledgeModule(models.Model):
 
 class RetrievalSettings(models.Model):
     embedding_model = models.ForeignKey(
-        "model_config.AIModelConfig",
+        "model_config.AICredentialModel",
         db_column="embedding_model",
         on_delete=models.PROTECT,
-        related_name="retrieval_settings",
+        related_name="knowledge_retrieval_settings",
     )
     top_k = models.PositiveIntegerField(default=4)
     score_threshold = models.FloatField(default=0.45)

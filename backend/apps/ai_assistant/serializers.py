@@ -1,20 +1,20 @@
 from rest_framework import serializers
 
+from .models import AssistantModelConfig
+
 AGENT_KIND_VALUES = ("executor", "verifier", "planner")
-
-
-class ModelOptionSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    provider = serializers.CharField()
-    source = serializers.CharField()
-    model_class = serializers.CharField()
-    model_name = serializers.CharField()
-    model_kind = serializers.CharField()
 
 
 class AssistantInputSerializer(serializers.Serializer):
     display_name = serializers.CharField(required=False, max_length=200)
-    model_config_id = serializers.IntegerField(required=False, min_value=1)
+    credential_model_id = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+    )
+    model_parameters = serializers.JSONField(required=False)
+    supports_text = serializers.BooleanField(required=False)
+    supports_image = serializers.BooleanField(required=False)
     system_prompt = serializers.CharField(required=False, allow_blank=True)
     agent_kind = serializers.ChoiceField(choices=AGENT_KIND_VALUES, required=False)
     tools = serializers.ListField(required=False, child=serializers.DictField())
@@ -42,7 +42,13 @@ class AssistantOutputSerializer(serializers.Serializer):
     display_name = serializers.CharField()
     has_avatar = serializers.SerializerMethodField()
     marker = serializers.CharField()
-    model_config_id = serializers.IntegerField(allow_null=True)
+    credential_model_id = serializers.SerializerMethodField()
+    credential_id = serializers.SerializerMethodField()
+    model_kind = serializers.SerializerMethodField()
+    model_class = serializers.SerializerMethodField()
+    model_parameters = serializers.SerializerMethodField()
+    supports_text = serializers.SerializerMethodField()
+    supports_image = serializers.SerializerMethodField()
     provider = serializers.SerializerMethodField()
     api_key_env = serializers.SerializerMethodField()
     model_name = serializers.SerializerMethodField()
@@ -58,27 +64,63 @@ class AssistantOutputSerializer(serializers.Serializer):
     def get_has_avatar(self, obj) -> bool:
         return bool(obj.avatar)
 
-    def _config(self, obj):
-        return obj.model_config if obj.model_config_id else None
+    def _agent_config(self, obj):
+        try:
+            return obj.agent_model_config
+        except AssistantModelConfig.DoesNotExist:
+            return None
+
+    def get_credential_model_id(self, obj) -> int | None:
+        binding = self._agent_config(obj)
+        return binding.credential_model_id if binding else None
+
+    def get_credential_id(self, obj) -> int | None:
+        binding = self._agent_config(obj)
+        return binding.credential_model.credential_id if binding else None
+
+    def get_model_kind(self, obj) -> str:
+        binding = self._agent_config(obj)
+        return binding.credential_model.model_kind if binding else ""
+
+    def get_model_class(self, obj) -> str:
+        binding = self._agent_config(obj)
+        return binding.credential_model.model_class if binding else ""
+
+    def get_model_parameters(self, obj) -> dict:
+        binding = self._agent_config(obj)
+        return dict(binding.parameters or {}) if binding else {}
+
+    def get_supports_text(self, obj) -> bool:
+        binding = self._agent_config(obj)
+        return bool(binding.supports_text) if binding else False
+
+    def get_supports_image(self, obj) -> bool:
+        binding = self._agent_config(obj)
+        return bool(binding.supports_image) if binding else False
 
     def get_provider(self, obj) -> str:
-        config = self._config(obj)
-        return config.provider if config else ""
+        binding = self._agent_config(obj)
+        if binding:
+            return binding.credential_model.credential.name
+        return ""
 
     def get_api_key_env(self, obj) -> str:
-        config = self._config(obj)
-        return config.source.api_key_env if config else ""
+        binding = self._agent_config(obj)
+        if binding:
+            return ""
+        return ""
 
     def get_model_name(self, obj) -> str:
-        config = self._config(obj)
-        return config.model_name if config else ""
+        binding = self._agent_config(obj)
+        if binding:
+            return binding.credential_model.model_id
+        return ""
 
     def get_base_url(self, obj) -> str:
-        config = self._config(obj)
-        if not config:
-            return ""
-        connection = dict(config.source.connection or {})
-        return str(connection.get("base_url") or connection.get("host") or "")
+        binding = self._agent_config(obj)
+        if binding:
+            return binding.credential_model.credential.base_url
+        return ""
 
 
 class SopWorkflowInputSerializer(serializers.Serializer):

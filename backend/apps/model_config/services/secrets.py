@@ -73,17 +73,21 @@ def resolve_secret(label: str) -> str:
 
 
 def _resolve_secret_record(text: str) -> str:
-    from backend.apps.model_config.models import AIModelSource
+    from backend.apps.model_config.models import AIModelCredential
 
-    row = (
-        AIModelSource.objects.filter(api_key_env=text)
-        .exclude(api_key_encrypted="")
-        .only("api_key_encrypted")
-        .first()
-    )
-    if row is None:
-        return ""
-    return decrypt_api_key(row.api_key_encrypted)
+    if text.startswith("AICREDENTIAL#"):
+        try:
+            credential_id = int(text.split("#", 1)[1])
+        except (TypeError, ValueError):
+            return ""
+        credential = (
+            AIModelCredential.objects.filter(pk=credential_id)
+            .exclude(api_key_encrypted="")
+            .only("api_key_encrypted")
+            .first()
+        )
+        return decrypt_api_key(credential.api_key_encrypted) if credential is not None else ""
+    return ""
 
 
 def _resolve_secret_in_worker(text: str) -> str:

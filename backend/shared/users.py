@@ -49,19 +49,6 @@ def is_superuser(user_id) -> bool:
 OPERATOR_GROUP = "运营"
 
 
-def is_assistant_author(user_id) -> bool:
-    if is_superuser(user_id):
-        return True
-    if not user_id:
-        return False
-    try:
-        from backend.apps.ai_assistant.api import has_assistant_author_grant
-
-        return has_assistant_author_grant(int(str(user_id)))
-    except (ValueError, TypeError):
-        return False
-
-
 def is_operator(user_id) -> bool:
     if not user_id:
         return False

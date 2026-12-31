@@ -4,6 +4,22 @@ info:
   version: 2.0.0
   description: Android UI 自动化测试平台 — 覆盖设备管理、文档式用例、AI 任务执行与验收、串口日志、测试报告与仪表盘。
 paths:
+  /api/ai/agent-model-options/:
+    get:
+      operationId: ai_agent_model_options_retrieve
+      tags:
+      - ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: agent-model-options列表
   /api/ai/assistants/:
     get:
       operationId: ai_assistants_list
@@ -525,22 +541,6 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 对话栏列表
-  /api/ai/model-options/:
-    get:
-      operationId: ai_model_options_retrieve
-      tags:
-      - ai
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: model-options列表
   /api/ai/skill-catalog/:
     get:
       operationId: ai_skill_catalog_retrieve
@@ -1842,9 +1842,65 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 读取或保存检索设置
-  /api/model-configs/:
+  /api/model-configs/api-credentials/:
+    post:
+      operationId: model_configs_api_credentials_create
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiCredentialCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApiCredentialCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApiCredentialCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 创建api-credentials
+  /api/model-configs/api-credentials/discover/:
+    post:
+      operationId: model_configs_api_credentials_discover_create
+      tags:
+      - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiCredentialDiscover'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApiCredentialDiscover'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApiCredentialDiscover'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+      summary: 发现可用模型
+  /api/model-configs/api-credentials/merged/:
     get:
-      operationId: model_configs_list
+      operationId: model_configs_api_credentials_merged_retrieve
       tags:
       - model-configs
       security:
@@ -1854,14 +1910,13 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ModelConfig'
+                type: object
+                additionalProperties: {}
           description: ''
-      summary: model-configs列表
-  /api/model-configs/{id}/:
-    get:
-      operationId: model_configs_retrieve
+      summary: merged列表
+  /api/model-configs/api-credentials/models/{id}/:
+    patch:
+      operationId: model_configs_api_credentials_models_partial_update
       parameters:
       - in: path
         name: id
@@ -1870,6 +1925,17 @@ paths:
         required: true
       tags:
       - model-configs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedApiCredentialModelClassification'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedApiCredentialModelClassification'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedApiCredentialModelClassification'
       security:
       - jwtAuth: []
       responses:
@@ -1877,11 +1943,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ModelConfig'
+                type: object
+                additionalProperties: {}
           description: ''
-      summary: model-configs详情
+      summary: 更新models
     delete:
-      operationId: model_configs_destroy
+      operationId: model_configs_api_credentials_models_destroy
       parameters:
       - in: path
         name: id
@@ -1895,112 +1962,7 @@ paths:
       responses:
         '204':
           description: No response body
-      summary: 删除model-configs
-  /api/model-configs/{id}/quick-update/:
-    patch:
-      operationId: model_configs_quick_update_partial_update
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - model-configs
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedModelQuickUpdate'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedModelQuickUpdate'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedModelQuickUpdate'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 更新quick-update
-  /api/model-configs/credentials/:
-    get:
-      operationId: model_configs_credentials_retrieve
-      tags:
-      - model-configs
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: credentials列表
-  /api/model-configs/discover/:
-    post:
-      operationId: model_configs_discover_create
-      tags:
-      - model-configs
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ModelDiscover'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ModelDiscover'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ModelDiscover'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 发现可用模型
-  /api/model-configs/quick-create/:
-    post:
-      operationId: model_configs_quick_create_create
-      tags:
-      - model-configs
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ModelQuickCreate'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ModelQuickCreate'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ModelQuickCreate'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 创建quick-create
+      summary: 删除models
   /api/ops/users/:
     get:
       operationId: ops_users_retrieve
@@ -2061,28 +2023,6 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 启用账号
-  /api/ops/users/{user_id}/grant-author/:
-    post:
-      operationId: ops_users_grant_author_create
-      parameters:
-      - in: path
-        name: user_id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - ops
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 授予作者权限
   /api/ops/users/{user_id}/grant-operator/:
     post:
       operationId: ops_users_grant_operator_create
@@ -2105,42 +2045,6 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 授予运营权限
-  /api/ops/users/{user_id}/model-grants/:
-    post:
-      operationId: ops_users_model_grants_create
-      parameters:
-      - in: path
-        name: user_id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - ops
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: {}
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              additionalProperties: {}
-          multipart/form-data:
-            schema:
-              type: object
-              additionalProperties: {}
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 维护模型使用名单
   /api/ops/users/{user_id}/reset-password/:
     post:
       operationId: ops_users_reset_password_create
@@ -2163,28 +2067,6 @@ paths:
                 additionalProperties: {}
           description: ''
       summary: 重置账号密码
-  /api/ops/users/{user_id}/revoke-author/:
-    post:
-      operationId: ops_users_revoke_author_create
-      parameters:
-      - in: path
-        name: user_id
-        schema:
-          type: integer
-        required: true
-      tags:
-      - ops
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
-      summary: 撤销作者权限
   /api/ops/users/{user_id}/revoke-operator/:
     post:
       operationId: ops_users_revoke_operator_create
@@ -3287,15 +3169,118 @@ components:
       - task_count
       - total_tokens
       - unpriced_tokens
+    ApiCredentialCreate:
+      type: object
+      properties:
+        api_protocol:
+          enum:
+          - openai_compatible
+          - dashscope
+          - deepseek
+          - anthropic
+          - gemini
+          - ollama
+          type: string
+          description: |-
+            * `openai_compatible` - openai_compatible
+            * `dashscope` - dashscope
+            * `deepseek` - deepseek
+            * `anthropic` - anthropic
+            * `gemini` - gemini
+            * `ollama` - ollama
+          x-spec-enum-id: d1d2486cc044e318
+          default: openai_compatible
+        base_url:
+          type: string
+          maxLength: 500
+        api_key:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+        name:
+          type: string
+          maxLength: 64
+        models:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiCredentialModelInput'
+      required:
+      - base_url
+      - name
+    ApiCredentialDiscover:
+      type: object
+      properties:
+        api_protocol:
+          enum:
+          - openai_compatible
+          - dashscope
+          - deepseek
+          - anthropic
+          - gemini
+          - ollama
+          type: string
+          description: |-
+            * `openai_compatible` - openai_compatible
+            * `dashscope` - dashscope
+            * `deepseek` - deepseek
+            * `anthropic` - anthropic
+            * `gemini` - gemini
+            * `ollama` - ollama
+          x-spec-enum-id: d1d2486cc044e318
+          default: openai_compatible
+        base_url:
+          type: string
+          maxLength: 500
+        api_key:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+      required:
+      - base_url
+    ApiCredentialModelInput:
+      type: object
+      properties:
+        model_id:
+          type: string
+          maxLength: 191
+        display_name:
+          type: string
+          default: ''
+          maxLength: 191
+        owned_by:
+          type: string
+          default: ''
+          maxLength: 128
+        model_kind:
+          type: string
+          default: ''
+          maxLength: 32
+        model_class:
+          type: string
+          default: ''
+          maxLength: 64
+        dimensions:
+          type: integer
+          minimum: 1
+          nullable: true
+        metadata: {}
+      required:
+      - model_id
     AssistantInput:
       type: object
       properties:
         display_name:
           type: string
           maxLength: 200
-        model_config_id:
+        credential_model_id:
           type: integer
           minimum: 1
+          nullable: true
+        model_parameters: {}
+        supports_text:
+          type: boolean
+        supports_image:
+          type: boolean
         system_prompt:
           type: string
         agent_kind:
@@ -3332,9 +3317,30 @@ components:
           readOnly: true
         marker:
           type: string
-        model_config_id:
+        credential_model_id:
           type: integer
           nullable: true
+          readOnly: true
+        credential_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        model_kind:
+          type: string
+          readOnly: true
+        model_class:
+          type: string
+          readOnly: true
+        model_parameters:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        supports_text:
+          type: boolean
+          readOnly: true
+        supports_image:
+          type: boolean
+          readOnly: true
         provider:
           type: string
           readOnly: true
@@ -3366,15 +3372,21 @@ components:
       - assistant_id
       - base_url
       - created_at
+      - credential_id
+      - credential_model_id
       - display_name
       - has_avatar
       - marker
-      - model_config_id
+      - model_class
+      - model_kind
       - model_name
+      - model_parameters
       - provider
       - release_state
       - revision
       - skills
+      - supports_image
+      - supports_text
       - system_prompt
       - tools
     BugBatchStatusInput:
@@ -3533,82 +3545,6 @@ components:
       required:
       - today
       - total
-    ModelConfig:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        provider:
-          type: string
-          readOnly: true
-        source:
-          type: string
-          readOnly: true
-        credential_type:
-          type: string
-          readOnly: true
-        connection:
-          readOnly: true
-        billing_provider:
-          type: string
-          readOnly: true
-        model_class:
-          type: string
-          readOnly: true
-        formatter:
-          type: string
-          readOnly: true
-        model_kind:
-          type: string
-          readOnly: true
-        input_types:
-          type: array
-          items:
-            type: string
-          readOnly: true
-          nullable: true
-        enabled:
-          type: boolean
-          readOnly: true
-        voice:
-          type: string
-          readOnly: true
-        dimensions:
-          type: integer
-          readOnly: true
-          nullable: true
-        api_key_env:
-          type: string
-          readOnly: true
-        base_url:
-          type: string
-          readOnly: true
-        model_name:
-          type: string
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - api_key_env
-      - base_url
-      - billing_provider
-      - connection
-      - credential_type
-      - dimensions
-      - enabled
-      - formatter
-      - id
-      - input_types
-      - model_class
-      - model_kind
-      - model_name
-      - provider
-      - source
-      - updated_at
-      - voice
     ModelDailySeries:
       type: object
       properties:
@@ -3627,95 +3563,6 @@ components:
       - cost
       - name
       - tokens
-    ModelDiscover:
-      type: object
-      properties:
-        credential_type:
-          type: string
-          maxLength: 64
-        base_url:
-          type: string
-          maxLength: 500
-        api_key:
-          type: string
-          writeOnly: true
-          maxLength: 4096
-        model_kind:
-          enum:
-          - chat
-          - embedding
-          type: string
-          description: |-
-            * `chat` - chat
-            * `embedding` - embedding
-          x-spec-enum-id: 08846f947f57b61d
-      required:
-      - credential_type
-      - model_kind
-    ModelQuickCreate:
-      type: object
-      properties:
-        credential_type:
-          type: string
-          maxLength: 64
-        base_url:
-          type: string
-          maxLength: 500
-        api_key:
-          type: string
-          writeOnly: true
-          maxLength: 4096
-        provider:
-          type: string
-          maxLength: 32
-        model_kind:
-          enum:
-          - chat
-          - embedding
-          type: string
-          description: |-
-            * `chat` - chat
-            * `embedding` - embedding
-          x-spec-enum-id: 08846f947f57b61d
-        input_types:
-          type: array
-          items:
-            type: string
-            maxLength: 40
-        model_input_types:
-          type: object
-          additionalProperties:
-            type: array
-            items:
-              type: string
-              maxLength: 40
-        model_names:
-          type: array
-          items:
-            type: string
-            maxLength: 100
-        formatter:
-          enum:
-          - DeepSeekMultiAgentFormatter
-          - OpenAIGatewayFormatter
-          - DashScopeMultiAgentFormatter
-          - ''
-          - null
-          type: string
-          description: |-
-            * `DeepSeekMultiAgentFormatter` - DeepSeekMultiAgentFormatter
-            * `OpenAIGatewayFormatter` - OpenAIGatewayFormatter
-            * `DashScopeMultiAgentFormatter` - DashScopeMultiAgentFormatter
-          x-spec-enum-id: 1ccb93c928510cce
-          nullable: true
-        dimensions:
-          type: integer
-          minimum: 1
-          nullable: true
-      required:
-      - credential_type
-      - model_kind
-      - model_names
     ModuleWrite:
       type: object
       properties:
@@ -3735,15 +3582,34 @@ components:
       - data_dir
       - description
       - name
+    PatchedApiCredentialModelClassification:
+      type: object
+      properties:
+        model_kind:
+          type: string
+          maxLength: 32
+        model_class:
+          type: string
+          maxLength: 64
+        dimensions:
+          type: integer
+          minimum: 1
+          nullable: true
     PatchedAssistantInput:
       type: object
       properties:
         display_name:
           type: string
           maxLength: 200
-        model_config_id:
+        credential_model_id:
           type: integer
           minimum: 1
+          nullable: true
+        model_parameters: {}
+        supports_text:
+          type: boolean
+        supports_image:
+          type: boolean
         system_prompt:
           type: string
         agent_kind:
@@ -3782,57 +3648,6 @@ components:
             * `resolved` - resolved
             * `ignored` - ignored
           x-spec-enum-id: 4f1e5cf622b4b8df
-    PatchedModelQuickUpdate:
-      type: object
-      properties:
-        credential_type:
-          type: string
-          maxLength: 64
-        base_url:
-          type: string
-          maxLength: 500
-        api_key:
-          type: string
-          writeOnly: true
-          maxLength: 4096
-        provider:
-          type: string
-          maxLength: 32
-        model_kind:
-          enum:
-          - chat
-          - embedding
-          type: string
-          description: |-
-            * `chat` - chat
-            * `embedding` - embedding
-          x-spec-enum-id: 08846f947f57b61d
-        model_name:
-          type: string
-          maxLength: 100
-        input_types:
-          type: array
-          items:
-            type: string
-            maxLength: 40
-        formatter:
-          enum:
-          - DeepSeekMultiAgentFormatter
-          - OpenAIGatewayFormatter
-          - DashScopeMultiAgentFormatter
-          - ''
-          - null
-          type: string
-          description: |-
-            * `DeepSeekMultiAgentFormatter` - DeepSeekMultiAgentFormatter
-            * `OpenAIGatewayFormatter` - OpenAIGatewayFormatter
-            * `DashScopeMultiAgentFormatter` - DashScopeMultiAgentFormatter
-          x-spec-enum-id: 1ccb93c928510cce
-          nullable: true
-        dimensions:
-          type: integer
-          minimum: 1
-          nullable: true
     PatchedModulePatch:
       type: object
       properties:

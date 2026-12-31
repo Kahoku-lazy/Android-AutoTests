@@ -159,9 +159,6 @@ def set_user_active(user_id: int, active: bool) -> User:
         user.save(update_fields=["is_active"])
     if not target:
         revoke_user(user.id)
-        from backend.apps.ai_assistant.api import revoke_assistant_author
-
-        revoke_assistant_author(user.id)
     return user
 
 

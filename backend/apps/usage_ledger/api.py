@@ -256,7 +256,7 @@ def record_usage(
     try:
         with transaction.atomic():
             if config_id is not None:
-                model_config_model = apps.get_model("model_config", "AIModelConfig")
+                model_config_model = apps.get_model("model_config", "AICredentialModel")
                 if not model_config_model.objects.filter(pk=config_id).exists():
                     payload["model_config_id"] = None
                     failed_metadata = dict(payload.get("metadata") or {})
@@ -270,7 +270,7 @@ def record_usage(
         if config_id is None:
             return None
         try:
-            model_config_model = apps.get_model("model_config", "AIModelConfig")
+            model_config_model = apps.get_model("model_config", "AICredentialModel")
             still_exists = model_config_model.objects.filter(pk=config_id).exists()
         except (OperationalError, ProgrammingError):
             return None

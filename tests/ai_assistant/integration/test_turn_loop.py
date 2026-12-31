@@ -2,9 +2,14 @@ import threading
 
 import pytest
 
-from backend.apps.ai_assistant.models import AIAssistant, AIAssistantMessage, AIAssistantThread
+from backend.apps.ai_assistant.models import (
+    AIAssistant,
+    AIAssistantMessage,
+    AIAssistantThread,
+    AssistantModelConfig,
+)
 from backend.apps.ai_assistant.services import assistant_threads
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
+from tests.model_config.helpers import make_chat_model
 
 pytestmark = pytest.mark.integration
 
@@ -71,29 +76,18 @@ def test_two_turns_reuse_one_event_loop(monkeypatch, conversation):
 
 
 def _card() -> AIAssistant:
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DEEPSEEK",
-        defaults={
-            "credential_type": "deepseek_credential",
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "connection": {"base_url": "https://api.deepseek.com"},
-            "kinds": ["chat"],
-        },
-    )
-    config, _ = AIModelConfig.objects.get_or_create(
-        source=source,
-        model_name="deepseek-flash",
-        defaults={"provider": "deepseek"},
-    )
-    return AIAssistant.objects.create(
+    card = AIAssistant.objects.create(
         assistant_id="A-LOOP",
         display_name="循环助手",
         marker="teal",
-        model_config=config,
         system_prompt="提示词",
         tools=[],
         release_state="published",
     )
+    AssistantModelConfig.objects.create(
+        assistant=card, credential_model=make_chat_model("deepseek-flash")
+    )
+    return card
 
 
 def _idle_thread(thread_id: str) -> AIAssistantThread:

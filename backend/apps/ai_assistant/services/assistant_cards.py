@@ -6,7 +6,7 @@ import io
 from django.db import transaction
 from PIL import Image, UnidentifiedImageError
 
-from backend.apps.ai_assistant.models import AIAssistant
+from backend.apps.ai_assistant.models import AIAssistant, AssistantModelConfig
 from backend.apps.ai_assistant.services.assistant_id import generate_unique_assistant_id
 from backend.apps.model_config import api as model_config_api
 
@@ -60,22 +60,9 @@ def compress_avatar(raw: bytes) -> str:
     raise AvatarRejectedError("头像压缩后仍超过 12KB")
 
 
-def _require_chat_model(model_config_id: int | None) -> None:
-    if not model_config_id:
-        raise AssistantRoleMissingError("请选择模型配置")
-    try:
-        config = model_config_api.get_model_config(int(model_config_id))
-    except LookupError as exc:
-        raise AssistantRoleMissingError("模型配置不存在") from exc
-    if not config.enabled:
-        raise ValueError("模型配置已停用")
-    if config.model_kind != "chat":
-        raise ValueError("助手只能绑定聊天模型")
-
-
 def prepare_create(
     display_name: str,
-    model_config_id: int | None,
+    credential_model_id: int | None,
     system_prompt: str,
     agent_kind: str,
     *,
@@ -84,8 +71,21 @@ def prepare_create(
     avatar: bytes | None = None,
     tools: list | None = None,
     skills: list | None = None,
+    model_parameters: dict | None = None,
+    supports_text: bool = True,
+    supports_image: bool = False,
 ) -> dict:
-    _require_chat_model(model_config_id)
+    if credential_model_id is None:
+        raise AssistantRoleMissingError("请选择模型配置")
+    try:
+        model_config_api.resolve_agent_chat_runtime_spec(
+            int(credential_model_id),
+            model_parameters,
+            supports_text=bool(supports_text),
+            supports_image=bool(supports_image),
+        )
+    except LookupError as exc:
+        raise AssistantRoleMissingError("模型配置不存在") from exc
     try:
         assistant_id = generate_unique_assistant_id(is_taken)
     except RuntimeError as exc:
@@ -95,7 +95,6 @@ def prepare_create(
         "display_name": display_name,
         "avatar": compress_avatar(avatar) if avatar else "",
         "marker": next_marker(latest_marker),
-        "model_config_id": model_config_id,
         "system_prompt": system_prompt or "",
         "agent_kind": agent_kind or "",
         "tools": list(tools or []),
@@ -105,9 +104,53 @@ def prepare_create(
 
 def update_assistant(assistant: AIAssistant, data: dict) -> AIAssistant:
     updates: dict = {}
-    if "model_config_id" in data:
-        _require_chat_model(data["model_config_id"])
-        updates["model_config_id"] = data["model_config_id"]
+    new_binding: tuple[int, dict, bool, bool] | None = None
+    existing_binding = AssistantModelConfig.objects.filter(assistant_id=assistant.pk).first()
+    model_keys_present = any(
+        key in data
+        for key in ("credential_model_id", "model_parameters", "supports_text", "supports_image")
+    )
+    if model_keys_present:
+        if data.get("credential_model_id") is not None:
+            model_id = int(data["credential_model_id"])
+        elif existing_binding is not None:
+            model_id = int(existing_binding.credential_model_id)
+        else:
+            raise AssistantRoleMissingError("请选择模型配置")
+        model_changed = existing_binding is None or model_id != int(
+            existing_binding.credential_model_id
+        )
+        if "model_parameters" in data:
+            parameters = data.get("model_parameters") or {}
+        elif model_changed or existing_binding is None:
+            parameters = {}
+        else:
+            parameters = existing_binding.parameters or {}
+        supports_text = (
+            bool(data["supports_text"])
+            if "supports_text" in data
+            else (existing_binding.supports_text if existing_binding is not None else True)
+        )
+        supports_image = (
+            bool(data["supports_image"])
+            if "supports_image" in data
+            else (existing_binding.supports_image if existing_binding is not None else False)
+        )
+        try:
+            spec = model_config_api.resolve_agent_chat_runtime_spec(
+                model_id,
+                parameters,
+                supports_text=supports_text,
+                supports_image=supports_image,
+            )
+        except LookupError as exc:
+            raise AssistantRoleMissingError("模型配置不存在") from exc
+        new_binding = (
+            model_id,
+            spec["parameters"],
+            supports_text,
+            supports_image,
+        )
     if "display_name" in data:
         updates["display_name"] = data["display_name"]
     if "system_prompt" in data:
@@ -124,7 +167,17 @@ def update_assistant(assistant: AIAssistant, data: dict) -> AIAssistant:
     if "revision" in data and int(data["revision"]) != assistant.revision:
         raise AssistantRevisionConflict("内容已变化，请先刷新")
     runtime_changed = any(
-        key in data for key in ("model_config_id", "system_prompt", "agent_kind", "tools", "skills")
+        key in data
+        for key in (
+            "credential_model_id",
+            "model_parameters",
+            "supports_text",
+            "supports_image",
+            "system_prompt",
+            "agent_kind",
+            "tools",
+            "skills",
+        )
     )
     if runtime_changed and assistant.release_state == "published":
         updates["release_state"] = "draft"
@@ -137,6 +190,16 @@ def update_assistant(assistant: AIAssistant, data: dict) -> AIAssistant:
         for key, value in updates.items():
             setattr(row, key, value)
         row.save()
+        if new_binding is not None:
+            AssistantModelConfig.objects.update_or_create(
+                assistant=row,
+                defaults={
+                    "credential_model_id": new_binding[0],
+                    "parameters": new_binding[1],
+                    "supports_text": new_binding[2],
+                    "supports_image": new_binding[3],
+                },
+            )
     assistant.refresh_from_db()
     return assistant
 
@@ -175,5 +238,5 @@ def list_assistants():
     return AIAssistant.objects.defer("avatar").order_by("-created_at", "-id")
 
 
-def get_assistant(assistant_id: str) -> AIAssistant | None:
+def get_assistant(assistant_id: str):
     return AIAssistant.objects.filter(assistant_id=assistant_id).first()

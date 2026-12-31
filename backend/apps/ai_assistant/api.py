@@ -9,9 +9,8 @@ from backend.apps.ai_assistant.models import (
     AIAssistantMessage,
     AIAssistantThread,
     AISopWorkflow,
-    AssistantAuthorGrant,
+    AssistantModelConfig,
     AssistantRelease,
-    ModelUseGrant,
 )
 from backend.apps.ai_assistant.services.assistant_attachments import (
     THUMB_SALT,
@@ -38,6 +37,7 @@ from backend.apps.ai_assistant.services.assistant_cards import (
     prepare_create,
     update_assistant,
 )
+from backend.apps.ai_assistant.services.assistant_models import runtime_spec_for_card
 from backend.apps.ai_assistant.services.assistant_threads import (
     ThreadBusyError,
     cancel_thread,
@@ -82,7 +82,6 @@ from backend.apps.ai_assistant.services.sop_workflows import (
     resolve_workflow,
 )
 from backend.apps.model_config import api as model_config_api
-from backend.shared.users import is_operator, is_superuser
 
 __all__ = [
     "AISopWorkflow",
@@ -111,13 +110,6 @@ __all__ = [
     "attachment_row",
     "find_thread_attachment",
     "create_assistant",
-    "can_select_model",
-    "grant_assistant_author",
-    "grant_model_use",
-    "list_selectable_model_configs",
-    "revoke_model_use",
-    "has_assistant_author_grant",
-    "revoke_assistant_author",
     "create_thread",
     "finish_message",
     "create_sop_workflow",
@@ -155,35 +147,22 @@ __all__ = [
 ]
 
 
-def grant_assistant_author(user_id: int) -> AssistantAuthorGrant:
-    if int(user_id) <= 0:
-        raise ValueError("账号不存在")
-    grant, _ = AssistantAuthorGrant.objects.get_or_create(user_id=int(user_id))
-    return grant
-
-
 def sweep_stale_threads(now=None) -> int:
     return sweep_stale_running(now)
 
 
-def revoke_assistant_author(user_id: int) -> bool:
-    deleted, _ = AssistantAuthorGrant.objects.filter(user_id=int(user_id)).delete()
-    return deleted > 0
-
-
-def has_assistant_author_grant(user_id: int) -> bool:
-    return AssistantAuthorGrant.objects.filter(user_id=int(user_id)).exists()
-
-
 def create_assistant(
     display_name: str,
-    model_config_id: int | None,
+    credential_model_id: int | None,
     system_prompt: str = "",
     agent_kind: str = "",
     *,
     avatar: bytes | None = None,
     tools: list | None = None,
     skills: list | None = None,
+    model_parameters: dict | None = None,
+    supports_text: bool = True,
+    supports_image: bool = False,
 ):
     latest = (
         AIAssistant.objects.order_by("-created_at", "-id").values_list("marker", flat=True).first()
@@ -193,7 +172,7 @@ def create_assistant(
     for _attempt in range(attempts):
         fields = prepare_create(
             display_name,
-            model_config_id,
+            credential_model_id,
             system_prompt,
             agent_kind,
             latest_marker=latest,
@@ -201,52 +180,33 @@ def create_assistant(
             avatar=avatar,
             tools=tools,
             skills=skills,
+            model_parameters=model_parameters,
+            supports_text=supports_text,
+            supports_image=supports_image,
         )
         try:
             with transaction.atomic():
-                return AIAssistant.objects.create(**fields)
+                card = AIAssistant.objects.create(**fields)
+                if credential_model_id is not None:
+                    spec = model_config_api.resolve_agent_chat_runtime_spec(
+                        int(credential_model_id),
+                        model_parameters,
+                        supports_text=supports_text,
+                        supports_image=supports_image,
+                    )
+                    AssistantModelConfig.objects.create(
+                        assistant=card,
+                        credential_model_id=int(credential_model_id),
+                        parameters=spec["parameters"],
+                        supports_text=bool(supports_text),
+                        supports_image=bool(supports_image),
+                    )
+                return card
         except IntegrityError as exc:
             if not AIAssistant.objects.filter(assistant_id=fields["assistant_id"]).exists():
                 raise
             last_error = exc
     raise AssistantIdExhaustedError("助手编号冲突") from last_error
-
-
-def grant_model_use(user_id: int, model_config_id: int) -> ModelUseGrant:
-    config = model_config_api.get_model_config(model_config_id)
-    grant, _ = ModelUseGrant.objects.get_or_create(user_id=int(user_id), model_config_id=config.id)
-    return grant
-
-
-def revoke_model_use(user_id: int, model_config_id: int) -> bool:
-    deleted, _ = ModelUseGrant.objects.filter(
-        user_id=int(user_id),
-        model_config_id=int(model_config_id),
-    ).delete()
-    return deleted > 0
-
-
-def can_select_model(user_id: int, model_config_id: int) -> bool:
-    if not user_id:
-        return False
-    if is_operator(user_id) or is_superuser(user_id):
-        return True
-    return ModelUseGrant.objects.filter(
-        user_id=int(user_id),
-        model_config_id=int(model_config_id),
-    ).exists()
-
-
-def list_selectable_model_configs(user_id: int):
-    if not user_id:
-        return []
-    configs = model_config_api.list_model_configs("chat")
-    if is_operator(user_id) or is_superuser(user_id):
-        return configs
-    granted = set(
-        ModelUseGrant.objects.filter(user_id=int(user_id)).values_list("model_config_id", flat=True)
-    )
-    return [config for config in configs if config.id in granted]
 
 
 def create_sop_workflow(
@@ -366,17 +326,15 @@ def _merge_live_models(resolved: dict) -> dict:
 
 
 def _live_model_fields(card: AIAssistant, label: str) -> dict:
-    if not card.model_config_id:
-        raise WorkflowRoleMissingError(label)
     try:
-        config = model_config_api.get_model_config(card.model_config_id)
+        spec = runtime_spec_for_card(card)
     except LookupError as exc:
         raise WorkflowRoleMissingError(label) from exc
-    if not config.enabled:
-        raise WorkflowBindingError(f"{label}的模型配置已停用")
-    if config.model_kind != "chat":
+    except ValueError as exc:
+        raise WorkflowBindingError(f"{label}的模型配置不可用：{exc}") from exc
+    if spec.get("model_kind") != "chat":
         raise WorkflowBindingError(f"{label}只能绑定聊天模型")
-    return config.runtime_spec()
+    return spec
 
 
 def _resolved_from_release(release: AssistantRelease) -> dict:
@@ -463,13 +421,13 @@ def _next_release(kind: str, target_id: str, payload: dict) -> AssistantRelease:
 
 
 def publish_assistant(card: AIAssistant) -> AssistantRelease:
-    if not card.model_config_id:
-        raise ValueError("请先选择模型配置")
     try:
-        config = model_config_api.get_model_config(card.model_config_id)
+        spec = runtime_spec_for_card(card)
     except LookupError as exc:
-        raise ValueError("模型配置不存在，无法发布") from exc
-    if config.model_kind != "chat":
+        raise ValueError("请先选择模型配置") from exc
+    except ValueError as exc:
+        raise ValueError(str(exc)) from exc
+    if spec.get("model_kind") != "chat":
         raise ValueError("助手只能绑定聊天模型")
     with transaction.atomic():
         locked = AIAssistant.objects.select_for_update().get(pk=card.pk)
@@ -492,12 +450,12 @@ def _published_card(assistant_id: str, message: str) -> AIAssistant:
     card = AIAssistant.objects.filter(assistant_id=assistant_id, release_state="published").first()
     if card is None:
         raise WorkflowBindingError(message)
-    if not card.model_config_id:
-        raise WorkflowBindingError(f"助手「{card.display_name}」没有模型配置")
     try:
-        model_config_api.get_model_config(card.model_config_id)
+        runtime_spec_for_card(card)
     except LookupError as exc:
-        raise WorkflowBindingError(f"助手「{card.display_name}」引用的模型配置不存在") from exc
+        raise WorkflowBindingError(f"助手「{card.display_name}」没有模型配置或配置不存在") from exc
+    except ValueError as exc:
+        raise WorkflowBindingError(f"助手「{card.display_name}」模型配置不可用：{exc}") from exc
     return card
 
 

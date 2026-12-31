@@ -5,48 +5,39 @@ import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.api import grant_assistant_author, grant_model_use
 from backend.apps.ai_assistant.models import AIAssistant
 from backend.apps.ai_assistant.views_drf import AssistantViewSet
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
+from backend.apps.model_config.models import AICredentialModel
+from tests.model_config.helpers import make_chat_model, make_credential
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
 
 def _user(name: str, *, author: bool = False, superuser: bool = False):
     user = get_user_model().objects.create_user(
-        username=name, password="pass", is_superuser=superuser
+        username=name,
+        password="pass",
+        is_superuser=superuser or author,
     )
-    if author:
-        grant_assistant_author(user.id)
     return user
 
 
-def _config(name: str = "deepseek-agent", kind: str = "chat") -> AIModelConfig:
-    source_name = "DEEPSEEK" if kind == "chat" else "DASHSCOPE"
-    credential_type = "deepseek_credential" if kind == "chat" else "dashscope_credential"
-    api_key_env = "DEEPSEEK_API_KEY" if kind == "chat" else "DASHSCOPE_API_KEY"
-    source, _ = AIModelSource.objects.get_or_create(
-        name=source_name,
-        defaults={
-            "credential_type": credential_type,
-            "api_key_env": api_key_env,
-            "connection": {"base_url": "https://api.example.test"},
-            "kinds": ["chat"] if kind == "chat" else ["embedding"],
-        },
+def _config(name: str = "deepseek-agent", kind: str = "chat"):
+    if kind == "chat":
+        return make_chat_model(name)
+    credential = make_credential("DASHSCOPE", protocol="dashscope")
+    model, _ = AICredentialModel.objects.get_or_create(
+        credential=credential,
+        model_id=name,
+        defaults={"model_kind": kind, "model_class": ""},
     )
-    return AIModelConfig.objects.create(
-        provider="deepseek" if kind == "chat" else "dashscope",
-        source=source,
-        model_kind=kind,
-        model_name=name,
-    )
+    return model
 
 
-def _payload(config: AIModelConfig | None, **overrides):
+def _payload(config, **overrides):
     payload = {
         "display_name": "小助",
-        "model_config_id": config.id if config else None,
+        "credential_model_id": config.id if config else None,
         "system_prompt": "你是执行者",
         "agent_kind": "executor",
         "tools": [],
@@ -73,13 +64,12 @@ def test_create_saves_agent_fields():
     response = _call(author, "post", _payload(config))
 
     assert response.status_code == 201
-    assert response.data["model_config_id"] == config.id
+    assert response.data["credential_model_id"] == config.id
     assert response.data["model_name"] == "deepseek-agent"
     assert response.data["agent_kind"] == "executor"
     assert response.data["system_prompt"] == "你是执行者"
     assert "role_id" not in response.data
     card = AIAssistant.objects.get(assistant_id=response.data["assistant_id"])
-    assert card.model_config_id == config.id
     assert card.system_prompt == "你是执行者"
     assert card.agent_kind == "executor"
 
@@ -106,18 +96,6 @@ def test_non_chat_model_is_rejected():
     response = _call(author, "post", _payload(config))
 
     assert response.status_code == 400
-    assert AIAssistant.objects.count() == 0
-
-
-def test_author_outside_grant_is_rejected():
-    author = _user("agent-author-grant", author=True)
-    allowed = _config("deepseek-allowed")
-    hidden = _config("deepseek-hidden")
-    grant_model_use(author.id, allowed.id)
-
-    response = _call(author, "post", _payload(hidden))
-
-    assert response.status_code == 403
     assert AIAssistant.objects.count() == 0
 
 

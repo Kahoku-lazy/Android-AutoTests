@@ -2,6 +2,7 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .views_drf import (
+    AgentModelOptionsView,
     AssistantAttachmentThumbView,
     AssistantAvatarView,
     AssistantPublishView,
@@ -14,7 +15,6 @@ from .views_drf import (
     AssistantThreadLogView,
     AssistantThreadStreamView,
     AssistantViewSet,
-    ModelOptionsView,
     SkillCatalogView,
     SopWorkflowDetailView,
     SopWorkflowView,
@@ -28,7 +28,11 @@ router = DefaultRouter()
 router.register("assistants", AssistantViewSet, basename="ai_assistant_card")
 
 urlpatterns = [
-    path("model-options/", ModelOptionsView.as_view(), name="ai_model_options"),
+    path(
+        "agent-model-options/",
+        AgentModelOptionsView.as_view(),
+        name="ai_agent_model_options",
+    ),
     path("tool-catalog/", ToolCatalogView.as_view(), name="ai_tool_catalog"),
     path("skill-catalog/", SkillCatalogView.as_view(), name="ai_skill_catalog"),
     path("sop-workflows/", SopWorkflowView.as_view(), name="ai_sop_workflows"),

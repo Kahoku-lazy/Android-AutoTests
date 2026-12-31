@@ -5,8 +5,12 @@ import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.api import grant_assistant_author
-from backend.apps.ai_assistant.models import AIAssistant, AIAssistantMessage, AIAssistantThread
+from backend.apps.ai_assistant.models import (
+    AIAssistant,
+    AIAssistantMessage,
+    AIAssistantThread,
+    AssistantModelConfig,
+)
 from backend.apps.ai_assistant.views_drf import (
     AssistantSessionView,
     AssistantThreadDeleteView,
@@ -14,7 +18,7 @@ from backend.apps.ai_assistant.views_drf import (
     AssistantThreadLogView,
     AssistantThreadStreamView,
 )
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
+from tests.model_config.helpers import make_chat_model
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -23,35 +27,22 @@ def _user(name: str = "thread-user"):
     return get_user_model().objects.create_user(username=name, password="pass")
 
 
-def _config() -> AIModelConfig:
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DEEPSEEK",
-        defaults={
-            "credential_type": "deepseek_credential",
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "connection": {"base_url": "https://api.deepseek.com"},
-            "kinds": ["chat"],
-        },
-    )
-    config, _ = AIModelConfig.objects.get_or_create(
-        source=source,
-        model_name="deepseek-flash",
-        defaults={"provider": "deepseek"},
-    )
-    return config
+def _config():
+    return make_chat_model("deepseek-flash")
 
 
 def _card() -> AIAssistant:
-    return AIAssistant.objects.create(
+    card = AIAssistant.objects.create(
         assistant_id="20261116_K3M",
         display_name="小助",
         marker="teal",
-        model_config=_config(),
         system_prompt="提示词",
         agent_kind="executor",
         tools=[],
         release_state="published",
     )
+    AssistantModelConfig.objects.create(assistant=card, credential_model=_config())
+    return card
 
 
 def call(view, user, method, path, data=None, **kwargs):
@@ -67,7 +58,6 @@ def test_send_without_model_is_409():
         assistant_id="20261116_NOM",
         display_name="无模型",
         marker="teal",
-        model_config=None,
         tools=[],
         release_state="published",
     )
@@ -302,7 +292,8 @@ def test_draft_thread_surfaces_are_hidden_from_plain_user():
     assert read.status_code == 404
 
     author = _user("draft-author")
-    grant_assistant_author(author.id)
+    author.is_superuser = True
+    author.save(update_fields=["is_superuser"])
     allowed = call(
         AssistantThreadDetailView.as_view(),
         author,
@@ -321,12 +312,12 @@ def test_send_freezes_display_name_and_agent_kind():
         assistant_id="20261116_NAM",
         display_name="小助",
         marker="teal",
-        model_config=_config(),
         system_prompt="提示词",
         agent_kind="executor",
         tools=[],
         release_state="published",
     )
+    AssistantModelConfig.objects.create(assistant=card, credential_model=_config())
     thread = AIAssistantThread.objects.create(
         thread_id="name-thread", assistant_id=card.assistant_id
     )
@@ -349,17 +340,17 @@ def test_send_reads_live_model_config():
         assistant_id="20261116_LIVE",
         display_name="小助",
         marker="teal",
-        model_config=config,
         system_prompt="提示词",
         agent_kind="executor",
         tools=[],
         release_state="published",
     )
+    AssistantModelConfig.objects.create(assistant=card, credential_model=config)
     thread = AIAssistantThread.objects.create(
         thread_id="live-thread", assistant_id=card.assistant_id
     )
-    config.source.connection = {"base_url": "https://changed.example.com/v2"}
-    config.source.save(update_fields=["connection"])
+    config.credential.base_url = "https://changed.example.com/v2"
+    config.credential.save(update_fields=["base_url"])
 
     assistant_threads.send_message(thread, "你好")
     thread.refresh_from_db()
@@ -639,16 +630,17 @@ def test_stale_running_thread_is_marked_interrupted_on_read():
 
 
 def _other_card() -> AIAssistant:
-    return AIAssistant.objects.create(
+    card = AIAssistant.objects.create(
         assistant_id="20261116_K3N",
         display_name="小助手B",
         marker="moss",
-        model_config=_config(),
         system_prompt="B 提示词",
         agent_kind="verifier",
         tools=[],
         release_state="published",
     )
+    AssistantModelConfig.objects.create(assistant=card, credential_model=_config())
+    return card
 
 
 def test_session_list_can_start_without_assistant():

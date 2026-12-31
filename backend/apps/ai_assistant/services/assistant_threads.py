@@ -212,21 +212,19 @@ def message_page(thread: AIAssistantThread, *, before: int = 0, limit: int = 50)
 def _snapshot_for(card: AIAssistant) -> dict:
     if card.release_state != "published":
         raise AssistantRoleMissingError("助手尚未发布")
-    if not card.model_config_id:
-        raise AssistantRoleMissingError("助手没有模型配置")
-    from backend.apps.model_config import api as model_config_api
-
     try:
-        config = model_config_api.get_model_config(card.model_config_id)
+        from backend.apps.ai_assistant.services.assistant_models import runtime_spec_for_card
+
+        spec = runtime_spec_for_card(card)
     except LookupError as exc:
         raise AssistantRoleMissingError("助手模型配置不存在") from exc
-    if not config.enabled:
-        raise AssistantRoleMissingError("助手模型配置已停用")
+    except ValueError as exc:
+        raise AssistantRoleMissingError(f"助手模型配置不可用：{exc}") from exc
     return {
         "name": card.display_name,
         "role_name": card.agent_kind,
         "agent_kind": card.agent_kind,
-        **config.runtime_spec(),
+        **spec,
         "system_prompt": card.system_prompt,
         "tools": list(card.tools or []),
         "skills": list(card.skills or []),
@@ -408,11 +406,11 @@ async def _turn(
     from asgiref.sync import sync_to_async
 
     from backend.apps.ai_assistant.services.case_port import CasePort
-    from backend.shared.users import is_assistant_author
+    from backend.shared.users import is_operator
     from engines.backend_bridge.agents.thread_run import thread_agent, thread_observer
 
     user_id = str(snapshot.get("user_id") or "")
-    is_admin = await sync_to_async(is_assistant_author, thread_sensitive=True)(user_id)
+    is_admin = await sync_to_async(is_operator, thread_sensitive=True)(user_id)
     agent = await thread_agent(
         thread_id,
         snapshot,

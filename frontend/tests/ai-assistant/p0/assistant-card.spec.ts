@@ -12,7 +12,6 @@ const card: Card = {
   display_name: "小助",
   has_avatar: false,
   marker: "moss",
-  model_config_id: 1,
   provider: "deepseek",
   api_key_env: "DEEPSEEK_API_KEY",
   model_name: "deepseek-flash",

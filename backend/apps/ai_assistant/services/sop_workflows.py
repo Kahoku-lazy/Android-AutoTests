@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from backend.apps.ai_assistant.models import AIAssistant, AISopWorkflow
-from backend.apps.model_config import api as model_config_api
+from backend.apps.ai_assistant.services.assistant_models import runtime_spec_for_card
 
 WORKFLOW_FIELDS = (
     "name",
@@ -149,20 +149,18 @@ def align_run_names(executor: dict, verifier: dict) -> None:
 
 
 def _resolve_side(card: AIAssistant, side: str) -> dict:
-    if not card.model_config_id:
-        raise WorkflowRoleMissingError(_side_label(side))
     try:
-        config = model_config_api.get_model_config(card.model_config_id)
+        spec = runtime_spec_for_card(card)
     except LookupError as exc:
         raise WorkflowRoleMissingError(_side_label(side)) from exc
-    if not config.enabled:
-        raise WorkflowBindingError(f"{_side_label(side)}的模型配置已停用")
+    except ValueError as exc:
+        raise WorkflowBindingError(f"{_side_label(side)}的模型配置不可用：{exc}") from exc
     return {
         "assistant_id": card.assistant_id,
         "run_name": card.display_name,
         "system_prompt": card.system_prompt,
         "agent_kind": card.agent_kind,
-        **config.runtime_spec(),
+        **spec,
         "tools": list(card.tools or []),
         "skills": list(card.skills or []),
     }

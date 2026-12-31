@@ -10,10 +10,10 @@ from django.urls import resolve
 from PIL import Image
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.api import grant_assistant_author
+from backend.apps.ai_assistant.models import AIAssistant
 from backend.apps.ai_assistant.views_drf import AssistantAvatarView, AssistantViewSet
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
 from backend.shared.users import OPERATOR_GROUP
+from tests.model_config.helpers import make_chat_model
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -24,27 +24,14 @@ def _png() -> bytes:
     return buffer.getvalue()
 
 
-def _config() -> AIModelConfig:
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DEEPSEEK",
-        defaults={
-            "credential_type": "deepseek_credential",
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "connection": {"base_url": "https://api.deepseek.com"},
-            "kinds": ["chat"],
-        },
-    )
-    return AIModelConfig.objects.create(
-        provider="deepseek",
-        source=source,
-        model_name="deepseek-flash",
-    )
+def _config():
+    return make_chat_model("deepseek-flash")
 
 
-def _payload(config: AIModelConfig, **overrides):
+def _payload(config, **overrides):
     payload = {
         "display_name": "小助",
-        "model_config_id": config.id,
+        "credential_model_id": config.id,
         "system_prompt": "你是执行者",
         "agent_kind": "executor",
         "tools": [],
@@ -61,7 +48,6 @@ def _operator():
 
 def _author(name: str = "author-assistant"):
     user = get_user_model().objects.create_user(username=name, password="pass", is_superuser=True)
-    grant_assistant_author(user.id)
     return user
 
 
@@ -107,11 +93,11 @@ def test_author_create_returns_201_without_avatar_body():
     assert response.data["has_avatar"] is False
 
 
-def test_operator_create_is_403_and_writes_nothing():
+def test_operator_can_create_assistant():
     config = _config()
     response = call(_operator(), "post", _payload(config))
-    assert response.status_code == 403
-    assert response.renderer_context["view"].get_queryset().count() == 0
+    assert response.status_code == 201
+    assert AIAssistant.objects.count() == 1
 
 
 def test_plain_user_create_is_403():

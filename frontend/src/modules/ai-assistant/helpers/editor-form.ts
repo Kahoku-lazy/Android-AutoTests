@@ -2,7 +2,10 @@ import type { AgentKind, AssistantCard, ToolSelection } from "../types"
 
 export interface EditorForm {
   displayName: string
-  modelConfigId: number | null
+  credentialModelId: number | null
+  modelParameters: string
+  supportsText: boolean
+  supportsImage: boolean
   systemPrompt: string
   agentKind: AgentKind | ""
   domain: string
@@ -14,7 +17,10 @@ export interface EditorForm {
 export function blankForm(): EditorForm {
   return {
     displayName: "",
-    modelConfigId: null,
+    credentialModelId: null,
+    modelParameters: "{}",
+    supportsText: true,
+    supportsImage: false,
     systemPrompt: "",
     agentKind: "",
     domain: "",
@@ -28,7 +34,10 @@ export function formFromCard(card: AssistantCard): EditorForm {
   const first = card.tools?.[0]
   return {
     displayName: card.display_name,
-    modelConfigId: card.model_config_id,
+    credentialModelId: card.credential_model_id ?? null,
+    modelParameters: JSON.stringify(card.model_parameters || {}),
+    supportsText: Boolean(card.supports_text),
+    supportsImage: Boolean(card.supports_image),
     systemPrompt: card.system_prompt || "",
     agentKind: card.agent_kind || "",
     domain: first?.domain || "",

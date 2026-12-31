@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router"
 import DoodleBtn from "@/shared/components/DoodleBtn.vue"
-import ControlChip from "@/shared/components/controls/ControlChip.vue"
 import WorkbenchHeader from "@/shared/components/WorkbenchHeader.vue"
 import WorkbenchCrumbs from "@/shared/components/WorkbenchCrumbs.vue"
 import EmptyState from "@/shared/components/patterns/EmptyState.vue"
@@ -13,20 +12,14 @@ import { useAuthUser } from "@/shared/composables/useAuthUser"
 import { formatApiError } from "@/shared/api-client"
 import AssistantForm from "./components/AssistantForm.vue"
 import { listAssistants, listSopWorkflows } from "./api/assistants"
-import { markerVars } from "./helpers/marker"
 import type { EditorForm } from "./helpers/editor-form"
-import type { AgentKind, AssistantCard, SopWorkflow } from "./types"
+import type { AssistantCard, SopWorkflow } from "./types"
 
 const CONFIG_MODE_PATH = "/ai-assistant?mode=config"
 
-const KIND_LABELS: Record<AgentKind, string> = {
-  executor: "执行者",
-  verifier: "验收者",
-  planner: "规划者",
-}
-
 const ANCHORS = [
-  { id: "assistant-sec-identity", label: "身份" },
+  { id: "assistant-sec-info", label: "助手信息" },
+  { id: "assistant-sec-model", label: "模型与参数" },
   { id: "assistant-sec-prompt", label: "系统提示词" },
   { id: "assistant-sec-tools", label: "工具与技能" },
 ]
@@ -38,13 +31,11 @@ interface AssistantFormHandle {
   deleting: boolean
   dirty: boolean
   form: EditorForm
-  avatarPreview: string
-  previewModelLabel: string
 }
 
 const route = useRoute()
 const router = useRouter()
-const { isAssistantAuthor } = useAuthUser()
+const { isOperator } = useAuthUser()
 
 const isNew = computed(() => route.name === "ai-assistant-create")
 const assistantId = computed(() => {
@@ -60,7 +51,7 @@ const error = ref("")
 const editorRef = ref<AssistantFormHandle | null>(null)
 const activeAnchor = ref(ANCHORS[0]?.id || "")
 
-const canAuthor = computed(() => isAssistantAuthor.value)
+const canManage = computed(() => isOperator.value)
 const card = computed(() =>
   isNew.value ? null : cards.value.find((item) => item.assistant_id === assistantId.value) || null,
 )
@@ -74,32 +65,6 @@ const crumbs = computed(() => {
     { label: "配置模式", to: CONFIG_MODE_PATH },
     { label: current },
   ]
-})
-
-const previewMarker = computed(() => card.value?.marker || "teal")
-const previewAvatar = computed(() => editorRef.value?.avatarPreview || "")
-const previewName = computed(() => {
-  const typed = editorRef.value?.form?.displayName?.trim()
-  if (typed) return typed
-  if (isNew.value) return "未命名助手"
-  return card.value?.display_name || "未命名助手"
-})
-const previewKind = computed(() => {
-  const kind = editorRef.value?.form?.agentKind
-  return kind ? KIND_LABELS[kind] : "未选择类型"
-})
-const previewModel = computed(() => {
-  const fromForm = editorRef.value?.previewModelLabel
-  if (fromForm) return fromForm
-  if (isNew.value) return "未选择模型"
-  return card.value?.model_name || "未选择模型"
-})
-const previewRole = computed(() => `${previewModel.value} · ${previewKind.value}`)
-const previewState = computed<{ label: string; tone: "success" | "warning" | "neutral" }>(() => {
-  if (isNew.value) return { label: "新建", tone: "neutral" }
-  return card.value?.release_state === "published"
-    ? { label: "已发布", tone: "success" }
-    : { label: "草稿", tone: "warning" }
 })
 
 async function load(): Promise<void> {
@@ -196,28 +161,6 @@ onBeforeRouteLeave(async () => {
       <template v-else-if="loaded">
         <div class="assistant-config__layout">
           <aside class="assistant-config__rail">
-            <article
-              class="assistant-config__card"
-              :style="markerVars(previewMarker)"
-              aria-label="名片预览"
-            >
-              <span class="assistant-config__pin" aria-hidden="true" />
-              <img
-                v-if="previewAvatar"
-                class="assistant-config__avatar"
-                :src="previewAvatar"
-                alt=""
-              />
-              <span v-else class="assistant-config__swatch" aria-hidden="true" />
-              <h2 class="assistant-config__name">{{ previewName }}</h2>
-              <p class="assistant-config__role">{{ previewRole }}</p>
-              <ControlChip
-                class="assistant-config__state"
-                variant="status"
-                :tone="previewState.tone"
-                :label="previewState.label"
-              />
-            </article>
             <nav class="assistant-config__anchors" aria-label="配置分区">
               <button
                 v-for="item in ANCHORS"
@@ -244,30 +187,33 @@ onBeforeRouteLeave(async () => {
               @saved="onSaved"
               @deleted="onSaved"
             />
-            <div class="assistant-config__actions">
-              <DoodleBtn
-                v-if="!isNew && canAuthor"
-                tone="danger"
-                :disabled="editorRef?.deleting"
-                @click="editorRef?.remove()"
-              >
-                删除助手
-              </DoodleBtn>
-              <span v-if="dirty" class="assistant-config__dirty">有未保存的修改</span>
-              <span class="assistant-config__spacer" />
-              <DoodleBtn tone="paper" @click="goConfigMode">取消</DoodleBtn>
-              <DoodleBtn
-                v-if="canAuthor"
-                tone="paper"
-                :disabled="editorRef?.saving"
-                @click="editorRef?.save()"
-              >
-                保存
-              </DoodleBtn>
-            </div>
           </div>
         </div>
       </template>
+    </div>
+    <div
+      v-if="loaded && (isNew || card)"
+      class="assistant-config__actions"
+    >
+      <DoodleBtn
+        v-if="!isNew && canManage"
+        tone="danger"
+        :disabled="editorRef?.deleting"
+        @click="editorRef?.remove()"
+      >
+        删除助手
+      </DoodleBtn>
+      <span v-if="dirty" class="assistant-config__dirty">有未保存的修改</span>
+      <span class="assistant-config__spacer" />
+      <DoodleBtn tone="paper" @click="goConfigMode">取消</DoodleBtn>
+      <DoodleBtn
+        v-if="canManage"
+        tone="paper"
+        :disabled="editorRef?.saving"
+        @click="editorRef?.save()"
+      >
+        保存
+      </DoodleBtn>
     </div>
   </div>
 </template>
@@ -287,82 +233,6 @@ onBeforeRouteLeave(async () => {
   flex-direction: column;
   gap: var(--app-space-md);
   min-width: 0;
-}
-
-.assistant-config__card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--app-space-xs);
-  padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: var(--px-2);
-  background: var(--app-bg-card);
-  box-shadow: var(--px-3) var(--px-3) 0 0
-    color-mix(in srgb, var(--assistant-marker) 32%, transparent);
-  text-align: center;
-}
-
-.assistant-config__pin {
-  position: absolute;
-  top: calc(var(--px-6) * -1);
-  left: 50%;
-  width: var(--px-12);
-  height: var(--px-12);
-  border-radius: 50%;
-  background: var(--assistant-marker);
-  box-shadow: 0 0 0 var(--px-3) var(--app-bg-card);
-  transform: translateX(-50%);
-}
-
-.assistant-config__avatar,
-.assistant-config__swatch {
-  flex: none;
-  width: var(--px-72);
-  height: var(--px-72);
-  border: var(--size-stroke-base) solid var(--ink);
-  border-radius: 50%;
-}
-
-.assistant-config__avatar {
-  object-fit: cover;
-}
-
-.assistant-config__swatch {
-  background: linear-gradient(
-    165deg,
-    var(--assistant-marker) 0%,
-    color-mix(in srgb, var(--assistant-marker) 34%, var(--app-bg-card)) 100%
-  );
-}
-
-.assistant-config__name {
-  margin: 0;
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--app-text-primary);
-  font-size: var(--app-size-18);
-  font-weight: var(--app-font-weight-bold);
-  line-height: var(--app-line-height-tight);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.assistant-config__role {
-  margin: 0;
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-regular);
-  line-height: var(--app-line-height-snug);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.assistant-config__state {
-  margin-top: var(--app-space-xs);
 }
 
 .assistant-config__anchors {
@@ -421,13 +291,13 @@ onBeforeRouteLeave(async () => {
 }
 
 .assistant-config__actions {
-  position: sticky;
-  bottom: 0;
+  flex: none;
   z-index: var(--z-base);
   display: flex;
   align-items: center;
   gap: var(--app-space-sm);
   flex-wrap: wrap;
+  margin: 0 var(--app-space-lg) var(--app-space-md);
   padding: var(--app-space-sm) var(--app-space-md);
   border: var(--size-stroke-base) solid var(--ink);
   border-radius: var(--px-2);

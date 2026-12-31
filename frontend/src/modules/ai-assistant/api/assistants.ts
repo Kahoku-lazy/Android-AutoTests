@@ -1,10 +1,10 @@
 import djangoClient from "@/shared/api-client"
 import type { DjangoResponse } from "@/shared/api-client"
 import type {
+  AgentModelCredentialOption,
   AssistantCard,
   SopWorkflow,
   AssistantThread,
-  ModelOption,
   SkillCatalogItem,
   ThreadAttachment,
   ThreadLog,
@@ -18,12 +18,11 @@ export async function listAssistants(): Promise<AssistantCard[]> {
   return data.data || []
 }
 
-export async function listModelOptions(): Promise<ModelOption[]> {
-  const { data } = await djangoClient.get<DjangoResponse<{ models: ModelOption[] }>>(
-    "/ai/model-options/",
-    { params: { model_kind: "chat" } },
-  )
-  return data.data?.models || []
+export async function listAgentModelOptions(): Promise<AgentModelCredentialOption[]> {
+  const { data } = await djangoClient.get<
+    DjangoResponse<{ credentials: AgentModelCredentialOption[] }>
+  >("/ai/agent-model-options/")
+  return data.data?.credentials || []
 }
 
 export async function listToolCatalog(): Promise<ToolCatalogDomain[]> {
@@ -38,7 +37,10 @@ export async function listSkillCatalog(): Promise<SkillCatalogItem[]> {
 
 export async function createAssistant(payload: {
   display_name: string
-  model_config_id: number
+  credential_model_id?: number
+  model_parameters?: Record<string, unknown>
+  supports_text?: boolean
+  supports_image?: boolean
   system_prompt: string
   agent_kind: string
   tools: ToolSelection[]
@@ -47,7 +49,16 @@ export async function createAssistant(payload: {
 }): Promise<AssistantCard> {
   const body = new FormData()
   body.set("display_name", payload.display_name)
-  body.set("model_config_id", String(payload.model_config_id))
+  if (payload.credential_model_id != null) {
+    body.set("credential_model_id", String(payload.credential_model_id))
+    body.set("model_parameters", JSON.stringify(payload.model_parameters || {}))
+    if (payload.supports_text !== undefined) {
+      body.set("supports_text", String(payload.supports_text))
+    }
+    if (payload.supports_image !== undefined) {
+      body.set("supports_image", String(payload.supports_image))
+    }
+  }
   body.set("system_prompt", payload.system_prompt)
   body.set("agent_kind", payload.agent_kind)
   body.set("tools", JSON.stringify(payload.tools))
@@ -68,7 +79,10 @@ export async function updateAssistant(
   assistantId: string,
   payload: {
     display_name: string
-    model_config_id: number
+    credential_model_id?: number
+    model_parameters?: Record<string, unknown>
+    supports_text?: boolean
+    supports_image?: boolean
     system_prompt: string
     agent_kind: string
     tools: ToolSelection[]
@@ -80,7 +94,16 @@ export async function updateAssistant(
 ): Promise<AssistantCard> {
   const body = new FormData()
   body.set("display_name", payload.display_name)
-  body.set("model_config_id", String(payload.model_config_id))
+  if (payload.credential_model_id != null) {
+    body.set("credential_model_id", String(payload.credential_model_id))
+    body.set("model_parameters", JSON.stringify(payload.model_parameters || {}))
+    if (payload.supports_text !== undefined) {
+      body.set("supports_text", String(payload.supports_text))
+    }
+    if (payload.supports_image !== undefined) {
+      body.set("supports_image", String(payload.supports_image))
+    }
+  }
   body.set("system_prompt", payload.system_prompt)
   body.set("agent_kind", payload.agent_kind)
   body.set("tools", JSON.stringify(payload.tools))

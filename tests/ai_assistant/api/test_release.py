@@ -5,10 +5,10 @@ import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from backend.apps.ai_assistant.api import grant_assistant_author
 from backend.apps.ai_assistant.models import (
     AIAssistant,
     AISopWorkflow,
+    AssistantModelConfig,
     AssistantRelease,
 )
 from backend.apps.ai_assistant.views_drf import (
@@ -16,32 +16,19 @@ from backend.apps.ai_assistant.views_drf import (
     AssistantViewSet,
     WorkflowPublishView,
 )
-from backend.apps.model_config.models import AIModelConfig, AIModelSource
+from tests.model_config.helpers import make_chat_model
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
 
-def _config(prompt: str = "第一版提示词") -> AIModelConfig:
-    source, _ = AIModelSource.objects.get_or_create(
-        name="DEEPSEEK",
-        defaults={
-            "credential_type": "deepseek_credential",
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "connection": {"base_url": "https://api.deepseek.com"},
-            "kinds": ["chat"],
-        },
-    )
-    return AIModelConfig.objects.create(
-        provider="deepseek",
-        source=source,
-        model_name=f"model-{prompt}",
-    )
+def _config(prompt: str = "第一版提示词"):
+    return make_chat_model(f"model-{prompt}")
 
 
-def _payload(config: AIModelConfig, **overrides):
+def _payload(config, **overrides):
     payload = {
         "display_name": "小助",
-        "model_config_id": config.id,
+        "credential_model_id": config.id,
         "system_prompt": "第一版提示词",
         "agent_kind": "executor",
         "tools": [],
@@ -52,8 +39,6 @@ def _payload(config: AIModelConfig, **overrides):
 
 def _user(name: str, *, author: bool = False):
     user = get_user_model().objects.create_user(username=name, password="pass", is_superuser=author)
-    if author:
-        grant_assistant_author(user.id)
     return user
 
 
@@ -155,8 +140,7 @@ def test_publish_requires_model_config():
     created = _call(author, "post", _payload(config, display_name="没配置"))
     assistant_id = created.data["assistant_id"]
     card = AIAssistant.objects.get(assistant_id=assistant_id)
-    card.model_config = None
-    card.save(update_fields=["model_config"])
+    AssistantModelConfig.objects.filter(assistant=card).delete()
 
     published = _publish(author, assistant_id)
 
@@ -175,7 +159,6 @@ def test_workflow_run_name_follows_rename_but_version_keeps_history():
         assistant_id="20261118EX1",
         display_name="旧执行名",
         marker="teal",
-        model_config=config,
         system_prompt="执行提示词",
         agent_kind="executor",
         tools=[],
@@ -185,12 +168,13 @@ def test_workflow_run_name_follows_rename_but_version_keeps_history():
         assistant_id="20261118VE1",
         display_name="验收名",
         marker="ink",
-        model_config=config,
         system_prompt="验收提示词",
         agent_kind="verifier",
         tools=[],
         release_state="published",
     )
+    AssistantModelConfig.objects.create(assistant=executor, credential_model=config)
+    AssistantModelConfig.objects.create(assistant=verifier, credential_model=config)
     workflow = AISopWorkflow.objects.create(
         name="改名流程",
         executor_assistant_id=executor.assistant_id,

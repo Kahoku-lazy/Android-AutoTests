@@ -7,7 +7,6 @@ const card = (assistantId: string, name: string, marker: string): AssistantCard 
   display_name: name,
   has_avatar: false,
   marker,
-  model_config_id: 1,
   provider: "deepseek",
   api_key_env: "DEEPSEEK_API_KEY",
   model_name: "deepseek-flash",

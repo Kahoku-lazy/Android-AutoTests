@@ -35,7 +35,6 @@ function onToggle(name: string, event: Event): void {
 <template>
   <div class="assistant-field">
     <span class="assistant-field__label">技能</span>
-    <p class="assistant-skills__hint">勾选技能会连同它声明的工具一起挂给助手。</p>
     <div v-for="group in populatedGroups" :key="group.key" class="assistant-skills__group">
       <p class="assistant-skills__title">{{ group.label }}（{{ group.items.length }}）</p>
       <label
@@ -64,14 +63,6 @@ function onToggle(name: string, event: Event): void {
 </template>
 
 <style scoped>
-.assistant-skills__hint {
-  margin: 0;
-  color: var(--app-text-secondary);
-  font-size: var(--app-size-14);
-  font-weight: var(--app-font-weight-regular);
-  line-height: var(--app-line-height-snug);
-}
-
 .assistant-skills__group {
   display: flex;
   flex-direction: column;
